@@ -7,6 +7,7 @@ import hashlib
 import importlib.metadata
 import json
 import platform
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -17,9 +18,15 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
+    git_executable = shutil.which("git")
+    if git_executable is None:
+        raise SystemExit("git executable unavailable")
 
     def git(*command: str) -> str:
-        return subprocess.check_output(["git", "-C", str(root), *command], text=True).strip()
+        # Every caller below supplies fixed Git read arguments; no shell or user command.
+        return subprocess.check_output(  # noqa: S603
+            [git_executable, "-C", str(root), *command], text=True
+        ).strip()
 
     files = sorted(
         path for folder in ("src", "tests", "tools") for path in (root / folder).rglob("*.py")
