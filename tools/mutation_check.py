@@ -43,7 +43,7 @@ MUTATIONS = (
     Mutation(
         "policy-expiry-ignored",
         "policy.py",
-        "if principal.expires_at.astimezone(UTC) <= now.astimezone(UTC):",
+        "if instant_microseconds(principal.expires_at) <= instant_microseconds(now):",
         "if False:",
         "test_policy.py::test_session_expiry_is_exclusive",
     ),
@@ -64,7 +64,7 @@ MUTATIONS = (
     Mutation(
         "evaluation-chronology-ignored",
         "evaluation.py",
-        "if item.resolved_at.astimezone(UTC) <= cutoff.astimezone(UTC):",
+        "if instant_microseconds(item.resolved_at) <= instant_microseconds(cutoff):",
         "if False:",
         "test_evaluation.py::test_holdout_outcomes_resolved_by_cutoff_are_rejected",
     ),
@@ -119,6 +119,25 @@ MUTATIONS = (
         'return failure(Outcome.HELD, "sandbox_unavailable")',
         'return failure(Outcome.NO_DISCOVERY, "sandbox_unavailable")',
         "test_controller.py::test_sandbox_unavailable_never_falls_back",
+    ),
+)
+
+
+ORIGINAL_MUTATION_NAMES = frozenset(item.name for item in MUTATIONS)
+MUTATIONS += (
+    Mutation(
+        "explicit-process-info-deny-removed",
+        "isolation.py",
+        '                "(deny process-info*)",\n',
+        "",
+        "test_isolation.py::test_parent_process_arguments_cannot_reveal_synthetic_environment",
+    ),
+    Mutation(
+        "utc-offset-ignored",
+        "temporal.py",
+        "return local - offset // timedelta(microseconds=1)",
+        "return local",
+        "test_final_fix_wave.py::test_expiry_compares_fold_instants",
     ),
 )
 
@@ -317,6 +336,14 @@ def main(argv: list[str] | None = None) -> int:
         "source_hashes": before,
         "source_unchanged": before == after,
         "results": results,
+        "original_mutations": {
+            "killed": sum(
+                item["state"] == "KILLED"
+                for item in results
+                if item["mutation"]["name"] in ORIGINAL_MUTATION_NAMES
+            ),
+            "total": len(ORIGINAL_MUTATION_NAMES),
+        },
         "killed": sum(item["state"] == "KILLED" for item in results),
         "total": len(results),
     }

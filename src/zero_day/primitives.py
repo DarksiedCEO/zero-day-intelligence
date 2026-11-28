@@ -1,13 +1,14 @@
 """Five singular deterministic laboratory primitives; none has tool authority."""
 
 from collections.abc import Sequence
-from datetime import UTC, datetime
+from datetime import datetime
 
 from pydantic import Field
 
 from zero_day.cognitive_worker import generate_hypotheses
 from zero_day.contracts import Hypothesis, Identifier, Mission, Observation, Outcome, StrictModel
 from zero_day.evaluation import EvaluationCase, EvaluationSummary, evaluate
+from zero_day.temporal import instant_microseconds
 
 
 class PrimitiveError(ValueError):
@@ -49,7 +50,7 @@ def scout(observations: Sequence[Observation], mission: Mission) -> tuple[Observ
         item = Observation.model_validate(observation.model_dump())
         if item.observation_id in identifiers:
             raise PrimitiveError("duplicate observation identifier")
-        if item.observed_at.astimezone(UTC) > validated_mission.cutoff.astimezone(UTC):
+        if instant_microseconds(item.observed_at) > instant_microseconds(validated_mission.cutoff):
             raise PrimitiveError("observation timestamp exceeds mission cutoff")
         identifiers.add(item.observation_id)
         result.append(item)

@@ -8,6 +8,7 @@ import os
 import sqlite3
 import sys
 import tempfile
+import unicodedata
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal, cast
@@ -31,8 +32,12 @@ def _local_path(value: str) -> Path:
 
 def _separate_artifacts(output: Path, database: Path) -> None:
     """Reserve SQLite's entire file namespace before creating any artifacts."""
-    output_key = str(output).casefold()
-    database_key = str(database).casefold()
+
+    def key(path: Path) -> str:
+        return unicodedata.normalize("NFC", unicodedata.normalize("NFC", str(path)).casefold())
+
+    output_key = key(output)
+    database_key = key(database)
     reserved = [
         database,
         *(Path(str(database) + suffix) for suffix in ("-journal", "-wal", "-shm")),
@@ -42,8 +47,8 @@ def _separate_artifacts(output: Path, database: Path) -> None:
         reserved.extend(lock_root.iterdir())
     if (
         output_key in {database_key + suffix for suffix in ("", "-journal", "-wal", "-shm")}
-        or output_key == str(lock_root).casefold()
-        or output_key.startswith(str(lock_root).casefold() + os.sep)
+        or output_key == key(lock_root)
+        or output_key.startswith(key(lock_root) + os.sep)
         or any(output.exists() and path.exists() and output.samefile(path) for path in reserved)
     ):
         raise ValueError("packet path collides with the ledger namespace")
@@ -65,7 +70,9 @@ def main(argv: list[str] | None = None) -> int:
             cast(Literal["positive", "negative"], args.fixture)
         )
         now = datetime.now(UTC)
-        packet = Controller(Ledger(database), SandboxRunner()).run(
+        ledger = Ledger(database)
+        _separate_artifacts(output, database)
+        packet = Controller(ledger, SandboxRunner()).run(
             mission,
             observations,
             cases,
@@ -78,6 +85,7 @@ def main(argv: list[str] | None = None) -> int:
                 stream.write(packet.model_dump_json(indent=2) + "\n")
                 stream.flush()
                 os.fsync(stream.fileno())
+            _separate_artifacts(output, database)
             os.replace(temporary, output)
         finally:
             Path(temporary).unlink(missing_ok=True)

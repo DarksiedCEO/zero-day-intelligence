@@ -69,13 +69,19 @@ def code_digest() -> str:
 
 def laboratory_principals(mission: Mission, *, now: datetime) -> dict[Capability, Principal]:
     """Create explicit local operator grants; never call this on model instruction."""
+    if not isinstance(now, datetime) or now.utcoffset() is None:
+        raise ValueError("aware laboratory clock required")
+    try:
+        expires_at = now.astimezone(UTC) + timedelta(minutes=5)
+    except OverflowError as exc:
+        raise ValueError("laboratory session exceeds representable UTC range") from exc
     return {
         capability: Principal(
             principal_id=f"lab-{capability.value.lower()}",
             tenant_id=mission.tenant_id,
             mission_id=mission.mission_id,
             capabilities=frozenset({capability}),
-            expires_at=now.astimezone(UTC) + timedelta(minutes=5),
+            expires_at=expires_at,
         )
         for capability in Capability
     }

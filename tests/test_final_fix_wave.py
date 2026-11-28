@@ -216,3 +216,123 @@ def test_supplement_protects_separate_git_storage(tmp_path):
     with pytest.raises(ValueError, match="protected"):
         tool._protect_output(source, storage / "generated")
     assert not (storage / "generated").exists()
+
+
+@pytest.mark.parametrize("suffix", ["", "-wal", "-shm", "-journal"])
+def test_unicode_artifact_namespace_before_files_exist(tmp_path, suffix):
+    from zero_day.cli import _separate_artifacts
+
+    with pytest.raises(ValueError, match="namespace"):
+        _separate_artifacts(tmp_path / ("cafe\u0301.sqlite" + suffix), tmp_path / "café.sqlite")
+
+
+def test_unicode_alias_on_normalizing_filesystem(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    composed = tmp_path / "café.sqlite"
+    decomposed = tmp_path / "cafe\u0301.sqlite"
+    composed.write_bytes(b"public synthetic sentinel")
+    if not decomposed.exists() or not composed.samefile(decomposed):
+        pytest.skip("filesystem does not normalize Unicode names")
+    composed.unlink()
+    monkeypatch.setattr("zero_day.cli.Ledger", lambda *a, **kw: pytest.fail("database opened"))
+    assert main(["--output", decomposed.name, "--database", composed.name]) == 2
+    assert not composed.exists()
+
+
+def test_guard_rechecks_identity_after_database_creation(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+
+    def create_database(path):
+        path.write_bytes(b"public synthetic sentinel")
+        (tmp_path / "packet").hardlink_to(path)
+        return object()
+
+    monkeypatch.setattr("zero_day.cli.Ledger", create_database)
+    monkeypatch.setattr(Controller, "run", lambda *a, **kw: pytest.fail("dispatch reached"))
+    assert main(["--output", "packet", "--database", "ledger.sqlite"]) == 2
+    assert (tmp_path / "ledger.sqlite").read_bytes() == b"public synthetic sentinel"
+
+
+def test_guard_rechecks_identity_immediately_before_replace(tmp_path, monkeypatch):
+    import os
+    from types import SimpleNamespace
+
+    monkeypatch.chdir(tmp_path)
+    database = tmp_path / "ledger.sqlite"
+    monkeypatch.setattr(
+        "zero_day.cli.Ledger", lambda path: path.write_bytes(b"public synthetic sentinel")
+    )
+    monkeypatch.setattr(
+        Controller,
+        "run",
+        lambda *a, **kw: SimpleNamespace(
+            reason="synthetic", outcome=Outcome.HELD, model_dump_json=lambda **kw: "{}"
+        ),
+    )
+    real_fsync = os.fsync
+
+    def create_late_alias(fd):
+        real_fsync(fd)
+        (tmp_path / "packet").hardlink_to(database)
+
+    monkeypatch.setattr("zero_day.cli.os.fsync", create_late_alias)
+    assert main(["--output", "packet", "--database", "ledger.sqlite"]) == 2
+    assert database.read_bytes() == b"public synthetic sentinel"
+
+
+def test_naive_clock_cannot_mint_grants():
+    mission, _, _ = synthetic_fixture("positive")
+    with pytest.raises(ValueError, match="aware"):
+        laboratory_principals(mission, now=datetime(2026, 1, 1))
+
+
+@pytest.mark.parametrize("year,offset", [(1, 1), (9999, -1)])
+def test_full_datetime_range_uses_exact_instants(year, offset):
+    from datetime import timezone
+
+    from zero_day.contracts import Mission, Observation
+    from zero_day.policy import Principal
+    from zero_day.primitives import scout
+
+    clock = datetime(
+        year,
+        1 if year == 1 else 12,
+        1 if year == 1 else 31,
+        0 if year == 1 else 23,
+        tzinfo=timezone(timedelta(hours=offset)),
+    )
+    mission = Mission(mission_id="extreme", tenant_id="lab", cutoff=clock)
+    principal = Principal(
+        principal_id="test",
+        tenant_id="lab",
+        mission_id="extreme",
+        capabilities=frozenset({Capability.OBSERVE}),
+        expires_at=clock,
+    )
+    with pytest.raises(PolicyDenied, match="expired"):
+        authorize(principal, mission, Capability.OBSERVE, clock)
+    observation = Observation(
+        observation_id="extreme",
+        source_sha256="a" * 64,
+        observed_at=clock,
+        statement="public synthetic",
+        value=0.5,
+        baseline_probability=0.5,
+    )
+    assert scout([observation], mission) == (observation,)
+    after = clock + timedelta(minutes=1)
+    case = EvaluationCase(
+        case_id="extreme",
+        forecast_at=clock,
+        resolved_at=after,
+        probability=0.5,
+        baseline_probability=0.5,
+        outcome=1,
+    )
+    assert evaluate([case], cutoff=clock).count == 1
+    with pytest.raises(EvaluationError):
+        evaluate([case.model_copy(update={"forecast_at": after})], cutoff=clock)
+    with pytest.raises(EvaluationError):
+        evaluate([case.model_copy(update={"resolved_at": clock})], cutoff=clock)
+    with pytest.raises(ValueError):
+        laboratory_principals(mission, now=clock)

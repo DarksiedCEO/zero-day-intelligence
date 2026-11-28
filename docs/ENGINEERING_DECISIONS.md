@@ -74,3 +74,19 @@ and all sysctl reads; deny-default alone did not close this host behavior. Start
 proof queries only a separate trusted helper with a synthetic-only environment.
 The probe's ctypes import metadata shim and uname restriction are documented in
 ISOLATION.md; no cognitive worker receives that shim or a permission fallback.
+
+## D014 — Residual data-loss and clock-boundary remediation
+
+Normalize artifact namespace keys with NFC and case folding before creation, then
+repeat existing-file identity checks after the database is created and immediately
+before replacing the packet. This rejects Unicode-equivalent database and companion
+names even before either exists, and detects aliases introduced during execution.
+These checks do not establish protection against an arbitrary same-user process
+racing the final check and rename.
+
+Compare aware datetimes using exact integer microseconds minus their UTC offset,
+without constructing UTC datetime objects or using floating point. This preserves
+fold ordering across the entire valid datetime range. Laboratory grant minting
+requires an aware clock before conversion and rejects UTC conversion or five-minute
+expiry overflow with ValueError. The mutation supplement preserves separate counts
+for the original 13 and adds explicit process-info denial and UTC-offset mutants.

@@ -6,10 +6,12 @@ are suitable for engineering checks only; they are not independent benchmarks.
 
 import math
 from collections.abc import Sequence
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from zero_day.temporal import instant_microseconds
 
 LOG_LOSS_EPSILON = 1e-15
 
@@ -99,9 +101,9 @@ def evaluate(cases: Sequence[EvaluationCase], *, cutoff: datetime) -> Evaluation
         if item.case_id in identifiers:
             raise EvaluationError(f"duplicate evaluation case: {item.case_id}")
         identifiers.add(item.case_id)
-        if item.forecast_at.astimezone(UTC) > cutoff.astimezone(UTC):
+        if instant_microseconds(item.forecast_at) > instant_microseconds(cutoff):
             raise EvaluationError("forecast timestamp is after the frozen cutoff")
-        if item.resolved_at.astimezone(UTC) <= cutoff.astimezone(UTC):
+        if instant_microseconds(item.resolved_at) <= instant_microseconds(cutoff):
             raise EvaluationError("resolved outcome is not in the chronological holdout")
         snapshot.append(item)
     count = len(snapshot)
