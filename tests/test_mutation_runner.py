@@ -79,3 +79,12 @@ def test_assertion_text_cannot_hide_non_test_exit(tmp_path: Path) -> None:
         tmp_path / "result.xml", '<testcase><failure message="AssertionError"/></testcase>'
     )
     assert checker.classify(2, junit) == "INCONCLUSIVE"
+
+
+def test_explicit_pytest_fail_is_a_deliberate_assertion(tmp_path: Path) -> None:
+    junit = report(
+        tmp_path / "result.xml",
+        '<testcase><failure message="Failed: forbidden dispatch was reached">'
+        "Failed: forbidden dispatch was reached</failure></testcase>",
+    )
+    assert checker.classify(1, junit) == "KILLED"

@@ -35,3 +35,15 @@ The host marks generated `.pth` files hidden, and Python skips them. An editable
 ## D008 — Honest mutation accounting
 
 Canonical AEGIS mutation verification recorded 66/68, with both survivors reproduced serially. A Zero-Day supplement tests the unisolated-filesystem admission guard and records retained wrong-type Git-object rejection as observed equivalent behavior. It does not rewrite the original count. Canonical AEGIS remains unchanged.
+
+## D009 — Review fixes: reservations and startup gates
+
+Fresh advisory review reproduced unlimited failed worker attempts because only successful stage events consumed budget. Reserve execution durably before startup probes or worker launch, finalize failures into the same reserved slot, and fail closed on abandoned reservations after interruption. A real SIGKILL regression checks persistence and OS lock release. Partial successful synthesis is recovered from its recorded output. Sandbox startup proof is now required by the controller, not merely exercised in tests; a failed report holds dispatch.
+
+## D010 — Primitive definitions remain unqualified
+
+The registry records exactly the five implemented deterministic components, their singular tasks, typed contracts, capabilities, versions and source artifact hashes. Its canonical digest is carried in each packet. These are consistency bindings, not proof of specialist competence. All qualification records remain UNQUALIFIED_LABORATORY; no code path promotes them to independently qualified status.
+
+## D011 — Deferred database service
+
+The installed libpq distribution supplies client/initdb utilities but no PostgreSQL server executable. No server was installed, started against an existing database, or replaced by an implicitly selected backend. PostgreSQL runtime verification and production queue integration remain deferred.

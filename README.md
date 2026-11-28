@@ -101,4 +101,5 @@ deployments are part of this laboratory.
 - [Isolation details and limits](docs/ISOLATION.md)
 - [Evaluation conventions](docs/EVALUATION.md)
 - [Evidence lifecycle](docs/EVIDENCE_LIFECYCLE.md)
+- [Versioned primitive registry](docs/PRIMITIVE_REGISTRY.md)
 - [AEGIS mutation supplement](docs/AEGIS_MUTATION_GAPS.md)

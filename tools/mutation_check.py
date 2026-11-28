@@ -1,4 +1,4 @@
-"""Builder-side planted-defect checks; assertion failures alone kill mutants."""
+"""Builder planted-defect checks; assertions/explicit pytest.fail alone kill mutants."""
 
 from __future__ import annotations
 
@@ -57,8 +57,8 @@ MUTATIONS = (
     Mutation(
         "ledger-budget-ignored",
         "ledger.py",
-        "if len(events) >= header[1]:",
-        "if False:",
+        "elif len(events) + len(pending) >= header[1]:",
+        "elif False:",
         "test_ledger.py::test_budget_atomic_under_concurrency",
     ),
     Mutation(
@@ -97,10 +97,27 @@ MUTATIONS = (
         "test_primitives.py::test_negative_control_produces_no_discovery",
     ),
     Mutation(
+        "startup-proof-ignored",
+        "controller.py",
+        "if not report.passed:",
+        "if False:",
+        "test_controller.py::test_failed_startup_proof_blocks_cognitive_dispatch",
+    ),
+    Mutation(
+        "execution-reservation-omitted",
+        "controller.py",
+        "                self.ledger.reserve_execution(\n"
+        '                    mission.tenant_id, mission.mission_id, "synthesized", '
+        "Stage.SYNTHESIZED\n"
+        "                )\n",
+        "",
+        "test_controller.py::test_abandoned_execution_does_not_relaunch",
+    ),
+    Mutation(
         "controller-unavailable-fake-result",
         "controller.py",
-        'return packet(Outcome.HELD, "sandbox_unavailable")',
-        'return packet(Outcome.NO_DISCOVERY, "sandbox_unavailable")',
+        'return failure(Outcome.HELD, "sandbox_unavailable")',
+        'return failure(Outcome.NO_DISCOVERY, "sandbox_unavailable")',
         "test_controller.py::test_sandbox_unavailable_never_falls_back",
     ),
 )
@@ -133,7 +150,8 @@ def classify(returncode: int, junit: Path) -> str:
         return "INCONCLUSIVE"
     for failure in failures:
         text = failure.get("message", "") + "\n" + (failure.text or "")
-        if "AssertionError" not in text and "DID NOT RAISE" not in text:
+        explicit_failure = failure.get("message", "").startswith("Failed: ")
+        if "AssertionError" not in text and "DID NOT RAISE" not in text and not explicit_failure:
             return "INCONCLUSIVE"
     return "KILLED"
 

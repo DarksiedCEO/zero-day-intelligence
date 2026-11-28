@@ -139,6 +139,11 @@ class Ledger:
                 previous_hash TEXT NOT NULL, hash TEXT NOT NULL,
                 PRIMARY KEY(tenant,mission,seq), UNIQUE(tenant,mission,event_id),
                 FOREIGN KEY(tenant,mission) REFERENCES missions(tenant,mission))""")
+            db.execute("""CREATE TABLE IF NOT EXISTS pending (
+                tenant TEXT NOT NULL, mission TEXT NOT NULL, event_id TEXT NOT NULL,
+                stage TEXT NOT NULL, PRIMARY KEY(tenant,mission),
+                UNIQUE(tenant,mission,event_id),
+                FOREIGN KEY(tenant,mission) REFERENCES missions(tenant,mission))""")
 
     @contextmanager
     def _db(self) -> Iterator[sqlite3.Connection]:
@@ -207,9 +212,37 @@ class Ledger:
                 raise LedgerCorruption("invalid event history") from exc
             previous = event.sha256
             events.append(event)
-        if len(events) != header[2] or previous != header[3] or len(events) > header[1]:
+        pending = self._pending(db, tenant, mission)
+        if (
+            len(events) != header[2]
+            or previous != header[3]
+            or len(events) + len(pending) > header[1]
+        ):
             raise LedgerCorruption("mission head or budget does not match history")
+        if pending:
+            event_id, stage = pending[0]
+            try:
+                _identifier(event_id)
+                if stage not in ORDER[1:] or any(e.event_id == event_id for e in events):
+                    raise ValueError("invalid reserved execution")
+                self._transition(events[-1].stage if events else None, stage)
+            except ValueError as exc:
+                raise LedgerCorruption("invalid pending execution") from exc
         return events
+
+    @staticmethod
+    def _pending(
+        db: sqlite3.Connection, tenant: str, mission: str
+    ) -> list[tuple[str, Stage]]:
+        rows = db.execute(
+            "SELECT event_id,stage FROM pending WHERE tenant=? AND mission=?", (tenant, mission)
+        ).fetchall()
+        try:
+            if len(rows) > 1:
+                raise ValueError("multiple pending executions")
+            return [(row[0], Stage(row[1])) for row in rows]
+        except (ValueError, TypeError) as exc:
+            raise LedgerCorruption("invalid pending execution") from exc
 
     @staticmethod
     def _transition(previous: Stage | None, stage: Stage) -> None:
@@ -232,17 +265,74 @@ class Ledger:
             return self._history(db, tenant, mission)
 
     def ensure_capacity(self, tenant: str, mission: str, event_id: str) -> None:
-        """Check before execution while the controller holds ``exclusive``."""
+        """Check pure-stage capacity; actual execution requires a durable reservation."""
+        _identifier(event_id)
         with self._db() as db:
             events = self._history(db, tenant, mission)
+            pending = self._pending(db, tenant, mission)
+            if pending:
+                raise LedgerConflict("pending execution requires completion, not retry")
             if any(event.event_id == event_id for event in events):
                 return
             header = db.execute(
                 "SELECT max_steps FROM missions WHERE tenant=? AND mission=?", (tenant, mission)
             ).fetchone()
             assert header is not None
+            if len(events) + len(pending) >= header[0]:
+                raise BudgetExhausted("mission step budget exhausted")
+
+    def reserve_execution(
+        self, tenant: str, mission: str, event_id: str, stage: Stage
+    ) -> None:
+        """Durably charge one new work attempt before any external execution.
+
+        Exactly one pending attempt is allowed per mission. A prior attempt is
+        never permission to retry: complete it or finalize its failure first.
+        """
+        _identifier(event_id)
+        if not isinstance(stage, Stage):
+            raise ValueError("typed stage required")
+        if stage not in ORDER[1:]:
+            raise LedgerConflict("only noninitial work stages can reserve execution")
+        with self._db() as db:
+            events = self._history(db, tenant, mission)
+            if self._pending(db, tenant, mission):
+                raise LedgerConflict("pending execution requires completion, not retry")
+            if any(event.event_id == event_id for event in events):
+                raise LedgerConflict("completed execution cannot be reserved again")
+            header = db.execute(
+                "SELECT max_steps FROM missions WHERE tenant=? AND mission=?", (tenant, mission)
+            ).fetchone()
+            assert header is not None
             if len(events) >= header[0]:
                 raise BudgetExhausted("mission step budget exhausted")
+            self._transition(events[-1].stage if events else None, stage)
+            db.execute(
+                "INSERT INTO pending VALUES (?,?,?,?)", (tenant, mission, event_id, stage.value)
+            )
+
+    def has_pending(self, tenant: str, mission: str) -> bool:
+        """Inspect only validated persisted reservations."""
+        with self._db() as db:
+            self._history(db, tenant, mission)
+            return bool(self._pending(db, tenant, mission))
+
+    def finalize_pending_failure(
+        self, tenant: str, mission: str, reason: str
+    ) -> Event | None:
+        """Consume a pending attempt as FAILED within its already charged slot."""
+        if not isinstance(reason, str) or not 1 <= len(reason) <= 4096:
+            raise ValueError("failure reason must contain 1..4096 characters")
+        with self._db() as db:
+            self._history(db, tenant, mission)
+            pending = self._pending(db, tenant, mission)
+            if not pending:
+                return None
+            event_id, attempted_stage = pending[0]
+            return self._append(
+                db, tenant, mission, event_id, Stage.FAILED,
+                canonical({"reason": reason, "attempted_stage": attempted_stage.value}),
+            )
 
     def append(
         self, tenant: str, mission: str, event_id: str, stage: Stage, payload: dict[str, object]
@@ -254,30 +344,46 @@ class Ledger:
         if len(encoded.encode()) > 1_048_576:
             raise ValueError("event payload exceeds 1 MiB")
         with self._db() as db:
-            events = self._history(db, tenant, mission)
-            for event in events:
-                if event.event_id == event_id:
-                    if event.stage != stage or event.payload_json != encoded:
-                        raise LedgerConflict("idempotency key reused for different content")
-                    return event
-            header = db.execute(
-                "SELECT definition,max_steps FROM missions WHERE tenant=? AND mission=?",
-                (tenant, mission),
-            ).fetchone()
-            assert header is not None
-            if len(events) >= header[1]:
-                raise BudgetExhausted("mission step budget exhausted")
-            self._transition(events[-1].stage if events else None, stage)
-            previous = events[-1].sha256 if events else ZERO
-            event = Event(len(events) + 1, event_id, stage, encoded, previous, "")
-            digest = _digest(tenant, mission, header[0], event)
-            event = Event(event.sequence, event_id, stage, encoded, previous, digest)
+            return self._append(db, tenant, mission, event_id, stage, encoded)
+
+    def _append(
+        self, db: sqlite3.Connection, tenant: str, mission: str, event_id: str,
+        stage: Stage, encoded: str,
+    ) -> Event:
+        events = self._history(db, tenant, mission)
+        pending = self._pending(db, tenant, mission)
+        if pending and pending[0][0] != event_id:
+            raise LedgerConflict("another execution is pending")
+        for event in events:
+            if event.event_id == event_id:
+                if event.stage != stage or event.payload_json != encoded:
+                    raise LedgerConflict("idempotency key reused for different content")
+                return event
+        header = db.execute(
+            "SELECT definition,max_steps FROM missions WHERE tenant=? AND mission=?",
+            (tenant, mission),
+        ).fetchone()
+        assert header is not None
+        if pending:
+            if stage not in {pending[0][1], Stage.FAILED, Stage.UNKNOWN}:
+                raise LedgerConflict("reserved stage mismatch")
             db.execute(
-                "INSERT INTO events VALUES (?,?,?,?,?,?,?,?)",
-                (tenant, mission, event.sequence, event_id, stage.value, encoded, previous, digest),
+                "DELETE FROM pending WHERE tenant=? AND mission=? AND event_id=?",
+                (tenant, mission, event_id),
             )
-            db.execute(
-                "UPDATE missions SET last_seq=?,last_hash=? WHERE tenant=? AND mission=?",
-                (event.sequence, digest, tenant, mission),
-            )
-            return event
+        elif len(events) + len(pending) >= header[1]:
+            raise BudgetExhausted("mission step budget exhausted")
+        self._transition(events[-1].stage if events else None, stage)
+        previous = events[-1].sha256 if events else ZERO
+        event = Event(len(events) + 1, event_id, stage, encoded, previous, "")
+        digest = _digest(tenant, mission, header[0], event)
+        event = Event(event.sequence, event_id, stage, encoded, previous, digest)
+        db.execute(
+            "INSERT INTO events VALUES (?,?,?,?,?,?,?,?)",
+            (tenant, mission, event.sequence, event_id, stage.value, encoded, previous, digest),
+        )
+        db.execute(
+            "UPDATE missions SET last_seq=?,last_hash=? WHERE tenant=? AND mission=?",
+            (event.sequence, digest, tenant, mission),
+        )
+        return event
