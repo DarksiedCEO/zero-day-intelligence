@@ -1,0 +1,37 @@
+[project]
+name = "zero-day-intelligence"
+version = "0.1.0"
+description = "Restricted offline intelligence discovery laboratory"
+requires-python = ">=3.12,<3.15"
+dependencies = ["pydantic==2.14.4"]
+
+[project.scripts]
+zero-day-lab = "zero_day.cli:main"
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/zero_day"]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "hypothesis==6.170.23", "mypy==2.4.1", "ruff==0.16.7"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "--strict-config --strict-markers"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S"]
+ignore = ["S101"]

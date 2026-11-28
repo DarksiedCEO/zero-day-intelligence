@@ -1,0 +1,239 @@
+import hashlib
+
+import pytest
+from pydantic import ValidationError
+
+from zero_day.contracts import EvidenceState
+from zero_day.evidence import (
+    EvidenceAuthority,
+    EvidenceDenied,
+    EvidenceLedger,
+    EvidenceRecord,
+    SourceSpan,
+)
+
+
+def setup_ledger() -> tuple[EvidenceLedger, EvidenceAuthority]:
+    authority = EvidenceAuthority()
+    return EvidenceLedger(authority), authority
+
+
+def test_raw_hashes_actual_bytes_and_requires_exact_authority() -> None:
+    ledger, authority = setup_ledger()
+    with pytest.raises(EvidenceDenied):
+        ledger.add_raw("r", "t", b"signal", authority=EvidenceAuthority())
+    record = ledger.add_raw("r", "t", b"signal", authority=authority)
+    assert record.source_sha256 == hashlib.sha256(b"signal").hexdigest()
+    assert record.state is EvidenceState.RAW
+    assert record.version == 1
+    with pytest.raises(ValidationError):
+        record.state = EvidenceState.REPLICATED
+
+
+@pytest.mark.parametrize("source", [b"", b"x" * (1024 * 1024 + 1), "source", bytearray(b"x")])
+def test_raw_rejects_empty_oversized_or_coerced_source(source: object) -> None:
+    ledger, authority = setup_ledger()
+    with pytest.raises(EvidenceDenied):
+        ledger.add_raw("r", "t", source, authority=authority)  # type: ignore[arg-type]
+
+
+def test_factual_progression_checks_exact_utf8_byte_span() -> None:
+    ledger, authority = setup_ledger()
+    raw = ledger.add_raw("r", "t", "α signal".encode(), authority=authority)
+    resolved = ledger.transition("r", "t", EvidenceState.PROVENANCE_RESOLVED, authority=authority)
+    assert resolved.version == 2
+    span = SourceSpan(source_sha256=raw.source_sha256, start=3, end=9, quote="signal")
+    reported = ledger.transition(
+        "r",
+        "t",
+        EvidenceState.SOURCE_REPORTED,
+        authority=authority,
+        supporting_spans=(span,),
+    )
+    assert reported.supporting_spans == (span,)
+    assert reported.state is EvidenceState.SOURCE_REPORTED
+    assert reported.version == 3
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"source_sha256": "f" * 64},
+        {"start": 1},
+        {"end": 100},
+        {"quote": "fabricated"},
+    ],
+)
+def test_fabricated_spans_never_promote_source(changes: dict[str, object]) -> None:
+    ledger, authority = setup_ledger()
+    raw = ledger.add_raw("r", "t", b"signal", authority=authority)
+    resolved = ledger.transition("r", "t", EvidenceState.PROVENANCE_RESOLVED, authority=authority)
+    span = SourceSpan.model_validate(
+        {
+            "source_sha256": raw.source_sha256,
+            "start": 0,
+            "end": 6,
+            "quote": "signal",
+        }
+        | changes
+    )
+    with pytest.raises(EvidenceDenied):
+        ledger.transition(
+            "r",
+            "t",
+            EvidenceState.SOURCE_REPORTED,
+            authority=authority,
+            supporting_spans=(span,),
+        )
+    assert ledger.get("r", "t") == resolved
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"start": -1},
+        {"end": 0},
+        {"start": True},
+        {"start": "0"},
+        {"quote": ""},
+        {"source_sha256": "bad"},
+        {"trusted": True},
+    ],
+)
+def test_span_contract_rejects_invalid_offsets_and_claims(changes: dict[str, object]) -> None:
+    with pytest.raises(ValidationError):
+        SourceSpan.model_validate(
+            {
+                "source_sha256": "a" * 64,
+                "start": 0,
+                "end": 1,
+                "quote": "a",
+            }
+            | changes
+        )
+
+
+def test_source_cannot_skip_provenance_or_assert_support_without_spans() -> None:
+    ledger, authority = setup_ledger()
+    ledger.add_raw("r", "t", b"signal", authority=authority)
+    with pytest.raises(EvidenceDenied):
+        ledger.transition("r", "t", EvidenceState.SOURCE_REPORTED, authority=authority)
+    ledger.transition("r", "t", EvidenceState.PROVENANCE_RESOLVED, authority=authority)
+    with pytest.raises(EvidenceDenied):
+        ledger.transition("r", "t", EvidenceState.SOURCE_REPORTED, authority=authority)
+
+
+def test_unvalidated_span_instance_cannot_bypass_offset_validation() -> None:
+    ledger, authority = setup_ledger()
+    raw = ledger.add_raw("r", "t", b"signal", authority=authority)
+    ledger.transition("r", "t", EvidenceState.PROVENANCE_RESOLVED, authority=authority)
+    forged = SourceSpan.model_construct(
+        source_sha256=raw.source_sha256,
+        start=-6,
+        end=6,
+        quote="signal",
+    )
+    with pytest.raises(EvidenceDenied):
+        ledger.transition(
+            "r",
+            "t",
+            EvidenceState.SOURCE_REPORTED,
+            authority=authority,
+            supporting_spans=(forged,),
+        )
+
+
+@pytest.mark.parametrize(
+    "target",
+    [
+        EvidenceState.SPAN_SUPPORTED,
+        EvidenceState.CORROBORATED,
+        EvidenceState.COMPUTED,
+        EvidenceState.EXPERIMENTALLY_SUPPORTED,
+        EvidenceState.REPLICATED,
+        EvidenceState.INFERRED,
+        EvidenceState.STALE,
+    ],
+)
+def test_semantic_and_receipt_promotions_are_held(target: EvidenceState) -> None:
+    ledger, authority = setup_ledger()
+    ledger.add_raw("r", "t", b"signal", authority=authority)
+    with pytest.raises(EvidenceDenied):
+        ledger.transition("r", "t", target, authority=authority)
+
+
+def test_creative_lineage_cannot_launder_itself_into_facts() -> None:
+    ledger, authority = setup_ledger()
+    ledger.add_raw("r", "t", b"signal", authority=authority)
+    ledger.add_creative("c", "t", ("r",), authority=authority)
+    ledger.add_hypothesis("h", "t", ("c",), authority=authority)
+    for record_id in ("c", "h"):
+        for target in (EvidenceState.PROVENANCE_RESOLVED, EvidenceState.SOURCE_REPORTED):
+            with pytest.raises(EvidenceDenied):
+                ledger.transition(record_id, "t", target, authority=authority)
+    external = ledger.add_raw("external", "t", b"independent observation", authority=authority)
+    assert external.parents == ()
+    assert external.state is EvidenceState.RAW
+
+
+def test_missing_cross_tenant_duplicate_and_cyclic_parents_are_denied() -> None:
+    ledger, authority = setup_ledger()
+    ledger.add_raw("r", "t", b"signal", authority=authority)
+    for parents in ((), ("missing",), ("r", "r"), ("h",)):
+        with pytest.raises(EvidenceDenied):
+            ledger.add_hypothesis("h", "t", parents, authority=authority)
+    with pytest.raises(EvidenceDenied):
+        ledger.add_hypothesis("h", "other", ("r",), authority=authority)
+    with pytest.raises(EvidenceDenied):
+        ledger.add_raw("r", "t", b"replacement", authority=authority)
+    ledger.add_hypothesis("h", "t", ("r",), authority=authority)
+    with pytest.raises(EvidenceDenied):
+        ledger.add_hypothesis("r", "t", ("h",), authority=authority)
+    with pytest.raises(EvidenceDenied):
+        ledger.get("r", "other")
+
+
+def test_retraction_contests_transitive_dependents_without_affecting_other_tenants() -> None:
+    ledger, authority = setup_ledger()
+    ledger.add_raw("r", "t", b"signal", authority=authority)
+    ledger.add_hypothesis("h", "t", ("r",), authority=authority)
+    ledger.add_creative("c", "t", ("h",), authority=authority)
+    other = ledger.add_raw("other", "other", b"unrelated", authority=authority)
+    ledger.retract("r", "t", authority=authority)
+    assert ledger.get("r", "t").state is EvidenceState.RETRACTED
+    assert ledger.get("h", "t").state is EvidenceState.CONTESTED
+    assert ledger.get("c", "t").state is EvidenceState.CONTESTED
+    assert ledger.get("other", "other") == other
+    for parent in ("r", "h", "c"):
+        with pytest.raises(EvidenceDenied):
+            ledger.add_hypothesis("new", "t", (parent,), authority=authority)
+    with pytest.raises(EvidenceDenied):
+        ledger.transition("h", "t", EvidenceState.PROVENANCE_RESOLVED, authority=authority)
+
+
+def test_untyped_transitions_and_forged_authority_fail_closed() -> None:
+    ledger, authority = setup_ledger()
+    raw = ledger.add_raw("r", "t", b"signal", authority=authority)
+    with pytest.raises(EvidenceDenied):
+        ledger.transition("r", "t", "PROVENANCE_RESOLVED", authority=authority)  # type: ignore[arg-type]
+    with pytest.raises(EvidenceDenied):
+        ledger.transition(
+            "r",
+            "t",
+            EvidenceState.PROVENANCE_RESOLVED,
+            authority=EvidenceAuthority(),
+        )
+    assert ledger.get("r", "t") == raw
+
+
+def test_external_record_cannot_be_inserted_as_trusted_state() -> None:
+    with pytest.raises(ValidationError):
+        EvidenceRecord(
+            record_id="r",
+            tenant_id="t",
+            state="REPLICATED",
+            source_sha256="a" * 64,
+            parents=(),
+            supporting_spans=(),
+            version=1,
+        )

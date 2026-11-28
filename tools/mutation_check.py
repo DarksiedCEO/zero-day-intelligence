@@ -1,0 +1,285 @@
+"""Builder-side planted-defect checks; assertion failures alone kill mutants."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Mutation:
+    name: str
+    path: str
+    old: str
+    new: str
+    test: str
+
+
+MUTATIONS = (
+    Mutation(
+        "policy-default-allow",
+        "policy.py",
+        "if capability not in principal.capabilities:",
+        "if False:",
+        "test_policy.py::test_empty_capabilities_deny_every_operation",
+    ),
+    Mutation(
+        "policy-scope-ignored",
+        "policy.py",
+        (
+            "if principal.tenant_id != mission.tenant_id "
+            "or principal.mission_id != mission.mission_id:"
+        ),
+        "if False:",
+        "test_policy.py::test_cross_tenant_and_cross_mission_authority_is_denied",
+    ),
+    Mutation(
+        "policy-expiry-ignored",
+        "policy.py",
+        "if principal.expires_at <= now:",
+        "if False:",
+        "test_policy.py::test_session_expiry_is_exclusive",
+    ),
+    Mutation(
+        "ledger-digest-ignored",
+        "ledger.py",
+        "if _digest(tenant, mission, header[0], event) != event.sha256:",
+        "if False:",
+        "test_ledger.py::test_corrupt_payload_or_truncated_chain_fails_on_reopen",
+    ),
+    Mutation(
+        "ledger-budget-ignored",
+        "ledger.py",
+        "if len(events) >= header[1]:",
+        "if False:",
+        "test_ledger.py::test_budget_atomic_under_concurrency",
+    ),
+    Mutation(
+        "evaluation-chronology-ignored",
+        "evaluation.py",
+        "if item.resolved_at <= cutoff:",
+        "if False:",
+        "test_evaluation.py::test_holdout_outcomes_resolved_by_cutoff_are_rejected",
+    ),
+    Mutation(
+        "evaluation-empty-fake-success",
+        "evaluation.py",
+        'raise EvaluationError("cannot score an empty sample")',
+        "return None",
+        "test_evaluation.py::test_empty_sample_is_not_a_passing_score",
+    ),
+    Mutation(
+        "worker-outcome-fields-accepted",
+        "cognitive_worker.py",
+        "if not isinstance(item, Mapping) or set(item) != _OBSERVATION_FIELDS:",
+        "if not isinstance(item, Mapping):",
+        "test_primitives.py::test_worker_refuses_outcome_labels_and_extra_authority_fields",
+    ),
+    Mutation(
+        "arbiter-improvement-unheld",
+        "primitives.py",
+        "outcome=Outcome.HELD,",
+        "outcome=Outcome.NO_DISCOVERY,",
+        "test_primitives.py::test_arbiter_holds_improved_candidate_without_certifying",
+    ),
+    Mutation(
+        "arbiter-negative-control-ignored",
+        "primitives.py",
+        "if best.summary.brier_improvement <= 0:",
+        "if False:",
+        "test_primitives.py::test_negative_control_produces_no_discovery",
+    ),
+    Mutation(
+        "controller-unavailable-fake-result",
+        "controller.py",
+        'return packet(Outcome.HELD, "sandbox_unavailable")',
+        'return packet(Outcome.NO_DISCOVERY, "sandbox_unavailable")',
+        "test_controller.py::test_sandbox_unavailable_never_falls_back",
+    ),
+)
+
+
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def apply_patch(path: Path, old: str, new: str) -> None:
+    original = path.read_text()
+    if original.count(old) != 1:
+        raise ValueError("mutation target must occur exactly once")
+    path.write_text(original.replace(old, new, 1))
+
+
+def classify(returncode: int, junit: Path) -> str:
+    """No collection, setup, runtime exception, skip or empty run is a kill."""
+    try:
+        root = ET.parse(junit).getroot()  # noqa: S314 -- local pytest-produced XML
+    except (OSError, ET.ParseError):
+        return "INCONCLUSIVE"
+    cases = list(root.iter("testcase"))
+    if not cases or list(root.iter("error")) or list(root.iter("skipped")):
+        return "INCONCLUSIVE"
+    failures = list(root.iter("failure"))
+    if returncode == 0 and not failures:
+        return "SURVIVED"
+    if returncode != 1 or not failures:
+        return "INCONCLUSIVE"
+    for failure in failures:
+        text = failure.get("message", "") + "\n" + (failure.text or "")
+        if "AssertionError" not in text and "DID NOT RAISE" not in text:
+            return "INCONCLUSIVE"
+    return "KILLED"
+
+
+def run_tests(
+    interpreter: Path,
+    snapshot: Path,
+    test: str,
+    evidence: Path,
+    timeout: float,
+) -> dict[str, object]:
+    evidence.mkdir(parents=True)
+    junit = evidence / "junit.xml"
+    command = [
+        str(interpreter),
+        "-I",
+        "-m",
+        "pytest",
+        "-q",
+        "-c",
+        str(snapshot / "pyproject.toml"),
+        f"tests/{test}",
+        f"--junitxml={junit}",
+    ]
+    env = {
+        "PATH": "/usr/bin:/bin",
+        "HOME": str(snapshot),
+        "TMPDIR": tempfile.gettempdir(),
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "LANG": "C.UTF-8",
+    }
+    code: int | None
+    try:
+        result = subprocess.run(  # noqa: S603 -- fixed interpreter, argv only
+            command,
+            cwd=snapshot,
+            env=env,
+            capture_output=True,
+            timeout=timeout,
+        )
+        code, stdout, stderr = result.returncode, result.stdout, result.stderr
+    except subprocess.TimeoutExpired as exc:
+        code, stdout, stderr = None, exc.stdout or b"", exc.stderr or b""
+    (evidence / "stdout.log").write_bytes(stdout)
+    (evidence / "stderr.log").write_bytes(stderr)
+    state = classify(code, junit) if code is not None else "INCONCLUSIVE"
+    return {
+        "command": command,
+        "cwd": str(snapshot),
+        "returncode": code,
+        "classification": state,
+        "stdout_sha256": digest(evidence / "stdout.log"),
+        "stderr_sha256": digest(evidence / "stderr.log"),
+        "junit_sha256": digest(junit) if junit.exists() else None,
+    }
+
+
+def copy_snapshot(source: Path, target: Path) -> None:
+    """Copy only the code/test surfaces used by this harness, never the venv."""
+    for directory in ("src", "tests"):
+        shutil.copytree(
+            source / directory,
+            target / directory,
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".hypothesis"),
+        )
+    shutil.copyfile(source / "pyproject.toml", target / "pyproject.toml")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--timeout", type=float, default=30)
+    args = parser.parse_args(argv)
+    source = Path(__file__).resolve().parents[1]
+    interpreter = source / ".venv/bin/python"
+    if not interpreter.is_file() or not 0 < args.timeout <= 120:
+        parser.error("trusted .venv interpreter and timeout in (0,120] are required")
+    output = args.output.absolute()
+    output.mkdir(parents=True, exist_ok=False)
+    source_files = sorted(
+        [
+            *source.joinpath("src").rglob("*.py"),
+            *source.joinpath("tests").rglob("*.py"),
+            source / "pyproject.toml",
+        ]
+    )
+    before = {str(path.relative_to(source)): digest(path) for path in source_files}
+    results: list[dict[str, object]] = []
+    for mutation in MUTATIONS:
+        record: dict[str, object] = {"mutation": asdict(mutation), "state": "INCONCLUSIVE"}
+        patch_bytes = json.dumps(asdict(mutation), sort_keys=True).encode()
+        record["patch_sha256"] = hashlib.sha256(patch_bytes).hexdigest()
+        results.append(record)
+        location = output / mutation.name
+        location.mkdir()
+        with tempfile.TemporaryDirectory(prefix="genesis-mutation-") as temporary:
+            snapshot = Path(temporary) / "subject"
+            copy_snapshot(source, snapshot)
+            record["test_sha256"] = digest(snapshot / "tests" / mutation.test.split("::")[0])
+            baseline = run_tests(
+                interpreter, snapshot, mutation.test, location / "baseline", args.timeout
+            )
+            record["baseline"] = baseline
+            if baseline["classification"] != "SURVIVED":
+                record["reason"] = "baseline did not execute cleanly; mutant not run"
+            else:
+                target = snapshot / "src/zero_day" / mutation.path
+                record["source_before_sha256"] = digest(target)
+                try:
+                    apply_patch(target, mutation.old, mutation.new)
+                except ValueError as exc:
+                    record["reason"] = str(exc)
+                else:
+                    record["source_after_sha256"] = digest(target)
+                    changed = run_tests(
+                        interpreter, snapshot, mutation.test, location / "mutant", args.timeout
+                    )
+                    record["mutant"] = changed
+                    record["state"] = changed["classification"]
+        print(f"{mutation.name}: {record['state']}", flush=True)
+    after = {str(path.relative_to(source)): digest(path) for path in source_files}
+    git_identity: dict[str, str | None] = {}
+    for name, revision in (("commit", "HEAD"), ("tree", "HEAD^{tree}")):
+        result = subprocess.run(  # noqa: S603 -- fixed git executable and arguments
+            ["/usr/bin/git", "rev-parse", revision],
+            cwd=source,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        git_identity[name] = result.stdout.strip() if result.returncode == 0 else None
+    report = {
+        "git_base_identity": git_identity,
+        "tool_sha256": digest(Path(__file__)),
+        "interpreter": str(interpreter),
+        "interpreter_binary_sha256": digest(interpreter.resolve()),
+        "source_hashes": before,
+        "source_unchanged": before == after,
+        "results": results,
+        "killed": sum(item["state"] == "KILLED" for item in results),
+        "total": len(results),
+    }
+    (output / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    return 0 if before == after and all(item["state"] == "KILLED" for item in results) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
