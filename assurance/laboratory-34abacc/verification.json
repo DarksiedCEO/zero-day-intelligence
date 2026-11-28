@@ -1,0 +1,1150 @@
+{
+  "observed_at": "2026-11-28T23:46:41.174287+00:00",
+  "subject_commit": "34abacc39793d8adf52ab5697a51c9e6b4a3d41b",
+  "subject_tree": "b19814351061adad49c8c17c371c18136a3efe96",
+  "git_status": "",
+  "commands": [
+    {
+      "name": "python312-tests",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/python312.xml"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "python312-environment",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "tools/environment_manifest.py",
+        "--output",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/python312-environment.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "python312-installed-hashes",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "-I",
+        "-c",
+        "import zero_day,json,hashlib; from pathlib import Path; p=Path(zero_day.__file__).parent; print(json.dumps({f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.glob('*.py')}))"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "python314-tests",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/python314.xml"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "python314-environment",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "tools/environment_manifest.py",
+        "--output",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/python314-environment.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "python314-installed-hashes",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "-I",
+        "-c",
+        "import zero_day,json,hashlib; from pathlib import Path; p=Path(zero_day.__file__).parent; print(json.dumps({f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.glob('*.py')}))"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "ruff",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/ruff",
+        "check",
+        "src",
+        "tests",
+        "tools"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "mypy",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/mypy"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "mutations",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "tools/mutation_check.py",
+        "--output",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "aegis-supplement",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "tools/aegis_mutation_gaps.py",
+        "--aegis-source",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source",
+        "--output-dir",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "positive",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/zero-day-lab",
+        "--fixture",
+        "positive",
+        "--database",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/positive.sqlite",
+        "--output",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/positive.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "negative",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/zero-day-lab",
+        "--fixture",
+        "negative",
+        "--database",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/negative.sqlite",
+        "--output",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/negative.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "positive-replay",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/zero-day-lab",
+        "--fixture",
+        "positive",
+        "--database",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/positive.sqlite",
+        "--output",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/positive-replay.json"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "test_totals": {
+    "python312": {
+      "tests": 306,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "python314": {
+      "tests": 306,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "mutations": {
+    "git_base_identity": {
+      "commit": "34abacc39793d8adf52ab5697a51c9e6b4a3d41b",
+      "tree": "b19814351061adad49c8c17c371c18136a3efe96"
+    },
+    "interpreter": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+    "interpreter_binary_sha256": "042454a41d6c32f2be126c4bbae2a4b8a54488c66f4b07379cd24dee75f93abb",
+    "killed": 15,
+    "original_mutations": {
+      "killed": 13,
+      "total": 13
+    },
+    "results": [
+      {
+        "baseline": {
+          "classification": "SURVIVED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/policy-default-allow/baseline",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-wr4bbvkw/subject/pyproject.toml",
+            "tests/test_policy.py::test_empty_capabilities_deny_every_operation",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/policy-default-allow/baseline/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-wr4bbvkw/subject",
+          "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exception_plugin_sha256": "0eea81ebd9f56bd8b774a0174fca24d814e4356a99e7428cf65cf9b52e4183c8",
+          "junit_sha256": "42226731451da91d15ffaf9193cd96c79466393862bc032ec1f598699c371979",
+          "returncode": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "ce1f519fa6e1b452010290282332dcf806e510c2abc5a75bbaf2ada555b13993"
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/policy-default-allow/mutant",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-wr4bbvkw/subject/pyproject.toml",
+            "tests/test_policy.py::test_empty_capabilities_deny_every_operation",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/policy-default-allow/mutant/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-wr4bbvkw/subject",
+          "exception_classes_sha256": "5e95f4a305021ccde6de68de425100e0d9260a3252721df02aa7f826ed4c2f9f",
+          "exception_plugin_sha256": "091386853afc523d87a0b60c408b667900faa9ca1acd83296ebb6e82e80dece9",
+          "junit_sha256": "d0e056aa36671b6dfe041b6268f222fd93903f07e2dddb3ff7ee5a7afbbdd32a",
+          "returncode": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "4a36161288ad4d27d156786582fc2ff67238cd0b826fffe2ab684fcca2b29031"
+        },
+        "mutation": {
+          "name": "policy-default-allow",
+          "new": "if False:",
+          "old": "if capability not in principal.capabilities:",
+          "path": "policy.py",
+          "test": "test_policy.py::test_empty_capabilities_deny_every_operation"
+        },
+        "patch_sha256": "3decaf1d30d8e99daeb462fea21db487a86a8bbb0de1089ac4546fe5b1b95070",
+        "source_after_sha256": "081e0904508c7b14bde2d02488902321874f31580ad0fee600785a8b60989442",
+        "source_before_sha256": "90d8946c781aabb3420900ce41bee28f993d2bbaec0ae823ab2f8c026746a0c8",
+        "state": "KILLED",
+        "test_sha256": "0930e0efc5efc81f11d56ff6ff75535d868a2d7f7e4d902dd954b194db334ffa"
+      },
+      {
+        "baseline": {
+          "classification": "SURVIVED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/policy-scope-ignored/baseline",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-i74_3lf0/subject/pyproject.toml",
+            "tests/test_policy.py::test_cross_tenant_and_cross_mission_authority_is_denied",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/policy-scope-ignored/baseline/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-i74_3lf0/subject",
+          "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exception_plugin_sha256": "a7a641023a266953d4a4d7904ffff590159a50102ea203a19792f6586eb6fdeb",
+          "junit_sha256": "eaa2bf7cafeffeb1b65426e0789c9fa217506f2655315ed9242e1b354aef1fc2",
+          "returncode": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "bfb94aa3bce5e5c9a8e413d4c0b8cbbecf5444cc553dd49310e15bc548c86a10"
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/policy-scope-ignored/mutant",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-i74_3lf0/subject/pyproject.toml",
+            "tests/test_policy.py::test_cross_tenant_and_cross_mission_authority_is_denied",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/policy-scope-ignored/mutant/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-i74_3lf0/subject",
+          "exception_classes_sha256": "b6fbcd0a7a2f5ec403647a56cb157eeb68966522f5ea2112cec182c48eca4d1d",
+          "exception_plugin_sha256": "88ab10e60e3b62117fe8eac3b1bc0a9e499e7e62800d63bd33032f21d9408e37",
+          "junit_sha256": "3b6073304aa90f2c821c0a89446def12f3034c770c2d0eddc75472a88ac7b0e3",
+          "returncode": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "d93446273585b3396bbd0e4c7224ae48f0c01573f396a5f2e457da5aedfd1fc0"
+        },
+        "mutation": {
+          "name": "policy-scope-ignored",
+          "new": "if False:",
+          "old": "if principal.tenant_id != mission.tenant_id or principal.mission_id != mission.mission_id:",
+          "path": "policy.py",
+          "test": "test_policy.py::test_cross_tenant_and_cross_mission_authority_is_denied"
+        },
+        "patch_sha256": "cc7f27d5114d08a36990881b8ae602c65de2def7b579da7fc53d118f207ace5c",
+        "source_after_sha256": "c0f5b73214c4ad21a10a60eab3b2626a3c4c313e2d1a7fa4e9940d1422242954",
+        "source_before_sha256": "90d8946c781aabb3420900ce41bee28f993d2bbaec0ae823ab2f8c026746a0c8",
+        "state": "KILLED",
+        "test_sha256": "0930e0efc5efc81f11d56ff6ff75535d868a2d7f7e4d902dd954b194db334ffa"
+      },
+      {
+        "baseline": {
+          "classification": "SURVIVED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/policy-expiry-ignored/baseline",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-i2w618uo/subject/pyproject.toml",
+            "tests/test_policy.py::test_session_expiry_is_exclusive",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/policy-expiry-ignored/baseline/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-i2w618uo/subject",
+          "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exception_plugin_sha256": "7ec0645a30f6055a62dd74cd5eb3f73ee3b553dba4c97f66d5ea556e522b3dbf",
+          "junit_sha256": "252e7d1b92c51d37a519e4173c55daa8e8527e80bcb1438052a9e1d8ec9af1bb",
+          "returncode": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "bfb94aa3bce5e5c9a8e413d4c0b8cbbecf5444cc553dd49310e15bc548c86a10"
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/policy-expiry-ignored/mutant",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-i2w618uo/subject/pyproject.toml",
+            "tests/test_policy.py::test_session_expiry_is_exclusive",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/policy-expiry-ignored/mutant/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-i2w618uo/subject",
+          "exception_classes_sha256": "b6fbcd0a7a2f5ec403647a56cb157eeb68966522f5ea2112cec182c48eca4d1d",
+          "exception_plugin_sha256": "540c46413926a8dffe50b89b81b6b398781fce5086847c2fc84184367ffb86d2",
+          "junit_sha256": "831cc1f9b4ac0e2525c7072b922c3240b6d10b7e6c8e7dc82b29bca03f8d77fa",
+          "returncode": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "81ee8f8385ead2ce201efb1ddcdd40c807123c57780e60a5d19242a38e5d14b7"
+        },
+        "mutation": {
+          "name": "policy-expiry-ignored",
+          "new": "if False:",
+          "old": "if instant_microseconds(principal.expires_at) <= instant_microseconds(now):",
+          "path": "policy.py",
+          "test": "test_policy.py::test_session_expiry_is_exclusive"
+        },
+        "patch_sha256": "99c0a2c45025047e715380878b2ef787146e82e521975c8901b7d56b60d6b97a",
+        "source_after_sha256": "c45d1750091dbffd0630b1258e7a19cf1386d566a8a9c2f2145e6d5c51e26778",
+        "source_before_sha256": "90d8946c781aabb3420900ce41bee28f993d2bbaec0ae823ab2f8c026746a0c8",
+        "state": "KILLED",
+        "test_sha256": "0930e0efc5efc81f11d56ff6ff75535d868a2d7f7e4d902dd954b194db334ffa"
+      },
+      {
+        "baseline": {
+          "classification": "SURVIVED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/ledger-digest-ignored/baseline",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-5kwk2gwi/subject/pyproject.toml",
+            "tests/test_ledger.py::test_corrupt_payload_or_truncated_chain_fails_on_reopen",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/ledger-digest-ignored/baseline/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-5kwk2gwi/subject",
+          "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exception_plugin_sha256": "e82592f8b7d6013d54e53045608ac70d79d8faa5a2afe37115ea55f7d285233a",
+          "junit_sha256": "8ec9d61ae0428cca62494d9e9221660dfe7f2e1d9c6105cd22d5d3672d0118d1",
+          "returncode": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "5b19689a97d618d5cdfce632de67285a8efa3c57100a80350a5bb7ca9e05ae34"
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/ledger-digest-ignored/mutant",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-5kwk2gwi/subject/pyproject.toml",
+            "tests/test_ledger.py::test_corrupt_payload_or_truncated_chain_fails_on_reopen",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/ledger-digest-ignored/mutant/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-5kwk2gwi/subject",
+          "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+          "exception_plugin_sha256": "d1edee5bb77051bd255fdebf2dd3bfec7d8ac2a958930c10ac4a601a09438f02",
+          "junit_sha256": "327d2d6bb6a44d35a4a9b8b552613141436141090493f0017d50f00dafc84c77",
+          "returncode": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "55cfdb0609d6fe30b07f26c31595b0e01279a9f534f694e6e5f43370294dac42"
+        },
+        "mutation": {
+          "name": "ledger-digest-ignored",
+          "new": "if False:",
+          "old": "if _digest(tenant, mission, header[0], event) != event.sha256:",
+          "path": "ledger.py",
+          "test": "test_ledger.py::test_corrupt_payload_or_truncated_chain_fails_on_reopen"
+        },
+        "patch_sha256": "6cce81e886d5b67775e3331669966d9dbc14cde3a8d4cf5eba9c575854b6c331",
+        "source_after_sha256": "ae8ca85265ca96d0076bc3c821fabafbfc4d168fe65aebc7209106d34f64ab6d",
+        "source_before_sha256": "c60bd85d3ed7ff06d28ac8ed0999706ba564ee1d503f9818ce57848257b2bfff",
+        "state": "KILLED",
+        "test_sha256": "d804f933b1cabdc226ac4dc9b95691304d68523e0e6042824597e1b855ffed7d"
+      },
+      {
+        "baseline": {
+          "classification": "SURVIVED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/ledger-budget-ignored/baseline",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_c0dn2xg/subject/pyproject.toml",
+            "tests/test_ledger.py::test_budget_atomic_under_concurrency",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/ledger-budget-ignored/baseline/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_c0dn2xg/subject",
+          "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exception_plugin_sha256": "29a9764bd13a583298e190b911b62573c4f60bdc8846dbf87148a3de84b1436a",
+          "junit_sha256": "141d864fe8d3800fb8c32ed90cf4738adc389932c181cfdf0265f8ba4501b6ff",
+          "returncode": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "c91dad03511eb111dba9f317cdb7962c64ec389c7d259de488e167c78aac1b31"
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/ledger-budget-ignored/mutant",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_c0dn2xg/subject/pyproject.toml",
+            "tests/test_ledger.py::test_budget_atomic_under_concurrency",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/ledger-budget-ignored/mutant/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_c0dn2xg/subject",
+          "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+          "exception_plugin_sha256": "6591f145c928bf1ad629643340d22274c9880ce92d050fa78b89c7af80fa2503",
+          "junit_sha256": "4b0b9b6762d9b970be4d09b6177368494e9361fd815009860455c5d40622b13e",
+          "returncode": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "20f2ecd5c140a48aa8dc7f32875788c9626e001473f89e085dc01970a0c43f3c"
+        },
+        "mutation": {
+          "name": "ledger-budget-ignored",
+          "new": "elif False:",
+          "old": "elif len(events) + len(pending) >= header[1]:",
+          "path": "ledger.py",
+          "test": "test_ledger.py::test_budget_atomic_under_concurrency"
+        },
+        "patch_sha256": "c6913bed5c51d7a8317188699ce79700d299068977fbc2e817cec1ae33bb3538",
+        "source_after_sha256": "7526c91f1f8621201f79948de410e9f0c63729cfdbf42ec24c2d3b5b052a1571",
+        "source_before_sha256": "c60bd85d3ed7ff06d28ac8ed0999706ba564ee1d503f9818ce57848257b2bfff",
+        "state": "KILLED",
+        "test_sha256": "d804f933b1cabdc226ac4dc9b95691304d68523e0e6042824597e1b855ffed7d"
+      },
+      {
+        "baseline": {
+          "classification": "SURVIVED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/evaluation-chronology-ignored/baseline",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-nvyvuap3/subject/pyproject.toml",
+            "tests/test_evaluation.py::test_holdout_outcomes_resolved_by_cutoff_are_rejected",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/evaluation-chronology-ignored/baseline/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-nvyvuap3/subject",
+          "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exception_plugin_sha256": "cd6a29f71c1d2308623b021bf9fe485d1f63e8668e7a3b31553ddbe54df47121",
+          "junit_sha256": "341fb46dee7f8f3b75fd2206f6c1e706b6ae277c8969d092f37fffa1d8d2b30c",
+          "returncode": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "471c77f65875e4c272e08d0f1104f654c2ee63bed8cefdd055594fbb60385d29"
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/evaluation-chronology-ignored/mutant",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-nvyvuap3/subject/pyproject.toml",
+            "tests/test_evaluation.py::test_holdout_outcomes_resolved_by_cutoff_are_rejected",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/evaluation-chronology-ignored/mutant/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-nvyvuap3/subject",
+          "exception_classes_sha256": "b6fbcd0a7a2f5ec403647a56cb157eeb68966522f5ea2112cec182c48eca4d1d",
+          "exception_plugin_sha256": "9f06231c8e7f0205f2c2570607a1042c06aafe3daf32a6f3894948c2b3a1769f",
+          "junit_sha256": "9d95d3ec860f52a59692d5a1bb04969a191e50d4e789da910f386b72f2964d09",
+          "returncode": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "6456f32841d5ad60dc61cac044dd395fe42cf2676f62b9e6f2169284a994db9d"
+        },
+        "mutation": {
+          "name": "evaluation-chronology-ignored",
+          "new": "if False:",
+          "old": "if instant_microseconds(item.resolved_at) <= instant_microseconds(cutoff):",
+          "path": "evaluation.py",
+          "test": "test_evaluation.py::test_holdout_outcomes_resolved_by_cutoff_are_rejected"
+        },
+        "patch_sha256": "8d81631a35df8234c7f0b098693e464c9d6b4cfc33f10790712515cc2f0c495f",
+        "source_after_sha256": "5b10183921a365f6751b6ef6780b09a7418060b0954039f5f3e5e6e18984a725",
+        "source_before_sha256": "3221666ed9de9d7a264c32b811c1bc5ea1a2b7790ab3c95336944babf899a012",
+        "state": "KILLED",
+        "test_sha256": "e9a8c081fc1c76e9864643bd61b2642cc1cab40293c2127c06cfdbc907d6f233"
+      },
+      {
+        "baseline": {
+          "classification": "SURVIVED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/evaluation-empty-fake-success/baseline",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-daqu7qhs/subject/pyproject.toml",
+            "tests/test_evaluation.py::test_empty_sample_is_not_a_passing_score",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/evaluation-empty-fake-success/baseline/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-daqu7qhs/subject",
+          "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exception_plugin_sha256": "854e2b371b6dcbdab633b043833a7a73e619b1a08226ac29583d376699b36059",
+          "junit_sha256": "eefda41220e9ada60ad39a5d7f78598ad70d32c94cb5dc89253bdd9f8df285a5",
+          "returncode": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "59907462a8d5fd93406cdf4c7d1eb2f7b7a96664ae85c4ec202693d419cd019e"
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/evaluation-empty-fake-success/mutant",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-daqu7qhs/subject/pyproject.toml",
+            "tests/test_evaluation.py::test_empty_sample_is_not_a_passing_score",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/evaluation-empty-fake-success/mutant/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-daqu7qhs/subject",
+          "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+          "exception_plugin_sha256": "e8b393fb68b4d82b7eba38ca6c5c040327700efd440169ba124c3d357a7392f1",
+          "junit_sha256": "9c28800dbbff1fcf111220965cad94d52a13b1ada1898654399378681e42b477",
+          "returncode": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2d29b009302ffbd8ff1e36becd16d9e08c95f92bb796be637dae1ea9788118d2"
+        },
+        "mutation": {
+          "name": "evaluation-empty-fake-success",
+          "new": "return None",
+          "old": "raise EvaluationError(\"cannot score an empty sample\")",
+          "path": "evaluation.py",
+          "test": "test_evaluation.py::test_empty_sample_is_not_a_passing_score"
+        },
+        "patch_sha256": "abc9bcc3ecd3939ee25935cc49a5f69e1ff3df27b801f1e6e48fafa9bb1e59b5",
+        "source_after_sha256": "5f79dfd12be7fb28a16ca2acc8ee675400b6331aebb56fc2cd6108c40bf9ae8a",
+        "source_before_sha256": "3221666ed9de9d7a264c32b811c1bc5ea1a2b7790ab3c95336944babf899a012",
+        "state": "KILLED",
+        "test_sha256": "e9a8c081fc1c76e9864643bd61b2642cc1cab40293c2127c06cfdbc907d6f233"
+      },
+      {
+        "baseline": {
+          "classification": "SURVIVED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/worker-outcome-fields-accepted/baseline",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-xzl5n0ak/subject/pyproject.toml",
+            "tests/test_primitives.py::test_worker_refuses_outcome_labels_and_extra_authority_fields",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/worker-outcome-fields-accepted/baseline/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-xzl5n0ak/subject",
+          "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exception_plugin_sha256": "74ecb2dce4e8c409946672e71c1d6e70187cb662104d5a727105b099f6b2d6d4",
+          "junit_sha256": "aa3fb3f41e1d6cbc747a9db5e2ff96eafe3f6ccbe8c97a03a425a8e139cddec0",
+          "returncode": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e8c2ebdecc6c68bd31c948de0b0c1dd4c57dd47d093194a6c1d241c65727824d"
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/worker-outcome-fields-accepted/mutant",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-xzl5n0ak/subject/pyproject.toml",
+            "tests/test_primitives.py::test_worker_refuses_outcome_labels_and_extra_authority_fields",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/worker-outcome-fields-accepted/mutant/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-xzl5n0ak/subject",
+          "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+          "exception_plugin_sha256": "ea1939c278ad8e22e94a39ae227bb053746cdd7da766e862b5e8d157d411e7e2",
+          "junit_sha256": "1974994f15fd0e230f1457fadf54762386a667e9d0c1e320da92a323c0d83375",
+          "returncode": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "71823e1421cfec056830f260c454e12eeb939eea261fc8d5a34a8b6f2e7aa914"
+        },
+        "mutation": {
+          "name": "worker-outcome-fields-accepted",
+          "new": "if not isinstance(item, Mapping):",
+          "old": "if not isinstance(item, Mapping) or set(item) != _OBSERVATION_FIELDS:",
+          "path": "cognitive_worker.py",
+          "test": "test_primitives.py::test_worker_refuses_outcome_labels_and_extra_authority_fields"
+        },
+        "patch_sha256": "7d0ec13a7f7c11434e20fd7800fa54af50b9ded3937a9cff41f6c55839ac1ffc",
+        "source_after_sha256": "d6b0c72d3423ebd00b42a3a8abbdf8584121d3a46f1538740bf845dc5f9b0379",
+        "source_before_sha256": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428",
+        "state": "KILLED",
+        "test_sha256": "7e0be0ebdbee028075b3771632bdb30c5cec266fbc99b311f477e2774c9079b3"
+      },
+      {
+        "baseline": {
+          "classification": "SURVIVED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/arbiter-improvement-unheld/baseline",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-8l4xii0z/subject/pyproject.toml",
+            "tests/test_primitives.py::test_arbiter_holds_improved_candidate_without_certifying",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/arbiter-improvement-unheld/baseline/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-8l4xii0z/subject",
+          "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exception_plugin_sha256": "a1980bc869b6ace72e7a3262febd1ee0784cddad13c6bd3e20fb469d5515360b",
+          "junit_sha256": "7fa0006af4704f780e2ffdf50d7b31c505666fbfdf654f3ed74dc7272e916120",
+          "returncode": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e8c2ebdecc6c68bd31c948de0b0c1dd4c57dd47d093194a6c1d241c65727824d"
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/arbiter-improvement-unheld/mutant",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-8l4xii0z/subject/pyproject.toml",
+            "tests/test_primitives.py::test_arbiter_holds_improved_candidate_without_certifying",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/arbiter-improvement-unheld/mutant/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-8l4xii0z/subject",
+          "exception_classes_sha256": "00c9fd36632867e42dfeb79e6446a8c1c7c8f756a16a001209f008c6fa600047",
+          "exception_plugin_sha256": "6d22d1dcbce1c71c5d8ab472339cec5a280b7d79ecbc45c71eb5c664b989f1a9",
+          "junit_sha256": "c4baf610e7262bf0df7e8bc15d0252dc8e49128a8e8844df624e8b10c13cd618",
+          "returncode": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "87128dd2de075baebb6ce0d8678eec15f0852051e6e7b511f7fa671e721dc908"
+        },
+        "mutation": {
+          "name": "arbiter-improvement-unheld",
+          "new": "outcome=Outcome.NO_DISCOVERY,",
+          "old": "outcome=Outcome.HELD,",
+          "path": "primitives.py",
+          "test": "test_primitives.py::test_arbiter_holds_improved_candidate_without_certifying"
+        },
+        "patch_sha256": "302f2bec1af3cb1bd8adbc6660fc02a8d998885021174177358ff9b7f474a29e",
+        "source_after_sha256": "a48ac0e157bb31d7507964f92d3ee13a00f8053a6c46a40cda944950cf766379",
+        "source_before_sha256": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+        "state": "KILLED",
+        "test_sha256": "7e0be0ebdbee028075b3771632bdb30c5cec266fbc99b311f477e2774c9079b3"
+      },
+      {
+        "baseline": {
+          "classification": "SURVIVED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/arbiter-negative-control-ignored/baseline",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-11sdqkxy/subject/pyproject.toml",
+            "tests/test_primitives.py::test_negative_control_produces_no_discovery",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/arbiter-negative-control-ignored/baseline/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-11sdqkxy/subject",
+          "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exception_plugin_sha256": "33fa116022f2744660f9a3aaf4f8541075ecb14ad7ea279ec06b1d7f43bee451",
+          "junit_sha256": "4281fc61eb25a53fd9b65b61005dc25ecfba4a6f9a9b0490cbb721986ad2d452",
+          "returncode": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e8c2ebdecc6c68bd31c948de0b0c1dd4c57dd47d093194a6c1d241c65727824d"
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/arbiter-negative-control-ignored/mutant",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-11sdqkxy/subject/pyproject.toml",
+            "tests/test_primitives.py::test_negative_control_produces_no_discovery",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/arbiter-negative-control-ignored/mutant/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-11sdqkxy/subject",
+          "exception_classes_sha256": "00c9fd36632867e42dfeb79e6446a8c1c7c8f756a16a001209f008c6fa600047",
+          "exception_plugin_sha256": "fea51d4ac924a6f164a1b29f13a8c36c320f20e435b5bfaaac7c4b2524ff26b9",
+          "junit_sha256": "78077204a52736dbbab1f34d311f3596fa13996daf1fe66a5ec5b49930fd105d",
+          "returncode": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "1fa947fe8daeb3941e67b4a6996cf04a20a5297e091cf483048f98e634ec9824"
+        },
+        "mutation": {
+          "name": "arbiter-negative-control-ignored",
+          "new": "if False:",
+          "old": "if best.summary.brier_improvement <= 0:",
+          "path": "primitives.py",
+          "test": "test_primitives.py::test_negative_control_produces_no_discovery"
+        },
+        "patch_sha256": "5c502a42c6a89ec0f0f5882d587e35f811fbd5b8f56f0e5cd25d7edd9b8de6ca",
+        "source_after_sha256": "4ff133698b410aba9e60e989ea6e1b4b7dafa59a355846f54bbf85ea93d5014b",
+        "source_before_sha256": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+        "state": "KILLED",
+        "test_sha256": "7e0be0ebdbee028075b3771632bdb30c5cec266fbc99b311f477e2774c9079b3"
+      },
+      {
+        "baseline": {
+          "classification": "SURVIVED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/startup-proof-ignored/baseline",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-sx6opnaf/subject/pyproject.toml",
+            "tests/test_controller.py::test_failed_startup_proof_blocks_cognitive_dispatch",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/startup-proof-ignored/baseline/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-sx6opnaf/subject",
+          "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exception_plugin_sha256": "c7eb50cc30729c9a404f221282fd7eb5cd5f46501aa15aaa799db6d1bac4ffcd",
+          "junit_sha256": "92c994774638074f99be506c3205ff598efae6adff88858e091ad344b77381d4",
+          "returncode": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "59907462a8d5fd93406cdf4c7d1eb2f7b7a96664ae85c4ec202693d419cd019e"
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/startup-proof-ignored/mutant",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-sx6opnaf/subject/pyproject.toml",
+            "tests/test_controller.py::test_failed_startup_proof_blocks_cognitive_dispatch",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/startup-proof-ignored/mutant/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-sx6opnaf/subject",
+          "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+          "exception_plugin_sha256": "c229acec76f094de2f93cff7f817639d226625b5b11c6b3cf96267ff5239aa4c",
+          "junit_sha256": "1ad16b385bb6e17e6e63abce3855f44317ab01219d36ac4a2568efd6b2ba97e0",
+          "returncode": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "a5943736b9bbbd692e32c9a8a2b01a862f6fe04f05dea7fd40067b6437c348d0"
+        },
+        "mutation": {
+          "name": "startup-proof-ignored",
+          "new": "if False:",
+          "old": "if not report.passed:",
+          "path": "controller.py",
+          "test": "test_controller.py::test_failed_startup_proof_blocks_cognitive_dispatch"
+        },
+        "patch_sha256": "faf325b70bfea60d65841393573d875aee7a43e33b2873ecc363f2badc6a48c5",
+        "source_after_sha256": "d004e773789c2377a7a8f04c02c3f51d4b037e6231b6bc9d4eb1b9b7762d6e97",
+        "source_before_sha256": "596b39306210fcb2078f310b8ed46a3fdfb07b4e993f563863aa1e9e277f5620",
+        "state": "KILLED",
+        "test_sha256": "de66c3d2d5ee0984b9d932235067eb5696a4900d0b8d66655458d00f1d190e17"
+      },
+      {
+        "baseline": {
+          "classification": "SURVIVED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/execution-reservation-omitted/baseline",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-d789c1cg/subject/pyproject.toml",
+            "tests/test_controller.py::test_abandoned_execution_does_not_relaunch",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/execution-reservation-omitted/baseline/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-d789c1cg/subject",
+          "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exception_plugin_sha256": "4c59860c9732071853e76e6ee6a35ad8f1b67569cafa9a6073470dd49abe171b",
+          "junit_sha256": "877b557b378efa7a9a6305461d14020d7ec815b96e47b12152995c4578e67bb7",
+          "returncode": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "4e8b6c5a89da44bf05d17100903172be04033067c113a6831bdfafbd42b7da52"
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/execution-reservation-omitted/mutant",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-d789c1cg/subject/pyproject.toml",
+            "tests/test_controller.py::test_abandoned_execution_does_not_relaunch",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/execution-reservation-omitted/mutant/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-d789c1cg/subject",
+          "exception_classes_sha256": "00c9fd36632867e42dfeb79e6446a8c1c7c8f756a16a001209f008c6fa600047",
+          "exception_plugin_sha256": "6a356184fd44caf6174b3f031f27c1a7dcc51cd4a8e3a4070b768f64d4ea6dec",
+          "junit_sha256": "91ef14bf5cfd7c3b810d47ffea4c8f57ad5e6e3a945fb24f461531ad1d023a16",
+          "returncode": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "728b2f9cb07d9c98527a0042727bd9fd56775d629a823738e004c55432cb72d7"
+        },
+        "mutation": {
+          "name": "execution-reservation-omitted",
+          "new": "",
+          "old": "                self.ledger.reserve_execution(\n                    mission.tenant_id, mission.mission_id, \"synthesized\", Stage.SYNTHESIZED\n                )\n",
+          "path": "controller.py",
+          "test": "test_controller.py::test_abandoned_execution_does_not_relaunch"
+        },
+        "patch_sha256": "93dba69a36321db23a79cfe3e91a00168b9ea1c9bdd2b3943838c2098dc8d179",
+        "source_after_sha256": "ed17e00dc802648fe5f77e68cdad62b1ae45f4ea342784faffe15386153dd008",
+        "source_before_sha256": "596b39306210fcb2078f310b8ed46a3fdfb07b4e993f563863aa1e9e277f5620",
+        "state": "KILLED",
+        "test_sha256": "de66c3d2d5ee0984b9d932235067eb5696a4900d0b8d66655458d00f1d190e17"
+      },
+      {
+        "baseline": {
+          "classification": "SURVIVED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/controller-unavailable-fake-result/baseline",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-2vky7fly/subject/pyproject.toml",
+            "tests/test_controller.py::test_sandbox_unavailable_never_falls_back",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/controller-unavailable-fake-result/baseline/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-2vky7fly/subject",
+          "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exception_plugin_sha256": "b8d426d3d204efb0c0a111647f724ec7855e0997dba65f877e31b36f7962337d",
+          "junit_sha256": "6bea68f556ba534348c032190e08f87846690ea61e524e82cf1e8b03dde32ac8",
+          "returncode": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "59907462a8d5fd93406cdf4c7d1eb2f7b7a96664ae85c4ec202693d419cd019e"
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/controller-unavailable-fake-result/mutant",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-2vky7fly/subject/pyproject.toml",
+            "tests/test_controller.py::test_sandbox_unavailable_never_falls_back",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/controller-unavailable-fake-result/mutant/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-2vky7fly/subject",
+          "exception_classes_sha256": "00c9fd36632867e42dfeb79e6446a8c1c7c8f756a16a001209f008c6fa600047",
+          "exception_plugin_sha256": "e829554114f84a296ed0a6ea24198f0a4cb8de7009880051ca0f8bccdce28232",
+          "junit_sha256": "1f47aa1a00fca1f5891bf9ecbd58260a2836721d11a830218811a64c32f6bd74",
+          "returncode": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "e397698ddd93c14d4806e0bd8e82e55a53ac9ed0335a00a11edfc97bd561bf3e"
+        },
+        "mutation": {
+          "name": "controller-unavailable-fake-result",
+          "new": "return failure(Outcome.NO_DISCOVERY, \"sandbox_unavailable\")",
+          "old": "return failure(Outcome.HELD, \"sandbox_unavailable\")",
+          "path": "controller.py",
+          "test": "test_controller.py::test_sandbox_unavailable_never_falls_back"
+        },
+        "patch_sha256": "317a4f614b8940836bea30e9763b7278d07069955c15de6539fb3178ac377135",
+        "source_after_sha256": "dfd9c1fe738ced17031ef318225833100d1df3e8d79b152bbf3a0353500322c8",
+        "source_before_sha256": "596b39306210fcb2078f310b8ed46a3fdfb07b4e993f563863aa1e9e277f5620",
+        "state": "KILLED",
+        "test_sha256": "de66c3d2d5ee0984b9d932235067eb5696a4900d0b8d66655458d00f1d190e17"
+      },
+      {
+        "baseline": {
+          "classification": "SURVIVED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/explicit-process-info-deny-removed/baseline",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-aiuh_vcv/subject/pyproject.toml",
+            "tests/test_isolation.py::test_parent_process_arguments_cannot_reveal_synthetic_environment",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/explicit-process-info-deny-removed/baseline/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-aiuh_vcv/subject",
+          "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exception_plugin_sha256": "2b52e65aa2fc9503fa68570eda8479ea97070c0f5d4d74078038bc95c132619f",
+          "junit_sha256": "72814d39e067a628914200a0ae543d09e9e6d26b640509797257ba8ae7689365",
+          "returncode": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "c91dad03511eb111dba9f317cdb7962c64ec389c7d259de488e167c78aac1b31"
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/explicit-process-info-deny-removed/mutant",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-aiuh_vcv/subject/pyproject.toml",
+            "tests/test_isolation.py::test_parent_process_arguments_cannot_reveal_synthetic_environment",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/explicit-process-info-deny-removed/mutant/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-aiuh_vcv/subject",
+          "exception_classes_sha256": "00c9fd36632867e42dfeb79e6446a8c1c7c8f756a16a001209f008c6fa600047",
+          "exception_plugin_sha256": "5a463fa4aca1db7c7f33805171d89a2fe80ee15cde1c4e2ee93e33d5f66ca2bb",
+          "junit_sha256": "e9c09a0d53de38ae2e412acd6eca24415b13fd1fe2676a29994971d50db4b52e",
+          "returncode": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2b189a982b3379ff0293232e022dccadc56494099aa124cb57e2d144ae3f7458"
+        },
+        "mutation": {
+          "name": "explicit-process-info-deny-removed",
+          "new": "",
+          "old": "                \"(deny process-info*)\",\n",
+          "path": "isolation.py",
+          "test": "test_isolation.py::test_parent_process_arguments_cannot_reveal_synthetic_environment"
+        },
+        "patch_sha256": "95bb6ce75d32b8af1d05f758cf474dd1fcb02679ca01d9078afbea6dfaa4b40e",
+        "source_after_sha256": "514a1988fd66bd6fcf8175f617acd54fcc7ead25a0e51032ded75dcb696b1c9a",
+        "source_before_sha256": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc",
+        "state": "KILLED",
+        "test_sha256": "aef2057fb24f85add1978412c6b80fa1068fb4c75afbc777c78db0185c3bfe7a"
+      },
+      {
+        "baseline": {
+          "classification": "SURVIVED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/utc-offset-ignored/baseline",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-sr004dng/subject/pyproject.toml",
+            "tests/test_final_fix_wave.py::test_expiry_compares_fold_instants",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/utc-offset-ignored/baseline/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-sr004dng/subject",
+          "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "exception_plugin_sha256": "e0adc4f327cfff95b53a2ff8d8417d1380b58aae1994e4239b0ca57f855f349c",
+          "junit_sha256": "846afda4c15e808caf82b51e9f7307bf67e8e04cc58d40f305bb2fca4f307077",
+          "returncode": 0,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "59907462a8d5fd93406cdf4c7d1eb2f7b7a96664ae85c4ec202693d419cd019e"
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "command": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/utc-offset-ignored/mutant",
+            "-q",
+            "-p",
+            "mutation_exception_plugin",
+            "-c",
+            "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-sr004dng/subject/pyproject.toml",
+            "tests/test_final_fix_wave.py::test_expiry_compares_fold_instants",
+            "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/mutations/utc-offset-ignored/mutant/junit.xml"
+          ],
+          "cwd": "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-sr004dng/subject",
+          "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+          "exception_plugin_sha256": "19d0cb7a88928b29646d331750ac99639d2b81dce71d0b5a4957ce7b8fa409ec",
+          "junit_sha256": "5ee9a364fb899b987852467716c7beb9f6bdde4859878dd4fb503246d88d18a1",
+          "returncode": 1,
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "4d1f9f9be32cf11ccfb3073dd7072a1ad2696a91801527ad40993c8232c0efc1"
+        },
+        "mutation": {
+          "name": "utc-offset-ignored",
+          "new": "return local",
+          "old": "return local - offset // timedelta(microseconds=1)",
+          "path": "temporal.py",
+          "test": "test_final_fix_wave.py::test_expiry_compares_fold_instants"
+        },
+        "patch_sha256": "447e8334d4b76085d16b0732b870b4107ddf70b53b8da452f2b3671c380f084a",
+        "source_after_sha256": "e6b0eafdceb9feca0fa971b748da605aed45a574cc7f92baec6fc35d3e7f6528",
+        "source_before_sha256": "6b4280b5afd79975d222af4795944c02b0c9e8837265b4a9448a54c7bda08450",
+        "state": "KILLED",
+        "test_sha256": "f91c5d31139c6d8101a1ce693bc72d6ac47532a50e9d25633ff76bccf70389e9"
+      }
+    ],
+    "source_hashes": {
+      "pyproject.toml": "a1f9f1cc456b31cfed0d41909864fc30a5b28484ba42ae8a224501fc3f0d198b",
+      "src/zero_day/__init__.py": "c0a145053ed183fca6ec940413d046facd6aeca5eb60056e390a9f633438971d",
+      "src/zero_day/__main__.py": "fa420f3f9b7aa9569e37966652bedf5bcb24dcbdb7428f7d98414d479f76778d",
+      "src/zero_day/cli.py": "3351d6614edbc3c64a62783f3a87b753885ae2dc93148d55435e46d7ee5737f1",
+      "src/zero_day/cognitive_worker.py": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428",
+      "src/zero_day/contracts.py": "956d1ad76a99fd96fbb49a9cfcc99ea2c1927ecfdfa059f7e3adce7a706d03f0",
+      "src/zero_day/controller.py": "596b39306210fcb2078f310b8ed46a3fdfb07b4e993f563863aa1e9e277f5620",
+      "src/zero_day/evaluation.py": "3221666ed9de9d7a264c32b811c1bc5ea1a2b7790ab3c95336944babf899a012",
+      "src/zero_day/evidence.py": "a5a48d092aff2864d53dc71132105a21978d3272d24b28ccf51fcfb1017e3a5e",
+      "src/zero_day/fixtures.py": "7b0a64e9dbcc41371107568adc0563bdf1e6f7c254e1f810ab9c1abb95d07b1f",
+      "src/zero_day/isolation.py": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc",
+      "src/zero_day/ledger.py": "c60bd85d3ed7ff06d28ac8ed0999706ba564ee1d503f9818ce57848257b2bfff",
+      "src/zero_day/policy.py": "90d8946c781aabb3420900ce41bee28f993d2bbaec0ae823ab2f8c026746a0c8",
+      "src/zero_day/primitives.py": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+      "src/zero_day/registry.py": "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb",
+      "src/zero_day/temporal.py": "6b4280b5afd79975d222af4795944c02b0c9e8837265b4a9448a54c7bda08450",
+      "tests/test_aegis_mutation_gaps.py": "8573ec35153aff0605358861911dd12eaf3a7111f320a6647dbdd58d7c2c6e2e",
+      "tests/test_cli.py": "24e0a34fcd83ed96018ba968087c1db99a97f074d62c99e5876d82616f0d33b7",
+      "tests/test_contracts.py": "9e88e7da10bb9434792bf3dedab671f6a0c1ff8922cc95d3faea65f40aa0b464",
+      "tests/test_controller.py": "de66c3d2d5ee0984b9d932235067eb5696a4900d0b8d66655458d00f1d190e17",
+      "tests/test_evaluation.py": "e9a8c081fc1c76e9864643bd61b2642cc1cab40293c2127c06cfdbc907d6f233",
+      "tests/test_evidence.py": "3ce4bdee48d04b6b6d8b1ee4bc96677e48d5b05adcef44b09654adae999f84a0",
+      "tests/test_final_fix_wave.py": "f91c5d31139c6d8101a1ce693bc72d6ac47532a50e9d25633ff76bccf70389e9",
+      "tests/test_isolation.py": "aef2057fb24f85add1978412c6b80fa1068fb4c75afbc777c78db0185c3bfe7a",
+      "tests/test_ledger.py": "d804f933b1cabdc226ac4dc9b95691304d68523e0e6042824597e1b855ffed7d",
+      "tests/test_mutation_runner.py": "471e1e836f7f33c0adcb2ccfc64bd81290cea5757b21b70a42a9c28743a1da12",
+      "tests/test_policy.py": "0930e0efc5efc81f11d56ff6ff75535d868a2d7f7e4d902dd954b194db334ffa",
+      "tests/test_primitives.py": "7e0be0ebdbee028075b3771632bdb30c5cec266fbc99b311f477e2774c9079b3",
+      "tests/test_registry.py": "96421be8ff66059afd2ff39e3087c61f0037711ad1eaee55f87e7ebb8b94d344"
+    },
+    "source_unchanged": true,
+    "tool_sha256": "7e4ca8762301d8a171403d30a1ea31e6f29dd57f7eb40b3132be3f5314c6652d",
+    "total": 15
+  },
+  "positive_outcome": "HELD",
+  "negative_outcome": "NO_DISCOVERY",
+  "replay_identical": true,
+  "installed_sources_match": true,
+  "limits": [
+    "Builder execution only; no independent certification.",
+    "Public synthetic fixture, no predictive skill or live provider claim."
+  ]
+}

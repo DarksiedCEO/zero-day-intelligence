@@ -1,0 +1,143 @@
+{
+  "git_head": "34abacc39793d8adf52ab5697a51c9e6b4a3d41b",
+  "git_tree": "b19814351061adad49c8c17c371c18136a3efe96",
+  "working_tree_status": "",
+  "python": "3.14.4 (main, Apr  7 2026, 13:13:20) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+  "executable_sha256": "5c3ea934d18a7979253ca08ff16151db78a896be29dbc37fd9bf7e7c549593b8",
+  "lock_sha256": "62fa6fcc05aba0b5ba71e22ae2a6a6347a2e5dff6cb799fc20b6f90669bb79d5",
+  "files": {
+    "src/zero_day/__init__.py": "c0a145053ed183fca6ec940413d046facd6aeca5eb60056e390a9f633438971d",
+    "src/zero_day/__main__.py": "fa420f3f9b7aa9569e37966652bedf5bcb24dcbdb7428f7d98414d479f76778d",
+    "src/zero_day/cli.py": "3351d6614edbc3c64a62783f3a87b753885ae2dc93148d55435e46d7ee5737f1",
+    "src/zero_day/cognitive_worker.py": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428",
+    "src/zero_day/contracts.py": "956d1ad76a99fd96fbb49a9cfcc99ea2c1927ecfdfa059f7e3adce7a706d03f0",
+    "src/zero_day/controller.py": "596b39306210fcb2078f310b8ed46a3fdfb07b4e993f563863aa1e9e277f5620",
+    "src/zero_day/evaluation.py": "3221666ed9de9d7a264c32b811c1bc5ea1a2b7790ab3c95336944babf899a012",
+    "src/zero_day/evidence.py": "a5a48d092aff2864d53dc71132105a21978d3272d24b28ccf51fcfb1017e3a5e",
+    "src/zero_day/fixtures.py": "7b0a64e9dbcc41371107568adc0563bdf1e6f7c254e1f810ab9c1abb95d07b1f",
+    "src/zero_day/isolation.py": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc",
+    "src/zero_day/ledger.py": "c60bd85d3ed7ff06d28ac8ed0999706ba564ee1d503f9818ce57848257b2bfff",
+    "src/zero_day/policy.py": "90d8946c781aabb3420900ce41bee28f993d2bbaec0ae823ab2f8c026746a0c8",
+    "src/zero_day/primitives.py": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+    "src/zero_day/registry.py": "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb",
+    "src/zero_day/temporal.py": "6b4280b5afd79975d222af4795944c02b0c9e8837265b4a9448a54c7bda08450",
+    "tests/test_aegis_mutation_gaps.py": "8573ec35153aff0605358861911dd12eaf3a7111f320a6647dbdd58d7c2c6e2e",
+    "tests/test_cli.py": "24e0a34fcd83ed96018ba968087c1db99a97f074d62c99e5876d82616f0d33b7",
+    "tests/test_contracts.py": "9e88e7da10bb9434792bf3dedab671f6a0c1ff8922cc95d3faea65f40aa0b464",
+    "tests/test_controller.py": "de66c3d2d5ee0984b9d932235067eb5696a4900d0b8d66655458d00f1d190e17",
+    "tests/test_evaluation.py": "e9a8c081fc1c76e9864643bd61b2642cc1cab40293c2127c06cfdbc907d6f233",
+    "tests/test_evidence.py": "3ce4bdee48d04b6b6d8b1ee4bc96677e48d5b05adcef44b09654adae999f84a0",
+    "tests/test_final_fix_wave.py": "f91c5d31139c6d8101a1ce693bc72d6ac47532a50e9d25633ff76bccf70389e9",
+    "tests/test_isolation.py": "aef2057fb24f85add1978412c6b80fa1068fb4c75afbc777c78db0185c3bfe7a",
+    "tests/test_ledger.py": "d804f933b1cabdc226ac4dc9b95691304d68523e0e6042824597e1b855ffed7d",
+    "tests/test_mutation_runner.py": "471e1e836f7f33c0adcb2ccfc64bd81290cea5757b21b70a42a9c28743a1da12",
+    "tests/test_policy.py": "0930e0efc5efc81f11d56ff6ff75535d868a2d7f7e4d902dd954b194db334ffa",
+    "tests/test_primitives.py": "7e0be0ebdbee028075b3771632bdb30c5cec266fbc99b311f477e2774c9079b3",
+    "tests/test_registry.py": "96421be8ff66059afd2ff39e3087c61f0037711ad1eaee55f87e7ebb8b94d344",
+    "tools/aegis_mutation_gaps.py": "abcdc2682149641222dbc00a2f489541439ee013ec8a596b7563cfab62957f90",
+    "tools/environment_manifest.py": "1f0c7b521d6b9328c95ad616c71916ffcf835257aa8f9485fc700ee6ccd41431",
+    "tools/mutation_check.py": "7e4ca8762301d8a171403d30a1ea31e6f29dd57f7eb40b3132be3f5314c6652d"
+  },
+  "dependencies": [
+    {
+      "name": "Pygments",
+      "version": "2.21.0",
+      "declared_license": "BSD-2-Clause"
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "ast_serialize",
+      "version": "0.13.1",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "hypothesis",
+      "version": "6.170.23",
+      "declared_license": "MPL-2.0"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "librt",
+      "version": "0.17.0",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "mypy",
+      "version": "2.4.1",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "mypy_extensions",
+      "version": "1.2.0",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "declared_license": "Apache-2.0 OR BSD-2-Clause"
+    },
+    {
+      "name": "pathspec",
+      "version": "1.1.1",
+      "declared_license": null
+    },
+    {
+      "name": "pluggy",
+      "version": "1.7.0",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "pydantic_core",
+      "version": "2.50.5",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "pytest",
+      "version": "9.2.0",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "ruff",
+      "version": "0.16.7",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "sortedcontainers",
+      "version": "2.4.0",
+      "declared_license": "Apache 2.0"
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "declared_license": "PSF-2.0"
+    },
+    {
+      "name": "zero-day-intelligence",
+      "version": "0.1.0",
+      "declared_license": null
+    }
+  ],
+  "limits": [
+    "Local metadata only; licenses not independently adjudicated.",
+    "No signature, certification or comprehensive vulnerability scan."
+  ]
+}

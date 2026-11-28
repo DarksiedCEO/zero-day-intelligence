@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "mission_id": "synthetic-positive",
+  "tenant_id": "laboratory",
+  "outcome": "HELD",
+  "reason": "Positive fixture improvement remains held: independent assurance and replication absent.",
+  "certification": "HELD",
+  "synthetic": true,
+  "adapter_id": "deterministic-local-v1",
+  "baseline_id": "provided-cutoff-probabilities",
+  "runtime_id": "CPython-3.12.14",
+  "code_sha256": "6c0a10ce57f6c5674e45053d9b8f179254ac6baca2362e062bc24319abeb58a9",
+  "definition_sha256": "30726771a064a7604c794c72bf850c4ed4570b5b87b96a4af1c9b57021f4ca9a",
+  "primitive_registry_sha256": "e5520a886b3138330b810ad0225fda487356637b60ce55dd013bda688201417c",
+  "source_sha256": [
+    "5ec1e53555de3f393db4110285055e14fc86da251060bcf11ca2cda438c407c5"
+  ],
+  "observations_count": 24,
+  "hypotheses_count": 3,
+  "evaluations": [
+    {
+      "hypothesis_id": "h-1",
+      "summary": {
+        "count": 24,
+        "brier": 0.03999999999999994,
+        "baseline_brier": 0.25,
+        "log_loss": 0.22314355131420957,
+        "baseline_log_loss": 0.6931471805599453,
+        "brier_improvement": 0.21000000000000008
+      }
+    },
+    {
+      "hypothesis_id": "h-2",
+      "summary": {
+        "count": 24,
+        "brier": 0.6400000000000002,
+        "baseline_brier": 0.25,
+        "log_loss": 1.6094379124341012,
+        "baseline_log_loss": 0.6931471805599453,
+        "brier_improvement": -0.39000000000000024
+      }
+    },
+    {
+      "hypothesis_id": "h-3",
+      "summary": {
+        "count": 24,
+        "brier": 0.25,
+        "baseline_brier": 0.25,
+        "log_loss": 0.6931471805599453,
+        "baseline_log_loss": 0.6931471805599453,
+        "brier_improvement": 0.0
+      }
+    }
+  ],
+  "concerns": [
+    "No independent replication or novelty/superiority evidence is available.",
+    "Public synthetic fixtures establish engineering behavior only.",
+    "At least one candidate ties or loses to the named baseline."
+  ],
+  "stage_history": [
+    "STARTED",
+    "SCOUTED",
+    "SYNTHESIZED",
+    "EXPERIMENTED",
+    "CHALLENGED",
+    "ARBITRATED",
+    "HELD"
+  ],
+  "ledger_head_sha256": "1a71fc89de70f7b31805a63c289bd2d7ff54ec059b2d5d7472e8eea6a5ffc7df",
+  "persistence_backend": "sqlite-laboratory",
+  "qualification": "UNQUALIFIED_LABORATORY"
+}

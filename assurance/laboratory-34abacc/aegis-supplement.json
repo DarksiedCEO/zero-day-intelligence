@@ -1,0 +1,528 @@
+{
+  "aegis_commit": "7085b69661fb7e83557f74e0a75b74c7ca9e8e6a",
+  "aegis_tree": "9c34548e3c5e2c9e4c7c0d8f1b4518f28f4ef784",
+  "pinned_validator_sha256": "7ef1d7d133a68c1e30bd005dc0bde6754b29d84eaa4cf71a558ff35861cede5d",
+  "supplement_sha256": "abcdc2682149641222dbc00a2f489541439ee013ec8a596b7563cfab62957f90",
+  "results": {
+    "base-fs": {
+      "exit_code": 3,
+      "status": "REJECTED",
+      "filesystem_refusal": true,
+      "validator_output": {
+        "validator": "aegis_findings.py",
+        "validator_sha256": "7ef1d7d133a68c1e30bd005dc0bde6754b29d84eaa4cf71a558ff35861cede5d",
+        "input_sha256": "cfae7dbce1133e7a1dac21dfdd0e1762aea06df7826b9a78870470e218c05ec4",
+        "subject_sha": "0546ef709653e94f0c200c9e03991656721ec135",
+        "status": "REJECTED",
+        "rejected_because": [
+          "replay refused: filesystem is not isolated on this platform; pass --allow-fs-unisolated to accept that repro commands can write outside the sandbox as your user"
+        ],
+        "findings": [],
+        "rejected_findings": [],
+        "gate_records": [],
+        "attempts_summary": null,
+        "replay": {
+          "sandbox": "controlled-no-filesystem-isolation",
+          "self_test": [
+            "controlled network-only backend; filesystem intentionally unisolated"
+          ],
+          "runs": 2
+        },
+        "unverified": [
+          "synthetic admission control only"
+        ],
+        "agent": "aegis-source",
+        "agent_file_sha256": "ec5cb1773440540ecbc5c5365ca3612c51ff4dc58329d54b67979523a3d89086",
+        "calibration": "UNCALIBRATED"
+      },
+      "subject_sha": "0546ef709653e94f0c200c9e03991656721ec135",
+      "replay_commands_executed": 0,
+      "git_commands": [
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-fs/subject",
+            "init",
+            "-q"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-fs/subject",
+            "add",
+            "fixture.py"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-fs/subject",
+            "commit",
+            "-q",
+            "-m",
+            "public synthetic guard probe"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-fs/subject",
+            "rev-parse",
+            "HEAD"
+          ],
+          "exit_code": 0,
+          "stdout": "0546ef709653e94f0c200c9e03991656721ec135\n",
+          "stderr": ""
+        }
+      ],
+      "module_sha256": "7ef1d7d133a68c1e30bd005dc0bde6754b29d84eaa4cf71a558ff35861cede5d"
+    },
+    "mutant-fs": {
+      "exit_code": 0,
+      "status": "ACCEPTED",
+      "filesystem_refusal": false,
+      "validator_output": {
+        "validator": "aegis_findings.py",
+        "validator_sha256": "d00a9ae106589008bb0bfc9e7843f46d3cb71e674d5516a275c91bcddef8703e",
+        "input_sha256": "cfae7dbce1133e7a1dac21dfdd0e1762aea06df7826b9a78870470e218c05ec4",
+        "subject_sha": "0546ef709653e94f0c200c9e03991656721ec135",
+        "status": "ACCEPTED",
+        "rejected_because": [],
+        "findings": [],
+        "rejected_findings": [],
+        "gate_records": [
+          {
+            "name": "functional",
+            "state": "INSUFFICIENT_EVIDENCE",
+            "required_level": 3,
+            "observed_level": 0,
+            "subject_sha": "0546ef709653e94f0c200c9e03991656721ec135",
+            "producer": "llm",
+            "producer_id": "aegis-source@ec5cb1773440",
+            "evidence": [],
+            "validator_notes": []
+          }
+        ],
+        "attempts_summary": null,
+        "replay": {
+          "sandbox": "controlled-no-filesystem-isolation",
+          "self_test": [
+            "controlled network-only backend; filesystem intentionally unisolated"
+          ],
+          "runs": 2
+        },
+        "unverified": [
+          "synthetic admission control only"
+        ],
+        "agent": "aegis-source",
+        "agent_file_sha256": "ec5cb1773440540ecbc5c5365ca3612c51ff4dc58329d54b67979523a3d89086",
+        "calibration": "UNCALIBRATED"
+      },
+      "subject_sha": "0546ef709653e94f0c200c9e03991656721ec135",
+      "replay_commands_executed": 0,
+      "git_commands": [
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-fs/subject",
+            "init",
+            "-q"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-fs/subject",
+            "add",
+            "fixture.py"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-fs/subject",
+            "commit",
+            "-q",
+            "-m",
+            "public synthetic guard probe"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-fs/subject",
+            "rev-parse",
+            "HEAD"
+          ],
+          "exit_code": 0,
+          "stdout": "0546ef709653e94f0c200c9e03991656721ec135\n",
+          "stderr": ""
+        }
+      ],
+      "module_sha256": "d00a9ae106589008bb0bfc9e7843f46d3cb71e674d5516a275c91bcddef8703e"
+    },
+    "base-object": {
+      "object_sha": "0a979d4ef477386ba3190fbb0d977e160cd8329f",
+      "object_type": "blob",
+      "expected_type": "commit",
+      "rejected": true,
+      "integrity_error": "object 0a979d4ef477 is missing or not a commit",
+      "files_returned": null,
+      "git_commands": [
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-object/subject",
+            "init",
+            "-q"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-object/subject",
+            "add",
+            "fixture.py"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-object/subject",
+            "commit",
+            "-q",
+            "-m",
+            "public synthetic guard probe"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-object/subject",
+            "rev-parse",
+            "HEAD"
+          ],
+          "exit_code": 0,
+          "stdout": "0546ef709653e94f0c200c9e03991656721ec135\n",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-object/subject",
+            "rev-parse",
+            "HEAD:fixture.py"
+          ],
+          "exit_code": 0,
+          "stdout": "0a979d4ef477386ba3190fbb0d977e160cd8329f\n",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-object/subject",
+            "cat-file",
+            "-t",
+            "0a979d4ef477386ba3190fbb0d977e160cd8329f"
+          ],
+          "exit_code": 0,
+          "stdout": "blob\n",
+          "stderr": ""
+        }
+      ],
+      "module_sha256": "7ef1d7d133a68c1e30bd005dc0bde6754b29d84eaa4cf71a558ff35861cede5d"
+    },
+    "mutant-object": {
+      "object_sha": "0a979d4ef477386ba3190fbb0d977e160cd8329f",
+      "object_type": "blob",
+      "expected_type": "commit",
+      "rejected": true,
+      "integrity_error": "object 0a979d4ef477 content does not match its id (tampered store)",
+      "files_returned": null,
+      "git_commands": [
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-object/subject",
+            "init",
+            "-q"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-object/subject",
+            "add",
+            "fixture.py"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-object/subject",
+            "commit",
+            "-q",
+            "-m",
+            "public synthetic guard probe"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-object/subject",
+            "rev-parse",
+            "HEAD"
+          ],
+          "exit_code": 0,
+          "stdout": "0546ef709653e94f0c200c9e03991656721ec135\n",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-object/subject",
+            "rev-parse",
+            "HEAD:fixture.py"
+          ],
+          "exit_code": 0,
+          "stdout": "0a979d4ef477386ba3190fbb0d977e160cd8329f\n",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "/usr/bin/git",
+            "-C",
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-object/subject",
+            "cat-file",
+            "-t",
+            "0a979d4ef477386ba3190fbb0d977e160cd8329f"
+          ],
+          "exit_code": 0,
+          "stdout": "blob\n",
+          "stderr": ""
+        }
+      ],
+      "module_sha256": "1aa975e444f491fef99bd9da9c3be0dcf631e53cb004292e72615c4db04ec69c"
+    }
+  },
+  "assessment": {
+    "expectations_met": true,
+    "fs-unisolated-allowed": "KILLED_BY_SUPPLEMENT",
+    "object-type-unchecked": "EQUIVALENT_BEHAVIOR_OBSERVED",
+    "original_mutation_totals": "not recomputed or relabeled by this supplement"
+  },
+  "receipts": [
+    {
+      "command": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "-I",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/aegis_mutation_gaps.py",
+        "--probe-kind",
+        "fs",
+        "--module-path",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-fs.py",
+        "--workspace",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-fs"
+      ],
+      "exit_code": 0,
+      "stdout": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-fs.stdout.json",
+      "stdout_sha256": "99da45ec9ebad91b779b223af48bda4a297df1b92f519768e83b22557c107069",
+      "stderr": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-fs.stderr.log",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "module_sha256": "7ef1d7d133a68c1e30bd005dc0bde6754b29d84eaa4cf71a558ff35861cede5d"
+    },
+    {
+      "command": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "-I",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/aegis_mutation_gaps.py",
+        "--probe-kind",
+        "fs",
+        "--module-path",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-fs.py",
+        "--workspace",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-fs"
+      ],
+      "exit_code": 0,
+      "stdout": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-fs.stdout.json",
+      "stdout_sha256": "2d1d6b392c0942932195a5aaccecad972b7bda1bd14c529dfe1c974c8e7ec1be",
+      "stderr": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-fs.stderr.log",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "module_sha256": "d00a9ae106589008bb0bfc9e7843f46d3cb71e674d5516a275c91bcddef8703e"
+    },
+    {
+      "command": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "-I",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/aegis_mutation_gaps.py",
+        "--probe-kind",
+        "object",
+        "--module-path",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-object.py",
+        "--workspace",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-object"
+      ],
+      "exit_code": 0,
+      "stdout": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-object.stdout.json",
+      "stdout_sha256": "b638a03477c5325809772e943451dd1c667c0900feba21427fa91ff8c7110cdc",
+      "stderr": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/base-object.stderr.log",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "module_sha256": "7ef1d7d133a68c1e30bd005dc0bde6754b29d84eaa4cf71a558ff35861cede5d"
+    },
+    {
+      "command": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "-I",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/aegis_mutation_gaps.py",
+        "--probe-kind",
+        "object",
+        "--module-path",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-object.py",
+        "--workspace",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-object"
+      ],
+      "exit_code": 0,
+      "stdout": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-object.stdout.json",
+      "stdout_sha256": "ac58966ef04bf00c10e61f2d35c3bfa273134702ef3150593aa041a14fadf90a",
+      "stderr": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-34abacc/aegis-supplement/mutant-object.stderr.log",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "module_sha256": "1aa975e444f491fef99bd9da9c3be0dcf631e53cb004292e72615c4db04ec69c"
+    }
+  ],
+  "source_checks": [
+    {
+      "command": [
+        "/usr/bin/git",
+        "-C",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source",
+        "rev-parse",
+        "--absolute-git-dir"
+      ],
+      "exit_code": 0,
+      "stdout": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source/.git\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/git",
+        "-C",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source",
+        "rev-parse",
+        "--git-common-dir"
+      ],
+      "exit_code": 0,
+      "stdout": ".git\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/git",
+        "-C",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout": "7085b69661fb7e83557f74e0a75b74c7ca9e8e6a\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/git",
+        "-C",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source",
+        "rev-parse",
+        "HEAD^{tree}"
+      ],
+      "exit_code": 0,
+      "stdout": "9c34548e3c5e2c9e4c7c0d8f1b4518f28f4ef784\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/git",
+        "-C",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source",
+        "show",
+        "7085b69661fb7e83557f74e0a75b74c7ca9e8e6a:engine/aegis_findings.py"
+      ],
+      "exit_code": 0,
+      "stdout": "#!/usr/bin/env python3\n\"\"\"AEGIS finder-output validator and break replayer (deterministic).\n\nA finder is a language model. This tool checks what it says before anything\nreaches the verdict engine:\n\n  * the output is exactly one JSON block, from a roster agent whose installed\n    instruction file has the digest it claims, about the pinned subject;\n  * every finding id is in that agent's declared vocabulary;\n  * every cited file:line exists at the subject SHA and contains the quoted text\n    (a fabricated citation drops the finding to E0);\n  * every evidence file exists under the evidence directory with its digest;\n  * E3 claims carry a complete, machine-replayable repro; E4/E5 from a model are\n    capped at E3; calibration comes from the calibration ledger, never the model;\n  * with --replay, every E3 repro is re-run from a fresh export of the subject in\n    a sandbox with no network, and a control run with the cited files deleted\n    must NOT reproduce it. Only a break that reproduces and depends on the cited\n    code becomes a deterministic FAIL gate record.\n\nUsage:\n    python3 -I aegis_findings.py --brief brief.json --output finder-output.md \\\\\n        [--agents-dir ~/.claude/agents] [--repo PATH] [--calibration-ledger L.jsonl] \\\\\n        [--replay [--replay-runs 2] [--allow-fs-unisolated]] [--out validated.json]\n\nbrief.json: {\"subject_sha\": \"<40 hex>\", \"clone_path\": \"...\", \"evidence_dir\": \"...\"}\n--repo defaults to the brief's clone_path; blobs are read with `git show <sha>:<path>`\nand replace refs disabled, so edits to the working tree cannot change what is read.\n\nExit: 0 output accepted, 1 output rejected, 2 bad usage or input,\n      3 replay refused (the sandbox failed its own isolation self-test).\n\"\"\"\n\nfrom __future__ import annotations\n\nimport argparse\nimport hashlib\nimport importlib.util\nimport json\nimport os\nimport platform\nimport re\nimport shutil\nimport socket\nimport subprocess\nimport sys\nimport tempfile\nfrom pathlib import Path\n\nHERE = Path(__file__).resolve().parent\nSHA40 = re.compile(r\"^[0-9a-f]{40}$\")\nSHA64 = re.compile(r\"^[0-9a-f]{64}$\")\nLEVEL = re.compile(r\"^E([0-5])$\")\nSEVERITIES = (\"high\", \"review\", \"info\")\nATTEMPT_RESULTS = (\"BROKE\", \"HELD\", \"NOT_RUN\")\nWEAK_MARKERS = {\"ok\", \"done\", \"error\", \"fail\", \"failed\", \"pass\", \"passed\", \"true\", \"false\",\n                \"success\", \"yes\", \"no\", \"1\", \"0\"}\nMIN_QUOTE_CHARS = 8\nMAX_QUOTE_LEN = 200\nMAX_REPLAY_SECONDS = 600\nGIT_ENV = {\"GIT_NO_REPLACE_OBJECTS\": \"1\", \"GIT_CONFIG_NOSYSTEM\": \"1\", \"GIT_TERMINAL_PROMPT\": \"0\",\n           \"GIT_CONFIG_GLOBAL\": os.devnull}\n\n\ndef sha256_bytes(b: bytes) -> str:\n    return hashlib.sha256(b).hexdigest()\n\n\ndef sha256_file(p: Path) -> str:\n    return sha256_bytes(p.read_bytes())\n\n\ndef load_ledger_module():\n    spec = importlib.util.spec_from_file_location(\"aegis_verdict\", HERE / \"aegis_verdict.py\")\n    mod = importlib.util.module_from_spec(spec)\n    spec.loader.exec_module(mod)\n    return mod\n\n\n# ------------------------------------------------------------- inputs\n\ndef frontmatter(text: str) -> dict:\n    m = re.match(r\"^---\\n(.*?)\\n---\\n\", text, re.S)\n    out: dict = {}\n    if m:\n        for line in m.group(1).splitlines():\n            if \":\" in line:\n                k, v = line.split(\":\", 1)\n                out[k.strip()] = v.strip()\n    return out\n\n\ndef extract_json(text: str) -> tuple[dict | None, str | None]:\n    stripped = text.strip()\n    if stripped.startswith(\"{\"):\n        try:\n            obj = json.loads(stripped)\n            return (obj, None) if isinstance(obj, dict) else (None, \"top-level JSON is not an object\")\n        except json.JSONDecodeError:\n            pass\n    blocks = re.findall(r\"```json[ \\t]*\\n(.*?)\\n```\", text, re.S)\n    if len(blocks) != 1:\n        return None, f\"expected exactly one ```json block, found {len(blocks)}\"\n    try:\n        obj = json.loads(blocks[0])\n    except json.JSONDecodeError as exc:\n        return None, f\"JSON block does not parse: {exc}\"\n    return (obj, None) if isinstance(obj, dict) else (None, \"JSON block is not an object\")\n\n\nclass Subject:\n    \"\"\"Read-only view of the subject at an exact commit.\n\n    Every object is read raw with `git cat-file --batch` and its hash is recomputed\n    here, from the pinned commit down through each tree to each blob. A forged loose\n    object, an alternate store or a replace ref cannot change what is read: anything\n    whose content does not hash to its id is refused (git itself does not re-hash\n    objects on read). Nothing passes through git's own rendering (no textconv).\"\"\"\n\n    def __init__(self, repo: Path, sha: str):\n        self.repo, self.sha = repo, sha\n        self._files: dict[str, tuple[str, bytes]] | None = None\n        self.integrity_error: str | None = None\n\n    def _git(self, *args: str):\n        env = dict(os.environ, **GIT_ENV)\n        return subprocess.run([\"git\", \"-C\", str(self.repo), *args], capture_output=True,\n                              env=env, timeout=60, text=True)\n\n    def resolves(self) -> bool:\n        r = self._git(\"rev-parse\", \"--verify\", \"--quiet\", f\"{self.sha}^{{commit}}\")\n        return r.returncode == 0 and r.stdout.strip() == self.sha and self.files() is not None\n\n    def files(self) -> dict[str, tuple[str, bytes]] | None:\n        \"\"\"{path: (mode, content)} for every blob at the commit, hash-verified; None on any\n        integrity failure.\"\"\"\n        if self._files is not None or self.integrity_error:\n            return self._files\n        fmt = self._git(\"rev-parse\", \"--show-object-format\").stdout.strip() or \"sha1\"\n        if fmt not in (\"sha1\", \"sha256\"):\n            self.integrity_error = f\"unknown object format {fmt!r}\"\n            return None\n        algo, raw_len = (hashlib.sha1, 20) if fmt == \"sha1\" else (hashlib.sha256, 32)\n        env = dict(os.environ, **GIT_ENV)\n        proc = subprocess.Popen([\"git\", \"-C\", str(self.repo), \"cat-file\", \"--batch\"],\n                                stdin=subprocess.PIPE, stdout=subprocess.PIPE,\n                                stderr=subprocess.DEVNULL, env=env)\n\n        def read(oid: str, want: str) -> bytes:\n            proc.stdin.write(oid.encode() + b\"\\n\")\n            proc.stdin.flush()\n            header = proc.stdout.readline().split()\n            if len(header) != 3 or header[1].decode() != want:\n                raise ValueError(f\"object {oid[:12]} is missing or not a {want}\")\n            body = proc.stdout.read(int(header[2]))\n            proc.stdout.read(1)\n            if algo(want.encode() + b\" %d\\0\" % len(body) + body).hexdigest() != oid:\n                raise ValueError(f\"object {oid[:12]} content does not match its id (tampered store)\")\n            return body\n\n        out: dict[str, tuple[str, bytes]] = {}\n        try:\n            commit = read(self.sha, \"commit\")\n            first = commit.split(b\"\\n\", 1)[0].split()\n            if len(first) != 2 or first[0] != b\"tree\":\n                raise ValueError(\"commit has no tree line\")\n            stack = [(first[1].decode(), \"\")]\n            while stack:\n                tree_oid, prefix = stack.pop()\n                data, i = read(tree_oid, \"tree\"), 0\n                while i < len(data):\n                    sp, nul = data.index(b\" \", i), data.index(b\"\\0\", i)\n                    mode, name = data[i:sp].decode(), data[sp + 1:nul].decode(\"utf-8\", \"surrogateescape\")\n                    oid = data[nul + 1:nul + 1 + raw_len].hex()\n                    i = nul + 1 + raw_len\n                    path = prefix + name\n                    if mode == \"40000\":\n                        stack.append((oid, path + \"/\"))\n                    elif mode in (\"100644\", \"100755\", \"120000\"):\n                        out[path] = (mode, read(oid, \"blob\"))\n                    # 160000 (submodule) carries no content in this repository; skipped\n        except (ValueError, OSError) as exc:\n            self.integrity_error = str(exc)\n            return None\n        finally:\n            proc.stdin.close()\n            proc.stdout.close()\n            proc.wait(timeout=60)\n        self._files = out\n        return out\n\n    def lines(self, path: str) -> list[str] | None:\n        f = (self.files() or {}).get(path)\n        if f is None or f[0] == \"120000\":\n            return None\n        return f[1].decode(\"utf-8\", \"replace\").splitlines()\n\n    def export(self, dest: Path) -> None:\n        files = self.files()\n        if files is None:\n            raise RuntimeError(f\"cannot export {self.sha[:12]}: {self.integrity_error}\")\n        for rel, (mode, body) in files.items():\n            p = dest / rel\n            p.parent.mkdir(parents=True, exist_ok=True)\n            if mode == \"120000\":\n                os.symlink(body.decode(\"utf-8\", \"surrogateescape\"), p)\n            else:\n                p.write_bytes(body)\n                if mode == \"100755\":\n                    p.chmod(0o755)\n\n\ndef safe_rel(path) -> bool:\n    if not isinstance(path, str) or not path or \"\\0\" in path:\n        return False\n    p = Path(path)\n    return not p.is_absolute() and \"..\" not in p.parts\n\n\ndef norm(s: str) -> str:\n    return \" \".join(s.split())\n\n\ndef check_location(loc, subject: Subject) -> str | None:\n    \"\"\"None when the citation is real; otherwise why it is not.\"\"\"\n    if not isinstance(loc, dict):\n        return \"location is not an object\"\n    path, line, quote = loc.get(\"path\"), loc.get(\"line\"), loc.get(\"quote\")\n    if not safe_rel(path):\n        return f\"location path {path!r} is not a relative path inside the repository\"\n    if not isinstance(line, int) or isinstance(line, bool) or line < 1:\n        return f\"{path}: line {line!r} is not a positive integer\"\n    if not isinstance(quote, str) or len(re.sub(r\"\\s\", \"\", quote)) < MIN_QUOTE_CHARS:\n        return f\"{path}:{line}: quote missing or shorter than {MIN_QUOTE_CHARS} visible characters\"\n    if len(quote) > MAX_QUOTE_LEN:\n        return f\"{path}:{line}: quote longer than {MAX_QUOTE_LEN} characters\"\n    lines = subject.lines(path)\n    if lines is None:\n        return f\"{path} does not exist at {subject.sha[:12]}\"\n    if line > len(lines):\n        return f\"{path}:{line} is past the end of the file ({len(lines)} lines)\"\n    window = lines[max(0, line - 3): line + 2]\n    q = norm(quote)\n    if not any(q in norm(w) for w in window) and q not in norm(\" \".join(window)):\n        return f\"{path}:{line}: quoted text not found within two lines of the cited line\"\n    return None\n\n\ndef check_file_ref(ref, evidence_dir: Path) -> tuple[Path | None, str | None]:\n    if not isinstance(ref, dict) or not isinstance(ref.get(\"path\"), str) \\\n            or not isinstance(ref.get(\"sha256\"), str) or not SHA64.match(ref[\"sha256\"]):\n        return None, \"file reference needs a path and a 64-hex sha256\"\n    raw = Path(ref[\"path\"])\n    p = raw if raw.is_absolute() else evidence_dir / raw\n    try:\n        real = p.resolve(strict=True)\n    except (OSError, RuntimeError):\n        return None, f\"evidence file missing: {ref['path']}\"\n    root = evidence_dir.resolve()\n    if real != root and root not in real.parents:\n        return None, f\"evidence file is outside the evidence directory: {ref['path']}\"\n    if not real.is_file():\n        return None, f\"evidence path is not a regular file: {ref['path']}\"\n    if sha256_file(real) != ref[\"sha256\"]:\n        return None, f\"evidence digest mismatch: {ref['path']}\"\n    return real, None\n\n\ndef check_repro(repro, evidence_dir: Path) -> tuple[dict | None, str | None]:\n    \"\"\"Validate a repro object; return a normalised copy with absolute file paths.\"\"\"\n    if not isinstance(repro, dict):\n        return None, \"E3 claimed without a repro object\"\n    cmd = repro.get(\"command\")\n    if not isinstance(cmd, str) or not cmd.strip() or \"\\0\" in cmd:\n        return None, \"repro.command missing\"\n    expect = repro.get(\"expect\")\n    if not isinstance(expect, dict):\n        return None, \"repro.expect missing\"\n    code, marker = expect.get(\"exit_code\"), expect.get(\"stdout_contains\")\n    if not isinstance(code, int) or isinstance(code, bool):\n        return None, \"repro.expect.exit_code must be an integer\"\n    if not isinstance(marker, str) or len(marker.strip()) < 6 \\\n            or norm(marker).lower() in WEAK_MARKERS:\n        return None, \"repro.expect.stdout_contains must be a distinctive marker (6+ characters)\"\n    out_path, why = check_file_ref(repro.get(\"output\"), evidence_dir)\n    if why:\n        return None, f\"repro.output: {why}\"\n    files, names = [], set()\n    raw_files = repro.get(\"files\", [])\n    if not isinstance(raw_files, list):\n        return None, \"repro.files must be a list\"\n    for ref in raw_files:\n        real, why = check_file_ref(ref, evidence_dir)\n        if why:\n            return None, f\"repro.files: {why}\"\n        if real.name in names:\n            return None, f\"repro.files: two files named {real.name}\"\n        names.add(real.name)\n        files.append(real)\n    texts = [cmd] + [f.read_text(\"utf-8\", \"replace\") for f in files]\n    if any(marker in t for t in texts):\n        return None, (\"the marker appears literally in the repro; it must be computed from \"\n                      \"the subject's behaviour at run time, not printed as a constant\")\n    return {\"command\": cmd, \"files\": files, \"exit_code\": code, \"marker\": marker,\n            \"texts\": texts,\n            \"output\": out_path}, None\n\n\ndef calibration_from_ledger(ledger: Path | None, agent: str, digest: str) -> str:\n    if ledger is None or not ledger.exists():\n        return \"UNCALIBRATED\"\n    verdict_mod = load_ledger_module()\n    ok, _ = verdict_mod.verify_ledger(ledger)\n    if not ok:\n        return \"UNCALIBRATED\"\n    best = None\n    for line in ledger.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        e = json.loads(line)\n        if e.get(\"kind\") == \"calibration\" and e.get(\"agent\") == agent \\\n                and e.get(\"agent_file_sha256\") == digest:\n            best = e\n    if not best:\n        return \"UNCALIBRATED\"\n    return (f\"catch {best['caught']}/{best['expected']}, false alarms \"\n            f\"{best['false_alarms']}/{best['controls']}, scored {best['scored_at']}, \"\n            f\"corpus {best['corpus_sha256'][:12]}\")\n\n\n# ------------------------------------------------------------- sandbox\n\nclass Sandbox:\n    \"\"\"Runs a command with no network. Fails closed: self_test() must pass first.\"\"\"\n\n    def __init__(self):\n        self.system = platform.system()\n        self.kind = None\n        if self.system == \"Linux\" and shutil.which(\"unshare\"):\n            self.kind = \"unshare-net\"\n        elif self.system == \"Darwin\" and Path(\"/usr/bin/sandbox-exec\").exists():\n            self.kind = \"sandbox-exec\"\n        self.fs_isolated = self.kind == \"sandbox-exec\"\n\n    def argv(self, cmd: str, root: Path) -> list[str]:\n        if self.kind == \"unshare-net\":\n            return [\"unshare\", \"-rn\", \"bash\", \"-c\", cmd]\n        if self.kind == \"sandbox-exec\":\n            tmp = os.path.realpath(tempfile.gettempdir())\n            profile = (\"(version 1)(allow default)(deny network*)(deny file-write*)\"\n                       f'(allow file-write* (subpath \"{os.path.realpath(root)}\") (subpath \"{tmp}\")'\n                       ' (literal \"/dev/null\") (subpath \"/dev/fd\"))')\n            return [\"/usr/bin/sandbox-exec\", \"-p\", profile, \"bash\", \"-c\", cmd]\n        raise RuntimeError(\"no sandbox available on this platform\")\n\n    def run(self, cmd: str, root: Path, seconds: int) -> subprocess.CompletedProcess:\n        home, tmp = root / \".aegis-home\", root / \".aegis-tmp\"\n        home.mkdir(exist_ok=True)\n        tmp.mkdir(exist_ok=True)\n        env = {\"PATH\": os.environ.get(\"PATH\", \"/usr/bin:/bin\"), \"HOME\": str(home),\n               \"TMPDIR\": str(tmp), \"LANG\": \"C.UTF-8\", \"LC_ALL\": \"C.UTF-8\",\n               \"PYTHONDONTWRITEBYTECODE\": \"1\"}\n        try:\n            return subprocess.run(self.argv(cmd, root), cwd=root, env=env, capture_output=True,\n                                  text=True, errors=\"replace\", timeout=seconds)\n        except subprocess.TimeoutExpired as exc:\n            return subprocess.CompletedProcess(exc.cmd, 124, stdout=(exc.stdout or b\"\").decode(\n                \"utf-8\", \"replace\") if isinstance(exc.stdout, bytes) else (exc.stdout or \"\"),\n                stderr=\"timeout\")\n\n    def self_test(self) -> tuple[bool, list[str]]:\n        \"\"\"The control must be able to fail: prove the sandbox runs commands, blocks a\n        loopback connection to a listener outside it, and report file isolation.\"\"\"\n        notes: list[str] = []\n        if self.kind is None:\n            return False, [\"no sandbox mechanism on this platform (need unshare on Linux, \"\n                           \"sandbox-exec on macOS)\"]\n        with tempfile.TemporaryDirectory() as d:\n            root = Path(d)\n            if self.run(\"true\", root, 30).returncode != 0:\n                return False, [f\"{self.kind}: a plain `true` failed inside the sandbox\"]\n            if self.run(\"echo ok > inside-probe\", root, 30).returncode != 0 or \\\n                    not (root / \"inside-probe\").is_file():\n                return False, [f\"{self.kind}: could not write inside the sandbox root\"]\n            srv = socket.socket()\n            srv.bind((\"127.0.0.1\", 0))\n            srv.listen(4)\n            port = srv.getsockname()[1]\n            probe = (f\"python3 -c \\\"import socket,sys; s=socket.socket(); s.settimeout(3); \"\n                     f\"sys.exit(0 if s.connect_ex(('127.0.0.1',{port}))==0 else 7)\\\"\")\n            outside_ok = subprocess.run([\"bash\", \"-c\", probe], capture_output=True,\n                                        timeout=30).returncode == 0\n            r = self.run(probe, root, 30)\n            srv.close()\n            if not outside_ok:\n                return False, [f\"{self.kind}: the network probe cannot reach its own listener \"\n                               \"even unsandboxed, so it cannot show isolation\"]\n            if r.returncode == 0:\n                return False, [f\"{self.kind}: the sandbox reached a listener outside it \"\n                               \"(network not isolated)\"]\n            if r.returncode != 7:\n                return False, [f\"{self.kind}: network probe did not run (exit {r.returncode})\"]\n            try:\n                outside = Path(tempfile.mkdtemp(prefix=\"aegis-canary-\", dir=Path.home()))\n            except OSError:\n                return False, [f\"{self.kind}: could not create the write-probe folder in $HOME\"]\n            canary = outside / \"write-probe\"\n            self.run(f\"echo x > '{canary}'\", root, 30)\n            self.fs_isolated = not canary.exists()\n            shutil.rmtree(outside, ignore_errors=True)\n            notes.append(f\"{self.kind} on {platform.platform()}: network isolated; filesystem \"\n                         f\"{'isolated' if self.fs_isolated else 'NOT isolated'}\")\n        return True, notes\n\n\ndef replay(repro: dict, subject: Subject, cited: list[str], sandbox: Sandbox, runs: int,\n           seconds: int, out_dir: Path, tag: str) -> dict:\n    \"\"\"Run the repro `runs` times on fresh exports, then the control with cited files deleted.\"\"\"\n    def one(neuter: bool) -> tuple[bool, str, int]:\n        with tempfile.TemporaryDirectory(prefix=\"aegis-replay-\") as d:\n            root = Path(d)\n            subject.export(root)\n            if neuter:\n                for rel in cited:\n                    p = root / rel\n                    if p.is_file() or p.is_symlink():\n                        p.unlink()\n            if repro[\"files\"]:\n                rdir = root / \".aegis-repro\"\n                rdir.mkdir()\n                for f in repro[\"files\"]:\n                    shutil.copyfile(f, rdir / f.name)\n            r = sandbox.run(repro[\"command\"], root, seconds)\n            hit = r.returncode == repro[\"exit_code\"] and repro[\"marker\"] in (r.stdout or \"\")\n            return hit, f\"exit={r.returncode}\\n--- stdout\\n{r.stdout}\\n--- stderr\\n{r.stderr}\\n\", \\\n                r.returncode\n\n    results = [one(False) for _ in range(runs)]\n    hits = sum(h for h, _, _ in results)\n    controls = [one(True) for _ in range(runs)] if hits else []\n    control_hits = sum(h for h, _, _ in controls)\n    log = \"\".join(f\"=== run {i + 1}\\n{t}\" for i, (_, t, _) in enumerate(results))\n    log += \"\".join(f\"=== control {i + 1} (cited files deleted)\\n{t}\"\n                   for i, (_, t, _) in enumerate(controls))\n    out = out_dir / f\"replay-{tag}.log\"\n    out.write_text(log, encoding=\"utf-8\")\n    reproduced = hits > 0 and control_hits == 0\n    why = (\"reproduced and depends on the cited code\" if reproduced else\n           \"did not reproduce\" if hits == 0 else\n           \"still 'reproduces' with the cited files deleted: the repro does not depend on the subject\")\n    return {\"reproduced\": reproduced, \"hits\": hits, \"runs\": runs, \"control_hits\": control_hits,\n            \"why\": why, \"log\": {\"path\": str(out), \"sha256\": sha256_file(out)}}\n\n\n# ------------------------------------------------------------- validation\n\ndef validate(raw_text: str, brief: dict, agents_dir: Path, repo: Path, ledger: Path | None,\n             do_replay: bool, runs: int, allow_fs_unisolated: bool) -> tuple[dict, int]:\n    rejected: list[str] = []\n    sha = brief.get(\"subject_sha\")\n    ev_dir = Path(brief.get(\"evidence_dir\") or \"\")\n    out = {\"validator\": \"aegis_findings.py\", \"validator_sha256\": sha256_file(Path(__file__)),\n           \"input_sha256\": sha256_bytes(raw_text.encode()), \"subject_sha\": sha,\n           \"status\": \"REJECTED\", \"rejected_because\": rejected, \"findings\": [],\n           \"rejected_findings\": [], \"gate_records\": [], \"attempts_summary\": None,\n           \"replay\": None, \"unverified\": []}\n    if not isinstance(sha, str) or not SHA40.match(sha):\n        rejected.append(\"brief.subject_sha is not a 40-hex commit\")\n        return out, 1\n    if not ev_dir.is_dir():\n        rejected.append(f\"brief.evidence_dir is not a directory: {ev_dir}\")\n        return out, 1\n    subject = Subject(repo, sha)\n    if not subject.resolves():\n        rejected.append(f\"{sha[:12]} cannot be read from {repo} with verified object hashes\"\n                        + (f\": {subject.integrity_error}\" if subject.integrity_error else \"\"))\n        return out, 1\n\n    data, why = extract_json(raw_text)\n    if data is None:\n        rejected.append(why)\n        return out, 1\n    agent = data.get(\"agent\")\n    out[\"agent\"] = agent\n    afile = agents_dir / f\"{agent}.md\" if isinstance(agent, str) and re.fullmatch(\n        r\"[a-z0-9-]+\", agent or \"\") else None\n    if afile is None or not afile.is_file():\n        rejected.append(f\"agent {agent!r} is not an installed roster agent in {agents_dir}\")\n        return out, 1\n    fm = frontmatter(afile.read_text(encoding=\"utf-8\"))\n    gate, digest = fm.get(\"gate\"), sha256_file(afile)\n    prefixes = [s.strip() for s in fm.get(\"finding_ids\", \"\").split(\",\") if s.strip()]\n    out[\"agent_file_sha256\"] = digest\n    if not gate or not prefixes:\n        rejected.append(f\"{agent} declares no gate or finding_ids; it is not a finder\")\n        return out, 1\n    if data.get(\"agent_file_sha256\") != digest:\n        rejected.append(\"agent_file_sha256 does not match the installed instruction file \"\n                        \"(wrong, stale or edited agent)\")\n    if data.get(\"subject_sha\") != sha:\n        rejected.append(\"output is bound to a different subject_sha than the brief\")\n    out[\"calibration\"] = calibration_from_ledger(ledger, agent, digest)\n    if data.get(\"calibration\") not in (None, out[\"calibration\"]):\n        out[\"calibration_note\"] = (f\"claimed {data.get('calibration')!r}; replaced by the \"\n                                   \"calibration ledger value\")\n    unverified = data.get(\"unverified\")\n    if not isinstance(unverified, list) or not all(isinstance(u, str) for u in unverified):\n        rejected.append(\"unverified must be a list of strings\")\n        unverified = []\n    out[\"unverified\"] = unverified\n\n    is_attacker = agent.startswith(\"rt-\")\n    attempts = data.get(\"attempts\")\n    if is_attacker:\n        if not isinstance(attempts, list) or not attempts or not all(\n                isinstance(a, dict) and a.get(\"result\") in ATTEMPT_RESULTS\n                and isinstance(a.get(\"target\"), str) and isinstance(a.get(\"attack\"), str)\n                for a in attempts):\n            rejected.append(\"red team output needs a non-empty attempts list \"\n                            \"(target, attack, result BROKE|HELD|NOT_RUN)\")\n        else:\n            out[\"attempts_summary\"] = {r: sum(a[\"result\"] == r for a in attempts)\n                                       for r in ATTEMPT_RESULTS}\n\n    gates = data.get(\"gate_records\")\n    if not isinstance(gates, list) or len(gates) != 1 or not isinstance(gates[0], dict):\n        rejected.append(\"expected exactly one gate record\")\n    else:\n        g = gates[0]\n        if g.get(\"name\") != gate:\n            rejected.append(f\"gate record named {g.get('name')!r}; this agent owns {gate!r}\")\n        if g.get(\"producer\") != \"llm\":\n            rejected.append(\"an AI finder's gate record must declare producer 'llm'\")\n        if g.get(\"producer_id\") != f\"{agent}@{digest[:12]}\":\n            rejected.append(f\"producer_id must be {agent}@{digest[:12]}\")\n        if g.get(\"subject_sha\") != sha:\n            rejected.append(\"gate record bound to a different subject_sha\")\n        if g.get(\"state\") not in (\"PASS\", \"FAIL\", \"INSUFFICIENT_EVIDENCE\"):\n            rejected.append(f\"unknown gate state {g.get('state')!r}\")\n    if rejected:\n        return out, 1\n\n    # findings\n    sandbox, replay_dir = None, None\n    if do_replay:\n        sandbox = Sandbox()\n        ok, notes = sandbox.self_test()\n        out[\"replay\"] = {\"sandbox\": sandbox.kind, \"self_test\": notes, \"runs\": runs}\n        if not ok:\n            out[\"rejected_because\"].append(\"replay refused: \" + \"; \".join(notes))\n            return out, 3\n        if not sandbox.fs_isolated and not allow_fs_unisolated:\n            out[\"rejected_because\"].append(\n                \"replay refused: filesystem is not isolated on this platform; pass \"\n                \"--allow-fs-unisolated to accept that repro commands can write outside \"\n                \"the sandbox as your user\")\n            return out, 3\n        # a fresh, unpredictable directory: a finder cannot pre-plant symlinks in it\n        replay_dir = Path(tempfile.mkdtemp(prefix=f\"aegis-replay-{agent}-\", dir=ev_dir))\n\n    replayed_breaks = []\n    raw_findings = data.get(\"findings\", [])\n    if not isinstance(raw_findings, list):\n        out[\"rejected_because\"].append(\"findings must be a list\")\n        return out, 1\n    for i, f in enumerate(raw_findings):\n        if not isinstance(f, dict):\n            out[\"rejected_findings\"].append({\"index\": i, \"why\": \"finding is not an object\"})\n            continue\n        fid, sev, lvl = f.get(\"id\"), f.get(\"severity\"), f.get(\"level\")\n        m = LEVEL.match(lvl) if isinstance(lvl, str) else None\n        if not isinstance(fid, str) or not any(fid == p or fid.startswith(p + \":\") for p in prefixes):\n            out[\"rejected_findings\"].append({\"index\": i, \"id\": fid,\n                                             \"why\": \"id is not in this agent's finding_ids\"})\n            continue\n        if sev not in SEVERITIES or not m or not isinstance(f.get(\"finding\"), str):\n            out[\"rejected_findings\"].append({\"index\": i, \"id\": fid,\n                                             \"why\": \"severity, level (E0-E5) or text missing\"})\n            continue\n        claimed = int(m.group(1))\n        level, downgrades = claimed, []\n\n        def cap(n: int, why: str):\n            nonlocal level\n            if level > n:\n                level = n\n                downgrades.append(f\"E{n}: {why}\")\n\n        if claimed > 3:\n            cap(3, \"an AI finder cannot claim independent reproduction or attestation\")\n        locs = f.get(\"locations\", [])\n        cited = []\n        if not isinstance(locs, list):\n            cap(0, \"locations must be a list\")\n            locs = []\n        for loc in locs:\n            bad = check_location(loc, subject)\n            if bad:\n                cap(0, f\"fabricated or wrong citation: {bad}\")\n            else:\n                cited.append(loc[\"path\"])\n        evidence = f.get(\"evidence\", [])\n        if not isinstance(evidence, list):\n            cap(0, \"evidence must be a list\")\n            evidence = []\n        for ref in evidence:\n            _, bad = check_file_ref(ref, ev_dir)\n            if bad:\n                cap(0, bad)\n        repro_ok = None\n        if level >= 3 or \"repro\" in f:\n            repro_ok, bad = check_repro(f.get(\"repro\"), ev_dir)\n            if bad:\n                cap(1, bad)\n        if not cited and repro_ok is None:\n            cap(1, \"no verified location and no repro\")\n        result = dict(f)\n        result.update(level=f\"E{level}\", claimed_level=lvl, downgrades=downgrades)\n        if repro_ok:\n            result[\"repro_output\"] = {\"path\": str(repro_ok[\"output\"]),\n                                      \"sha256\": sha256_file(repro_ok[\"output\"])}\n        if do_replay and level >= 3 and repro_ok:\n            if not cited:\n                cap(1, \"a replayable break must cite the code it depends on\")\n            else:\n                secs = f[\"repro\"].get(\"seconds\")\n                secs = secs if isinstance(secs, int) and not isinstance(secs, bool) and secs > 0 else 120\n                rr = replay(repro_ok, subject, sorted(set(cited)), sandbox, runs,\n                            min(secs, MAX_REPLAY_SECONDS), replay_dir, f\"{i:03d}\")\n                names = {c for c in cited} | {Path(c).name for c in cited}\n                rr[\"repro_names_cited_file\"] = sorted(n for n in names\n                                                      if any(n in t for t in repro_ok[\"texts\"]))\n                result[\"replay\"] = rr\n                if not rr[\"reproduced\"]:\n                    cap(1, f\"replay: {rr['why']}\")\n                elif rr[\"repro_names_cited_file\"]:\n                    # A repro that opens, stats or greps the cited file can make the\n                    # delete-control pass without the code being broken. It stays an\n                    # advisory E3 finding; a human must read it before it is a FAIL.\n                    result[\"needs_human_read\"] = (\n                        \"the repro names the cited file \" + \", \".join(rr[\"repro_names_cited_file\"])\n                        + \": confirm it exercises the code rather than checking the file itself\")\n                elif sev == \"high\":\n                    replayed_breaks.append(rr[\"log\"])\n            result[\"level\"], result[\"downgrades\"] = f\"E{level}\", downgrades\n        out[\"findings\"].append(result)\n\n    # the model's own gate record, re-graded\n    g = dict(gates[0])\n    g[\"evidence\"] = []\n    for ref in gates[0].get(\"evidence\") or []:\n        real, bad = check_file_ref(ref, ev_dir)\n        if real:\n            g[\"evidence\"].append({\"path\": str(real), \"sha256\": ref[\"sha256\"]})\n    strong = [f for f in out[\"findings\"] if f[\"severity\"] == \"high\" and f[\"level\"] == \"E3\"]\n    notes = []\n    if g[\"state\"] == \"FAIL\":\n        if not strong:\n            g[\"state\"], g[\"observed_level\"] = \"INSUFFICIENT_EVIDENCE\", 0\n            notes.append(\"FAIL had no high finding that survived validation at E3\")\n        else:\n            g[\"observed_level\"] = 3\n            for f in strong:\n                refs = [r for r in (f.get(\"evidence\") or [])]\n                for ref in refs:\n                    real, _ = check_file_ref(ref, ev_dir)\n                    if real and {\"path\": str(real), \"sha256\": ref[\"sha256\"]} not in g[\"evidence\"]:\n                        g[\"evidence\"].append({\"path\": str(real), \"sha256\": ref[\"sha256\"]})\n                if f.get(\"repro_output\") and f[\"repro_output\"] not in g[\"evidence\"]:\n                    g[\"evidence\"].append(f[\"repro_output\"])\n    if g[\"state\"] == \"PASS\" and not unverified:\n        g[\"state\"] = \"INSUFFICIENT_EVIDENCE\"\n        notes.append(\"PASS with nothing listed as unverified: coverage was not stated\")\n    if g[\"state\"] in (\"PASS\", \"FAIL\") and not g[\"evidence\"]:\n        g[\"state\"] = \"INSUFFICIENT_EVIDENCE\"\n        notes.append(f\"{gates[0].get('state')} with no verifiable evidence file\")\n    g[\"validator_notes\"] = notes\n    out[\"gate_records\"].append(g)\n    if replayed_breaks:\n        out[\"gate_records\"].append({\n            \"name\": gate, \"state\": \"FAIL\", \"required_level\": 3, \"observed_level\": 3,\n            \"subject_sha\": sha, \"producer\": \"deterministic\",\n            \"producer_id\": f\"aegis_findings.py@{out['validator_sha256'][:12]}:replay\",\n            \"evidence\": replayed_breaks,\n            \"validator_notes\": [f\"{len(replayed_breaks)} high finding(s) replayed from a fresh \"\n                                \"export with no network and shown to depend on the cited code\"]})\n    out[\"status\"] = \"ACCEPTED\"\n    return out, 0\n\n\ndef main(argv: list[str]) -> int:\n    ap = argparse.ArgumentParser(description=__doc__.split(\"\\n\\n\")[0])\n    ap.add_argument(\"--brief\", required=True)\n    ap.add_argument(\"--output\", required=True, help=\"the finder's raw output (markdown or JSON)\")\n    ap.add_argument(\"--agents-dir\", default=str(Path.home() / \".claude\" / \"agents\"))\n    ap.add_argument(\"--repo\", help=\"repository to read the subject from (default: brief clone_path)\")\n    ap.add_argument(\"--calibration-ledger\")\n    ap.add_argument(\"--replay\", action=\"store_true\")\n    ap.add_argument(\"--replay-runs\", type=int, default=2)\n    ap.add_argument(\"--allow-fs-unisolated\", action=\"store_true\")\n    ap.add_argument(\"--out\")\n    a = ap.parse_args(argv)\n    try:\n        brief = json.loads(Path(a.brief).read_text(encoding=\"utf-8\"))\n        raw = Path(a.output).read_text(encoding=\"utf-8\")\n    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:\n        print(f\"bad input: {exc}\", file=sys.stderr)\n        return 2\n    if not isinstance(brief, dict) or not 1 <= a.replay_runs <= 10:\n        print(\"bad input: brief must be an object; --replay-runs must be 1-10\", file=sys.stderr)\n        return 2\n    repo = Path(a.repo or brief.get(\"clone_path\") or \"\")\n    try:\n        result, code = validate(raw, brief, Path(a.agents_dir).expanduser(), repo,\n                                Path(a.calibration_ledger) if a.calibration_ledger else None,\n                                a.replay, a.replay_runs, a.allow_fs_unisolated)\n    except Exception as exc:  # fail closed: an input we did not anticipate rejects the output\n        result = {\"validator\": \"aegis_findings.py\", \"status\": \"REJECTED\", \"gate_records\": [],\n                  \"rejected_because\": [f\"validator error on unexpected input: \"\n                                       f\"{type(exc).__name__}: {exc}\"]}\n        code = 1\n    text = json.dumps(result, indent=2, sort_keys=True, default=str)\n    if a.out:\n        Path(a.out).write_text(text + \"\\n\", encoding=\"utf-8\")\n    print(text)\n    return code\n\n\nif __name__ == \"__main__\":\n    sys.exit(main(sys.argv[1:]))\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/git",
+        "-C",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source",
+        "show",
+        "7085b69661fb7e83557f74e0a75b74c7ca9e8e6a:tools/mutation_check.py"
+      ],
+      "exit_code": 0,
+      "stdout": "#!/usr/bin/env python3\n\"\"\"Mutation check: plant one defect at a time in a copy of this package and\nconfirm the test suite fails. A defect that fails zero checks is a hole in the\nsuite. Run from anywhere:  python3 -I tools/mutation_check.py\nNothing in the package itself is modified.\"\"\"\nimport re, shutil, subprocess, sys, tempfile\nfrom pathlib import Path\n\nPKG = Path(__file__).resolve().parents[1]\nMUTANTS = [\n    (\"hooks/aegis/aegis_protect.py\", \"tab-cwd-ignored\", \"    for key in (\\\"cwd\\\", \\\"working_directory\\\", \\\"workdir\\\", \\\"working_dir\\\"):\", \"    return cwd\\n    for key in (\\\"cwd\\\", \\\"working_directory\\\", \\\"workdir\\\", \\\"working_dir\\\"):\"),\n    (\"hooks/aegis/aegis_protect.py\", \"config-literal-unchecked\", \"                if _CONFIG_LITERAL.search(s):\", \"                if False:\"),\n    (\"hooks/aegis/aegis_protect.py\", \"list-form-unchecked\", \"                if items and os.path.basename(items[0]) in _WRITE_VERBS:\", \"                if False:\"),\n    (\"hooks/aegis/aegis_protect.py\", \"unknown-script-allowed\", \"        if not os.path.isabs(text) and self.cwd is None:\", \"        if False:\"),\n    (\"engine/aegis_verdict.py\", \"empty-evidence-passes\", '    if state in (\"PASS\", \"FAIL\") and (not isinstance(evidence, list) or not evidence):', '    if False:'),\n    (\"hooks/aegis/aegis_protect.py\", \"deny-returns-0\", \"return BLOCK_EXIT\\n\\n    try:\\n        payload\", \"return 0\\n\\n    try:\\n        payload\"),\n    (\"hooks/aegis/aegis_protect.py\", \"asks-ignored\", \"    if ctx.asks:\\n\", \"    if False and ctx.asks:\\n\"),\n    (\"hooks/aegis/aegis_protect.py\", \"no-cd-tracking\", \"                self.cwd = _abs(text, self.cwd).resolve()\", \"                pass\"),\n    (\"hooks/aegis/aegis_protect.py\", \"no-symlink-targets\", \"    for t in ctx.protected_targets():\\n        if _within(resolved, t)\", \"    for t in []:\\n        if _within(resolved, t)\"),\n    (\"hooks/aegis/aegis_protect.py\", \"no-interp-scan\", \"        if not writes and not execs:\\n            return\", \"        return\"),\n    (\"hooks/aegis/aegis_protect.py\", \"no-tree-walk\", \"    if d.name in GENERATED_DIRS:\\n        return\", \"    if True:\\n        return\"),\n    (\"hooks/aegis/aegis_protect.py\", \"internal-error-allows\", \"        return BLOCK_EXIT\\n\\n\\nif __name__\", \"        return 0\\n\\n\\nif __name__\"),\n    (\"hooks/aegis/aegis_protect.py\", \"mcp-unchecked\", \"            check_mcp(tool, tool_input, cwd, ctx)\", \"            pass\"),\n    (\"hooks/aegis/aegis_protect.py\", \"memory-allowlist-open\", \"            if _is_memory_file(lexical, cfg) and _is_memory_file(resolved, cfg):\", \"            if _is_memory_file(lexical, cfg):\"),\n    (\"engine/aegis_verdict.py\", \"llm-pass-allowed\", 'if producer == \"llm\":\\n            return \"INSUFFICIENT_EVIDENCE\"', 'if False:\\n            return \"INSUFFICIENT_EVIDENCE\"'),\n    (\"engine/aegis_verdict.py\", \"unpushed-ignored\", \"    elif remote != sha:\\n\", \"    elif False:\\n\"),\n    (\"engine/aegis_verdict.py\", \"fail-ignored\", '    if \"FAIL\" in states:\\n        verdict = \"NOT_CERTIFIED\"', '    if False:\\n        verdict = \"NOT_CERTIFIED\"'),\n    (\"engine/aegis_verdict.py\", \"digest-unchecked\", \"            if actual != ev[\\\"sha256\\\"]:\", \"            if False:\"),\n    (\"engine/aegis_verdict.py\", \"ledger-always-ok\", '        if hashlib.sha256(_canon(body).encode()).hexdigest() != claimed:', '        if False:'),\n    (\"engine/aegis_verdict.py\", \"independence-ignored\", \"        elif len({imp, val, sig}) < 3:\", \"        elif False:\"),\n    (\"engine/aegis_bind.py\", \"dirty-ignored\", \"    if dirty:\\n\", \"    if False:\\n\"),\n    (\"engine/aegis_bind.py\", \"remote-unchecked\", \"            elif ls_remote_sha != head:\", \"            elif False:\"),\n    (\"engine/aegis_test_integrity.py\", \"skip-scan-off\", \"            if any(r.search(l) for r in skip_re):\", \"            if False:\"),\n    (\"engine/aegis_test_integrity.py\", \"count-drop-ignored\", \"            if isinstance(b.get(k), int) and isinstance(h.get(k), int) and h[k] < b[k]:\", \"            if False:\"),\n    ('engine/aegis_verdict.py', 'floor-removed', '    if req < MIN_REQUIRED_LEVEL:\\n', '    if False:\\n'),\n    ('engine/aegis_verdict.py', 'bool-levels-allowed', '    return isinstance(x, int) and not isinstance(x, bool) and 0 <= x <= 5', '    return isinstance(x, int)'),\n    ('engine/aegis_verdict.py', 'required-gates-optional', '    if not isinstance(required, list) or not required or \\\\\\n', '    if False and \\\\\\n'),\n    ('engine/aegis_verdict.py', 'producer-id-optional', '    if not isinstance(pid, str) or not pid.strip():', '    if False:'),\n    ('engine/aegis_verdict.py', 'append-onto-broken-ledger', '        if not ok:\\n            raise ValueError', '        if False:\\n            raise ValueError'),\n    ('engine/aegis_findings.py', 'citation-unchecked', '            bad = check_location(loc, subject)', '            bad = None'),\n    ('engine/aegis_findings.py', 'quote-unchecked', '    if not any(q in norm(w) for w in window) and q not in norm(\" \".join(window)):', '    if False:'),\n    ('engine/aegis_findings.py', 'evidence-digest-unchecked', '    if sha256_file(real) != ref[\"sha256\"]:', '    if False:'),\n    ('engine/aegis_findings.py', 'evidence-outside-allowed', '    if real != root and root not in real.parents:', '    if False:'),\n    ('engine/aegis_findings.py', 'model-claims-e5', '        if claimed > 3:', '        if False:'),\n    ('engine/aegis_findings.py', 'literal-marker-allowed', '    if any(marker in t for t in texts):', '    if False:'),\n    ('engine/aegis_findings.py', 'weak-marker-allowed', '            or norm(marker).lower() in WEAK_MARKERS:', '            or False:'),\n    ('engine/aegis_findings.py', 'calibration-from-model', '    out[\"calibration\"] = calibration_from_ledger(ledger, agent, digest)', '    out[\"calibration\"] = data.get(\"calibration\")'),\n    ('engine/aegis_findings.py', 'edited-ledger-trusted', '    if not ok:\\n        return \"UNCALIBRATED\"', '    if False:\\n        return \"UNCALIBRATED\"'),\n    ('engine/aegis_findings.py', 'control-run-skipped', '    reproduced = hits > 0 and control_hits == 0', '    reproduced = hits > 0'),\n    ('engine/aegis_findings.py', 'sandbox-net-probe-ignored', '            if r.returncode == 0:\\n                return False, [f\"{self.kind}: the sandbox reached', '            if False:\\n                return False, [f\"{self.kind}: the sandbox reached'),\n    ('engine/aegis_findings.py', 'agent-digest-unchecked', '    if data.get(\"agent_file_sha256\") != digest:', '    if False:'),\n    ('engine/aegis_findings.py', 'fail-without-strong-finding', '        if not strong:', '        if False:'),\n    ('engine/aegis_findings.py', 'attempts-optional', '    if is_attacker:', '    if False:'),\n    ('engine/aegis_findings.py', 'fs-unisolated-allowed', '        if not sandbox.fs_isolated and not allow_fs_unisolated:', '        if False:'),\n    ('engine/aegis_findings.py', 'unknown-id-allowed', '        if not isinstance(fid, str) or not any(fid == p or fid.startswith(p + \":\") for p in prefixes):', '        if not isinstance(fid, str):'),\n    ('engine/aegis_calibrate.py', 'skipped-controls-score', 'any(v is None or v.get(\"status\") != \"ACCEPTED\"', 'any(False'),\n    ('engine/aegis_calibrate.py', 'line-tolerance-ignored', 'abs(loc[\"line\"] - ans[\"line\"]) <= LINE_TOLERANCE', 'True'),\n    ('engine/aegis_calibrate.py', 'leads-count-as-catches', 'lvl not in (\"E2\", \"E3\")', 'False'),\n    ('engine/aegis_calibrate.py', 'selftest-control-ignored', '            good = hit and not ctrl and cited', '            good = hit and cited'),\n    ('engine/aegis_calibrate.py', 'answer-key-shipped', '    shutil.copytree(src, dest, ignore=shutil.ignore_patterns(\"__pycache__\"))', '    shutil.copytree(src.parent, dest, ignore=shutil.ignore_patterns(\"__pycache__\"))'),\n    ('engine/aegis_findings.py', 'replay-dir-predictable', '        replay_dir = Path(tempfile.mkdtemp(prefix=f\"aegis-replay-{agent}-\", dir=ev_dir))', '        replay_dir = ev_dir / \"aegis-replay\" / agent\\n        replay_dir.mkdir(parents=True, exist_ok=True)'),\n    ('engine/aegis_calibrate.py', 'foreign-subject-counts', '            if not isinstance(v, dict) or v.get(\"subject_sha\") != shas.get(seed_id) \\\\\\n                    or v.get(\"agent\") != agent:', '            if not isinstance(v, dict):'),\n    ('engine/aegis_calibrate.py', 'foreign-corpus-index', '    if index.get(\"corpus_sha256\") != digest:', '    if False:'),\n    ('engine/aegis_findings.py', 'object-hash-unchecked', '            if algo(want.encode() + b\" %d\\\\0\" % len(body) + body).hexdigest() != oid:', '            if False:'),\n    ('engine/aegis_findings.py', 'object-type-unchecked', '            if len(header) != 3 or header[1].decode() != want:', '            if len(header) != 3:'),\n    ('engine/aegis_findings.py', 'cited-file-repro-confirmed', '                elif rr[\"repro_names_cited_file\"]:', '                elif False:'),\n    ('engine/aegis_findings.py', 'repro-files-type-unchecked', '    if not isinstance(raw_files, list):\\n        return None, \"repro.files must be a list\"', '    if False:\\n        return None, \"repro.files must be a list\"'),\n    ('engine/aegis_findings.py', 'cli-crash-not-contained', '    except Exception as exc:  # fail closed: an input we did not anticipate rejects the output', '    except ZeroDivisionError as exc:'),\n    ('engine/aegis_verdict.py', 'llm-fail-counts', '    if producer == \"llm\":\\n        return \"INSUFFICIENT_EVIDENCE\", [\"an AI reviewer', '    if False:\\n        return \"INSUFFICIENT_EVIDENCE\", [\"an AI reviewer'),\n    ('engine/aegis_verdict.py', 'signoff-ignored', '        if not (isinstance(signoff, dict) and signoff.get(\"verified\") is True', '        if False and (isinstance(signoff, dict) and signoff.get(\"verified\") is True'),\n    ('engine/aegis_verdict.py', 'signer-principal-unchecked', '                and signoff.get(\"principal\") == ids.get(\"signer\")):', '                ):'),\n    ('engine/aegis_verdict.py', 'signature-not-verified', '    ok = r.returncode == 0\\n', '    ok = True\\n'),\n    ('engine/aegis_verdict.py', 'identity-root-ignored', '    root = x.strip().casefold().split(\"@\", 1)[0].strip()', '    root = x'),\n    ('engine/aegis_verdict.py', 'hard-expiry-optional', '        if not exp:\\n            conditions.append(\"set a hard', '        if False:\\n            conditions.append(\"set a hard'),\n    ('engine/aegis_verdict.py', 'subject-type-unchecked', '    if not isinstance(subj, dict):\\n        return {\"verdict\": \"INSUFFICIENT_EVIDENCE\", \"gates\": [],\\n                \"reasons\": [\"subject must', '    if False:\\n        return {\"verdict\": \"INSUFFICIENT_EVIDENCE\", \"gates\": [],\\n                \"reasons\": [\"subject must'),\n    ('engine/aegis_verdict.py', 'expires-type-unchecked', '    if exp is not None and not isinstance(exp, str):', '    if False:'),\n    ('engine/aegis_verdict.py', 'unreadable-ledger-crashes', '    except (OSError, UnicodeDecodeError) as exc:\\n        return False, f\"ledger unreadable', '    except OSError as exc:\\n        return False, f\"ledger unreadable'),\n    ('engine/aegis_calibrate.py', 'seed-symlinks-allowed', '        if links:\\n            raise ValueError', '        if False:\\n            raise ValueError'),\n]\n\ndef main():\n    survived = 0\n    for rel, name, old, new in MUTANTS:\n        with tempfile.TemporaryDirectory() as d:\n            copy = Path(d) / \"pkg\"\n            shutil.copytree(PKG, copy, ignore=shutil.ignore_patterns(\"__pycache__\"))\n            f = copy / rel\n            src = f.read_text()\n            if old not in src:\n                print(f\"{name:26} NOT APPLIED (code changed; update this mutant)\")\n                survived += 1\n                continue\n            f.write_text(src.replace(old, new, 1))\n            code = (f\"import sys,unittest;s=unittest.defaultTestLoader.discover({str(copy / 'tests')!r},\"\n                    f\"top_level_dir={str(copy / 'tests')!r});\"\n                    \"unittest.TextTestRunner(stream=sys.stdout,verbosity=0).run(s)\")\n            out = subprocess.run([sys.executable, \"-I\", \"-B\", \"-c\", code], capture_output=True,\n                                 text=True, timeout=900, cwd=d).stdout\n            fails = len(re.findall(r\"^(FAIL|ERROR):\", out, re.M))\n            survived += 0 if fails else 1\n            print(f\"{name:26} {'KILLED' if fails else 'SURVIVED'}  failing checks={fails}\")\n    print(f\"{len(MUTANTS) - survived}/{len(MUTANTS)} planted defects caught\")\n    return 1 if survived else 0\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+      "stderr": ""
+    }
+  ],
+  "limits": [
+    "Builder-side supplement, not certification.",
+    "No specialist invocation or scoring was performed.",
+    "Filesystem backend is a controlled stub; no unisolated repro runs.",
+    "Wrong-type rejection preserved by hash verification is not labeled a kill."
+  ]
+}
