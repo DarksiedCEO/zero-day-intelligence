@@ -8,7 +8,7 @@ import logging
 import sys
 import tempfile
 from collections.abc import Mapping, Sequence
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
@@ -75,7 +75,7 @@ def laboratory_principals(mission: Mission, *, now: datetime) -> dict[Capability
             tenant_id=mission.tenant_id,
             mission_id=mission.mission_id,
             capabilities=frozenset({capability}),
-            expires_at=now + timedelta(minutes=5),
+            expires_at=now.astimezone(UTC) + timedelta(minutes=5),
         )
         for capability in Capability
     }
@@ -172,7 +172,11 @@ class Controller:
         source_hashes = tuple(sorted({item.source_sha256 for item in observations}))
         code_sha = code_digest()
         registry_sha = registry_digest()
+        runtime_id = (
+            f"CPython-{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
+        )
         definition = {
+            "runtime_id": runtime_id,
             "mission": mission.model_dump(mode="json"),
             "code_sha256": code_sha,
             "primitive_registry_sha256": registry_sha,
@@ -195,7 +199,7 @@ class Controller:
                 tenant_id=mission.tenant_id,
                 outcome=outcome,
                 reason=reason,
-                runtime_id=f"CPython-{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}",
+                runtime_id=runtime_id,
                 code_sha256=code_sha,
                 definition_sha256=definition_sha,
                 primitive_registry_sha256=registry_sha,

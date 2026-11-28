@@ -260,3 +260,61 @@ def test_overfull_scratch_is_rejected_before_execution(
             write_root=tmp_path,
         )
     assert not (tmp_path / "executed").exists()
+
+
+def test_parent_process_arguments_cannot_reveal_synthetic_environment(
+    runner: SandboxRunner, tmp_path: Path
+) -> None:
+    import json
+    import subprocess
+
+    # Only this separate trusted helper's scrubbed environment is ever queried.
+    source = Path(__file__).resolve().parents[1] / "src"
+    probe = """import json, os
+from types import SimpleNamespace
+# Only the proof probe supplies fixed ctypes import metadata. Real worker code
+# receives no shim; restore uname before the real libc sysctl calls below.
+original_uname = os.uname
+os.uname = lambda: SimpleNamespace(release='24.0.0')
+import ctypes
+os.uname = original_uname
+libc = ctypes.CDLL('/usr/lib/libSystem.B.dylib', use_errno=True)
+results = []
+for selector in (49, 38):
+    mib = (ctypes.c_int * 3)(1, selector, os.getppid())
+    buffer = ctypes.create_string_buffer(262144)
+    size = ctypes.c_size_t(len(buffer))
+    ctypes.set_errno(0)
+    rc = libc.sysctl(mib, 3, buffer, ctypes.byref(size), None, 0)
+    results.append({'selector': selector, 'rc': rc, 'errno': ctypes.get_errno(),
+                    'canary_seen': b'GENESIS_SYNTHETIC_PARENT_CANARY' in buffer.raw})
+print(json.dumps(results))
+"""
+    helper = (
+        f"import sys; sys.path.insert(0, {str(source)!r}); "
+        "from pathlib import Path; from zero_day.isolation import SandboxRunner; "
+        f'result = SandboxRunner().run([sys.executable, "-I", "-c", {probe!r}], '
+        f"read_roots=[], write_root=Path({str(tmp_path)!r})); "
+        "print(result.stdout); print(result.stderr, file=sys.stderr); "
+        "raise SystemExit(result.returncode)"
+    )
+    result = subprocess.run(  # noqa: S603 -- trusted helper, synthetic-only environment
+        [sys.executable, "-I", "-c", helper],
+        env={"PATH": "/usr/bin:/bin", "GENESIS_SYNTHETIC_PARENT_CANARY": "not-a-real-secret"},
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    assert result.returncode == 0, result.stderr
+    results = json.loads(result.stdout)
+    assert len(results) == 2
+    assert all(item["rc"] == -1 and item["errno"] == 1 for item in results), results
+    assert all(item["canary_seen"] is False for item in results), results
+
+
+def test_startup_proof_includes_parent_environment_denial(runner: SandboxRunner) -> None:
+    report = runner.self_test([])
+    checks = {check.name: check for check in report.checks}
+    assert "deny-parent-process-environment" in checks
+    assert checks["deny-parent-process-environment"].passed, checks
+    assert checks["authorized-execution"].passed, checks

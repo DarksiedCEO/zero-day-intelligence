@@ -225,6 +225,24 @@ def _verified_source(source: Path) -> dict[str, tuple[str, str, str]]:
     return selected
 
 
+def _protect_output(source: Path, output: Path) -> None:
+    """Reject canonical source and Git storage aliases before creating output."""
+    protected = [source.resolve()]
+    for option in ("--absolute-git-dir", "--git-common-dir"):
+        location = Path(_git(source, "rev-parse", option))
+        protected.append(
+            (source / location).resolve() if not location.is_absolute() else location.resolve()
+        )
+    for root in protected:
+        root_key = str(root).casefold()
+        output_key = str(output.resolve()).casefold()
+        if output_key == root_key or output_key.startswith(root_key + "/"):
+            raise ValueError("output lies inside protected source or Git storage")
+        for ancestor in (output, *output.parents):
+            if ancestor.exists() and ancestor.samefile(root):
+                raise ValueError("output aliases protected source or Git storage")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--aegis-source", type=Path)
@@ -250,6 +268,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.aegis_source is None or args.output_dir is None:
         parser.error("--aegis-source and --output-dir are required")
     source, output = args.aegis_source.resolve(), args.output_dir.resolve()
+    _protect_output(source, output)
     mutants = _verified_source(source)
     if output.exists():
         raise ValueError("output directory must be new to preserve earlier evidence")

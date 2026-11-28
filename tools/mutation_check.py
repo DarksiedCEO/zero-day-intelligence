@@ -43,7 +43,7 @@ MUTATIONS = (
     Mutation(
         "policy-expiry-ignored",
         "policy.py",
-        "if principal.expires_at <= now:",
+        "if principal.expires_at.astimezone(UTC) <= now.astimezone(UTC):",
         "if False:",
         "test_policy.py::test_session_expiry_is_exclusive",
     ),
@@ -64,7 +64,7 @@ MUTATIONS = (
     Mutation(
         "evaluation-chronology-ignored",
         "evaluation.py",
-        "if item.resolved_at <= cutoff:",
+        "if item.resolved_at.astimezone(UTC) <= cutoff.astimezone(UTC):",
         "if False:",
         "test_evaluation.py::test_holdout_outcomes_resolved_by_cutoff_are_rejected",
     ),
@@ -148,11 +148,14 @@ def classify(returncode: int, junit: Path) -> str:
         return "SURVIVED"
     if returncode != 1 or not failures:
         return "INCONCLUSIVE"
-    for failure in failures:
-        text = failure.get("message", "") + "\n" + (failure.text or "")
-        explicit_failure = failure.get("message", "").startswith("Failed: ")
-        if "AssertionError" not in text and "DID NOT RAISE" not in text and not explicit_failure:
-            return "INCONCLUSIVE"
+    try:
+        classes = json.loads(junit.with_suffix(".classes.json").read_text())
+    except (OSError, ValueError):
+        return "INCONCLUSIVE"
+    if not isinstance(classes, list) or len(classes) != len(failures):
+        return "INCONCLUSIVE"
+    if any(item not in {"builtins.AssertionError", "pytest.fail"} for item in classes):
+        return "INCONCLUSIVE"
     return "KILLED"
 
 
@@ -165,12 +168,30 @@ def run_tests(
 ) -> dict[str, object]:
     evidence.mkdir(parents=True)
     junit = evidence / "junit.xml"
+    plugin = evidence / "mutation_exception_plugin.py"
+    plugin.write_text(
+        "import json\nimport pytest\nclasses = []\n"
+        "@pytest.hookimpl(hookwrapper=True)\n"
+        "def pytest_runtest_makereport(item, call):\n"
+        "    outcome = yield\n    report = outcome.get_result()\n"
+        "    if report.failed and call.excinfo is not None:\n"
+        "        kind = call.excinfo.type\n"
+        "        classes.append('pytest.fail' if kind is pytest.fail.Exception else\n"
+        "            kind.__module__ + '.' + kind.__qualname__)\n"
+        "def pytest_sessionfinish(session, exitstatus):\n"
+        f"    with open({str(junit.with_suffix('.classes.json'))!r}, 'w') as stream:\n"
+        "        json.dump(classes, stream)\n"
+    )
     command = [
         str(interpreter),
         "-I",
-        "-m",
-        "pytest",
+        "-c",
+        "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; "
+        "raise SystemExit(pytest.main(sys.argv[1:]))",
+        str(evidence.resolve()),
         "-q",
+        "-p",
+        "mutation_exception_plugin",
         "-c",
         str(snapshot / "pyproject.toml"),
         f"tests/{test}",
@@ -207,6 +228,10 @@ def run_tests(
         "stdout_sha256": digest(evidence / "stdout.log"),
         "stderr_sha256": digest(evidence / "stderr.log"),
         "junit_sha256": digest(junit) if junit.exists() else None,
+        "exception_classes_sha256": digest(junit.with_suffix(".classes.json"))
+        if junit.with_suffix(".classes.json").exists()
+        else None,
+        "exception_plugin_sha256": digest(plugin),
     }
 
 

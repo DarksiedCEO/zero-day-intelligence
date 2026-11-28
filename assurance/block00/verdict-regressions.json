@@ -1,0 +1,110 @@
+{
+  "observed_at": "2026-11-28T22:58:13.690765+00:00",
+  "subject_sha": "7085b69661fb7e83557f74e0a75b74c7ca9e8e6a",
+  "subject_tree": "9c34548e3c5e2c9e4c7c0d8f1b4518f28f4ef784",
+  "engine_sha256": "af4a1da0abcfabbdabf988f5e696664deb4d5692b3f5357cd9b2ace2c3f5eded",
+  "results": [
+    {
+      "case": "A1-unsigned-asserted-pass",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-I",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source/engine/aegis_verdict.py",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/engineering-evidence/A1-unsigned-asserted-pass.record.json"
+      ],
+      "exit_code": 10,
+      "verdict": "CONDITIONAL",
+      "expected_exit": 10,
+      "expected_verdict": "CONDITIONAL",
+      "expectation_met": true
+    },
+    {
+      "case": "A2-unreproduced-llm-fail",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-I",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source/engine/aegis_verdict.py",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/engineering-evidence/A2-unreproduced-llm-fail.record.json"
+      ],
+      "exit_code": 30,
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "expected_exit": 30,
+      "expected_verdict": "INSUFFICIENT_EVIDENCE",
+      "expectation_met": true
+    },
+    {
+      "case": "A3-expiry-str",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-I",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source/engine/aegis_verdict.py",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/engineering-evidence/A3-expiry-str.record.json"
+      ],
+      "exit_code": 30,
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "expected_exit": 30,
+      "expected_verdict": "INSUFFICIENT_EVIDENCE",
+      "expectation_met": true
+    },
+    {
+      "case": "A3-expiry-int",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-I",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source/engine/aegis_verdict.py",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/engineering-evidence/A3-expiry-int.record.json"
+      ],
+      "exit_code": 30,
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "expected_exit": 30,
+      "expected_verdict": "INSUFFICIENT_EVIDENCE",
+      "expectation_met": true
+    },
+    {
+      "case": "A3-expiry-list",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-I",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source/engine/aegis_verdict.py",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/engineering-evidence/A3-expiry-list.record.json"
+      ],
+      "exit_code": 30,
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "expected_exit": 30,
+      "expected_verdict": "INSUFFICIENT_EVIDENCE",
+      "expectation_met": true
+    },
+    {
+      "case": "A3-expiry-dict",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-I",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source/engine/aegis_verdict.py",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/engineering-evidence/A3-expiry-dict.record.json"
+      ],
+      "exit_code": 30,
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "expected_exit": 30,
+      "expected_verdict": "INSUFFICIENT_EVIDENCE",
+      "expectation_met": true
+    },
+    {
+      "case": "A3-expiry-bool",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-I",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source/engine/aegis_verdict.py",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/engineering-evidence/A3-expiry-bool.record.json"
+      ],
+      "exit_code": 30,
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "expected_exit": 30,
+      "expected_verdict": "INSUFFICIENT_EVIDENCE",
+      "expectation_met": true
+    }
+  ],
+  "limits": [
+    "Builder-session regression probes; not independent certification.",
+    "A1 proves unsigned asserted evidence cannot certify; does not prove evidence truth."
+  ]
+}

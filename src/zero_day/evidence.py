@@ -213,7 +213,7 @@ class EvidenceLedger:
                 if descendant.tenant_id != record.tenant_id:
                     raise EvidenceDenied("invalid cross-tenant lineage")
                 invalidated.add(descendant.record_id)
-                if descendant.state is not EvidenceState.RETRACTED:
+                if descendant.state not in {EvidenceState.REJECTED, EvidenceState.RETRACTED}:
                     self.__records[descendant.record_id] = descendant.model_copy(
                         update={
                             "state": EvidenceState.CONTESTED,

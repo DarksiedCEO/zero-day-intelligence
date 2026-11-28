@@ -47,3 +47,30 @@ The registry records exactly the five implemented deterministic components, thei
 ## D011 — Deferred database service
 
 The installed libpq distribution supplies client/initdb utilities but no PostgreSQL server executable. No server was installed, started against an existing database, or replaced by an implicitly selected backend. PostgreSQL runtime verification and production queue integration remain deferred.
+
+## D012 — Final advisory review remediation
+
+Resolve CLI artifact paths before creating directories, reserve the SQLite database,
+its journal/WAL/shared-memory companions and mission lock namespace, and reject
+existing file aliases. Compare aware times as UTC instants, including repeated DST
+hours; laboratory sessions last five elapsed minutes. Startup-proof failure returns
+CLI exit 3. Ancestor invalidation preserves terminal REJECTED/RETRACTED descendants
+while traversing their lineage. Capture interpreter runtime identity once and bind
+it into the durable mission definition so runtime changes conflict before recovery.
+
+The AEGIS supplement refuses output beneath its source or Git storage, including
+resolved and existing ancestor aliases. The builder mutation harness captures
+actual pytest exception classes with a generated plugin and binds that metadata,
+plugin, raw logs and JUnit hashes into each record. Exception text alone cannot
+establish a kill. This local harness does not defend against a malicious actor with
+the same operating-system authority replacing its plugin or evidence. Canonical
+AEGIS remains unchanged; these checks confer no independent certification.
+
+## D013 — Explicit process-information denial
+
+A final public-synthetic probe reproduced parent-environment exposure through both
+macOS process-argument sysctl selectors. Explicitly deny process-info operations
+and all sysctl reads; deny-default alone did not close this host behavior. Startup
+proof queries only a separate trusted helper with a synthetic-only environment.
+The probe's ctypes import metadata shim and uname restriction are documented in
+ISOLATION.md; no cognitive worker receives that shim or a permission fallback.

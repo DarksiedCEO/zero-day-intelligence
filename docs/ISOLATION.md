@@ -79,3 +79,22 @@ scrubbing, unavailable backend behavior, timeout, bounded output, process creati
 parent signaling, a live oversized allocation, actual oversized file writers,
 aggregate scratch growth and non-following scratch-scan symlinks. Additional process groups are
 prevented by the no-fork profile rather than relying only on cleanup.
+
+## Process environment denial
+
+Policy version 2 explicitly denies `process-info*` and `sysctl-read`. On this
+macOS host, `deny default` alone did not block `KERN_PROCARGS2` (1,49,pid) or
+`KERN_PROCARGS` (1,38,pid); both exposed a separate test helper's synthetic
+parent environment. The explicit process-info denial blocks both native calls
+with `EPERM`. No general sysctl read or write capability is granted.
+
+Startup proof now launches a separate trusted helper with only PATH and a fake
+`GENESIS_SYNTHETIC_PARENT_CANARY` environment variable. Its isolated child probes
+only that helper's PID, never the caller's environment, and requires both actual
+libc calls to return -1/EPERM with no canary bytes. Authorized Python execution
+is independently required. Broad sysctl denial also denies `os.uname()`, including
+the legacy uname call made during ctypes import. Only this synthetic proof probe
+temporarily supplies fixed OS-release metadata while importing ctypes and then
+restores the real uname function before issuing real libc sysctl calls. Cognitive
+workers receive no shim. A worker requiring denied OS metadata fails under the
+same policy; the controller holds failed startup proof rather than weakening it.

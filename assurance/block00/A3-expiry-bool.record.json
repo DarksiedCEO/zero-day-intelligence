@@ -1,0 +1,38 @@
+{
+  "subject": {
+    "repo": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source",
+    "sha": "7085b69661fb7e83557f74e0a75b74c7ca9e8e6a",
+    "remote_sha": "7085b69661fb7e83557f74e0a75b74c7ca9e8e6a",
+    "dirty": false
+  },
+  "identities": {
+    "implementer": "original-author",
+    "validator": "regression-probe",
+    "signer": "human-unavailable"
+  },
+  "required_gates": [
+    "functional"
+  ],
+  "gates": [
+    {
+      "name": "functional",
+      "required_level": 3,
+      "observed_level": 3,
+      "state": "PASS",
+      "subject_sha": "7085b69661fb7e83557f74e0a75b74c7ca9e8e6a",
+      "producer": "deterministic",
+      "producer_id": "regression-probe",
+      "evidence": [
+        {
+          "path": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/engineering-evidence/aegis-tests-verbose.log",
+          "sha256": "1c5c930a443de6b2687187cc47218f45c7e8dcbc692a16460cd90c29d95a9dc5"
+        }
+      ]
+    }
+  ],
+  "versions": {
+    "aegis": "4"
+  },
+  "expiry": "invalidate on any subject change",
+  "expires_at": true
+}

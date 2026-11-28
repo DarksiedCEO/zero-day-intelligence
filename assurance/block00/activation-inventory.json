@@ -1,0 +1,153 @@
+{
+  "claude": {
+    "disableAllHooks": false,
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'P=/opt/homebrew/opt/python@3.14/bin/python3.14; [ -x \"$P\" ] || P=\"$(command -v python3)\"; [ -n \"$P\" ] || exit 2; \"$P\" -I /Users/andrelove/.claude/hooks/aegis/aegis_protect.py || exit 2'",
+            "timeout": 15,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  },
+  "override_set": false,
+  "definitions": [
+    {
+      "name": "aegis-data",
+      "sha256": "c1605f5f2d88b20a8724a53ee159b29d37943ad8185c883d915abead8fe6b8e6",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "aegis-reporter",
+      "sha256": "b4e86723774d88e724130a47966d08ae600314d042595acb3a8a463e04dff66e",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "aegis-runtime",
+      "sha256": "b976171e9d7bba494819047a0705585e980c0480c4b4ad2d06998ad5318f2a3e",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "aegis-security",
+      "sha256": "3ed190c092d431f2daae5d497080f6d376252ffc0693d3632d7faa968ca377fb",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "aegis-source",
+      "sha256": "772d090fa3d8d8e98412256dfa7002a3b37ddb010919ce27b9e137deb15c57ba",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "completeness",
+      "sha256": "4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "reliability-verification",
+      "sha256": "7c98a20872d204863285bb0b39361760463ee647b557e9e524cc287153b78348",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "rt-blackout",
+      "sha256": "e0373d101be01ef88c990936ac8b2f2d5d6ef35ed784308a7af8a710a20f5ee7",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "rt-counterfeit",
+      "sha256": "8e22ac27fda3fee2b930e07163362611ab47becfaf9c805ba9d1874f87dd36e8",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "rt-gremlin",
+      "sha256": "d0bf0b82225897ebd4449141976feeda76062130df1ede9d3d073fc3a03e09e6",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "rt-inquisitor",
+      "sha256": "08770b283e8560223c8a1727abd9d9673260a1c6239576c17a10aee7fe11a67d",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "rt-labyrinth",
+      "sha256": "c24aef3f283da77e6702fe99ed3b5c2ade8071df9508f65c7791ab081a31ca2a",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "rt-mutagen",
+      "sha256": "6489171eb60061b4a89e90d429cbc9ad9376fcae41a5f438be2168f9101476d2",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "rt-nemesis",
+      "sha256": "ee175e244dd3ea57b80d0ad2cd9e9b2e4cb08eaf761bc9981df2c050e6e2817d",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "rt-puppeteer",
+      "sha256": "d2d74a70eee9f42e12f9336505530eb7ea434fd2ff9b1d0ce2cebab6866b5277",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "rt-revenant",
+      "sha256": "eede3cdf865f906f705ea77f814881e8c71d812456f948a28c48627892febd7d",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "rt-siphon",
+      "sha256": "b5f5a4eb72e156951889f62ead6247e39e451e424dd823b6a0cab5210cd1704c",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "rt-splitsecond",
+      "sha256": "9086563192a821cd01d67617cbbf7da4d58b84192e836d64f233eeaf1027ed18",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "rt-usurper",
+      "sha256": "7fd56fd8523ec7d2a817e1bc03830158867f8523d05ebf320047357b30bf17a7",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "supply-chain",
+      "sha256": "cc1890543790a9b2fb05975f529ec58504936e1f51c9b5fe7ee925e5a08de4ed",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "test-verification",
+      "sha256": "2a1250ebfb65e8bcefbb7ceb8df7be59463a524f3f410997713ad3363cc4a99a",
+      "installed_exists": true,
+      "installed_matches": true
+    },
+    {
+      "name": "trust-boundary",
+      "sha256": "fb3029311a37a6d8da2c0359799ee3e213734efd6d844facba71907ad2b97e52",
+      "installed_exists": true,
+      "installed_matches": true
+    }
+  ]
+}

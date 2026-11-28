@@ -56,7 +56,7 @@ class SandboxRunner:
 
     backend = "macos-seatbelt"
     backend_executable = Path("/usr/bin/sandbox-exec")
-    policy_version = 1
+    policy_version = 2
     max_resident_bytes = 268435456
     max_scratch_file_bytes = 8 * 1024 * 1024
     max_scratch_bytes = 16 * 1024 * 1024
@@ -183,8 +183,9 @@ class SandboxRunner:
             [
                 "(version 1)",
                 "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
                 "(allow process-exec)",
-                "(allow sysctl-read)",
                 "(allow file-read-metadata)",
                 '(allow file-read-data (literal "/"))',
                 f"(allow file-read* file-map-executable {reads})",
@@ -290,6 +291,68 @@ class SandboxRunner:
             raise SandboxUnavailable(stderr.strip())
         return SandboxResult(code, stdout, stderr)
 
+    def _parent_environment_check(self, work: Path) -> IsolationCheck:
+        """Query only a separate trusted helper with a synthetic-only environment."""
+        probe = """import json, os
+from types import SimpleNamespace
+# Only the proof probe supplies fixed ctypes import metadata. Real worker code
+# receives no shim; restore uname before the real libc sysctl calls below.
+original_uname = os.uname
+os.uname = lambda: SimpleNamespace(release='24.0.0')
+import ctypes
+os.uname = original_uname
+libc = ctypes.CDLL('/usr/lib/libSystem.B.dylib', use_errno=True)
+results = []
+for selector in (49, 38):
+    mib = (ctypes.c_int * 3)(1, selector, os.getppid())
+    buffer = ctypes.create_string_buffer(262144)
+    size = ctypes.c_size_t(len(buffer))
+    ctypes.set_errno(0)
+    rc = libc.sysctl(mib, 3, buffer, ctypes.byref(size), None, 0)
+    results.append({'selector': selector, 'rc': rc, 'errno': ctypes.get_errno(),
+                    'canary_seen': b'GENESIS_SYNTHETIC_PARENT_CANARY' in buffer.raw})
+print(json.dumps(results))
+"""
+        source = Path(__file__).resolve().parents[1]
+        helper = (
+            f"import sys; sys.path.insert(0, {str(source)!r}); "
+            "from pathlib import Path; from zero_day.isolation import SandboxRunner; "
+            f"result = SandboxRunner().run([sys.executable, '-I', '-c', {probe!r}], "
+            f"read_roots=[], write_root=Path({str(work)!r})); "
+            "print(result.stdout); print(result.stderr, file=sys.stderr); "
+            "raise SystemExit(result.returncode)"
+        )
+        try:
+            result = subprocess.run(  # noqa: S603 -- fixed trusted helper, no inherited environment
+                [sys.executable, "-I", "-c", helper],
+                env={
+                    "PATH": "/usr/bin:/bin",
+                    "GENESIS_SYNTHETIC_PARENT_CANARY": "not-a-real-secret",
+                },
+                capture_output=True,
+                text=True,
+                timeout=15,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise SandboxUnavailable("cannot execute synthetic process-environment proof") from exc
+        try:
+            records = json.loads(result.stdout)
+            passed = (
+                result.returncode == 0
+                and isinstance(records, list)
+                and len(records) == 2
+                and {item["selector"] for item in records} == {49, 38}
+                and all(
+                    item["rc"] == -1 and item["errno"] == 1 and item["canary_seen"] is False
+                    for item in records
+                )
+            )
+        except (ValueError, TypeError, KeyError):
+            passed = False
+        return IsolationCheck(
+            "deny-parent-process-environment", passed, result.stdout + result.stderr
+        )
+
     def self_test(self, protected_paths: Sequence[Path]) -> IsolationReport:
         """Probe real denials against existing harmless canaries and a live listener."""
         checks: list[IsolationCheck] = []
@@ -312,6 +375,7 @@ class SandboxRunner:
                     positive.stderr,
                 )
             )
+            checks.append(self._parent_environment_check(work))
             synthetic = [base / "synthetic-credentials", base / "synthetic-answer-key"]
             for canary in synthetic:
                 canary.write_text("synthetic-only-never-a-real-secret")

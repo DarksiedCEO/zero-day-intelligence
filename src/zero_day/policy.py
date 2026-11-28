@@ -1,6 +1,6 @@
 """Controller-owned authorization; cognitive output cannot grant capabilities."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import StrEnum
 
 from pydantic import AwareDatetime
@@ -45,7 +45,7 @@ def authorize(
         raise PolicyDenied("aware authorization clock required")
     if principal.tenant_id != mission.tenant_id or principal.mission_id != mission.mission_id:
         raise PolicyDenied("principal scope mismatch")
-    if principal.expires_at <= now:
+    if principal.expires_at.astimezone(UTC) <= now.astimezone(UTC):
         raise PolicyDenied("principal session expired")
     if capability not in principal.capabilities:
         raise PolicyDenied("capability not granted")

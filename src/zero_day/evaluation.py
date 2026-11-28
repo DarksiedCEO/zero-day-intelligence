@@ -6,7 +6,7 @@ are suitable for engineering checks only; they are not independent benchmarks.
 
 import math
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Self
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -99,9 +99,9 @@ def evaluate(cases: Sequence[EvaluationCase], *, cutoff: datetime) -> Evaluation
         if item.case_id in identifiers:
             raise EvaluationError(f"duplicate evaluation case: {item.case_id}")
         identifiers.add(item.case_id)
-        if item.forecast_at > cutoff:
+        if item.forecast_at.astimezone(UTC) > cutoff.astimezone(UTC):
             raise EvaluationError("forecast timestamp is after the frozen cutoff")
-        if item.resolved_at <= cutoff:
+        if item.resolved_at.astimezone(UTC) <= cutoff.astimezone(UTC):
             raise EvaluationError("resolved outcome is not in the chronological holdout")
         snapshot.append(item)
     count = len(snapshot)

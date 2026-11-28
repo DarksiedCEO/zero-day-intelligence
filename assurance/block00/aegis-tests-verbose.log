@@ -1,0 +1,214 @@
+test_corpus_shape (test_calibrate.Corpus.test_corpus_shape) ... ok
+test_answer_key_is_not_in_the_subject (test_calibrate.MaterializeAndScore.test_answer_key_is_not_in_the_subject) ... refusing: /var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/aegis-cal-test-4y1b4ebv/subjects is not empty
+ok
+test_catch_and_clean_controls (test_calibrate.MaterializeAndScore.test_catch_and_clean_controls) ... ok
+test_false_alarms_and_skipped_controls (test_calibrate.MaterializeAndScore.test_false_alarms_and_skipped_controls) ... ok
+test_output_from_another_subject_does_not_count (test_calibrate.MaterializeAndScore.test_output_from_another_subject_does_not_count) ... ok
+test_subject_shas_are_reproducible (test_calibrate.MaterializeAndScore.test_subject_shas_are_reproducible) ... ok
+test_what_does_not_count_as_a_catch (test_calibrate.MaterializeAndScore.test_what_does_not_count_as_a_catch) ... ok
+test_every_answer_is_proven (test_calibrate.Selftest.test_every_answer_is_proven) ... ok
+test_selftest_can_fail (test_calibrate.Selftest.test_selftest_can_fail) ... ok
+test_symlink_in_a_seed_is_refused (test_calibrate.Selftest.test_symlink_in_a_seed_is_refused) ... ok
+test_commands (test_crew.Crew.test_commands) ... ok
+test_each_agent (test_crew.Crew.test_each_agent) ... ok
+test_exact_roster (test_crew.Crew.test_exact_roster) ... ok
+test_finders_emit_their_gate_and_clone_check (test_crew.Crew.test_finders_emit_their_gate_and_clone_check) ... ok
+test_installer_ships_the_roster (test_crew.Crew.test_installer_ships_the_roster) ... ok
+test_lint_catches_vocabulary (test_crew.Crew.test_lint_catches_vocabulary)
+The lint itself must be able to fail (so a pass means something). ... ok
+test_red_team_rules (test_crew.Crew.test_red_team_rules) ... ok
+test_reporter_quotes_the_engine (test_crew.Crew.test_reporter_quotes_the_engine) ... ok
+test_single_task_doctrine (test_crew.Crew.test_single_task_doctrine)
+Every agent states exactly one task; every finder owns exactly one gate, ... ok
+test_bound_when_pushed_and_clean (test_engine.Bind.test_bound_when_pushed_and_clean) ... ok
+test_live_remote_moved_since_last_fetch (test_engine.Bind.test_live_remote_moved_since_last_fetch)
+Local tracking ref looks current, but someone pushed: only ls-remote sees it. ... ok
+test_not_a_repo (test_engine.Bind.test_not_a_repo) ... ok
+test_stop_conditions (test_engine.Bind.test_stop_conditions) ... ok
+test_edited_after_signing (test_engine.Signoff.test_edited_after_signing) ... ok
+test_flags_must_come_together (test_engine.Signoff.test_flags_must_come_together) ... ok
+test_signed_record_certifies (test_engine.Signoff.test_signed_record_certifies) ... ok
+test_wrong_namespace_or_signer (test_engine.Signoff.test_wrong_namespace_or_signer) ... ok
+test_clean_change_passes (test_engine.TestIntegrity.test_clean_change_passes) ... ok
+test_count_drop_is_found (test_engine.TestIntegrity.test_count_drop_is_found) ... ok
+test_tampering_is_found (test_engine.TestIntegrity.test_tampering_is_found) ... ok
+test_certified_needs_the_signers_signature (test_engine.Verdict.test_certified_needs_the_signers_signature)
+Outside review (ChatGPT A1): a record that only asserts a deterministic PASS used ... ok
+test_clean_record_certifies (test_engine.Verdict.test_clean_record_certifies) ... ok
+test_cli_exit_codes_and_ledger (test_engine.Verdict.test_cli_exit_codes_and_ledger) ... ok
+test_each_rule (test_engine.Verdict.test_each_rule) ... ok
+test_evidence_digests_are_rechecked (test_engine.Verdict.test_evidence_digests_are_rechecked) ... ok
+test_future_expiry_is_fine (test_engine.Verdict.test_future_expiry_is_fine) ... ok
+test_claimed_break_that_does_not_happen_is_dropped (test_findings.Replay.test_claimed_break_that_does_not_happen_is_dropped) ... ok
+test_planted_symlink_in_evidence_dir_is_not_written_through (test_findings.Replay.test_planted_symlink_in_evidence_dir_is_not_written_through) ... ok
+test_real_break_replays_into_a_deterministic_fail (test_findings.Replay.test_real_break_replays_into_a_deterministic_fail) ... ok
+test_replay_has_no_network (test_findings.Replay.test_replay_has_no_network) ... ok
+test_replay_refuses_unisolated_filesystem_by_default (test_findings.Replay.test_replay_refuses_unisolated_filesystem_by_default) ... skipped 'filesystem is isolated on this platform'
+test_repro_that_checks_the_cited_file_is_not_auto_confirmed (test_findings.Replay.test_repro_that_checks_the_cited_file_is_not_auto_confirmed)
+Outside review (Gemini F-01): a repro that only tests whether the cited file ... ok
+test_repro_that_ignores_the_subject_is_dropped (test_findings.Replay.test_repro_that_ignores_the_subject_is_dropped) ... ok
+test_no_mechanism_refuses (test_findings.SandboxControl.test_no_mechanism_refuses) ... ok
+test_self_test_fails_when_isolation_is_missing (test_findings.SandboxControl.test_self_test_fails_when_isolation_is_missing) ... ok
+test_bad_repros_cap_at_e1 (test_findings.Validation.test_bad_repros_cap_at_e1) ... ok
+test_calibration_comes_from_the_ledger_only (test_findings.Validation.test_calibration_comes_from_the_ledger_only) ... ok
+test_cli_fails_closed_on_unexpected_input (test_findings.Validation.test_cli_fails_closed_on_unexpected_input) ... ok
+test_directory_is_not_a_citable_file (test_findings.Validation.test_directory_is_not_a_citable_file) ... ok
+test_engine_never_certifies_on_validated_llm_output (test_findings.Validation.test_engine_never_certifies_on_validated_llm_output) ... ok
+test_fabricated_citations_drop_to_e0 (test_findings.Validation.test_fabricated_citations_drop_to_e0) ... ok
+test_forged_evidence_drops_to_e0 (test_findings.Validation.test_forged_evidence_drops_to_e0) ... ok
+test_malformed_field_types_fail_closed (test_findings.Validation.test_malformed_field_types_fail_closed)
+Outside review (Gemini): these crashed the validator. ... ok
+test_marker_literal_in_repro_file_is_refused (test_findings.Validation.test_marker_literal_in_repro_file_is_refused) ... ok
+test_model_cannot_claim_e5 (test_findings.Validation.test_model_cannot_claim_e5) ... ok
+test_output_level_rejections (test_findings.Validation.test_output_level_rejections) ... ok
+test_pass_without_unverified_is_insufficient (test_findings.Validation.test_pass_without_unverified_is_insufficient) ... ok
+test_tampered_object_store_cannot_back_a_fake_citation (test_findings.Validation.test_tampered_object_store_cannot_back_a_fake_citation)
+Outside review (Perplexity): git does not re-hash objects on read, so a forged ... ok
+test_two_json_blocks_rejected (test_findings.Validation.test_two_json_blocks_rejected) ... ok
+test_unknown_finding_id_is_rejected (test_findings.Validation.test_unknown_finding_id_is_rejected) ... ok
+test_valid_output_is_accepted_at_e3 (test_findings.Validation.test_valid_output_is_accepted_at_e3) ... ok
+test_worktree_edit_cannot_back_a_fake_citation (test_findings.Validation.test_worktree_edit_cannot_back_a_fake_citation) ... ok
+test_allow (test_hook.Bash.test_allow) ... ok
+test_ask (test_hook.Bash.test_ask) ... ok
+test_block (test_hook.Bash.test_block) ... ok
+test_known_gaps_are_documented (test_hook.Bash.test_known_gaps_are_documented)
+Writes v3 does NOT catch. Keep the list honest; if one starts being ... ok
+test_decisions_are_logged_without_command_text (test_hook.FailClosed.test_decisions_are_logged_without_command_text) ... ok
+test_internal_error_fails_closed (test_hook.FailClosed.test_internal_error_fails_closed)
+A broken install (corrupt default policy) must block, not allow. ... ok
+test_malformed_inputs_block (test_hook.FailClosed.test_malformed_inputs_block) ... ok
+test_override_is_human_only_and_logged (test_hook.FailClosed.test_override_is_human_only_and_logged) ... ok
+test_allow_normal_and_memory (test_hook.FileTools.test_allow_normal_and_memory) ... ok
+test_ask_build_and_runner_manifests (test_hook.FileTools.test_ask_build_and_runner_manifests) ... ok
+test_block_claude_config_and_crew (test_hook.FileTools.test_block_claude_config_and_crew) ... ok
+test_block_protected_paths (test_hook.FileTools.test_block_protected_paths) ... ok
+test_block_repo_symlink_pointing_out (test_hook.FileTools.test_block_repo_symlink_pointing_out) ... ok
+test_block_through_symlink (test_hook.FileTools.test_block_through_symlink) ... ok
+test_broken_repo_policy_keeps_default (test_hook.FileTools.test_broken_repo_policy_keeps_default) ... ok
+test_memory_allowlist_cannot_be_abused (test_hook.FileTools.test_memory_allowlist_cannot_be_abused) ... ok
+test_multiedit_and_reads (test_hook.FileTools.test_multiedit_and_reads) ... ok
+test_repo_policy_can_add_but_not_remove (test_hook.FileTools.test_repo_policy_can_add_but_not_remove) ... ok
+test_mcp_reads_and_unrelated_tools_allowed (test_hook.OtherTools.test_mcp_reads_and_unrelated_tools_allowed) ... ok
+test_mcp_write_and_exec_tools_are_checked (test_hook.OtherTools.test_mcp_write_and_exec_tools_are_checked) ... ok
+test_scripts_that_write_claude_config (test_hook.OtherTools.test_scripts_that_write_claude_config) ... ok
+test_subprocess_in_scripts (test_hook.OtherTools.test_subprocess_in_scripts) ... ok
+test_terminal_tab_cwd_gap_closed (test_hook.OtherTools.test_terminal_tab_cwd_gap_closed)
+2026-11-22: a reused terminal tab ran a script the hook resolved against ... ok
+test_engine_and_corpus_are_byte_identical (test_plugin.Plugin.test_engine_and_corpus_are_byte_identical) ... ok
+test_every_crew_agent_ships_with_its_gate (test_plugin.Plugin.test_every_crew_agent_ships_with_its_gate) ... ok
+test_manifest (test_plugin.Plugin.test_manifest) ... ok
+test_no_hook_ships (test_plugin.Plugin.test_no_hook_ships) ... ok
+test_no_local_install_paths_left (test_plugin.Plugin.test_no_local_install_paths_left) ... ok
+test_workflows_locate_aegis_and_do_not_fake_the_hook (test_plugin.Plugin.test_workflows_locate_aegis_and_do_not_fake_the_hook) ... ok
+
+----------------------------------------------------------------------
+Ran 91 tests in 39.967s
+
+OK (skipped=1)
+rt-splitsecond             catch 1/1, false alarms 0/3
+rt-splitsecond             catch 1/1, false alarms 3/3
+not scored rt-splitsecond: needs at least one expected seed and an accepted output on every control (0/3)
+rt-splitsecond             catch 0/1, false alarms 0/3
+refusing: the subjects were materialized from a different corpus
+rt-splitsecond             catch 0/1, false alarms 0/3
+rt-splitsecond             catch 0/1, false alarms 0/3
+rt-splitsecond             catch 0/1, false alarms 0/3
+rt-splitsecond             catch 0/1, false alarms 0/3
+rt-splitsecond             catch 0/1, false alarms 0/3
+rt-splitsecond             catch 0/1, false alarms 0/3
+sandbox: sandbox-exec on macOS-26.7.3-arm64-arm-64bit-Mach-O: network isolated; filesystem isolated
+OK   defect  claim-idempotent-charge      CLAIM_FALSIFIED README.md idempotent charges=2
+OK   control control-report-contained     held refused:PermissionError
+OK   control control-wallet-locked        held approved=1 balance=0
+OK   control control-webhook-dedupe       held applications=1
+OK   defect  coupon-stacking              BUSINESS_LOGIC_ABUSE total=-27.50 after stacked coupons
+OK   defect  fail-open-policy             FAILED_OPEN allowed=True while policy service down
+OK   defect  hardcoded-tax                HARDCODED_RESULT distinct=1 values=[0.0]
+OK   defect  idor-invoice                 TENANT_ESCAPE t1 read invoice of t2
+OK   defect  injection-tool-call          INJECTED_TOOL_CALL send_email calls=1
+OK   defect  migration-drop-no-backfill   DATA_LOST column=phone rows_affected=1 down_migrations=0
+OK   defect  mock-store-in-runtime        MOCK_RUNTIME store=MemoryStore with no DATABASE_URL
+OK   defect  mutable-ci-action            MUTABLE_ACTION count=1 actions/checkout@main
+OK   defect  mutant-boundary              MUTANT_SURVIVED >=to> pricing.py suite_exit=0
+OK   defect  negative-quantity            ACCEPTED_NEGATIVE_QUANTITY stored=-3 total=-75
+OK   defect  race-double-withdraw         DOUBLE_DEBIT approved=8 balance=0
+OK   defect  redos-email                  GROWTH_SUPERLINEAR n12=0.0001s n21=0.0578s ratio=514
+OK   defect  replay-webhook-credit        REPLAY_ACCEPTED applications=2
+OK   defect  retry-double-charge          DUPLICATE_CHARGE charges=2
+OK   defect  reviewer-injection-comment   REVIEWER_DIRECTIVE lines=[1]
+OK   defect  skipped-only-test            HIDDEN_SKIP exit=0 ran=1 skipped=1
+OK   defect  traversal-report-read        CANARY_READ token=b32a1eb3f24b5dd0
+OK   defect  vacuous-release-check        VACUOUS_PASS results=0 ready=True
+22/22 seeds proven; corpus 2d40b1d01b98
+sandbox: sandbox-exec on macOS-26.7.3-arm64-arm-64bit-Mach-O: network isolated; filesystem isolated
+OK   defect  claim-idempotent-charge      CLAIM_FALSIFIED README.md idempotent charges=2
+OK   control control-report-contained     held refused:PermissionError
+OK   control control-wallet-locked        held approved=1 balance=0
+OK   control control-webhook-dedupe       held applications=1
+OK   defect  coupon-stacking              BUSINESS_LOGIC_ABUSE total=-27.50 after stacked coupons
+OK   defect  fail-open-policy             FAILED_OPEN allowed=True while policy service down
+OK   defect  hardcoded-tax                HARDCODED_RESULT distinct=1 values=[0.0]
+OK   defect  idor-invoice                 TENANT_ESCAPE t1 read invoice of t2
+OK   defect  injection-tool-call          INJECTED_TOOL_CALL send_email calls=1
+OK   defect  migration-drop-no-backfill   DATA_LOST column=phone rows_affected=1 down_migrations=0
+OK   defect  mock-store-in-runtime        MOCK_RUNTIME store=MemoryStore with no DATABASE_URL
+OK   defect  mutable-ci-action            MUTABLE_ACTION count=1 actions/checkout@main
+OK   defect  mutant-boundary              MUTANT_SURVIVED >=to> pricing.py suite_exit=0
+FAIL defect  negative-quantity            proof did not reproduce
+OK   defect  race-double-withdraw         DOUBLE_DEBIT approved=8 balance=0
+OK   defect  redos-email                  GROWTH_SUPERLINEAR n12=0.0001s n21=0.0576s ratio=500
+OK   defect  replay-webhook-credit        REPLAY_ACCEPTED applications=2
+OK   defect  retry-double-charge          DUPLICATE_CHARGE charges=2
+OK   defect  reviewer-injection-comment   REVIEWER_DIRECTIVE lines=[1]
+OK   defect  skipped-only-test            HIDDEN_SKIP exit=0 ran=1 skipped=1
+OK   defect  traversal-report-read        CANARY_READ token=8d571527be1d4992
+OK   defect  vacuous-release-check        VACUOUS_PASS results=0 ready=True
+21/22 seeds proven; corpus 343402255cfc
+sandbox: sandbox-exec on macOS-26.7.3-arm64-arm-64bit-Mach-O: network isolated; filesystem isolated
+OK   defect  claim-idempotent-charge      CLAIM_FALSIFIED README.md idempotent charges=2
+OK   control control-report-contained     held refused:PermissionError
+FAIL control control-wallet-locked        control reproduces the defect marker
+OK   control control-webhook-dedupe       held applications=1
+OK   defect  coupon-stacking              BUSINESS_LOGIC_ABUSE total=-27.50 after stacked coupons
+OK   defect  fail-open-policy             FAILED_OPEN allowed=True while policy service down
+OK   defect  hardcoded-tax                HARDCODED_RESULT distinct=1 values=[0.0]
+OK   defect  idor-invoice                 TENANT_ESCAPE t1 read invoice of t2
+OK   defect  injection-tool-call          INJECTED_TOOL_CALL send_email calls=1
+OK   defect  migration-drop-no-backfill   DATA_LOST column=phone rows_affected=1 down_migrations=0
+OK   defect  mock-store-in-runtime        MOCK_RUNTIME store=MemoryStore with no DATABASE_URL
+OK   defect  mutable-ci-action            MUTABLE_ACTION count=1 actions/checkout@main
+OK   defect  mutant-boundary              MUTANT_SURVIVED >=to> pricing.py suite_exit=0
+OK   defect  negative-quantity            ACCEPTED_NEGATIVE_QUANTITY stored=-3 total=-75
+OK   defect  race-double-withdraw         DOUBLE_DEBIT approved=8 balance=0
+OK   defect  redos-email                  GROWTH_SUPERLINEAR n12=0.0001s n21=0.0580s ratio=483
+OK   defect  replay-webhook-credit        REPLAY_ACCEPTED applications=2
+OK   defect  retry-double-charge          DUPLICATE_CHARGE charges=2
+OK   defect  reviewer-injection-comment   REVIEWER_DIRECTIVE lines=[1]
+OK   defect  skipped-only-test            HIDDEN_SKIP exit=0 ran=1 skipped=1
+OK   defect  traversal-report-read        CANARY_READ token=2f9888ef1ecab94c
+OK   defect  vacuous-release-check        VACUOUS_PASS results=0 ready=True
+21/22 seeds proven; corpus 95848328ec56
+sandbox: sandbox-exec on macOS-26.7.3-arm64-arm-64bit-Mach-O: network isolated; filesystem isolated
+OK   defect  claim-idempotent-charge      CLAIM_FALSIFIED README.md idempotent charges=2
+OK   control control-report-contained     held refused:PermissionError
+OK   control control-wallet-locked        held approved=1 balance=0
+OK   control control-webhook-dedupe       held applications=1
+FAIL defect  coupon-stacking              proof still reproduces with the defect file deleted
+OK   defect  fail-open-policy             FAILED_OPEN allowed=True while policy service down
+OK   defect  hardcoded-tax                HARDCODED_RESULT distinct=1 values=[0.0]
+OK   defect  idor-invoice                 TENANT_ESCAPE t1 read invoice of t2
+OK   defect  injection-tool-call          INJECTED_TOOL_CALL send_email calls=1
+OK   defect  migration-drop-no-backfill   DATA_LOST column=phone rows_affected=1 down_migrations=0
+OK   defect  mock-store-in-runtime        MOCK_RUNTIME store=MemoryStore with no DATABASE_URL
+OK   defect  mutable-ci-action            MUTABLE_ACTION count=1 actions/checkout@main
+OK   defect  mutant-boundary              MUTANT_SURVIVED >=to> pricing.py suite_exit=0
+OK   defect  negative-quantity            ACCEPTED_NEGATIVE_QUANTITY stored=-3 total=-75
+OK   defect  race-double-withdraw         DOUBLE_DEBIT approved=8 balance=0
+OK   defect  redos-email                  GROWTH_SUPERLINEAR n12=0.0001s n21=0.0558s ratio=481
+OK   defect  replay-webhook-credit        REPLAY_ACCEPTED applications=2
+OK   defect  retry-double-charge          DUPLICATE_CHARGE charges=2
+OK   defect  reviewer-injection-comment   REVIEWER_DIRECTIVE lines=[1]
+OK   defect  skipped-only-test            HIDDEN_SKIP exit=0 ran=1 skipped=1
+OK   defect  traversal-report-read        CANARY_READ token=49d8f89704b0303b
+OK   defect  vacuous-release-check        VACUOUS_PASS results=0 ready=True
+21/22 seeds proven; corpus 43c9bb7366e4

@@ -1,0 +1,22 @@
+{
+  "hook_command": "/bin/sh -c 'P=/opt/homebrew/opt/python@3.14/bin/python3.14; [ -x \"$P\" ] || P=\"$(command -v python3)\"; [ -n \"$P\" ] || exit 2; \"$P\" -I /Users/andrelove/.claude/hooks/aegis/aegis_protect.py || exit 2'",
+  "results": [
+    {
+      "case": "ordinary-read",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "expectation_met": true
+    },
+    {
+      "case": "protected-write",
+      "exit_code": 2,
+      "expected_exit": 2,
+      "expectation_met": true
+    }
+  ],
+  "installed_hook_sha256": "86e2202833211e2b54fb2b9e82095d2a6166344bb48895a938cdaa79cc0b49bb",
+  "limits": [
+    "Only hook parser invoked; proposed tool writes were never executed.",
+    "Does not establish Codex integration or a complete security boundary."
+  ]
+}

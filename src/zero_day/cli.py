@@ -26,7 +26,27 @@ def _local_path(value: str) -> Path:
     for ancestor in (path, *path.parents):
         if ancestor.is_symlink():
             raise ValueError("artifact path symlinks are forbidden")
-    return path
+    return path.resolve()
+
+
+def _separate_artifacts(output: Path, database: Path) -> None:
+    """Reserve SQLite's entire file namespace before creating any artifacts."""
+    output_key = str(output).casefold()
+    database_key = str(database).casefold()
+    reserved = [
+        database,
+        *(Path(str(database) + suffix) for suffix in ("-journal", "-wal", "-shm")),
+    ]
+    lock_root = database.parent / ".genesis-locks"
+    if lock_root.is_dir():
+        reserved.extend(lock_root.iterdir())
+    if (
+        output_key in {database_key + suffix for suffix in ("", "-journal", "-wal", "-shm")}
+        or output_key == str(lock_root).casefold()
+        or output_key.startswith(str(lock_root).casefold() + os.sep)
+        or any(output.exists() and path.exists() and output.samefile(path) for path in reserved)
+    ):
+        raise ValueError("packet path collides with the ledger namespace")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -38,8 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         output = _local_path(args.output)
         database = _local_path(args.database)
-        if output == database:
-            raise ValueError("packet and database paths must differ")
+        _separate_artifacts(output, database)
         output.parent.mkdir(parents=True, exist_ok=True)
         database.parent.mkdir(parents=True, exist_ok=True)
         mission, observations, cases = synthetic_fixture(
@@ -73,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
                 }
             )
         )
-        if packet.reason == "sandbox_unavailable":
+        if packet.reason in {"sandbox_unavailable", "startup_proof_failed"}:
             return 3
         return {Outcome.FAILED: 2, Outcome.UNKNOWN: 4}.get(packet.outcome, 0)
     except MissionBusy:

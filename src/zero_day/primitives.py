@@ -1,7 +1,7 @@
 """Five singular deterministic laboratory primitives; none has tool authority."""
 
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import UTC, datetime
 
 from pydantic import Field
 
@@ -49,7 +49,7 @@ def scout(observations: Sequence[Observation], mission: Mission) -> tuple[Observ
         item = Observation.model_validate(observation.model_dump())
         if item.observation_id in identifiers:
             raise PrimitiveError("duplicate observation identifier")
-        if item.observed_at > validated_mission.cutoff:
+        if item.observed_at.astimezone(UTC) > validated_mission.cutoff.astimezone(UTC):
             raise PrimitiveError("observation timestamp exceeds mission cutoff")
         identifiers.add(item.observation_id)
         result.append(item)

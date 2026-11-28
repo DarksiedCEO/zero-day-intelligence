@@ -1,0 +1,18 @@
+{
+  "engine_sha256": "af4a1da0abcfabbdabf988f5e696664deb4d5692b3f5357cd9b2ace2c3f5eded",
+  "evaluated_at": "2026-11-28T22:58:13Z",
+  "gates": [
+    {
+      "effective": "PASS",
+      "name": "functional",
+      "why": []
+    }
+  ],
+  "input_sha256": "a004cbb47b2362551cdc1ee0c908765b925a4bf7817ea8e68c78e7c8c3ef11f7",
+  "reasons": [
+    "the named signer has not signed this exact record (ssh-keygen -Y sign -n aegis-record; verified with --signature and --allowed-signers)"
+  ],
+  "signoff": null,
+  "subject_sha": "7085b69661fb7e83557f74e0a75b74c7ca9e8e6a",
+  "verdict": "CONDITIONAL"
+}

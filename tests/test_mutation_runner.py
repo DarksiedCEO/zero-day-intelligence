@@ -1,6 +1,7 @@
 """Mutation evidence must distinguish killed defects from broken execution."""
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -16,6 +17,16 @@ spec.loader.exec_module(checker)
 
 def report(path: Path, body: str) -> Path:
     path.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    classes = []
+    if "<failure" in body:
+        classes = [
+            "pytest.fail"
+            if "Failed: " in body
+            else "builtins.AssertionError"
+            if "AssertionError" in body
+            else "builtins.AttributeError"
+        ]
+    path.with_suffix(".classes.json").write_text(json.dumps(classes))
     return path
 
 
