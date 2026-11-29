@@ -101,3 +101,34 @@ repository is clean at the required commit/tree. No main changes, merge, force
 push, production deployment, paid provider call or independent certification
 occurred. The last observed remote backup at this snapshot is `81b3ccb`; newer
 tested local checkpoints will be pushed with their evidence.
+
+## 14:10 Pacific continuation
+
+The completed source warmup at `5e6f4cc` exited 0: 116 cycles, 2,784 case
+instances, 116 historical replay checks and normal database shutdown. Its
+recorded pre-terminal elapsed time was 1,190.305 seconds. The report stopped
+when another complete cycle would not fit. All records passed the fixed
+caller-pinned offline reader. [Warmup evidence](../assurance/source-warmup-5e6f4cc/README.md).
+
+The fixed offline reader at `828a342` passed 1,193 unit tests on each interpreter
+and rejected the lifecycle/evidence-scope identity contradictions reproduced
+against the earlier reader. Its consistency result is not origin authentication
+or independent certification. [Reader evidence](../assurance/source-auditor-828a342/README.md).
+
+The original v2 phased-controller endurance process at `abb2f3c` exited 0. It
+completed 1,422 cycles and 34,128 resolved synthetic labels, with 57 retained
+replay checks. All forecast scores and terminal ledger heads were recomputed.
+The recorded pre-terminal elapsed time was 14,391.787 seconds, not a measured
+four-hour parent wait. The database stopped normally.
+[Completed v2 endurance evidence](../assurance/phased-endurance-abb2f3c/README.md).
+
+After that server was reaped, the separate source-bound v3 endurance run began
+at 22:05:18 UTC on the clean `5e6f4cc` subject. Its absolute cutoff is 01:45 UTC.
+It remains running at this snapshot; its requested duration is not completed
+work. No active stream has been packaged as final evidence.
+
+The acceptance reconciliation preserves all twelve mission acceptance criteria
+and the ten Block 00 readiness actions. Full week-one acceptance and independent
+assurance remain incomplete. Restricted week-two laboratory development is
+permitted by the founder's authorization.
+[Acceptance reconciliation](../assurance/acceptance-828a342/report.md).
