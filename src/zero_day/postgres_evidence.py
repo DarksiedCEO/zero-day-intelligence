@@ -95,9 +95,7 @@ def decode_operation(encoded: str) -> _Raw | _Derived | _Transition:
         raise EvidenceDenied("invalid evidence journal operation") from None
 
 
-def _event_digest(
-    tenant: str, seq: int, operation: str, result: str, previous_hash: str
-) -> str:
+def _event_digest(tenant: str, seq: int, operation: str, result: str, previous_hash: str) -> str:
     content = canonical([tenant, seq, operation, result, previous_hash])
     return hashlib.sha256(content.encode()).hexdigest()
 
@@ -155,7 +153,8 @@ class PostgresEvidenceLedger:
     def _lock_key(self, tenant: str) -> int:
         return int.from_bytes(
             hashlib.sha256(canonical(["evidence", self.schema, tenant]).encode()).digest()[:8],
-            "big", signed=True,
+            "big",
+            signed=True,
         )
 
     def _sql(self, statement: str) -> sql.Composed:
@@ -166,22 +165,29 @@ class PostgresEvidenceLedger:
     ) -> EvidenceRecord:
         if isinstance(operation, _Raw):
             return ledger.add_raw(
-                operation.record_id, operation.tenant_id,
+                operation.record_id,
+                operation.tenant_id,
                 base64.b64decode(operation.source_base64, validate=True),
                 authority=self.__authority,
             )
         if isinstance(operation, _Derived):
             method = (
-                ledger.add_hypothesis if operation.operation == "add_hypothesis"
+                ledger.add_hypothesis
+                if operation.operation == "add_hypothesis"
                 else ledger.add_creative
             )
             return method(
-                operation.record_id, operation.tenant_id, operation.parents,
+                operation.record_id,
+                operation.tenant_id,
+                operation.parents,
                 authority=self.__authority,
             )
         return ledger.transition(
-            operation.record_id, operation.tenant_id, operation.target,
-            supporting_spans=operation.supporting_spans, authority=self.__authority,
+            operation.record_id,
+            operation.tenant_id,
+            operation.target,
+            supporting_spans=operation.supporting_spans,
+            authority=self.__authority,
         )
 
     def _load(self, db: Any, tenant: str) -> tuple[EvidenceLedger, int, str, int]:
@@ -190,13 +196,16 @@ class PostgresEvidenceLedger:
             sql.SQL(
                 "SELECT last_seq,CASE WHEN octet_length(last_hash)=64 THEN last_hash "
                 "ELSE NULL END,total_bytes FROM {} WHERE tenant=%s FOR UPDATE"
-            )
-            .format(self.head_table), (tenant,),
+            ).format(self.head_table),
+            (tenant,),
         ).fetchone()
         if head is not None and (
-            type(head[0]) is not int or not 1 <= head[0] <= MAX_EVENTS
-            or type(head[1]) is not str or len(head[1]) != 64
-            or type(head[2]) is not int or not 1 <= head[2] <= MAX_JOURNAL_BYTES
+            type(head[0]) is not int
+            or not 1 <= head[0] <= MAX_EVENTS
+            or type(head[1]) is not str
+            or len(head[1]) != 64
+            or type(head[2]) is not int
+            or not 1 <= head[2] <= MAX_JOURNAL_BYTES
         ):
             raise EvidenceDenied("invalid evidence journal head")
         # Fetch only bounded metadata first; never transfer oversized journal bodies.
@@ -214,12 +223,15 @@ class PostgresEvidenceLedger:
         for index, row in enumerate(sizes, 1):
             seq, op_size, result_size, predecessor_size, digest_size = row
             if (
-                type(seq) is not int or seq != index
-                or type(op_size) is not int or type(result_size) is not int
+                type(seq) is not int
+                or seq != index
+                or type(op_size) is not int
+                or type(result_size) is not int
                 or not 0 < op_size <= MAX_EVENT_BYTES
                 or not 0 < result_size <= MAX_EVENT_BYTES
                 or op_size + result_size + EVENT_DIGEST_BYTES > MAX_EVENT_BYTES
-                or predecessor_size != 64 or digest_size != 64
+                or predecessor_size != 64
+                or digest_size != 64
             ):
                 raise EvidenceDenied("invalid evidence journal bounds")
             total += op_size + result_size + EVENT_DIGEST_BYTES
@@ -233,7 +245,8 @@ class PostgresEvidenceLedger:
             self._sql(
                 "SELECT seq,operation,result,previous_hash,hash FROM {} "
                 "WHERE tenant=%s ORDER BY seq LIMIT %s"
-            ), (tenant, MAX_EVENTS + 1),
+            ),
+            (tenant, MAX_EVENTS + 1),
         ).fetchall()
         if len(rows) != len(sizes):
             raise EvidenceDenied("evidence journal changed during validation")
@@ -242,8 +255,10 @@ class PostgresEvidenceLedger:
         for expected_seq, row in enumerate(rows, 1):
             seq, encoded, result, predecessor, digest = row
             if (
-                seq != expected_seq or predecessor != previous
-                or type(encoded) is not str or type(result) is not str
+                seq != expected_seq
+                or predecessor != previous
+                or type(encoded) is not str
+                or type(result) is not str
                 or len(encoded.encode()) + len(result.encode()) + EVENT_DIGEST_BYTES
                 > MAX_EVENT_BYTES
                 or digest != _event_digest(tenant, seq, encoded, result, previous)
@@ -294,14 +309,16 @@ class PostgresEvidenceLedger:
                 if size > MAX_EVENT_BYTES or total + size > MAX_JOURNAL_BYTES:
                     raise EvidenceDenied("evidence journal byte capacity exceeded")
                 digest = _event_digest(operation.tenant_id, seq + 1, encoded, result, previous)
-                db.execute(
+                written = db.execute(
                     self._sql(
                         "INSERT INTO {} (tenant,seq,operation,result,previous_hash,hash) "
                         "VALUES (%s,%s,%s,%s,%s,%s)"
                     ),
                     (operation.tenant_id, seq + 1, encoded, result, previous, digest),
                 )
-                db.execute(
+                if written.rowcount != 1:
+                    raise EvidenceDenied("evidence journal write was not confirmed")
+                head_written = db.execute(
                     sql.SQL(
                         "INSERT INTO {} (tenant,last_seq,last_hash,total_bytes) "
                         "VALUES (%s,%s,%s,%s) "
@@ -310,6 +327,18 @@ class PostgresEvidenceLedger:
                     ).format(self.head_table),
                     (operation.tenant_id, seq + 1, digest, total + size),
                 )
+                if head_written.rowcount != 1:
+                    raise EvidenceDenied("evidence journal head was not confirmed")
+                db.execute("SET CONSTRAINTS ALL IMMEDIATE")
+                persisted, persisted_seq, persisted_hash, persisted_bytes = self._load(
+                    db, operation.tenant_id
+                )
+                if (persisted_seq, persisted_hash, persisted_bytes) != (
+                    seq + 1,
+                    digest,
+                    total + size,
+                ) or persisted.get(operation.record_id, operation.tenant_id) != record:
+                    raise EvidenceDenied("evidence journal state was not confirmed")
                 return record
         except psycopg.Error:
             raise PostgresUnavailable("evidence journal transaction unavailable") from None
@@ -324,36 +353,68 @@ class PostgresEvidenceLedger:
         self._authorize(authority)
         if not isinstance(source, bytes) or not 1 <= len(source) <= 1024 * 1024:
             raise EvidenceDenied("source must contain 1..1048576 bytes")
-        return self._write({
-            "version": 1, "operation": "add_raw", "record_id": record_id,
-            "tenant_id": tenant_id, "source_base64": base64.b64encode(source).decode(),
-        }, authority)
+        return self._write(
+            {
+                "version": 1,
+                "operation": "add_raw",
+                "record_id": record_id,
+                "tenant_id": tenant_id,
+                "source_base64": base64.b64encode(source).decode(),
+            },
+            authority,
+        )
 
     def add_hypothesis(
-        self, record_id: str, tenant_id: str, parents: tuple[str, ...],
-        *, authority: EvidenceAuthority,
+        self,
+        record_id: str,
+        tenant_id: str,
+        parents: tuple[str, ...],
+        *,
+        authority: EvidenceAuthority,
     ) -> EvidenceRecord:
-        return self._write({
-            "version": 1, "operation": "add_hypothesis", "record_id": record_id,
-            "tenant_id": tenant_id, "parents": parents,
-        }, authority)
+        return self._write(
+            {
+                "version": 1,
+                "operation": "add_hypothesis",
+                "record_id": record_id,
+                "tenant_id": tenant_id,
+                "parents": parents,
+            },
+            authority,
+        )
 
     def add_creative(
-        self, record_id: str, tenant_id: str, parents: tuple[str, ...],
-        *, authority: EvidenceAuthority,
+        self,
+        record_id: str,
+        tenant_id: str,
+        parents: tuple[str, ...],
+        *,
+        authority: EvidenceAuthority,
     ) -> EvidenceRecord:
-        return self._write({
-            "version": 1, "operation": "add_creative", "record_id": record_id,
-            "tenant_id": tenant_id, "parents": parents,
-        }, authority)
+        return self._write(
+            {
+                "version": 1,
+                "operation": "add_creative",
+                "record_id": record_id,
+                "tenant_id": tenant_id,
+                "parents": parents,
+            },
+            authority,
+        )
 
     def transition(
-        self, record_id: str, tenant_id: str, target: EvidenceState,
-        *, authority: EvidenceAuthority, supporting_spans: tuple[SourceSpan, ...] = (),
+        self,
+        record_id: str,
+        tenant_id: str,
+        target: EvidenceState,
+        *,
+        authority: EvidenceAuthority,
+        supporting_spans: tuple[SourceSpan, ...] = (),
     ) -> EvidenceRecord:
         self._authorize(authority)
         if (
-            type(target) is not EvidenceState or not isinstance(supporting_spans, tuple)
+            type(target) is not EvidenceState
+            or not isinstance(supporting_spans, tuple)
             or len(supporting_spans) > 64
         ):
             raise EvidenceDenied("invalid evidence transition contract")
@@ -366,19 +427,30 @@ class PostgresEvidenceLedger:
             for span in supporting_spans:
                 if not isinstance(span, SourceSpan):
                     raise ValueError
-                validated = SourceSpan.model_validate({
-                    "source_sha256": span.source_sha256, "start": span.start,
-                    "end": span.end, "quote": span.quote,
-                })
+                validated = SourceSpan.model_validate(
+                    {
+                        "source_sha256": span.source_sha256,
+                        "start": span.start,
+                        "end": span.end,
+                        "quote": span.quote,
+                    }
+                )
                 span_bytes += 2 * len(canonical(validated.model_dump(mode="json")).encode())
                 if span_bytes > MAX_EVENT_BYTES:
                     raise ValueError
         except (ValueError, TypeError, RecursionError, UnicodeError):
             raise EvidenceDenied("evidence span capacity or contract denied") from None
-        return self._write({
-            "version": 1, "operation": "transition", "record_id": record_id,
-            "tenant_id": tenant_id, "target": target, "supporting_spans": supporting_spans,
-        }, authority)
+        return self._write(
+            {
+                "version": 1,
+                "operation": "transition",
+                "record_id": record_id,
+                "tenant_id": tenant_id,
+                "target": target,
+                "supporting_spans": supporting_spans,
+            },
+            authority,
+        )
 
     def retract(
         self, record_id: str, tenant_id: str, *, authority: EvidenceAuthority

@@ -24,6 +24,9 @@ from typing import Any, Protocol
 class LedgerCursor(Protocol):
     """Minimal decoded-row boundary shared by SQL laboratory adapters."""
 
+    @property
+    def rowcount(self) -> int: ...
+
     def fetchone(self) -> Any: ...
 
     def fetchall(self) -> list[Any]: ...
@@ -115,6 +118,28 @@ def _digest(tenant: str, mission: str, definition: str, event: Event) -> str:
 class Ledger:
     backend = "sqlite-laboratory"
 
+    def _flush_deferred_checks(self, db: LedgerConnection) -> None:
+        """SQLite has no deferred DML trigger queue; commit still gates return.
+
+        Other transports must explicitly implement their confirmation barrier.
+        This is not a fallback for an unrecognized database backend.
+        """
+        if self.backend != "sqlite-laboratory":
+            raise LedgerConflict("persistence confirmation backend unavailable")
+
+    @staticmethod
+    def _header(db: LedgerConnection, tenant: str, mission: str) -> Any:
+        return db.execute(
+            "SELECT definition,max_steps,last_seq,last_hash FROM missions "
+            "WHERE tenant=? AND mission=?",
+            (tenant, mission),
+        ).fetchone()
+
+    @staticmethod
+    def _written(cursor: LedgerCursor) -> None:
+        if cursor.rowcount != 1:
+            raise LedgerCorruption("persistence write was not confirmed")
+
     @contextmanager
     def exclusive(self, tenant: str, mission: str) -> Iterator[None]:
         """OS-managed lock releases on process death; no unsafe lease expiry."""
@@ -193,17 +218,20 @@ class Ledger:
                     raise LedgerConflict("mission definition changed")
                 self._history(db, tenant, mission)
                 return
-            db.execute(
-                "INSERT INTO missions VALUES (?,?,?,?,0,?)",
-                (tenant, mission, definition_sha256, max_steps, ZERO),
+            self._written(
+                db.execute(
+                    "INSERT INTO missions VALUES (?,?,?,?,0,?)",
+                    (tenant, mission, definition_sha256, max_steps, ZERO),
+                )
             )
+            self._flush_deferred_checks(db)
+            if self._header(db, tenant, mission) != (definition_sha256, max_steps, 0, ZERO):
+                raise LedgerCorruption("mission registration was not confirmed")
+            if self._history(db, tenant, mission) or self._pending(db, tenant, mission):
+                raise LedgerCorruption("mission registration introduced unexpected state")
 
     def _history(self, db: LedgerConnection, tenant: str, mission: str) -> list[Event]:
-        header = db.execute(
-            "SELECT definition,max_steps,last_seq,last_hash FROM missions "
-            "WHERE tenant=? AND mission=?",
-            (tenant, mission),
-        ).fetchone()
+        header = self._header(db, tenant, mission)
         if header is None:
             raise LedgerConflict("unknown mission")
         rows = db.execute(
@@ -311,16 +339,23 @@ class Ledger:
                 raise LedgerConflict("pending execution requires completion, not retry")
             if any(event.event_id == event_id for event in events):
                 raise LedgerConflict("completed execution cannot be reserved again")
-            header = db.execute(
-                "SELECT max_steps FROM missions WHERE tenant=? AND mission=?", (tenant, mission)
-            ).fetchone()
+            header = self._header(db, tenant, mission)
             assert header is not None
-            if len(events) >= header[0]:
+            if len(events) >= header[1]:
                 raise BudgetExhausted("mission step budget exhausted")
             self._transition(events[-1].stage if events else None, stage)
-            db.execute(
-                "INSERT INTO pending VALUES (?,?,?,?)", (tenant, mission, event_id, stage.value)
+            self._written(
+                db.execute(
+                    "INSERT INTO pending VALUES (?,?,?,?)", (tenant, mission, event_id, stage.value)
+                )
             )
+            self._flush_deferred_checks(db)
+            if (
+                self._header(db, tenant, mission) != header
+                or self._history(db, tenant, mission) != events
+                or self._pending(db, tenant, mission) != [(event_id, stage)]
+            ):
+                raise LedgerCorruption("execution reservation was not confirmed")
 
     def has_pending(self, tenant: str, mission: str) -> bool:
         """Inspect only validated persisted reservations."""
@@ -385,9 +420,11 @@ class Ledger:
         if pending:
             if stage not in {pending[0][1], Stage.FAILED, Stage.UNKNOWN}:
                 raise LedgerConflict("reserved stage mismatch")
-            db.execute(
-                "DELETE FROM pending WHERE tenant=? AND mission=? AND event_id=?",
-                (tenant, mission, event_id),
+            self._written(
+                db.execute(
+                    "DELETE FROM pending WHERE tenant=? AND mission=? AND event_id=?",
+                    (tenant, mission, event_id),
+                )
             )
         elif len(events) + len(pending) >= header[1]:
             raise BudgetExhausted("mission step budget exhausted")
@@ -396,12 +433,23 @@ class Ledger:
         event = Event(len(events) + 1, event_id, stage, encoded, previous, "")
         digest = _digest(tenant, mission, header[0], event)
         event = Event(event.sequence, event_id, stage, encoded, previous, digest)
-        db.execute(
-            "INSERT INTO events VALUES (?,?,?,?,?,?,?,?)",
-            (tenant, mission, event.sequence, event_id, stage.value, encoded, previous, digest),
+        self._written(
+            db.execute(
+                "INSERT INTO events VALUES (?,?,?,?,?,?,?,?)",
+                (tenant, mission, event.sequence, event_id, stage.value, encoded, previous, digest),
+            )
         )
-        db.execute(
-            "UPDATE missions SET last_seq=?,last_hash=? WHERE tenant=? AND mission=?",
-            (event.sequence, digest, tenant, mission),
+        self._written(
+            db.execute(
+                "UPDATE missions SET last_seq=?,last_hash=? WHERE tenant=? AND mission=?",
+                (event.sequence, digest, tenant, mission),
+            )
         )
+        self._flush_deferred_checks(db)
+        if (
+            self._header(db, tenant, mission) != (header[0], header[1], event.sequence, digest)
+            or self._history(db, tenant, mission) != [*events, event]
+            or self._pending(db, tenant, mission)
+        ):
+            raise LedgerCorruption("event append was not confirmed")
         return event

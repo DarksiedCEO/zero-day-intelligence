@@ -229,6 +229,9 @@ class _LedgerSQL:
 class PostgresLedger(Ledger):
     backend = "postgresql-laboratory"
 
+    def _flush_deferred_checks(self, db: LedgerConnection) -> None:
+        db.execute("SET CONSTRAINTS ALL IMMEDIATE")
+
     def __init__(self, config: PostgresConfig, *, schema: str):
         if not isinstance(schema, str) or not re.fullmatch(r"genesis_[a-z0-9_]{1,56}", schema):
             raise PostgresScopeError("invalid laboratory schema")

@@ -34,8 +34,8 @@
 - Existingidempotentbranchesdon'taccidentallyrequireoneaffectedrowwhennoDMLexpected.
 - SamecanonicalownerforSQLiteandPg; originalmutantidentitiespreserved.
 
-- [ ] Red actualbackend regressions plus positivecontrolsaftertriggerremoval.
-- [ ] Implement boundedtransactionalpostconditions, no fallback.
-- [ ] Targetedbackend suites, concurrency/crash/regression controls.
+- [x] Red actualbackend regressions plus positivecontrolsaftertriggerremoval.
+- [x] Implement boundedtransactionalpostconditions, no fallback.
+- [x] Targetedbackend suites, concurrency/crash/regression controls.
 - [ ] Extendcontrolledmutants for omittedconfirmation, pin/freshreview/remediate.
 - [ ] FullbothPython verification andrawproofpreservation.
