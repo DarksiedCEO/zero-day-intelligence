@@ -1,0 +1,46 @@
+{
+  "subject_commit": "158b474bbaa93fb9b2cb8a80184e91dc8a4888aa",
+  "subject_tree": "37dac56e227935f6b5cfdedef0fa5e2186764726",
+  "suite_command_status": "RECONSTRUCTED_NOT_EXACT_ATTESTED_TRANSCRIPT",
+  "suite_exit_status": "PARENT_REPORTED_FROM_CONTINUATION_RECORD_NOT_DIRECTLY_OBSERVED_BY_CURATOR",
+  "source": "Parent /root message reporting completed sessions36588 and91013 with exit0; original tool transcript not persisted in accessible artifact storage.",
+  "sessions": {
+    "312": 36588,
+    "314": 91013
+  },
+  "parent_reported_exit_codes": {
+    "312": 0,
+    "314": 0
+  },
+  "reconstructed_argv": {
+    "312": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv/bin/python",
+      "-m",
+      "pytest",
+      "tests",
+      "integration/postgres",
+      "-q",
+      "--junitxml=artifacts/pinned-verification/python312.xml"
+    ],
+    "314": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv314/bin/python",
+      "-m",
+      "pytest",
+      "tests",
+      "integration/postgres",
+      "-q",
+      "--junitxml=artifacts/pinned-verification/python314.xml"
+    ]
+  },
+  "raw_output_paths": {
+    "312": {
+      "combined_log": "raw/pinned-verification/python312.log",
+      "junit": "raw/pinned-verification/python312.xml"
+    },
+    "314": {
+      "combined_log": "raw/pinned-verification/python314.log",
+      "junit": "raw/pinned-verification/python314.xml"
+    }
+  },
+  "do_not_claim": "This attribution is not a replacement observed command receipt or independently observed exit. JUnit/log totals are directly inspected; no suite rerun occurred."
+}

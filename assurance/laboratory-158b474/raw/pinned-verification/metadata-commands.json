@@ -1,0 +1,124 @@
+[
+  {
+    "name": "environment312",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv/bin/python",
+      "-I",
+      "tools/environment_manifest.py",
+      "--output",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/artifacts/pinned-verification/environment312.json"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+    "started_at": "2026-11-29T17:33:54.945729+00:00",
+    "child_exited_at": "2026-11-29T17:33:55.132353+00:00",
+    "exit_code": 0,
+    "observation": "Direct local child returncode in this metadata pass"
+  },
+  {
+    "name": "installed312",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv/bin/python",
+      "-I",
+      "-c",
+      "from pathlib import Path\nimport hashlib, importlib.metadata, json, sys\nimport zero_day\nroot=Path.cwd(); source=root/'src/zero_day'; package=Path(zero_day.__file__).parent\nassert package.is_relative_to(root/'.venv') or package.is_relative_to(root/'.venv314')\nfiles={p.name:{'source_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'installed_sha256':hashlib.sha256((package/p.name).read_bytes()).hexdigest()} for p in sorted(source.glob('*.py'))}\nassert len(files)==22 and all(v['source_sha256']==v['installed_sha256'] for v in files.values())\ndist=importlib.metadata.distribution('zero-day-intelligence'); wheel_files={}\nfor item in sorted(dist.files,key=str):\n if '__pycache__' in item.parts or item.suffix=='.pyc': continue\n path=Path(dist.locate_file(item))\n assert path.is_file()\n wheel_files[str(item)]=hashlib.sha256(path.read_bytes()).hexdigest()\nrecord={'python':sys.version,'executable':sys.executable,'resolved_executable':str(Path(sys.executable).resolve()),'executable_sha256':hashlib.sha256(Path(sys.executable).resolve().read_bytes()).hexdigest(),'installed_package':str(package),'runtime_source_files':files,'runtime_source_count':len(files),'installed_distribution_declared_files_sha256':wheel_files,'installed_distribution_inventory_sha256':hashlib.sha256(json.dumps(wheel_files,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'wheel_archive_note':'Hashes describe the installed regular-wheel content/RECORD, not a preserved original wheel archive or signed provenance.'}\nprint(json.dumps(record,indent=2))\n"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+    "started_at": "2026-11-29T17:33:55.132663+00:00",
+    "child_exited_at": "2026-11-29T17:33:55.216200+00:00",
+    "exit_code": 0,
+    "observation": "Direct local child returncode in this metadata pass"
+  },
+  {
+    "name": "ruff312",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv/bin/python",
+      "-m",
+      "ruff",
+      "check",
+      "src",
+      "tests",
+      "tools",
+      "integration"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+    "started_at": "2026-11-29T17:33:55.216475+00:00",
+    "child_exited_at": "2026-11-29T17:33:55.749790+00:00",
+    "exit_code": 0,
+    "observation": "Direct local child returncode in this metadata pass"
+  },
+  {
+    "name": "mypy312",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv/bin/python",
+      "-m",
+      "mypy",
+      "src"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+    "started_at": "2026-11-29T17:33:55.750099+00:00",
+    "child_exited_at": "2026-11-29T17:33:57.854528+00:00",
+    "exit_code": 0,
+    "observation": "Direct local child returncode in this metadata pass"
+  },
+  {
+    "name": "environment314",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv314/bin/python",
+      "-I",
+      "tools/environment_manifest.py",
+      "--output",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/artifacts/pinned-verification/environment314.json"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+    "started_at": "2026-11-29T17:33:57.854955+00:00",
+    "child_exited_at": "2026-11-29T17:33:58.048445+00:00",
+    "exit_code": 0,
+    "observation": "Direct local child returncode in this metadata pass"
+  },
+  {
+    "name": "installed314",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv314/bin/python",
+      "-I",
+      "-c",
+      "from pathlib import Path\nimport hashlib, importlib.metadata, json, sys\nimport zero_day\nroot=Path.cwd(); source=root/'src/zero_day'; package=Path(zero_day.__file__).parent\nassert package.is_relative_to(root/'.venv') or package.is_relative_to(root/'.venv314')\nfiles={p.name:{'source_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'installed_sha256':hashlib.sha256((package/p.name).read_bytes()).hexdigest()} for p in sorted(source.glob('*.py'))}\nassert len(files)==22 and all(v['source_sha256']==v['installed_sha256'] for v in files.values())\ndist=importlib.metadata.distribution('zero-day-intelligence'); wheel_files={}\nfor item in sorted(dist.files,key=str):\n if '__pycache__' in item.parts or item.suffix=='.pyc': continue\n path=Path(dist.locate_file(item))\n assert path.is_file()\n wheel_files[str(item)]=hashlib.sha256(path.read_bytes()).hexdigest()\nrecord={'python':sys.version,'executable':sys.executable,'resolved_executable':str(Path(sys.executable).resolve()),'executable_sha256':hashlib.sha256(Path(sys.executable).resolve().read_bytes()).hexdigest(),'installed_package':str(package),'runtime_source_files':files,'runtime_source_count':len(files),'installed_distribution_declared_files_sha256':wheel_files,'installed_distribution_inventory_sha256':hashlib.sha256(json.dumps(wheel_files,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'wheel_archive_note':'Hashes describe the installed regular-wheel content/RECORD, not a preserved original wheel archive or signed provenance.'}\nprint(json.dumps(record,indent=2))\n"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+    "started_at": "2026-11-29T17:33:58.048840+00:00",
+    "child_exited_at": "2026-11-29T17:33:58.137994+00:00",
+    "exit_code": 0,
+    "observation": "Direct local child returncode in this metadata pass"
+  },
+  {
+    "name": "ruff314",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv314/bin/python",
+      "-m",
+      "ruff",
+      "check",
+      "src",
+      "tests",
+      "tools",
+      "integration"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+    "started_at": "2026-11-29T17:33:58.138318+00:00",
+    "child_exited_at": "2026-11-29T17:33:58.589681+00:00",
+    "exit_code": 0,
+    "observation": "Direct local child returncode in this metadata pass"
+  },
+  {
+    "name": "mypy314",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv314/bin/python",
+      "-m",
+      "mypy",
+      "src"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+    "started_at": "2026-11-29T17:33:58.590143+00:00",
+    "child_exited_at": "2026-11-29T17:33:59.981962+00:00",
+    "exit_code": 0,
+    "observation": "Direct local child returncode in this metadata pass"
+  }
+]

@@ -1,0 +1,462 @@
+{
+  "code_commit": "158b474bbaa93fb9b2cb8a80184e91dc8a4888aa",
+  "code_tree": "37dac56e227935f6b5cfdedef0fa5e2186764726",
+  "bundle_kind": "BUILDER_SIDE_SAVED_EXECUTION_ARTIFACTS",
+  "validation_state": "SAVED_ARTIFACTS_CONSISTENT_WITH_EXPLICIT_ATTRIBUTION_LIMITS",
+  "recorded_at": "2026-11-29T17:37:29.875968+00:00",
+  "producer": "/root/week_one_mutations",
+  "source_clone": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+  "source_clean_before": true,
+  "source_clean_after": true,
+  "source_file_hash_count": 72,
+  "runtime_source_count": 22,
+  "metadata_commands": [
+    {
+      "name": "environment312",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv/bin/python",
+        "-I",
+        "tools/environment_manifest.py",
+        "--output",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/artifacts/pinned-verification/environment312.json"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+      "started_at": "2026-11-29T17:33:54.945729+00:00",
+      "child_exited_at": "2026-11-29T17:33:55.132353+00:00",
+      "exit_code": 0,
+      "observation": "Direct local child returncode in this metadata pass"
+    },
+    {
+      "name": "installed312",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv/bin/python",
+        "-I",
+        "-c",
+        "from pathlib import Path\nimport hashlib, importlib.metadata, json, sys\nimport zero_day\nroot=Path.cwd(); source=root/'src/zero_day'; package=Path(zero_day.__file__).parent\nassert package.is_relative_to(root/'.venv') or package.is_relative_to(root/'.venv314')\nfiles={p.name:{'source_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'installed_sha256':hashlib.sha256((package/p.name).read_bytes()).hexdigest()} for p in sorted(source.glob('*.py'))}\nassert len(files)==22 and all(v['source_sha256']==v['installed_sha256'] for v in files.values())\ndist=importlib.metadata.distribution('zero-day-intelligence'); wheel_files={}\nfor item in sorted(dist.files,key=str):\n if '__pycache__' in item.parts or item.suffix=='.pyc': continue\n path=Path(dist.locate_file(item))\n assert path.is_file()\n wheel_files[str(item)]=hashlib.sha256(path.read_bytes()).hexdigest()\nrecord={'python':sys.version,'executable':sys.executable,'resolved_executable':str(Path(sys.executable).resolve()),'executable_sha256':hashlib.sha256(Path(sys.executable).resolve().read_bytes()).hexdigest(),'installed_package':str(package),'runtime_source_files':files,'runtime_source_count':len(files),'installed_distribution_declared_files_sha256':wheel_files,'installed_distribution_inventory_sha256':hashlib.sha256(json.dumps(wheel_files,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'wheel_archive_note':'Hashes describe the installed regular-wheel content/RECORD, not a preserved original wheel archive or signed provenance.'}\nprint(json.dumps(record,indent=2))\n"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+      "started_at": "2026-11-29T17:33:55.132663+00:00",
+      "child_exited_at": "2026-11-29T17:33:55.216200+00:00",
+      "exit_code": 0,
+      "observation": "Direct local child returncode in this metadata pass"
+    },
+    {
+      "name": "ruff312",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "src",
+        "tests",
+        "tools",
+        "integration"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+      "started_at": "2026-11-29T17:33:55.216475+00:00",
+      "child_exited_at": "2026-11-29T17:33:55.749790+00:00",
+      "exit_code": 0,
+      "observation": "Direct local child returncode in this metadata pass"
+    },
+    {
+      "name": "mypy312",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv/bin/python",
+        "-m",
+        "mypy",
+        "src"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+      "started_at": "2026-11-29T17:33:55.750099+00:00",
+      "child_exited_at": "2026-11-29T17:33:57.854528+00:00",
+      "exit_code": 0,
+      "observation": "Direct local child returncode in this metadata pass"
+    },
+    {
+      "name": "environment314",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv314/bin/python",
+        "-I",
+        "tools/environment_manifest.py",
+        "--output",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/artifacts/pinned-verification/environment314.json"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+      "started_at": "2026-11-29T17:33:57.854955+00:00",
+      "child_exited_at": "2026-11-29T17:33:58.048445+00:00",
+      "exit_code": 0,
+      "observation": "Direct local child returncode in this metadata pass"
+    },
+    {
+      "name": "installed314",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv314/bin/python",
+        "-I",
+        "-c",
+        "from pathlib import Path\nimport hashlib, importlib.metadata, json, sys\nimport zero_day\nroot=Path.cwd(); source=root/'src/zero_day'; package=Path(zero_day.__file__).parent\nassert package.is_relative_to(root/'.venv') or package.is_relative_to(root/'.venv314')\nfiles={p.name:{'source_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'installed_sha256':hashlib.sha256((package/p.name).read_bytes()).hexdigest()} for p in sorted(source.glob('*.py'))}\nassert len(files)==22 and all(v['source_sha256']==v['installed_sha256'] for v in files.values())\ndist=importlib.metadata.distribution('zero-day-intelligence'); wheel_files={}\nfor item in sorted(dist.files,key=str):\n if '__pycache__' in item.parts or item.suffix=='.pyc': continue\n path=Path(dist.locate_file(item))\n assert path.is_file()\n wheel_files[str(item)]=hashlib.sha256(path.read_bytes()).hexdigest()\nrecord={'python':sys.version,'executable':sys.executable,'resolved_executable':str(Path(sys.executable).resolve()),'executable_sha256':hashlib.sha256(Path(sys.executable).resolve().read_bytes()).hexdigest(),'installed_package':str(package),'runtime_source_files':files,'runtime_source_count':len(files),'installed_distribution_declared_files_sha256':wheel_files,'installed_distribution_inventory_sha256':hashlib.sha256(json.dumps(wheel_files,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'wheel_archive_note':'Hashes describe the installed regular-wheel content/RECORD, not a preserved original wheel archive or signed provenance.'}\nprint(json.dumps(record,indent=2))\n"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+      "started_at": "2026-11-29T17:33:58.048840+00:00",
+      "child_exited_at": "2026-11-29T17:33:58.137994+00:00",
+      "exit_code": 0,
+      "observation": "Direct local child returncode in this metadata pass"
+    },
+    {
+      "name": "ruff314",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv314/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "src",
+        "tests",
+        "tools",
+        "integration"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+      "started_at": "2026-11-29T17:33:58.138318+00:00",
+      "child_exited_at": "2026-11-29T17:33:58.589681+00:00",
+      "exit_code": 0,
+      "observation": "Direct local child returncode in this metadata pass"
+    },
+    {
+      "name": "mypy314",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv314/bin/python",
+        "-m",
+        "mypy",
+        "src"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+      "started_at": "2026-11-29T17:33:58.590143+00:00",
+      "child_exited_at": "2026-11-29T17:33:59.981962+00:00",
+      "exit_code": 0,
+      "observation": "Direct local child returncode in this metadata pass"
+    }
+  ],
+  "saved_artifact_validator_commands": [
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv/bin/python",
+        "-I",
+        "artifacts/pinned-verification/validate_saved_execution.py",
+        "--lane",
+        "312"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+      "started_at": "2026-11-29T17:36:19.261366+00:00",
+      "child_exited_at": "2026-11-29T17:36:19.985276+00:00",
+      "exit_code": 0,
+      "scope": "Fresh saved-artifact validator only, no historical suite rerun"
+    },
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/.venv314/bin/python",
+        "-I",
+        "artifacts/pinned-verification/validate_saved_execution.py",
+        "--lane",
+        "314"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution",
+      "started_at": "2026-11-29T17:36:19.985631+00:00",
+      "child_exited_at": "2026-11-29T17:36:20.749340+00:00",
+      "exit_code": 0,
+      "scope": "Fresh saved-artifact validator only, no historical suite rerun"
+    }
+  ],
+  "suite_attribution": "test-execution-attribution.json",
+  "lanes": {
+    "312": {
+      "commit": "158b474bbaa93fb9b2cb8a80184e91dc8a4888aa",
+      "tree": "37dac56e227935f6b5cfdedef0fa5e2186764726",
+      "lane": "312",
+      "python": "3.12.14 (main, Sep 24 2026, 17:46:32) [Clang 22.1.3 ]",
+      "junit_counts": {
+        "total": 860,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "source_hashes_checked": {
+        "pyproject.toml": "71a23c194ede2729554f1b3e559b105a76c85c080adf6af10c8f457d3af1875a",
+        "src/zero_day/__init__.py": "c0a145053ed183fca6ec940413d046facd6aeca5eb60056e390a9f633438971d",
+        "src/zero_day/__main__.py": "fa420f3f9b7aa9569e37966652bedf5bcb24dcbdb7428f7d98414d479f76778d",
+        "src/zero_day/cli.py": "3351d6614edbc3c64a62783f3a87b753885ae2dc93148d55435e46d7ee5737f1",
+        "src/zero_day/cognitive_worker.py": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428",
+        "src/zero_day/contracts.py": "eee5414edf6b40eb09bfea44e0ec3e4c7a7ca1e40589a18417f5d06d89b29b30",
+        "src/zero_day/controller.py": "9832359dedabc7687508c2359d8f9329135b154f3a9ef639583b1ac951e9e986",
+        "src/zero_day/evaluation.py": "982a103f2de34aa61554d1c4d1afb62f834a4d1bdda0f3aba33cf914f8b5c033",
+        "src/zero_day/evidence.py": "a5a48d092aff2864d53dc71132105a21978d3272d24b28ccf51fcfb1017e3a5e",
+        "src/zero_day/fixtures.py": "7b0a64e9dbcc41371107568adc0563bdf1e6f7c254e1f810ab9c1abb95d07b1f",
+        "src/zero_day/forecast_book.py": "71cf6a488a240c52069d195d885ab698cac82a45728e62a48389c6f4f4c15c26",
+        "src/zero_day/isolated_synthesis.py": "af53dfbb5f5ff4ee8b037010b174356e37a8e8bfe24cfd2021eb8a63bf221e2e",
+        "src/zero_day/isolation.py": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc",
+        "src/zero_day/job_queue.py": "b05b9fc1d8adff5617b52ed11132d286c2817492e53494b98d381088acb659ff",
+        "src/zero_day/ledger.py": "85ddd76f7d7e35251bf0bc5aa2f67846fa0a55780d1efebab4ea8467d44fcc15",
+        "src/zero_day/phased_controller.py": "a3927d3433df539cab98403c74a77b358597746ccd4bd3d1db97a1e58686ebef",
+        "src/zero_day/policy.py": "b0dd2a3d39438309a0c3795d3d94c131c5255c9d40b3ef3629ee6a8feed5d659",
+        "src/zero_day/postgres.py": "cbac8639f5613b50109a79c9ce27127edd437e7f75c8b7d45799222e6742f61e",
+        "src/zero_day/postgres_evidence.py": "a8ed5b409d47acd10ce67007de2072a188f504f7a11b0f0b21d749edc62c36ba",
+        "src/zero_day/postgres_forecast_book.py": "2079f2a7be5e99801b3b7d074a872d8bdb0489bf8ead19b2107717d36481010a",
+        "src/zero_day/primitives.py": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+        "src/zero_day/registry.py": "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb",
+        "src/zero_day/temporal.py": "7e038f392da8153d28dc4eaf74d590812495277f256b5c3caab50a9d2fbe344f",
+        "tools/aegis_mutation_gaps.py": "abcdc2682149641222dbc00a2f489541439ee013ec8a596b7563cfab62957f90",
+        "tools/audit_laboratory_evidence.py": "833d6e9d2da5d5b47eae107b2e868c26f725c623be0300f34b8a5dca56ba8a6b",
+        "tools/environment_manifest.py": "d3818f58ce33df65314614366cd668889dfe8ff3fddaa40c013a528d4849d9f8",
+        "tools/mutation_check.py": "b4fcb09b21b84782bfafec9a0f720b7d073c5f2018828921828189bc9d8eea06",
+        "tools/postgres_lab.py": "d01a19c58e154f69368583b1f9175c300f4316d26d1d3a5480790fb81cab2f2f",
+        "tools/postgres_mutation_check.py": "85b83dcb2c22ee2e0ecde11915a347f7dc003cae726ca2cf0fcf357db6c6fc24",
+        "tools/run_phased_laboratory.py": "796bc23ab9dc823cf43fd5032a869bd57b19d9d55653869ff7bda22ae6906f40",
+        "tools/soak_laboratory.py": "db17df19fcdb8e279cc843418d2870a2e918a716f284a2802bf47f083a7b2a4b",
+        "uv.lock": "bbf102db10790496576405f4429f7adb9eef638d0433712b1f773ba60ca4c35c"
+      },
+      "parent_supervisor_cli_exit": 0,
+      "parent_supervisor_elapsed_seconds": 23.040245582989883,
+      "summary_sha256": "0616000b5cc5eb62635f072db26c3639bc4bcfba61e04c06f59d53f9bc1658c1",
+      "heartbeat_sha256": "900c1b80375c01a65fc8e5a2a3b4bc298e38d75baf42ebc195fad4538eb85bd9",
+      "lifecycle_sha256": "f5f9b619c6d5022d26f8d8be451c2dab2aba111b05f4d5326282ccb8ab6b2d11",
+      "lifecycle_reaped": true,
+      "normal_unforced_shutdown": true,
+      "socket_alias_absent": true,
+      "score_recomputation": [
+        {
+          "fixture": "positive",
+          "forecast_sha256": "554dfcfa6c85e49d52bc3863359a9f23fb4c9070340a2e0cfdc26b6d03fc82c0",
+          "outcomes_sha256": "33112e0b2d97aba84ca831aec5591cd5b84e7275733f1e141c335773345bccc7",
+          "definition_sha256": "49f903ceabf60dd9efaccd0b951cf63eacb60b160b169d173c946fed24eb4b77",
+          "candidate_count": 3,
+          "case_count": 24,
+          "summaries": [
+            {
+              "count": 24,
+              "brier": 0.03999999999999994,
+              "baseline_brier": 0.25,
+              "log_loss": 0.22314355131420957,
+              "baseline_log_loss": 0.6931471805599453,
+              "brier_improvement": 0.21000000000000008
+            },
+            {
+              "count": 24,
+              "brier": 0.6400000000000002,
+              "baseline_brier": 0.25,
+              "log_loss": 1.6094379124341012,
+              "baseline_log_loss": 0.6931471805599453,
+              "brier_improvement": -0.39000000000000024
+            },
+            {
+              "count": 24,
+              "brier": 0.25,
+              "baseline_brier": 0.25,
+              "log_loss": 0.6931471805599453,
+              "baseline_log_loss": 0.6931471805599453,
+              "brier_improvement": 0.0
+            }
+          ],
+          "packet_scores_equal": true,
+          "actual_timestamps": {
+            "observed_at": "2026-11-29T17:19:19.159992+00:00",
+            "prepared_at": "2026-11-29T17:19:19.523447+00:00",
+            "cutoff": "2026-11-29T17:19:29.159992+00:00",
+            "resolved_at": "2026-11-29T17:19:29.170021+00:00",
+            "completed_at": "2026-11-29T17:19:29.259391+00:00",
+            "forecast_at": "2026-11-29T17:19:19.502461+00:00"
+          }
+        },
+        {
+          "fixture": "negative",
+          "forecast_sha256": "c740308962f262e06f3f319401b18e04fe97ab9be6eed4c6b9a18d3a84a0416f",
+          "outcomes_sha256": "cd65c7351ce5770a554feb440ef148d239fd79dc7f2d5a80e138d45a211401a9",
+          "definition_sha256": "c098456aa85f10279f8f04fe8ff9394b893efbfec7972546c1ee0b56e2ccc503",
+          "candidate_count": 1,
+          "case_count": 24,
+          "summaries": [
+            {
+              "count": 24,
+              "brier": 0.25,
+              "baseline_brier": 0.25,
+              "log_loss": 0.6931471805599453,
+              "baseline_log_loss": 0.6931471805599453,
+              "brier_improvement": 0.0
+            }
+          ],
+          "packet_scores_equal": true,
+          "actual_timestamps": {
+            "observed_at": "2026-11-29T17:19:29.260466+00:00",
+            "prepared_at": "2026-11-29T17:19:29.612294+00:00",
+            "cutoff": "2026-11-29T17:19:39.260466+00:00",
+            "resolved_at": "2026-11-29T17:19:39.261081+00:00",
+            "completed_at": "2026-11-29T17:19:39.345917+00:00",
+            "forecast_at": "2026-11-29T17:19:29.592453+00:00"
+          }
+        }
+      ],
+      "source_clean_after": true,
+      "limits": [
+        "Saved-artifact recomputation on same host, not independent E4/E5 or certification.",
+        "Original suite command reconstructed; original suite exits separately attributed to parent continuation record.",
+        "No database/server/provider execution in this validator."
+      ]
+    },
+    "314": {
+      "commit": "158b474bbaa93fb9b2cb8a80184e91dc8a4888aa",
+      "tree": "37dac56e227935f6b5cfdedef0fa5e2186764726",
+      "lane": "314",
+      "python": "3.14.4 (main, Apr  7 2026, 13:13:20) [Clang 21.0.0 (clang-2100.0.123.102)]",
+      "junit_counts": {
+        "total": 860,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "source_hashes_checked": {
+        "pyproject.toml": "71a23c194ede2729554f1b3e559b105a76c85c080adf6af10c8f457d3af1875a",
+        "src/zero_day/__init__.py": "c0a145053ed183fca6ec940413d046facd6aeca5eb60056e390a9f633438971d",
+        "src/zero_day/__main__.py": "fa420f3f9b7aa9569e37966652bedf5bcb24dcbdb7428f7d98414d479f76778d",
+        "src/zero_day/cli.py": "3351d6614edbc3c64a62783f3a87b753885ae2dc93148d55435e46d7ee5737f1",
+        "src/zero_day/cognitive_worker.py": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428",
+        "src/zero_day/contracts.py": "eee5414edf6b40eb09bfea44e0ec3e4c7a7ca1e40589a18417f5d06d89b29b30",
+        "src/zero_day/controller.py": "9832359dedabc7687508c2359d8f9329135b154f3a9ef639583b1ac951e9e986",
+        "src/zero_day/evaluation.py": "982a103f2de34aa61554d1c4d1afb62f834a4d1bdda0f3aba33cf914f8b5c033",
+        "src/zero_day/evidence.py": "a5a48d092aff2864d53dc71132105a21978d3272d24b28ccf51fcfb1017e3a5e",
+        "src/zero_day/fixtures.py": "7b0a64e9dbcc41371107568adc0563bdf1e6f7c254e1f810ab9c1abb95d07b1f",
+        "src/zero_day/forecast_book.py": "71cf6a488a240c52069d195d885ab698cac82a45728e62a48389c6f4f4c15c26",
+        "src/zero_day/isolated_synthesis.py": "af53dfbb5f5ff4ee8b037010b174356e37a8e8bfe24cfd2021eb8a63bf221e2e",
+        "src/zero_day/isolation.py": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc",
+        "src/zero_day/job_queue.py": "b05b9fc1d8adff5617b52ed11132d286c2817492e53494b98d381088acb659ff",
+        "src/zero_day/ledger.py": "85ddd76f7d7e35251bf0bc5aa2f67846fa0a55780d1efebab4ea8467d44fcc15",
+        "src/zero_day/phased_controller.py": "a3927d3433df539cab98403c74a77b358597746ccd4bd3d1db97a1e58686ebef",
+        "src/zero_day/policy.py": "b0dd2a3d39438309a0c3795d3d94c131c5255c9d40b3ef3629ee6a8feed5d659",
+        "src/zero_day/postgres.py": "cbac8639f5613b50109a79c9ce27127edd437e7f75c8b7d45799222e6742f61e",
+        "src/zero_day/postgres_evidence.py": "a8ed5b409d47acd10ce67007de2072a188f504f7a11b0f0b21d749edc62c36ba",
+        "src/zero_day/postgres_forecast_book.py": "2079f2a7be5e99801b3b7d074a872d8bdb0489bf8ead19b2107717d36481010a",
+        "src/zero_day/primitives.py": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+        "src/zero_day/registry.py": "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb",
+        "src/zero_day/temporal.py": "7e038f392da8153d28dc4eaf74d590812495277f256b5c3caab50a9d2fbe344f",
+        "tools/aegis_mutation_gaps.py": "abcdc2682149641222dbc00a2f489541439ee013ec8a596b7563cfab62957f90",
+        "tools/audit_laboratory_evidence.py": "833d6e9d2da5d5b47eae107b2e868c26f725c623be0300f34b8a5dca56ba8a6b",
+        "tools/environment_manifest.py": "d3818f58ce33df65314614366cd668889dfe8ff3fddaa40c013a528d4849d9f8",
+        "tools/mutation_check.py": "b4fcb09b21b84782bfafec9a0f720b7d073c5f2018828921828189bc9d8eea06",
+        "tools/postgres_lab.py": "d01a19c58e154f69368583b1f9175c300f4316d26d1d3a5480790fb81cab2f2f",
+        "tools/postgres_mutation_check.py": "85b83dcb2c22ee2e0ecde11915a347f7dc003cae726ca2cf0fcf357db6c6fc24",
+        "tools/run_phased_laboratory.py": "796bc23ab9dc823cf43fd5032a869bd57b19d9d55653869ff7bda22ae6906f40",
+        "tools/soak_laboratory.py": "db17df19fcdb8e279cc843418d2870a2e918a716f284a2802bf47f083a7b2a4b",
+        "uv.lock": "bbf102db10790496576405f4429f7adb9eef638d0433712b1f773ba60ca4c35c"
+      },
+      "parent_supervisor_cli_exit": 0,
+      "parent_supervisor_elapsed_seconds": 22.183200624989695,
+      "summary_sha256": "55ce4aab28a7377524a8272996f8ee97d52db9dc53491d0b790ee0c297a997e3",
+      "heartbeat_sha256": "930e1587b823565a0ebf30854be45d95a59865034cc00464f2a932233ab512df",
+      "lifecycle_sha256": "cb8cc94f6cf76ed8e492b7214170ecf0c8b9e3828f574a2c52dbd0af694bd087",
+      "lifecycle_reaped": true,
+      "normal_unforced_shutdown": true,
+      "socket_alias_absent": true,
+      "score_recomputation": [
+        {
+          "fixture": "positive",
+          "forecast_sha256": "d2b58f6a1273029fe328c0990e981e6976d11613fd2599bd152e278e1efdd3b3",
+          "outcomes_sha256": "329edc7e595d9722209afed8da84099ce211b0326fb0379a7edd1425f8f0b036",
+          "definition_sha256": "12c20a0affb2040efddf9195f2b44cbaeeb41d0f3761b585763f4bea159d02bf",
+          "candidate_count": 3,
+          "case_count": 24,
+          "summaries": [
+            {
+              "count": 24,
+              "brier": 0.03999999999999994,
+              "baseline_brier": 0.25,
+              "log_loss": 0.22314355131420957,
+              "baseline_log_loss": 0.6931471805599453,
+              "brier_improvement": 0.21000000000000008
+            },
+            {
+              "count": 24,
+              "brier": 0.6400000000000002,
+              "baseline_brier": 0.25,
+              "log_loss": 1.6094379124341012,
+              "baseline_log_loss": 0.6931471805599453,
+              "brier_improvement": -0.39000000000000024
+            },
+            {
+              "count": 24,
+              "brier": 0.25,
+              "baseline_brier": 0.25,
+              "log_loss": 0.6931471805599453,
+              "baseline_log_loss": 0.6931471805599453,
+              "brier_improvement": 0.0
+            }
+          ],
+          "packet_scores_equal": true,
+          "actual_timestamps": {
+            "observed_at": "2026-11-29T17:19:41.288170+00:00",
+            "prepared_at": "2026-11-29T17:19:41.799532+00:00",
+            "cutoff": "2026-11-29T17:19:51.288170+00:00",
+            "resolved_at": "2026-11-29T17:19:51.298197+00:00",
+            "completed_at": "2026-11-29T17:19:51.387210+00:00",
+            "forecast_at": "2026-11-29T17:19:41.777683+00:00"
+          }
+        },
+        {
+          "fixture": "negative",
+          "forecast_sha256": "9e63bdf5ccf6a651fd0e5c7d69737b21639866a4b63eb2a176d92a9cea388dda",
+          "outcomes_sha256": "31fafc2380314dbcbf7ae904b61dcfdf06d95dd2720299dbc5fcf62f251469fe",
+          "definition_sha256": "9ebc9ac4554c5d137c2eedb0332f7bc9d19dfec2673a0e6905fdd30a21a865ba",
+          "candidate_count": 1,
+          "case_count": 24,
+          "summaries": [
+            {
+              "count": 24,
+              "brier": 0.25,
+              "baseline_brier": 0.25,
+              "log_loss": 0.6931471805599453,
+              "baseline_log_loss": 0.6931471805599453,
+              "brier_improvement": 0.0
+            }
+          ],
+          "packet_scores_equal": true,
+          "actual_timestamps": {
+            "observed_at": "2026-11-29T17:19:51.388222+00:00",
+            "prepared_at": "2026-11-29T17:19:51.894544+00:00",
+            "cutoff": "2026-11-29T17:20:01.388222+00:00",
+            "resolved_at": "2026-11-29T17:20:01.392896+00:00",
+            "completed_at": "2026-11-29T17:20:01.490436+00:00",
+            "forecast_at": "2026-11-29T17:19:51.874596+00:00"
+          }
+        }
+      ],
+      "source_clean_after": true,
+      "limits": [
+        "Saved-artifact recomputation on same host, not independent E4/E5 or certification.",
+        "Original suite command reconstructed; original suite exits separately attributed to parent continuation record.",
+        "No database/server/provider execution in this validator."
+      ]
+    }
+  },
+  "installed_distribution_hashes": {
+    "312": {
+      "content_inventory_sha256": "d866d355c767fc1833df8773d1a5aafd42981d36282a3a61e9faf5a5a9f5efff",
+      "declared_file_count": 32,
+      "description": "Installed regular-wheel content and RECORD, not original .whl archive or signed provenance."
+    },
+    "314": {
+      "content_inventory_sha256": "8c2e1e747c1a04d1a6fc418b84f623a8e1d8f37b3c85cd983cfde98627dd157c",
+      "declared_file_count": 32,
+      "description": "Installed regular-wheel content and RECORD, not original .whl archive or signed provenance."
+    }
+  },
+  "postgres_binary_hashes": {
+    "postgres": "75d5a0d7371c125bfac0cec40d1585562481d9265577b8a1459963f63db757b4",
+    "initdb": "8e558896a0efdafa900bba5402d35dc5b1052f19055677dc29436d63a8fef6d6",
+    "pg_ctl": "1b09346770e9d5369217649b8c115c38a77d28fd6ae0e2bae88d0703bf8838f6",
+    "psql": "eee9c0df5c7716bda6932f2d4978da3e65b6d68055f9fd90392708fef178f613"
+  },
+  "limitations": [
+    "Same-host builder-side saved-artifact validation; no independent E4/E5 or certification.",
+    "Original full-suite argv reconstructed and exits parent-reported; see explicit attribution. No historical suite or CLI rerun by curator.",
+    "Copied same-host PostgreSQL build, not independently rebuilt; no database state or executable files included.",
+    "Runtime22 at158b474 only; later source23/importer/f8 changes are not covered.",
+    "No new mutation verification; original non-green mutation controls and AEGIS readiness/certification gates remain separate.",
+    "Public synthetic controls cannot establish predictive skill, real provider execution, licensed data or independent sealed holdout.",
+    "Hashes/inventory are unsigned and detect inconsistency relative to these bytes, not hostile host replacement.",
+    "Initial validator wrongly expected server-identity.json to be a dict; actual producer records query result list. Original error logs retained; validator corrected to observed schema without changing native outputs."
+  ]
+}
