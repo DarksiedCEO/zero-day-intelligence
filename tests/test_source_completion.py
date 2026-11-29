@@ -1,0 +1,215 @@
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from pydantic import ValidationError
+
+from zero_day.contracts import Mission
+from zero_day.forecast_book import CaseProbability, OutcomeBundle, ResolvedOutcome
+from zero_day.phased_controller import PhaseDenied
+from zero_day.source_completion import SourceCompletion, SourceCompletionRequest
+from zero_day.source_controller import SourcePreparationRequest
+from zero_day.source_gate import EvidenceScope, ObservationRef, SourceManifest
+
+NOW = datetime(2026, 11, 29, tzinfo=UTC)
+
+
+def request():
+    ref = ObservationRef(
+        scope=EvidenceScope(lab_id="lab", database="genesis_lab_one", schema_name="genesis_test"),
+        tenant_id="t",
+        record_id="src",
+        record_version=3,
+        source_sha256="a" * 64,
+        observation_id="o",
+        observation_sha256="b" * 64,
+        binding_sha256="c" * 64,
+    )
+    preparation = SourcePreparationRequest(
+        format_version=3,
+        mission=Mission(tenant_id="t", mission_id="m", cutoff=NOW),
+        manifest=SourceManifest(refs=(ref,)),
+        baseline_name="half",
+        baseline=(CaseProbability(case_id="a", probability=0.5),),
+    )
+    outcomes = OutcomeBundle(
+        tenant_id="t",
+        mission_id="m",
+        forecast_sha256="d" * 64,
+        outcomes=(ResolvedOutcome(case_id="a", outcome=1, resolved_at=NOW + timedelta(seconds=1)),),
+    )
+    return SourceCompletionRequest(
+        format_version=3,
+        preparation=preparation,
+        definition_sha256="f" * 64,
+        checkpoint_sha256="e" * 64,
+        admission_sha256="1" * 64,
+        outcomes=outcomes,
+    )
+
+
+@pytest.mark.parametrize("version", [False, 3.0, 2, "3"])
+def test_completion_request_requires_explicit_strict_version(version):
+    fields = request().model_dump()
+    with pytest.raises(ValidationError):
+        SourceCompletionRequest.model_validate(fields | {"format_version": version})
+    del fields["format_version"]
+    with pytest.raises(ValidationError):
+        SourceCompletionRequest.model_validate(fields)
+
+
+@pytest.mark.parametrize("field", ["tenant_id", "mission_id"])
+def test_outcome_identity_must_match_preparation(field):
+    original = request()
+    with pytest.raises(ValidationError):
+        SourceCompletionRequest.model_validate(
+            original.model_dump()
+            | {"outcomes": original.outcomes.model_dump() | {field: "foreign"}}
+        )
+
+
+def test_caller_cannot_supply_evaluation_or_owner():
+    with pytest.raises(ValidationError):
+        SourceCompletionRequest.model_validate(request().model_dump() | {"evaluated_at": NOW})
+    with pytest.raises(PhaseDenied):
+        SourceCompletion(object(), object())
+
+
+def decision(candidates=1, count=24):
+    from zero_day.evaluation import EvaluationSummary
+    from zero_day.forecast_book import CandidateScore, LaboratoryScoreReceipt
+    from zero_day.phased_controller import _candidate_results
+    from zero_day.primitives import adversary, arbitrate
+    from zero_day.source_completion import _Decision, _Experimented
+    from zero_day.source_evaluation import GuardedEvaluationReceipt
+
+    req = request()
+    summary = EvaluationSummary(
+        count=count,
+        brier=0.25,
+        baseline_brier=0.25,
+        brier_improvement=0.0,
+        log_loss=0.693,
+        baseline_log_loss=0.693,
+    )
+    score = LaboratoryScoreReceipt(
+        tenant_id="t",
+        mission_id="m",
+        forecast_sha256="d" * 64,
+        outcomes_sha256="1" * 64,
+        baseline_name="b" * 64,
+        scores=tuple(
+            CandidateScore(candidate_id=f"{i:064}", summary=summary) for i in range(candidates)
+        ),
+    )
+    evaluation = GuardedEvaluationReceipt(
+        scope=req.preparation.manifest.refs[0].scope,
+        tenant_id="t",
+        mission_id="m",
+        admission_sha256=req.admission_sha256,
+        manifest_sha256=req.preparation.manifest.sha256(),
+        forecast_sha256=score.forecast_sha256,
+        outcomes_sha256=score.outcomes_sha256,
+        admission_head_seq=4,
+        admission_head_sha256="2" * 64,
+        evaluation_head_seq=4,
+        evaluation_head_sha256="2" * 64,
+        admitted_at=NOW,
+        evaluated_at=NOW + timedelta(seconds=1),
+        score=score,
+    )
+    results = _candidate_results(score)
+    challenge = adversary(results, synthetic=True)
+    return _Decision(
+        _Experimented(
+            definition_sha256=req.definition_sha256,
+            checkpoint_sha256=req.checkpoint_sha256,
+            evaluation=evaluation,
+        ),
+        challenge,
+        arbitrate(results, challenge),
+    )
+
+
+def packet():
+    from zero_day.ledger import ORDER, Stage
+    from zero_day.source_completion import SourceCompletionPacket
+
+    d = decision()
+    return SourceCompletionPacket(
+        **d.experiment.model_dump(),
+        manifest=request().preparation.manifest,
+        challenge=d.challenge,
+        arbitration=d.arbitration,
+        stage_history=(*ORDER, Stage.NO_DISCOVERY),
+        ledger_head_sha256="3" * 64,
+        runtime_id="local",
+        code_sha256="4" * 64,
+        primitive_registry_sha256="5" * 64,
+        source_sha256=("a" * 64,),
+    )
+
+
+@pytest.mark.parametrize("fault", ["stage", "challenge", "arbitration", "sources", "unchecked"])
+def test_exported_packet_rejects_contradictory_disposition(fault):
+    from zero_day.ledger import Stage
+    from zero_day.source_completion import SourceCompletionPacket
+
+    value = packet()
+    fields = value.model_dump()
+    if fault == "stage":
+        fields["stage_history"] = (*value.stage_history[:-1], Stage.HELD)
+    elif fault == "challenge":
+        fields["challenge"]["concerns"] = ("different",)
+    elif fault == "arbitration":
+        fields["arbitration"]["selected_hypothesis_id"] = "unknown"
+    elif fault == "sources":
+        fields["source_sha256"] = value.source_sha256 * 2
+    else:
+        with pytest.raises(ValidationError):
+            SourceCompletionPacket.model_validate(value.model_copy(update={"stage_history": ()}))
+        return
+    with pytest.raises(ValidationError):
+        SourceCompletionPacket.model_validate(fields)
+
+
+def test_maximum_score_roster_fits_four_bounded_payloads_without_case_level_labels():
+    import json
+
+    from zero_day.forecast_book import MAX_CANDIDATES, MAX_CASES
+    from zero_day.ledger import MAX_PAYLOAD_BYTES, Stage
+
+    payloads = decision(MAX_CANDIDATES, MAX_CASES).payloads()
+    assert tuple(stage for stage, _ in payloads) == (
+        Stage.EXPERIMENTED,
+        Stage.CHALLENGED,
+        Stage.ARBITRATED,
+        Stage.NO_DISCOVERY,
+    )
+    assert all(len(encoded.encode()) < MAX_PAYLOAD_BYTES for _, encoded in payloads)
+    wire = json.loads(payloads[0][1])["evaluation"]["score"]
+    assert len(wire["scores"]) == MAX_CANDIDATES
+    assert all(item["summary"]["count"] == MAX_CASES for item in wire["scores"])
+    assert "outcomes" not in wire
+
+
+def test_exported_packet_refuses_unrelated_source_hash():
+    from zero_day.source_completion import SourceCompletionPacket
+
+    fields = packet().model_dump() | {"source_sha256": ("f" * 64,)}
+    with pytest.raises(ValidationError):
+        SourceCompletionPacket.model_validate(fields)
+
+
+def test_missing_grants_deny_before_build_reads_or_db(monkeypatch):
+    from unittest.mock import Mock
+
+    import zero_day.source_completion as completion
+    from zero_day.policy import PolicyDenied
+
+    service = object.__new__(SourceCompletion)
+    service._preparation = Mock()
+    service._evaluator = Mock()
+    monkeypatch.setattr(completion, "_packet_build", lambda: pytest.fail("ungranted build read"))
+    with pytest.raises(PolicyDenied):
+        service.complete(request(), principals={})
+    service._preparation._ledger.exclusive.assert_not_called()

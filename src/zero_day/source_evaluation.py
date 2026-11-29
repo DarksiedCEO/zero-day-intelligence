@@ -1,8 +1,8 @@
 """Atomic ephemeral evaluation of a durably admitted public synthetic forecast."""
 
 import math
-from datetime import timedelta
-from typing import Annotated, Literal, Self
+from datetime import datetime, timedelta
+from typing import Annotated, Any, Literal, Self
 
 import psycopg
 from pydantic import Field, field_validator, model_validator
@@ -124,65 +124,89 @@ class SourceEvaluator:
         self._admissions._book._resolution(self._resolution)
         self._admissions._book._scoring(self._scoring)
 
+    def _require_fresh(self, db: Any, outcomes: OutcomeBundle) -> None:
+        if not self._admissions._book._unresolved(db, outcomes.tenant_id, outcomes.mission_id):
+            raise ForecastBookConflict("guarded evaluation requires fresh resolution")
+
+    def _resolve_locked(self, db: Any, outcomes: OutcomeBundle, now: datetime) -> str:
+        expected = outcome_digest(outcomes)
+        actual = self._admissions._book._resolve(
+            outcomes, authority=self._resolution, now=now, connection=db, require_fresh=True
+        )
+        if actual != expected:
+            raise SourceGateDenied("forecast owner did not confirm the exact resolution")
+        return expected
+
+    def _score_locked(
+        self, db: Any, current: CurrentAdmission, resolved: OutcomeBundle, digest: str
+    ) -> LaboratoryScoreReceipt:
+        owner = self._admissions
+        admission = current.admission
+        tenant, mission = resolved.tenant_id, resolved.mission_id
+        checked = owner._read_pair(db, tenant, mission)
+        if checked.model_dump_json() != admission.model_dump_json():
+            raise SourceGateDenied("durable admission changed during evaluation")
+        score = owner._book._score(
+            tenant,
+            mission,
+            authority=self._scoring,
+            connection=db,
+            expected=(admission.forecast, resolved),
+        )
+        self._validate_score(current, score, digest)
+        return score
+
+    def _confirm_evidence(self, db: Any, current: CurrentAdmission, byte_count: int) -> None:
+        rows, final_bytes = self._admissions._evidence._verified_rows(
+            db, current.admission.receipt.tenant_id
+        )
+        if not rows or (len(rows), rows[-1][4], final_bytes) != (
+            current.current_head_seq,
+            current.current_head_sha256,
+            byte_count,
+        ):
+            raise SourceGateDenied("evidence changed during evaluation")
+
+    @staticmethod
+    def _receipt(
+        current: CurrentAdmission, score: LaboratoryScoreReceipt, digest: str, now: datetime
+    ) -> GuardedEvaluationReceipt:
+        original = current.admission.receipt
+        return GuardedEvaluationReceipt(
+            scope=original.scope,
+            tenant_id=original.tenant_id,
+            mission_id=original.mission_id,
+            admission_sha256=current.admission.admission_sha256,
+            manifest_sha256=original.manifest_sha256,
+            forecast_sha256=original.forecast_sha256,
+            outcomes_sha256=digest,
+            admission_head_seq=original.evidence_head_seq,
+            admission_head_sha256=original.evidence_head_sha256,
+            evaluation_head_seq=current.current_head_seq,
+            evaluation_head_sha256=current.current_head_sha256,
+            admitted_at=original.admitted_at,
+            evaluated_at=now,
+            score=score,
+        )
+
     def evaluate(self, outcomes: OutcomeBundle) -> GuardedEvaluationReceipt:
         """Resolve once, confirm exact inputs and score under the same owner locks."""
         self._authorize()
         if type(outcomes) is not OutcomeBundle:
             raise SourceGateDenied("exact typed outcome bundle required")
         resolved = _outcome_snapshot(outcomes)
-        expected_digest = outcome_digest(resolved)
-        tenant, mission = resolved.tenant_id, resolved.mission_id
         owner = self._admissions
-        book, evidence = owner._book, owner._evidence
         try:
-            with evidence.config.connect() as db:
-                current, byte_count = owner._current_locked(db, tenant, mission)
-                admission = current.admission
-                if not book._unresolved(db, tenant, mission):
-                    raise ForecastBookConflict("guarded evaluation requires fresh resolution")
+            with owner._evidence.config.connect() as db:
+                current, byte_count = owner._current_locked(
+                    db, resolved.tenant_id, resolved.mission_id
+                )
+                self._require_fresh(db, resolved)
                 now = owner._gate._now()
-                digest = book._resolve(
-                    resolved, authority=self._resolution, now=now, connection=db, require_fresh=True
-                )
-                if digest != expected_digest:
-                    raise SourceGateDenied("forecast owner did not confirm the exact resolution")
-                # Canonical resolution already flushed deferred constraints. The selected admission
-                # and both scoring inputs must still match the snapshot used for this decision.
-                checked = owner._read_pair(db, tenant, mission)
-                if checked.model_dump_json() != admission.model_dump_json():
-                    raise SourceGateDenied("durable admission changed during evaluation")
-                score = book._score(
-                    tenant,
-                    mission,
-                    authority=self._scoring,
-                    connection=db,
-                    expected=(admission.forecast, resolved),
-                )
-                self._validate_score(current, score, expected_digest)
-                rows, final_bytes = evidence._verified_rows(db, tenant)
-                if not rows or (len(rows), rows[-1][4], final_bytes) != (
-                    current.current_head_seq,
-                    current.current_head_sha256,
-                    byte_count,
-                ):
-                    raise SourceGateDenied("evidence changed during evaluation")
-                original = admission.receipt
-                result = GuardedEvaluationReceipt(
-                    scope=original.scope,
-                    tenant_id=tenant,
-                    mission_id=mission,
-                    admission_sha256=admission.admission_sha256,
-                    manifest_sha256=original.manifest_sha256,
-                    forecast_sha256=original.forecast_sha256,
-                    outcomes_sha256=expected_digest,
-                    admission_head_seq=original.evidence_head_seq,
-                    admission_head_sha256=original.evidence_head_sha256,
-                    evaluation_head_seq=current.current_head_seq,
-                    evaluation_head_sha256=current.current_head_sha256,
-                    admitted_at=original.admitted_at,
-                    evaluated_at=now,
-                    score=score,
-                )
+                digest = self._resolve_locked(db, resolved, now)
+                score = self._score_locked(db, current, resolved, digest)
+                self._confirm_evidence(db, current, byte_count)
+                result = self._receipt(current, score, digest, now)
             return result
         except psycopg.Error as exc:
             raise PostgresUnavailable("guarded evaluation unavailable or uncertain") from exc

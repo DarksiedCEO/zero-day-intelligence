@@ -11,7 +11,7 @@ import json
 import sys
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Self, TypedDict
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -222,6 +222,26 @@ class PhasedIntelligencePacket(_Contract):
     concerns: tuple[str, ...] = ()
     stage_history: tuple[str, ...]
     ledger_head_sha256: Digest | None
+
+
+class _PacketBuild(TypedDict):
+    runtime_id: str
+    code_sha256: str
+    primitive_registry_sha256: str
+
+
+def _packet_build() -> _PacketBuild:
+    return {
+        "runtime_id": _runtime(),
+        "code_sha256": code_digest(),
+        "primitive_registry_sha256": registry_digest(),
+    }
+
+
+def _candidate_results(score: LaboratoryScoreReceipt) -> tuple[CandidateResult, ...]:
+    return tuple(
+        CandidateResult(hypothesis_id=s.candidate_id, summary=s.summary) for s in score.scores
+    )
 
 
 class _SavedSynthesis(_Contract):
@@ -697,9 +717,7 @@ class PhasedController:
             outcome=outcome,
             reason=reason,
             baseline_id=request.baseline_name,
-            runtime_id=_runtime(),
-            code_sha256=code_digest(),
-            primitive_registry_sha256=registry_digest(),
+            **_packet_build(),
             definition_sha256=definition,
             source_sha256=self._sources(request),
             forecast_sha256=receipt.forecast_sha256 if receipt else None,
@@ -781,9 +799,7 @@ class PhasedController:
             or receipt.mission_id != identity
         ):
             raise PhaseDenied("score receipt does not bind the current request")
-        results = tuple(
-            CandidateResult(hypothesis_id=s.candidate_id, summary=s.summary) for s in receipt.scores
-        )
+        results = _candidate_results(receipt)
         self._stage(
             preparation,
             Stage.EXPERIMENTED,

@@ -8,7 +8,6 @@ import psycopg
 from pydantic import Field, field_validator, model_validator
 
 from zero_day.contracts import Identifier, Mission, StrictModel
-from zero_day.controller import code_digest
 from zero_day.durable_source_gate import AdmissionMissing, DurableAdmission, DurableSourceGate
 from zero_day.evidence import Digest
 from zero_day.forecast_book import MAX_CASES, CaseProbability, FrozenForecastBundle, forecast_digest
@@ -20,8 +19,9 @@ from zero_day.phased_controller import (
     PhasedController,
     PhaseDenied,
     _forecast_bundle,
+    _packet_build,
+    _PacketBuild,
     _PhaseClock,
-    _runtime,
     _SavedSynthesis,
     _utc,
     _validated,
@@ -29,7 +29,6 @@ from zero_day.phased_controller import (
 from zero_day.policy import Capability, PolicyDenied, Principal, authorize
 from zero_day.postgres import PostgresLedger, PostgresUnavailable, _LedgerSQL
 from zero_day.primitives import scout
-from zero_day.registry import registry_digest
 from zero_day.source_gate import SourceManifest
 
 
@@ -77,7 +76,10 @@ class SourcePreparationRequest(_Version3):
 
 
 def source_preparation_digest(request: SourcePreparationRequest) -> str:
-    value = _validated(SourcePreparationRequest, request)
+    return _definition(_validated(SourcePreparationRequest, request), _packet_build())
+
+
+def _definition(value: SourcePreparationRequest, build: _PacketBuild) -> str:
     payload = value.model_dump(mode="json")
     if len(canonical(payload).encode()) > MAX_PREPARATION_BYTES:
         raise PhaseDenied("source preparation exceeds capacity")
@@ -85,9 +87,9 @@ def source_preparation_digest(request: SourcePreparationRequest) -> str:
         "profile": "zero-day-phased-public-synthetic-v3",
         "adapter": "deterministic-local-v1",
         "backend": "postgresql-laboratory",
-        "runtime": _runtime(),
-        "code_sha256": code_digest(),
-        "primitive_registry_sha256": registry_digest(),
+        "runtime": build["runtime_id"],
+        "code_sha256": build["code_sha256"],
+        "primitive_registry_sha256": build["primitive_registry_sha256"],
         "preparation": payload,
     }
     return hashlib.sha256(canonical(data).encode()).hexdigest()
@@ -135,6 +137,25 @@ def _forecast(request: SourcePreparationRequest, saved: _SavedSynthesis) -> Froz
     return _forecast_bundle(
         request.mission, request.baseline_name, request.baseline, request.manifest.sha256(), saved
     )
+
+
+def _validate_checkpoint(
+    request: SourcePreparationRequest, definition: str, event: Event, admission: DurableAdmission
+) -> None:
+    saved = _Checkpoint.model_validate_json(event.payload_json)
+    expected = _forecast(request, saved.synthesis)
+    if (
+        event.event_id != "synthesized"
+        or canonical(saved.model_dump(mode="json")) != event.payload_json
+        or saved.definition_sha256 != definition
+        or saved.manifest_sha256 != request.manifest.sha256()
+        or saved.admission_sha256 != admission.admission_sha256
+        or saved.forecast_sha256 != forecast_digest(expected)
+        or expected.model_dump_json() != admission.forecast.model_dump_json()
+        or admission.receipt.manifest.model_dump_json()
+        != request.manifest.model_dump_json()
+    ):
+        raise PhaseDenied("durable source preparation differs from the mission checkpoint")
 
 
 class SourceController:
@@ -189,7 +210,11 @@ class SourceController:
         prefix = [Stage.STARTED, Stage.SCOUTED, Stage.SYNTHESIZED]
         if stages == [Stage.STARTED, Stage.SCOUTED, Stage.FAILED]:
             raise PhaseDenied("source synthesis attempt already failed")
-        if stages != prefix[: len(stages)] or len(events) > 3:
+        terminal = len(stages) == 7 and stages[3:] in (
+            [Stage.EXPERIMENTED, Stage.CHALLENGED, Stage.ARBITRATED, Stage.HELD],
+            [Stage.EXPERIMENTED, Stage.CHALLENGED, Stage.ARBITRATED, Stage.NO_DISCOVERY],
+        )
+        if stages[:3] != prefix[: len(stages)] or (len(events) > 3 and not terminal):
             raise PhaseDenied("invalid source preparation checkpoint order")
         for event, payload in zip(events[:2], _prefix_payloads(request, definition), strict=False):
             if (
@@ -227,21 +252,12 @@ class SourceController:
                 return events, bool(pending), None
             if admission is None:
                 raise PhaseDenied("source checkpoint has no durable forecast and admission")
-            event = events[-1]
-            saved = _Checkpoint.model_validate_json(event.payload_json)
-            expected = _forecast(request, saved.synthesis)
-            if (
-                event.event_id != "synthesized"
-                or canonical(saved.model_dump(mode="json")) != event.payload_json
-                or saved.definition_sha256 != definition
-                or saved.manifest_sha256 != request.manifest.sha256()
-                or saved.admission_sha256 != admission.admission_sha256
-                or saved.forecast_sha256 != forecast_digest(expected)
-                or expected.model_dump_json() != admission.forecast.model_dump_json()
-                or admission.receipt.manifest.model_dump_json()
-                != request.manifest.model_dump_json()
-            ):
-                raise PhaseDenied("durable source preparation differs from the mission checkpoint")
+            event = events[2]
+            _validate_checkpoint(request, definition, event, admission)
+            if len(events) == 7:
+                from zero_day.source_completion import _read_tail
+
+                _read_tail(events, definition, admission)
             if current:
                 live, _ = gate._current_locked(db, t, m)
                 if live.admission.model_dump_json() != admission.model_dump_json():
