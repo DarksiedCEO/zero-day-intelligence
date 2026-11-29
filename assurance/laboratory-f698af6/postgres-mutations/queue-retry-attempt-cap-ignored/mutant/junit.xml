@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.108" timestamp="2026-11-28T16:44:11.579905-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_queue" name="test_expired_is_held_then_explicit_retry_and_stale_ack_rejected" time="0.039"><failure message="Failed: DID NOT RAISE QueueConflict">queue = &lt;zero_day.job_queue.JobQueue object at 0x109d1f710&gt;
+
+    def test_expired_is_held_then_explicit_retry_and_stale_ack_rejected(queue):
+        queue.enqueue("tenant", "mission", "job", {}, 2)
+        old = queue.claim("tenant", "mission", "worker", now=NOW, lease_seconds=1)
+        expired = NOW + timedelta(seconds=1)
+        with pytest.raises(QueueConflict):
+            queue.complete(old, result={}, now=expired)
+        assert queue.claim("tenant", "mission", "worker", now=expired) is None
+        held = queue.enqueue("tenant", "mission", "job", {}, 2)
+        assert held.status == JobStatus.HELD
+        assert held.attempts == 1
+        assert queue.retry("tenant", "mission", "job").status == JobStatus.QUEUED
+        new = queue.claim("tenant", "mission", "worker", now=expired)
+        assert new.attempt == 2 and new.token != old.token
+        with pytest.raises(QueueConflict):
+            queue.fail(old, error_code="stale", now=expired)
+        assert queue.fail(new, error_code="test_failure", now=expired).status == JobStatus.FAILED
+&gt;       with pytest.raises(QueueConflict):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE QueueConflict
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-32vmc029/subject/integration/postgres/test_queue.py:70: Failed</failure></testcase></testsuite></testsuites>

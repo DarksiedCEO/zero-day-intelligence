@@ -1,0 +1,75 @@
+{
+  "lab_id": "lab-cd4268f540a1485dabbca032030d2255",
+  "commands": [
+    {
+      "name": "initdb",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/initdb",
+        "-D",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-f698af6/demo/run-22axf1m9/data",
+        "-U",
+        "genesis_lab",
+        "--auth-local=trust",
+        "--auth-host=reject",
+        "--no-locale",
+        "--encoding=UTF8"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "start",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/pg_ctl",
+        "-D",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-f698af6/demo/run-22axf1m9/data",
+        "-l",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-f698af6/demo/run-22axf1m9/server.log",
+        "-w",
+        "-t",
+        "20",
+        "start"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "create-database",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+        "-X",
+        "-w",
+        "-h",
+        "/private/tmp/genesis-pg-oa0ardvy/socket",
+        "-p",
+        "57439",
+        "-U",
+        "genesis_lab",
+        "-d",
+        "postgres",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-c",
+        "CREATE DATABASE \"genesis_lab_878d4ff0f93b4aa797d7999c3db5349b\""
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "stop",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/pg_ctl",
+        "-D",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-f698af6/demo/run-22axf1m9/data",
+        "-m",
+        "fast",
+        "-w",
+        "-t",
+        "20",
+        "stop"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "server_started": true,
+  "stopped": true,
+  "socket_alias": "/private/tmp/genesis-pg-oa0ardvy/socket",
+  "socket_target": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-f698af6/demo/run-22axf1m9/socket"
+}

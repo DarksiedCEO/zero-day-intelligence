@@ -1,0 +1,15 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_worker_refuses_outcome_labels_and_extra_authority_fields _________
+
+    def test_worker_refuses_outcome_labels_and_extra_authority_fields() -> None:
+        request = worker_request()
+        request["observations"][0]["outcome"] = 1  # type: ignore[index]
+>       with pytest.raises(ValueError, match="fields"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_primitives.py:192: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-nlhi70tk/subject::test_worker_refuses_outcome_labels_and_extra_authority_fields
+1 failed in 0.08s

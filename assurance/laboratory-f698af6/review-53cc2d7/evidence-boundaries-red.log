@@ -1,0 +1,178 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+______________________ test_scope_error_retains_type[get] ______________________
+
+method = 'get'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a35fc20>
+
+    @pytest.mark.parametrize("method", ["get", "add_raw"])
+    def test_scope_error_retains_type(method, monkeypatch):
+        config = PostgresConfig(Path("."), Path("."), Path("."), "invalid", "unused", 1, "unused")
+        driver = Mock(side_effect=AssertionError("unexpected driver access"))
+        monkeypatch.setattr("psycopg.connect", driver)
+        store, authority = retained_store(config)
+        with pytest.raises(PostgresScopeError):
+            config.connect()
+        with pytest.raises(PostgresScopeError):
+            if method == "get":
+>               store.get("r", "t")
+
+../review-53cc2d7/test_evidence_review_boundaries.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x10a3ac6b0>
+record_id = 'r', tenant_id = 't'
+
+    def get(self, record_id: str, tenant_id: str) -> EvidenceRecord:
+        try:
+            _identifier(record_id)
+            _identifier(tenant_id)
+            with self.config.connect() as db:
+                ledger, _, _, _ = self._load(db, tenant_id)
+                return ledger.get(record_id, tenant_id)
+        except psycopg.Error:
+            raise PostgresUnavailable("evidence journal read unavailable") from None
+        except (ValueError, TypeError, UnicodeError):
+>           raise EvidenceDenied("evidence journal read denied") from None
+E           zero_day.evidence.EvidenceDenied: evidence journal read denied
+
+src/zero_day/postgres_evidence.py:271: EvidenceDenied
+____________________ test_scope_error_retains_type[add_raw] ____________________
+
+method = 'add_raw'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a3acbc0>
+
+    @pytest.mark.parametrize("method", ["get", "add_raw"])
+    def test_scope_error_retains_type(method, monkeypatch):
+        config = PostgresConfig(Path("."), Path("."), Path("."), "invalid", "unused", 1, "unused")
+        driver = Mock(side_effect=AssertionError("unexpected driver access"))
+        monkeypatch.setattr("psycopg.connect", driver)
+        store, authority = retained_store(config)
+        with pytest.raises(PostgresScopeError):
+            config.connect()
+        with pytest.raises(PostgresScopeError):
+            if method == "get":
+                store.get("r", "t")
+            else:
+>               store.add_raw("r", "t", b"text", authority=authority)
+
+../review-53cc2d7/test_evidence_review_boundaries.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zero_day/postgres_evidence.py:318: in add_raw
+    return self._write({
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x10a3ad910>
+value = {'version': 1, 'operation': 'add_raw', 'record_id': 'r', 'tenant_id': 't', ...}
+authority = <zero_day.evidence.EvidenceAuthority object at 0x10a377360>
+
+    def _write(self, value: dict[str, Any], authority: EvidenceAuthority) -> EvidenceRecord:
+        self._authorize(authority)
+        try:
+            operation = _OPERATION.validate_python(value)
+            encoded = canonical(operation.model_dump(mode="json"))
+            if len(encoded.encode()) > MAX_EVENT_BYTES:
+                raise EvidenceDenied("evidence operation capacity exceeded")
+            with self.config.connect() as db:
+                ledger, seq, previous, total = self._load(db, operation.tenant_id)
+                if seq >= MAX_EVENTS:
+                    raise EvidenceDenied("evidence journal event capacity exceeded")
+                record = self._apply(ledger, operation)
+                result = canonical(record.model_dump(mode="json"))
+                size = len(encoded.encode()) + len(result.encode()) + EVENT_DIGEST_BYTES
+                if size > MAX_EVENT_BYTES or total + size > MAX_JOURNAL_BYTES:
+                    raise EvidenceDenied("evidence journal byte capacity exceeded")
+                digest = _event_digest(operation.tenant_id, seq + 1, encoded, result, previous)
+                db.execute(
+                    self._sql(
+                        "INSERT INTO {} (tenant,seq,operation,result,previous_hash,hash) "
+                        "VALUES (%s,%s,%s,%s,%s,%s)"
+                    ),
+                    (operation.tenant_id, seq + 1, encoded, result, previous, digest),
+                )
+                db.execute(
+                    sql.SQL(
+                        "INSERT INTO {} (tenant,last_seq,last_hash,total_bytes) "
+                        "VALUES (%s,%s,%s,%s) "
+                        "ON CONFLICT(tenant) DO UPDATE SET last_seq=EXCLUDED.last_seq, "
+                        "last_hash=EXCLUDED.last_hash,total_bytes=EXCLUDED.total_bytes"
+                    ).format(self.head_table),
+                    (operation.tenant_id, seq + 1, digest, total + size),
+                )
+                return record
+        except psycopg.Error:
+            raise PostgresUnavailable("evidence journal transaction unavailable") from None
+        except (ValidationError, ValueError, TypeError, RecursionError, UnicodeError):
+>           raise EvidenceDenied("evidence journal write denied") from None
+E           zero_day.evidence.EvidenceDenied: evidence journal write denied
+
+src/zero_day/postgres_evidence.py:310: EvidenceDenied
+_____________________ test_in_budget_spans_pass_preflight ______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a3ad430>
+
+    def test_in_budget_spans_pass_preflight(monkeypatch):
+        store, authority = retained_store(Mock())
+        source = b"a" * 1048300
+        replay = EvidenceLedger(authority)
+        raw = replay.add_raw("r", "t", source, authority=authority)
+        replay.transition("r", "t", EvidenceState.PROVENANCE_RESOLVED, authority=authority)
+        spans = tuple(
+            SourceSpan(source_sha256=raw.source_sha256, start=i, end=len(source),
+                       quote=source[i:].decode()) for i in (0, 1)
+        )
+        target = EvidenceState.SOURCE_REPORTED
+        expected = replay.transition("r", "t", target, authority=authority, supporting_spans=spans)
+        envelope = dict(version=1, operation="transition", record_id="r", tenant_id="t",
+                        target=target.value, supporting_spans=[s.model_dump(mode="json") for s in spans])
+        size = (len(canonical(envelope).encode()) + len(canonical(expected.model_dump(mode="json")).encode())
+                + EVENT_DIGEST_BYTES)
+        assert size == 4194112 < MAX_EVENT_BYTES
+        write = Mock(return_value=expected)
+        monkeypatch.setattr(store, "_write", write)
+>       actual = store.transition("r", "t", target, authority=authority, supporting_spans=spans)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../review-53cc2d7/test_evidence_review_boundaries.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x10a3ad520>
+record_id = 'r', tenant_id = 't'
+target = <EvidenceState.SOURCE_REPORTED: 'SOURCE_REPORTED'>
+authority = <zero_day.evidence.EvidenceAuthority object at 0x10a49b300>
+supporting_spans = (SourceSpan(source_sha256='69b4711b608fad7f1dd49dc888dd4dcebdf8627b8a0ea99aba03e7abab63472b', start=0, end=1048300, qu...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'))
+
+    def transition(
+        self, record_id: str, tenant_id: str, target: EvidenceState,
+        *, authority: EvidenceAuthority, supporting_spans: tuple[SourceSpan, ...] = (),
+    ) -> EvidenceRecord:
+        self._authorize(authority)
+        if (
+            type(target) is not EvidenceState or not isinstance(supporting_spans, tuple)
+            or len(supporting_spans) > 64
+        ):
+            raise EvidenceDenied("invalid evidence transition contract")
+        # Budget each bounded span before serializing the full operation/result.
+        # Its quote appears in both; reject incrementally, never encode 64 MiB first.
+        span_bytes = 1024 + EVENT_DIGEST_BYTES
+        try:
+            for span in supporting_spans:
+                if not isinstance(span, SourceSpan):
+                    raise ValueError
+                validated = SourceSpan.model_validate({
+                    "source_sha256": span.source_sha256, "start": span.start,
+                    "end": span.end, "quote": span.quote,
+                })
+                span_bytes += 2 * len(canonical(validated.model_dump(mode="json")).encode())
+                if span_bytes > MAX_EVENT_BYTES:
+                    raise ValueError
+        except (ValueError, TypeError, RecursionError, UnicodeError):
+>           raise EvidenceDenied("evidence span capacity or contract denied") from None
+E           zero_day.evidence.EvidenceDenied: evidence span capacity or contract denied
+
+src/zero_day/postgres_evidence.py:366: EvidenceDenied
+=========================== short test summary info ============================
+FAILED ::test_scope_error_retains_type[get] - zero_day.evidence.EvidenceDenie...
+FAILED ::test_scope_error_retains_type[add_raw] - zero_day.evidence.EvidenceD...
+FAILED ::test_in_budget_spans_pass_preflight - zero_day.evidence.EvidenceDeni...
+3 failed in 0.14s

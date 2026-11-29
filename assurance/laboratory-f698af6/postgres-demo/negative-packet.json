@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "mission_id": "synthetic-negative",
+  "tenant_id": "laboratory",
+  "outcome": "NO_DISCOVERY",
+  "reason": "No candidate improves on the named baseline.",
+  "certification": "HELD",
+  "synthetic": true,
+  "adapter_id": "deterministic-local-v1",
+  "baseline_id": "provided-cutoff-probabilities",
+  "runtime_id": "CPython-3.12.14",
+  "code_sha256": "6329955d75e2e45dee076c5d2744ee5d4db8eb045120aefa09b99801ee2470ad",
+  "definition_sha256": "58d979c986fdf0cdf6365e0774a5ae5e412e354c1524e43728ff928163762853",
+  "primitive_registry_sha256": "e5520a886b3138330b810ad0225fda487356637b60ce55dd013bda688201417c",
+  "source_sha256": [
+    "781767da4791d99e6b1de952507e838adbffcad1e5776309213868955298f9a0"
+  ],
+  "observations_count": 24,
+  "hypotheses_count": 1,
+  "evaluations": [
+    {
+      "hypothesis_id": "h-1",
+      "summary": {
+        "count": 24,
+        "brier": 0.25,
+        "baseline_brier": 0.25,
+        "log_loss": 0.6931471805599453,
+        "baseline_log_loss": 0.6931471805599453,
+        "brier_improvement": 0.0
+      }
+    }
+  ],
+  "concerns": [
+    "No independent replication or novelty/superiority evidence is available.",
+    "Public synthetic fixtures establish engineering behavior only.",
+    "At least one candidate ties or loses to the named baseline."
+  ],
+  "stage_history": [
+    "STARTED",
+    "SCOUTED",
+    "SYNTHESIZED",
+    "EXPERIMENTED",
+    "CHALLENGED",
+    "ARBITRATED",
+    "NO_DISCOVERY"
+  ],
+  "ledger_head_sha256": "3902918af9e45f65ce537dd134e1bfba0dcfec69cc372a78df48e78bb322a714",
+  "persistence_backend": "postgresql-laboratory",
+  "qualification": "UNQUALIFIED_LABORATORY"
+}

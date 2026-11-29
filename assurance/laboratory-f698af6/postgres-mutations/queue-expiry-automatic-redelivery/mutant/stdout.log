@@ -1,0 +1,21 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_expired_is_held_then_explicit_retry_and_stale_ack_rejected ________
+
+queue = <zero_day.job_queue.JobQueue object at 0x10a803c50>
+
+    def test_expired_is_held_then_explicit_retry_and_stale_ack_rejected(queue):
+        queue.enqueue("tenant", "mission", "job", {}, 2)
+        old = queue.claim("tenant", "mission", "worker", now=NOW, lease_seconds=1)
+        expired = NOW + timedelta(seconds=1)
+        with pytest.raises(QueueConflict):
+            queue.complete(old, result={}, now=expired)
+>       assert queue.claim("tenant", "mission", "worker", now=expired) is None
+E       AssertionError: assert JobLease(job=Job(tenant='tenant', mission='mission', job_id='job', payload_json='{}', max_attempts=2, attempts=2, stat...8fd8dea48b42ba7b103c9880', attempt=2, expires_at=datetime.datetime(2026, 1, 1, 0, 0, 31, tzinfo=datetime.timezone.utc)) is None
+E        +  where JobLease(job=Job(tenant='tenant', mission='mission', job_id='job', payload_json='{}', max_attempts=2, attempts=2, stat...8fd8dea48b42ba7b103c9880', attempt=2, expires_at=datetime.datetime(2026, 1, 1, 0, 0, 31, tzinfo=datetime.timezone.utc)) = claim('tenant', 'mission', 'worker', now=datetime.datetime(2026, 1, 1, 0, 0, 1, tzinfo=datetime.timezone.utc))
+E        +    where claim = <zero_day.job_queue.JobQueue object at 0x10a803c50>.claim
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-v2j4x4_4/subject/integration/postgres/test_queue.py:60: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-v2j4x4_4/subject/integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected
+1 failed in 0.09s

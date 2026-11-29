@@ -1,5 +1,7 @@
 # Operation Genesis — PostgreSQL laboratory checkpoint
 
+Historical checkpoint. The [current engineering report](GENESIS_ENGINEERING_REPORT.md) records subsequent durable-evidence work.
+
 Observed 2026-11-29 UTC, 2026-11-28 America/Los_Angeles. Restricted offline work remains authorized; production is **NOT_CERTIFIED**. This is an engineering checkpoint, not a claim that eight uninterrupted hours elapsed or that the full platform is complete.
 
 ## Exact subject

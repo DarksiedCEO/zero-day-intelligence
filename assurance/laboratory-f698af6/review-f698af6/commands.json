@@ -1,0 +1,76 @@
+{
+  "reviewer": "Codex same-family advisory reviewer",
+  "commit": "f698af66abfe2dcd3f1e31c18ba09d19862fd5ad",
+  "tree": "756dc475ad3da513a90016cd6dfee081192dae6d",
+  "commands": [
+    {
+      "label": "49 offline tests",
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evidence-review-final",
+      "argv": [
+        "../../.venv/bin/python",
+        "-m",
+        "pytest",
+        "-c",
+        "pyproject.toml",
+        "-p",
+        "no:cacheprovider",
+        "-q",
+        "tests/test_postgres_evidence_contracts.py",
+        "tests/test_evidence.py",
+        "tests/test_postgres_mutation_runner.py",
+        "--junitxml=../review-f698af6/evidence-contracts.xml"
+      ],
+      "environment_overrides": {
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+        "PYTHONPATH": "src"
+      },
+      "shell_input": "env PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=src ../../.venv/bin/python -m pytest -c pyproject.toml -p no:cacheprovider -q tests/test_postgres_evidence_contracts.py tests/test_evidence.py tests/test_postgres_mutation_runner.py --junitxml=../review-f698af6/evidence-contracts.xml > ../review-f698af6/evidence-contracts.log 2>&1",
+      "exit_code": 0,
+      "stdout_and_stderr": "../review-f698af6/evidence-contracts.log",
+      "junit": "../review-f698af6/evidence-contracts.xml"
+    },
+    {
+      "label": "3 review regressions",
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evidence-review-final",
+      "argv": [
+        "../../.venv/bin/python",
+        "-m",
+        "pytest",
+        "-c",
+        "pyproject.toml",
+        "-p",
+        "no:cacheprovider",
+        "-q",
+        "../review-53cc2d7/test_evidence_review_boundaries.py",
+        "--junitxml=../review-f698af6/evidence-boundaries-green.xml"
+      ],
+      "environment_overrides": {
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+        "PYTHONPATH": "src"
+      },
+      "shell_input": "env PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=src ../../.venv/bin/python -m pytest -c pyproject.toml -p no:cacheprovider -q ../review-53cc2d7/test_evidence_review_boundaries.py --junitxml=../review-f698af6/evidence-boundaries-green.xml > ../review-f698af6/evidence-boundaries-green.log 2>&1",
+      "exit_code": 0,
+      "stdout_and_stderr": "../review-f698af6/evidence-boundaries-green.log",
+      "junit": "../review-f698af6/evidence-boundaries-green.xml"
+    },
+    {
+      "label": "Decoder trace and log display",
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evidence-review-final",
+      "argv": [
+        "../../.venv/bin/python",
+        "-"
+      ],
+      "environment_overrides": {
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONPATH": "src"
+      },
+      "shell_input": "env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src ../../.venv/bin/python - <<'PY' > ../review-f698af6/evidence-decoder-trace.log\nfrom unittest.mock import Mock,patch\nfrom zero_day import postgres_evidence as mod\nfrom zero_day.evidence import EvidenceAuthority,EvidenceDenied,EvidenceLedger\nfrom zero_day.ledger import canonical\nfrom psycopg import sql\nauthority = EvidenceAuthority()\nstore = mod.PostgresEvidenceLedger.__new__(mod.PostgresEvidenceLedger)\nstore._PostgresEvidenceLedger__authority = authority\nstore.schema = 'genesis_offline'\nstore.table = sql.Identifier(store.schema,'evidence_journal')\nstore.head_table = sql.Identifier(store.schema,'evidence_heads')\nop = dict(version=1,record_id='source',tenant_id='tenant',operation='add_raw',source_base64='cmVnaXN0ZXJlZA==')\noriginal = canonical(op)\nop['operation']='certify'\nencoded = canonical(op)\nrecord = EvidenceLedger(authority).add_raw('source','tenant',b'registered',authority=authority)\nresult = canonical(record.model_dump(mode='json'))\ndigest = mod._event_digest('tenant',1,encoded,result,mod.GENESIS_HASH)\nassert len(original.encode()) == len(encoded.encode())\ntotal = len(encoded.encode()) + len(result.encode()) + mod.EVENT_DIGEST_BYTES\ndb = Mock()\nhead = Mock()\nhead.fetchone.return_value = (1,digest,total)\nsizes = Mock()\nsizes.fetchall.return_value = [(1,len(encoded.encode()),len(result.encode()),64,64)]\nbody = Mock()\nbody.fetchall.return_value = [(1,encoded,result,mod.GENESIS_HASH,digest)]\ndb.execute.side_effect = [None,head,sizes,body]\nwith patch.object(mod,'decode_operation', wraps=mod.decode_operation) as decoder:\n    try: store._load(db,'tenant')\n    except EvidenceDenied as exc:\n        assert str(exc) == 'invalid evidence journal operation'\n        print('replay stopped at decoder:',str(exc))\n    else: raise AssertionError('unexpected acceptance')\n    decoder.assert_called_once_with(encoded)\n    print('decoder calls:',decoder.call_count,'operation sizes:',len(original.encode()),len(encoded.encode()),'coherent head bytes:',total)\nPY\ncat ../review-f698af6/evidence-decoder-trace.log ../review-f698af6/evidence-boundaries-green.log ../review-f698af6/evidence-contracts.log\ntail -n 1 ../review-f698af6/evidence-integration-collected.log",
+      "shell_call_exit_code": 0,
+      "standalone_python_exit_code": null,
+      "exit_code_note": "The original shell call also displayed three logs with cat and the collection count with tail. Its recorded exit code is the final command's status. The decoder log contains the final print after both assertions; the individual Python exit status was not recorded.",
+      "stdout": "../review-f698af6/evidence-decoder-trace.log"
+    }
+  ]
+}
