@@ -1,0 +1,57 @@
+{
+  "session_id": 95533,
+  "observed_exit_code": 0,
+  "wait_tool_chunk_id": "ebb48a",
+  "attribution": "This child agent directly received write_stdin completion for session95533. This structured summary is transcribed from that tool outcome, not a separately signed raw wait transcript.",
+  "argv": [
+    "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/.venv/bin/python",
+    "-I",
+    "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-concurrency-review/probe.py"
+  ],
+  "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution",
+  "stdout": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-concurrency-review/stdout.log",
+  "stderr": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-concurrency-review/stderr.log",
+  "stderr_bytes": 0,
+  "probe_source_sha256": "a2b6a8d17db654360b0b617f4b96c8f24587120037a39adad016289e8a044f62",
+  "completed_actual_probes": [
+    {
+      "probe": "retraction-first",
+      "real_worker_dispatches": 1,
+      "actual_startup_controls": 7,
+      "all_startup_controls_passed": true,
+      "probability_vector": [
+        0.8,
+        0.19999999999999996,
+        0.5
+      ],
+      "waiter": 27768,
+      "holder": 27767
+    },
+    {
+      "probe": "freeze-first",
+      "real_worker_dispatches": 1,
+      "actual_startup_controls": 7,
+      "all_startup_controls_passed": true,
+      "probability_vector": [
+        0.8,
+        0.19999999999999996,
+        0.5
+      ],
+      "waiter": 27868,
+      "holder": 27865
+    },
+    {
+      "probe": "competing-prepare",
+      "real_worker_dispatches": 1,
+      "actual_startup_controls": 7,
+      "all_startup_controls_passed": true,
+      "probability_vector": [
+        0.8,
+        0.19999999999999996,
+        0.5
+      ]
+    }
+  ],
+  "server_normal_unforced_reaped": true,
+  "post_reap_source_unchanged": true
+}

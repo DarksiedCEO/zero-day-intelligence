@@ -1,0 +1,89 @@
+{
+  "older_native_runs": [
+    {
+      "commit": "1849bb9",
+      "session": 51206,
+      "cwd": "artifacts/source-controller-1849bb9-execution",
+      "pytest_argv": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "integration/postgres/test_source_controller.py",
+        "--junitxml=artifacts/pinned-verification/native-controller312.xml"
+      ],
+      "stdout": "artifacts/pinned-verification/native-controller312.log",
+      "stderr": "merged into stdout",
+      "sdk_override": false,
+      "installed_module_precheck": false,
+      "exit_code": 0
+    },
+    {
+      "commit": "7c999f7",
+      "session": 46534,
+      "cwd": "artifacts/source-controller-1849bb9-execution",
+      "pytest_argv": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "integration/postgres/test_source_controller.py",
+        "--junitxml=artifacts/verification-7c999f7/native-controller312.xml"
+      ],
+      "stdout": "artifacts/verification-7c999f7/native-controller312.log",
+      "stderr": "merged into stdout",
+      "sdk_override": false,
+      "installed_module_precheck": true,
+      "exit_code": 0
+    },
+    {
+      "commit": "7c999f7",
+      "session": 49640,
+      "cwd": "artifacts/source-controller-1849bb9-execution",
+      "pytest_argv": [
+        ".venv314/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "integration/postgres/test_source_controller.py",
+        "--junitxml=artifacts/verification-7c999f7/native-controller314.xml"
+      ],
+      "stdout": "artifacts/verification-7c999f7/native-controller314.log",
+      "stderr": "merged into stdout",
+      "sdk_override": false,
+      "installed_module_precheck": true,
+      "exit_code": 0
+    }
+  ],
+  "provenance": "Reconstructed from the coordinating agent’s original commands and directly observed session exits. The complete ambient environment and precheck argv were not separately retained.",
+  "static_checks": [
+    {
+      "commit": "1849bb9",
+      "session": 78402,
+      "observed_exit": 0,
+      "outputs": [
+        "raw/native/1849bb9/environment312.json",
+        "raw/native/1849bb9/environment314.json",
+        "raw/native/1849bb9/mypy.log",
+        "raw/native/1849bb9/ruff.log"
+      ]
+    },
+    {
+      "argv": [
+        ".venv/bin/mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "tools/verify_laboratory.py"
+      ],
+      "observed_exit": 0,
+      "raw_output_retained": false
+    },
+    {
+      "scope": "strict mypy traversing imports of tools/verify_laboratory.py",
+      "observed_exit": 1,
+      "diagnostics": 36,
+      "imported_files_with_errors": 2,
+      "output": "raw/supervisor-controls/verification-mypy-transitive-failure.log"
+    }
+  ]
+}

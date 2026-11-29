@@ -1,0 +1,537 @@
+{
+  "raw/advisory-59b7e5f/probe.py": {
+    "bytes": 3860,
+    "sha256": "8068b8d4bf28eeee8467c18ff8891fd7913f29a9add3a710dab4e81d6b196f8c",
+    "source_path": "artifacts/source-controller-59b7e5f-review/probe.py"
+  },
+  "raw/advisory-59b7e5f/review.md": {
+    "bytes": 2605,
+    "sha256": "bc0b1525242ffe44ac1f3fb993fadcb30ee87b7fae6adcf96311ad5cd2fc3b2f",
+    "source_path": "artifacts/source-controller-59b7e5f-review/review.md"
+  },
+  "raw/concurrency/competing-prepare.json": {
+    "bytes": 23382,
+    "sha256": "e20510efe102e5ecdaee75056559ec5b19dfbfe3160890c8a569e58310c5aaf0",
+    "source_path": "artifacts/source-controller-concurrency-review/competing-prepare.json"
+  },
+  "raw/concurrency/copied-postgres-manifest.json": {
+    "bytes": 4840,
+    "sha256": "6213b6eca8d2cd185308dbf05d6f1633998818c4d7c2a410425ef5abb00eb7ef",
+    "source_path": "artifacts/source-controller-concurrency-review/copied-postgres-manifest.json"
+  },
+  "raw/concurrency/curate.py": {
+    "bytes": 8188,
+    "sha256": "e6102009303a086403c449f6c6d06485c7a7484d4c155fdbf07f6cdb4218c835",
+    "source_path": "artifacts/source-controller-concurrency-review/curate.py"
+  },
+  "raw/concurrency/execution-receipt.json": {
+    "bytes": 2098,
+    "sha256": "5be2625d0ce411ccf06223763bbab983e02808a0556af4631bcf2206cf68ef1d",
+    "source_path": "artifacts/source-controller-concurrency-review/execution-receipt.json"
+  },
+  "raw/concurrency/freeze-first.json": {
+    "bytes": 18909,
+    "sha256": "6f2059b510ed827cb763e1d53ce18b469f99ba1dd62050657b0c91d592b52bb2",
+    "source_path": "artifacts/source-controller-concurrency-review/freeze-first.json"
+  },
+  "raw/concurrency/identity-after.json": {
+    "bytes": 3836,
+    "sha256": "6eb91bcc089d5b175e912e471bcbc728c06fbc344e982627c75f2a606ab98080",
+    "source_path": "artifacts/source-controller-concurrency-review/identity-after.json"
+  },
+  "raw/concurrency/identity-before.json": {
+    "bytes": 3836,
+    "sha256": "6eb91bcc089d5b175e912e471bcbc728c06fbc344e982627c75f2a606ab98080",
+    "source_path": "artifacts/source-controller-concurrency-review/identity-before.json"
+  },
+  "raw/concurrency/inventory.json": {
+    "bytes": 4192,
+    "sha256": "3dc0fe652952f539cfdbbfd9a8c3fe0afdda5de49073b04dd1414c9208122d0e",
+    "source_path": "artifacts/source-controller-concurrency-review/inventory.json"
+  },
+  "raw/concurrency/invocation.json": {
+    "bytes": 448,
+    "sha256": "c3c4e04eb671a9fb6b8c9cec5653b3d700c135ce59c07b218fb18663bad3e4e2",
+    "source_path": "artifacts/source-controller-concurrency-review/invocation.json"
+  },
+  "raw/concurrency/postgres-relocation.json": {
+    "bytes": 1059,
+    "sha256": "27bd611d55509d5be34a521aa18382afa703d757d51ed630546106a08eb73c79",
+    "source_path": "artifacts/source-controller-concurrency-review/postgres-relocation.json"
+  },
+  "raw/concurrency/probe.py": {
+    "bytes": 12477,
+    "sha256": "a2b6a8d17db654360b0b617f4b96c8f24587120037a39adad016289e8a044f62",
+    "source_path": "artifacts/source-controller-concurrency-review/probe.py"
+  },
+  "raw/concurrency/report.md": {
+    "bytes": 4169,
+    "sha256": "1e2d2e5c28bb33099a27be68bf653176ac0b439575ff40290252158c2f829833",
+    "source_path": "artifacts/source-controller-concurrency-review/report.md"
+  },
+  "raw/concurrency/retraction-first.json": {
+    "bytes": 12914,
+    "sha256": "7d70de6a19e2cf35a17089ddfba43ebe322184f5de11b8e55238ce76072e64a1",
+    "source_path": "artifacts/source-controller-concurrency-review/retraction-first.json"
+  },
+  "raw/concurrency/server-proof/.genesis-postgres-lab.json": {
+    "bytes": 289,
+    "sha256": "8cfbbe3f339e68da1c3d918707b869317712bb7d0abc85198668ef838c66848f",
+    "source_path": "artifacts/source-controller-concurrency-review/server-proof/.genesis-postgres-lab.json"
+  },
+  "raw/concurrency/server-proof/connection.json": {
+    "bytes": 631,
+    "sha256": "6a3b2ec0752ac8e700121924daf8539be9e463d36ea108f99b72b31881419ff9",
+    "source_path": "artifacts/source-controller-concurrency-review/server-proof/connection.json"
+  },
+  "raw/concurrency/server-proof/create-database.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/source-controller-concurrency-review/server-proof/create-database.stderr.log"
+  },
+  "raw/concurrency/server-proof/create-database.stdout.log": {
+    "bytes": 16,
+    "sha256": "691e4b64d448c6cffd680247056c2f445e4fbf2dcbc9be821934064e906d1ce7",
+    "source_path": "artifacts/source-controller-concurrency-review/server-proof/create-database.stdout.log"
+  },
+  "raw/concurrency/server-proof/initdb.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/source-controller-concurrency-review/server-proof/initdb.stderr.log"
+  },
+  "raw/concurrency/server-proof/initdb.stdout.log": {
+    "bytes": 1308,
+    "sha256": "d4030daf480805fd88b153fe850f99d8966598029590d0ef6f991830cfbf6417",
+    "source_path": "artifacts/source-controller-concurrency-review/server-proof/initdb.stdout.log"
+  },
+  "raw/concurrency/server-proof/lifecycle.json": {
+    "bytes": 3630,
+    "sha256": "14a74df6eda1b3b73f3d1cc3bd08c86fd5b0b14cd9b9d62e10628a3f540f2366",
+    "source_path": "artifacts/source-controller-concurrency-review/server-proof/lifecycle.json"
+  },
+  "raw/concurrency/server-proof/readiness-1-0.stderr.log": {
+    "bytes": 208,
+    "sha256": "96d42d645af8e2fcb2246089fcd885a79376278cbaa5eae86bd43a3039ca8fcf",
+    "source_path": "artifacts/source-controller-concurrency-review/server-proof/readiness-1-0.stderr.log"
+  },
+  "raw/concurrency/server-proof/readiness-1-0.stdout.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/source-controller-concurrency-review/server-proof/readiness-1-0.stdout.log"
+  },
+  "raw/concurrency/server-proof/readiness-1-1.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/source-controller-concurrency-review/server-proof/readiness-1-1.stderr.log"
+  },
+  "raw/concurrency/server-proof/readiness-1-1.stdout.log": {
+    "bytes": 41,
+    "sha256": "e54d06db710cffc7ed6a3fcad472e65a1b70ebfbed2f801ef9896c47df656f57",
+    "source_path": "artifacts/source-controller-concurrency-review/server-proof/readiness-1-1.stdout.log"
+  },
+  "raw/concurrency/server-proof/server-identity.json": {
+    "bytes": 190,
+    "sha256": "dde3840cc576927e52776de9091d0490b29f2f2c5762b65be333de57a77701a6",
+    "source_path": "artifacts/source-controller-concurrency-review/server-proof/server-identity.json"
+  },
+  "raw/concurrency/server-proof/server.log": {
+    "bytes": 1282,
+    "sha256": "da39cb4c40c7ed7113e34c028b671399a45e152f0e459f0baabf8a0ae565c88b",
+    "source_path": "artifacts/source-controller-concurrency-review/server-proof/server.log"
+  },
+  "raw/concurrency/stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/source-controller-concurrency-review/stderr.log"
+  },
+  "raw/concurrency/stdout.log": {
+    "bytes": 107,
+    "sha256": "2980f88339dfc5dc04b5daf8aac8d361e89b7ed120b4c3d4863ffa37bd08e6b1",
+    "source_path": "artifacts/source-controller-concurrency-review/stdout.log"
+  },
+  "raw/concurrency/summary.json": {
+    "bytes": 4368,
+    "sha256": "08238a73f0cdf47410ed32e518d8c529608cd1928d166a17b2261dd53742f126",
+    "source_path": "artifacts/source-controller-concurrency-review/summary.json"
+  },
+  "raw/native/1849bb9/environment312.json": {
+    "bytes": 12884,
+    "sha256": "0aca92a7aecf82a4fe9e2cc5dc04f52f87fa887ed2979994fd3505c2026b4e57",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/pinned-verification/environment312.json"
+  },
+  "raw/native/1849bb9/environment314.json": {
+    "bytes": 12912,
+    "sha256": "86577c835e23287b6517ec5ee3a6f149aadbfc029ffc7c7833e405d84e83017e",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/pinned-verification/environment314.json"
+  },
+  "raw/native/1849bb9/mypy.log": {
+    "bytes": 44,
+    "sha256": "843649a0230c7553c8b57e66c604afb1635f102a7f73c9dd914713d9f01fff0f",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/pinned-verification/mypy.log"
+  },
+  "raw/native/1849bb9/native-controller312.log": {
+    "bytes": 99,
+    "sha256": "42e8be09e01605d16c0d6274c5015d4b37dc0fc214a3f3fd7ea58e29e46d98d0",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/pinned-verification/native-controller312.log"
+  },
+  "raw/native/1849bb9/native-controller312.xml": {
+    "bytes": 3268,
+    "sha256": "bea2b6cd713a0575080e226d530158ba75e79c0bde2fdeb7a619b476f7c1d422",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/pinned-verification/native-controller312.xml"
+  },
+  "raw/native/1849bb9/ruff.log": {
+    "bytes": 19,
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/pinned-verification/ruff.log"
+  },
+  "raw/native/7c999f7/installed-rebuilt312.json": {
+    "bytes": 182,
+    "sha256": "542eae10647fa72c0e25a4ef33734f7380bf8e33ce9172d4d90476d404c5e5b5",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/verification-7c999f7/installed-rebuilt312.json"
+  },
+  "raw/native/7c999f7/installed-rebuilt314.json": {
+    "bytes": 182,
+    "sha256": "542eae10647fa72c0e25a4ef33734f7380bf8e33ce9172d4d90476d404c5e5b5",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/verification-7c999f7/installed-rebuilt314.json"
+  },
+  "raw/native/7c999f7/native-controller312.log": {
+    "bytes": 99,
+    "sha256": "14c6dbb5cf408d4e88803ff4121f80e640790f6564c20b2875058dbbdf59bdc7",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/verification-7c999f7/native-controller312.log"
+  },
+  "raw/native/7c999f7/native-controller312.xml": {
+    "bytes": 3424,
+    "sha256": "1486c2c8a16117b7fe01bda634fcfd3183f27a0365ab156a33ab422f99affa42",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/verification-7c999f7/native-controller312.xml"
+  },
+  "raw/native/7c999f7/native-controller314.log": {
+    "bytes": 99,
+    "sha256": "e628bf6067083df1c5d41bbc7a8a8c9014bc9d547f1353039f98964a67d7d700",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/verification-7c999f7/native-controller314.log"
+  },
+  "raw/native/7c999f7/native-controller314.xml": {
+    "bytes": 3424,
+    "sha256": "2502e97626baedf4ad4def51165ab61ab724618a39f6f6311153c1211bfd3778",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/verification-7c999f7/native-controller314.xml"
+  },
+  "raw/native/7c999f7/stale-wheel-preflight.json": {
+    "bytes": 519,
+    "sha256": "6d43d1464625a5f8f36725359ea6c81a896a7ecf661742d3dc67a434ddb2a49d",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/verification-7c999f7/stale-wheel-preflight.json"
+  },
+  "raw/native/copied-postgres-manifest.json": {
+    "bytes": 4840,
+    "sha256": "6213b6eca8d2cd185308dbf05d6f1633998818c4d7c2a410425ef5abb00eb7ef",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-lab/manifest.json"
+  },
+  "raw/native/server-lifecycle/run-9t6dv2xr/.genesis-postgres-lab.json": {
+    "bytes": 266,
+    "sha256": "6f43e77716aaea1f9ef8a84ac2c27ef70ab4fd30d0ba7c6ee4b5af516f4dcb71",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-9t6dv2xr/.genesis-postgres-lab.json"
+  },
+  "raw/native/server-lifecycle/run-9t6dv2xr/connection.json": {
+    "bytes": 585,
+    "sha256": "ee2487e6f1bf1e273cac66a4465d99c1dc6cd6ac5e7f821bfa9e553eaf5836e1",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-9t6dv2xr/connection.json"
+  },
+  "raw/native/server-lifecycle/run-9t6dv2xr/create-database.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-9t6dv2xr/create-database.stderr.log"
+  },
+  "raw/native/server-lifecycle/run-9t6dv2xr/create-database.stdout.log": {
+    "bytes": 16,
+    "sha256": "691e4b64d448c6cffd680247056c2f445e4fbf2dcbc9be821934064e906d1ce7",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-9t6dv2xr/create-database.stdout.log"
+  },
+  "raw/native/server-lifecycle/run-9t6dv2xr/initdb.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-9t6dv2xr/initdb.stderr.log"
+  },
+  "raw/native/server-lifecycle/run-9t6dv2xr/initdb.stdout.log": {
+    "bytes": 1262,
+    "sha256": "3caf29204135034bc6fd0b63f31de5cbf15dc98331e9267c41b0d62183703142",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-9t6dv2xr/initdb.stdout.log"
+  },
+  "raw/native/server-lifecycle/run-9t6dv2xr/lifecycle.json": {
+    "bytes": 3560,
+    "sha256": "93c04a446956aebb4f12414548c1c5fe39fea5c8386c51a50058c9c7f365c887",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-9t6dv2xr/lifecycle.json"
+  },
+  "raw/native/server-lifecycle/run-9t6dv2xr/readiness-1-0.stderr.log": {
+    "bytes": 208,
+    "sha256": "c2a2d11b11cb2e9c1a4d3b092c05dac261d5f257b954157e538022c96a4ad552",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-9t6dv2xr/readiness-1-0.stderr.log"
+  },
+  "raw/native/server-lifecycle/run-9t6dv2xr/readiness-1-0.stdout.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-9t6dv2xr/readiness-1-0.stdout.log"
+  },
+  "raw/native/server-lifecycle/run-9t6dv2xr/readiness-1-1.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-9t6dv2xr/readiness-1-1.stderr.log"
+  },
+  "raw/native/server-lifecycle/run-9t6dv2xr/readiness-1-1.stdout.log": {
+    "bytes": 41,
+    "sha256": "e54d06db710cffc7ed6a3fcad472e65a1b70ebfbed2f801ef9896c47df656f57",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-9t6dv2xr/readiness-1-1.stdout.log"
+  },
+  "raw/native/server-lifecycle/run-9t6dv2xr/server-identity.json": {
+    "bytes": 190,
+    "sha256": "0245ae9d3efcfa9b214bbc4e054722d956af0169ffe97cad7f913ececdbaba0b",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-9t6dv2xr/server-identity.json"
+  },
+  "raw/native/server-lifecycle/run-9t6dv2xr/server.log": {
+    "bytes": 1271,
+    "sha256": "11efc092cee9c14352dad90fdb871fde274142ea3f9d3f8a69322438f8db6510",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-9t6dv2xr/server.log"
+  },
+  "raw/native/server-lifecycle/run-enq2ftfl/.genesis-postgres-lab.json": {
+    "bytes": 266,
+    "sha256": "23fd921ac65cc5710685c6ffe55a198f500b7d136969f7b7d26ce135aa99c26f",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-enq2ftfl/.genesis-postgres-lab.json"
+  },
+  "raw/native/server-lifecycle/run-enq2ftfl/connection.json": {
+    "bytes": 585,
+    "sha256": "a6953499c7662ffac8ec09131976746d5b587a64029fcad80b72e9409a869ce1",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-enq2ftfl/connection.json"
+  },
+  "raw/native/server-lifecycle/run-enq2ftfl/create-database.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-enq2ftfl/create-database.stderr.log"
+  },
+  "raw/native/server-lifecycle/run-enq2ftfl/create-database.stdout.log": {
+    "bytes": 16,
+    "sha256": "691e4b64d448c6cffd680247056c2f445e4fbf2dcbc9be821934064e906d1ce7",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-enq2ftfl/create-database.stdout.log"
+  },
+  "raw/native/server-lifecycle/run-enq2ftfl/initdb.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-enq2ftfl/initdb.stderr.log"
+  },
+  "raw/native/server-lifecycle/run-enq2ftfl/initdb.stdout.log": {
+    "bytes": 1262,
+    "sha256": "d3054fff1160cb19efad304df915c72b47086e6a5931630e02a17e63a34dab16",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-enq2ftfl/initdb.stdout.log"
+  },
+  "raw/native/server-lifecycle/run-enq2ftfl/lifecycle.json": {
+    "bytes": 2947,
+    "sha256": "34cf822ffad1c3534523cb983bbd6d99a3678cba32db61d5bc330dcbafbce6a6",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-enq2ftfl/lifecycle.json"
+  },
+  "raw/native/server-lifecycle/run-enq2ftfl/readiness-1-0.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-enq2ftfl/readiness-1-0.stderr.log"
+  },
+  "raw/native/server-lifecycle/run-enq2ftfl/readiness-1-0.stdout.log": {
+    "bytes": 41,
+    "sha256": "e54d06db710cffc7ed6a3fcad472e65a1b70ebfbed2f801ef9896c47df656f57",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-enq2ftfl/readiness-1-0.stdout.log"
+  },
+  "raw/native/server-lifecycle/run-enq2ftfl/server-identity.json": {
+    "bytes": 190,
+    "sha256": "b5c5b7ccc8937f630dd336fd2694fe448d08fcddd3ba02eadb0ddb10fede39fe",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-enq2ftfl/server-identity.json"
+  },
+  "raw/native/server-lifecycle/run-enq2ftfl/server.log": {
+    "bytes": 1270,
+    "sha256": "eac4411b20f5ca148f8da5b17b2aa408e0a1dc002d5c5f96044fb5fb073ff8df",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-enq2ftfl/server.log"
+  },
+  "raw/native/server-lifecycle/run-oawebkzm/.genesis-postgres-lab.json": {
+    "bytes": 266,
+    "sha256": "2c6e7ef882ad0ec9baaaa60a086b81a5073e57c13fd8ff14b04e77a5c5f679dd",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-oawebkzm/.genesis-postgres-lab.json"
+  },
+  "raw/native/server-lifecycle/run-oawebkzm/connection.json": {
+    "bytes": 585,
+    "sha256": "06d22a7fa14689b55d8f3a2360d3008e7a3c80713dec411b7b6e9f4b003d271c",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-oawebkzm/connection.json"
+  },
+  "raw/native/server-lifecycle/run-oawebkzm/create-database.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-oawebkzm/create-database.stderr.log"
+  },
+  "raw/native/server-lifecycle/run-oawebkzm/create-database.stdout.log": {
+    "bytes": 16,
+    "sha256": "691e4b64d448c6cffd680247056c2f445e4fbf2dcbc9be821934064e906d1ce7",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-oawebkzm/create-database.stdout.log"
+  },
+  "raw/native/server-lifecycle/run-oawebkzm/initdb.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-oawebkzm/initdb.stderr.log"
+  },
+  "raw/native/server-lifecycle/run-oawebkzm/initdb.stdout.log": {
+    "bytes": 1262,
+    "sha256": "3e05913dc40e0b9b24c304223215db000947fa1331aaf1a1929db9344ab22d50",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-oawebkzm/initdb.stdout.log"
+  },
+  "raw/native/server-lifecycle/run-oawebkzm/lifecycle.json": {
+    "bytes": 3561,
+    "sha256": "c048daf73d1f9faa3413e9ae7307e5ef51c3ca353c45dd4bdac62ec161a01a96",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-oawebkzm/lifecycle.json"
+  },
+  "raw/native/server-lifecycle/run-oawebkzm/readiness-1-0.stderr.log": {
+    "bytes": 208,
+    "sha256": "62ea1ead8976b802d85d52da4f9ba0b8a57484f0fc2c59dc3ebc5a5652186df6",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-oawebkzm/readiness-1-0.stderr.log"
+  },
+  "raw/native/server-lifecycle/run-oawebkzm/readiness-1-0.stdout.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-oawebkzm/readiness-1-0.stdout.log"
+  },
+  "raw/native/server-lifecycle/run-oawebkzm/readiness-1-1.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-oawebkzm/readiness-1-1.stderr.log"
+  },
+  "raw/native/server-lifecycle/run-oawebkzm/readiness-1-1.stdout.log": {
+    "bytes": 41,
+    "sha256": "e54d06db710cffc7ed6a3fcad472e65a1b70ebfbed2f801ef9896c47df656f57",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-oawebkzm/readiness-1-1.stdout.log"
+  },
+  "raw/native/server-lifecycle/run-oawebkzm/server-identity.json": {
+    "bytes": 190,
+    "sha256": "f9c3393a1af810fde5135247f79a25ffb9c8b874b948c19793f94c4717ff9abe",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-oawebkzm/server-identity.json"
+  },
+  "raw/native/server-lifecycle/run-oawebkzm/server.log": {
+    "bytes": 1283,
+    "sha256": "4633d6f326a2126030114087fe3cc3f73f76320e607179470cd1fe79b5211714",
+    "source_path": "artifacts/source-controller-1849bb9-execution/artifacts/postgres-integration/run-oawebkzm/server.log"
+  },
+  "raw/supervisor-controls/verification-mypy-transitive-failure.log": {
+    "bytes": 12246,
+    "sha256": "428c34ad84ea507a58e46f02720dc9c08fca0f5be59b8d8be2a9241ff3c19d37",
+    "source_path": "artifacts/daytime-window/verification-mypy-transitive-failure.log"
+  },
+  "raw/supervisor-controls/verification-runner-finalization-green.txt": {
+    "bytes": 99,
+    "sha256": "007cf6d8f08a7384411d87d214a10fea542f342e5739293522e7f0d0016cc1e6",
+    "source_path": "artifacts/verification-runner-finalization-green.txt"
+  },
+  "raw/supervisor-controls/verification-runner-finalization-red.txt": {
+    "bytes": 5238,
+    "sha256": "702fb76176738ebbc39ba2065e58fa8558d4d115bdf058e8f926c0358fbb851c",
+    "source_path": "artifacts/verification-runner-finalization-red.txt"
+  },
+  "raw/supervisor-controls/verification-runner-green.txt": {
+    "bytes": 99,
+    "sha256": "0984edb18ddf3f51819518ed09d5df1b3d098ff946920b9bcfc7bfb222715763",
+    "source_path": "artifacts/verification-runner-green.txt"
+  },
+  "raw/supervisor-controls/verification-runner-hardening-green.txt": {
+    "bytes": 99,
+    "sha256": "0d392bb1ad47f612fc41dc6ea1ca05ccb8e934a409307ada32bce346182ed904",
+    "source_path": "artifacts/verification-runner-hardening-green.txt"
+  },
+  "raw/supervisor-controls/verification-runner-hardening-red.txt": {
+    "bytes": 2150,
+    "sha256": "e1b1b1e11007802a189373514f31696b4409df7b4838b318cc281ec3da83dc1d",
+    "source_path": "artifacts/verification-runner-hardening-red.txt"
+  },
+  "raw/supervisor-controls/verification-runner-mypy.txt": {
+    "bytes": 42,
+    "sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e",
+    "source_path": "artifacts/verification-runner-mypy.txt"
+  },
+  "raw/supervisor-controls/verification-runner-parent-tests.log": {
+    "bytes": 99,
+    "sha256": "c4930b306fcbaedb9dbe5999bd702863c7098eabbd479229b91fd39560ae22fa",
+    "source_path": "artifacts/daytime-window/verification-runner-parent-tests.log"
+  },
+  "raw/supervisor-controls/verification-runner-red.txt": {
+    "bytes": 27154,
+    "sha256": "a587b58bb3dca5bccf330e4d4c05e65e761330d44c13bea267306dedb44857a2",
+    "source_path": "artifacts/verification-runner-red.txt"
+  },
+  "raw/supervisor-controls/verification-runner-review-green.txt": {
+    "bytes": 99,
+    "sha256": "6997182bdc1a938c91fdbfca3a4f4afac3b32c88d5c26dbdf06ec5e036579a32",
+    "source_path": "artifacts/verification-runner-review-green.txt"
+  },
+  "raw/supervisor-controls/verification-runner-review-red.txt": {
+    "bytes": 5995,
+    "sha256": "8645c284c7fc7bf6dd5fd28562f9d8819bc2a9a989a0f043501d3cebc153f0ba",
+    "source_path": "artifacts/verification-runner-review-red.txt"
+  },
+  "raw/supervisor-controls/verification-runner-unit.log": {
+    "bytes": 99,
+    "sha256": "c4930b306fcbaedb9dbe5999bd702863c7098eabbd479229b91fd39560ae22fa",
+    "source_path": "artifacts/verification-runner-unit.log"
+  },
+  "raw/supervisor-controls/verification-runner-unit.xml": {
+    "bytes": 4990,
+    "sha256": "2050a9296eb19b849f839138af5fe4a8369b9de7ab87311862380c183a51576d",
+    "source_path": "artifacts/verification-runner-unit.xml"
+  },
+  "raw/supervisor-ea7afb7/supervisor-venv.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/verification-ea7afb7-execution/artifacts/pinned-verification/supervisor-venv.stderr.log"
+  },
+  "raw/supervisor-ea7afb7/supervisor-venv.stdout.log": {
+    "bytes": 242,
+    "sha256": "0436ad784e5e2c5d38015440a489125399d0874d7258352fbf6c2506319ed810",
+    "source_path": "artifacts/verification-ea7afb7-execution/artifacts/pinned-verification/supervisor-venv.stdout.log"
+  },
+  "raw/supervisor-ea7afb7/supervisor-venv314.stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/verification-ea7afb7-execution/artifacts/pinned-verification/supervisor-venv314.stderr.log"
+  },
+  "raw/supervisor-ea7afb7/supervisor-venv314.stdout.log": {
+    "bytes": 245,
+    "sha256": "b98926bfff92dc53bc3f756c48585d5f9c5498fbd382d92814042035b7840745",
+    "source_path": "artifacts/verification-ea7afb7-execution/artifacts/pinned-verification/supervisor-venv314.stdout.log"
+  },
+  "raw/supervisor-ea7afb7/unit-312/junit.xml": {
+    "bytes": 134224,
+    "sha256": "e5359ca070a01d85ecca3a0959a848c8bab8a49f2050583e45f18e0a32d44a84",
+    "source_path": "artifacts/verification-ea7afb7-execution/artifacts/unit-venv/junit.xml"
+  },
+  "raw/supervisor-ea7afb7/unit-312/stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/verification-ea7afb7-execution/artifacts/unit-venv/stderr.log"
+  },
+  "raw/supervisor-ea7afb7/unit-312/stdout.log": {
+    "bytes": 1233,
+    "sha256": "c8f4205ab1832923e695fd8df5cd501040c52be804bfca63092a7d87bafb303b",
+    "source_path": "artifacts/verification-ea7afb7-execution/artifacts/unit-venv/stdout.log"
+  },
+  "raw/supervisor-ea7afb7/unit-312/summary.json": {
+    "bytes": 16658,
+    "sha256": "7cafaf04f65f5eee59c73c1f3c466cf8cd122b9d2daf6f4f7a011844f3051bdd",
+    "source_path": "artifacts/verification-ea7afb7-execution/artifacts/unit-venv/summary.json"
+  },
+  "raw/supervisor-ea7afb7/unit-314/junit.xml": {
+    "bytes": 134224,
+    "sha256": "80f5bf06399266b7c9a4edd804805b4f8ac389708a08efc0348ba906d6dd5c7b",
+    "source_path": "artifacts/verification-ea7afb7-execution/artifacts/unit-venv314/junit.xml"
+  },
+  "raw/supervisor-ea7afb7/unit-314/stderr.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_path": "artifacts/verification-ea7afb7-execution/artifacts/unit-venv314/stderr.log"
+  },
+  "raw/supervisor-ea7afb7/unit-314/stdout.log": {
+    "bytes": 1233,
+    "sha256": "2bc7277cff6f8d16e154f65f5b02836b86e7660bb37cf17c65cfdaecc1548d9e",
+    "source_path": "artifacts/verification-ea7afb7-execution/artifacts/unit-venv314/stdout.log"
+  },
+  "raw/supervisor-ea7afb7/unit-314/summary.json": {
+    "bytes": 16699,
+    "sha256": "2de058fccdefc649c02c693068aeb13d01774a325b501e08ff0c06b808f29cd6",
+    "source_path": "artifacts/verification-ea7afb7-execution/artifacts/unit-venv314/summary.json"
+  }
+}

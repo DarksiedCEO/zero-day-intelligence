@@ -1,0 +1,464 @@
+{
+  "results": {
+    "second": {
+      "status": "RAISED",
+      "type": "MissionBusy",
+      "message": "mission already executing",
+      "traceback": "Traceback (most recent call last):\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-concurrency-review/probe.py\", line 65, in task\n    v=fn();results[name]={'status':'RETURNED','value':v.model_dump(mode='json') if hasattr(v,'model_dump') else str(v)}\n      ^^^^\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-concurrency-review/probe.py\", line 152, in <lambda>\n    threads.append(launch('second',lambda:second.prepare(l.request,principals=l.grants),results));threads[-1].join(4)\n                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/.venv/lib/python3.12/site-packages/zero_day/source_controller.py\", line 281, in prepare\n    with self._ledger.exclusive(t, m):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/.venv/lib/python3.12/site-packages/zero_day/postgres.py\", line 304, in exclusive\n    raise MissionBusy(\"mission already executing\")\nzero_day.ledger.MissionBusy: mission already executing\n"
+    },
+    "first": {
+      "status": "RETURNED",
+      "value": {
+        "format_version": 3,
+        "status": "FROZEN",
+        "definition_sha256": "368fe754500afbba5881b08dedac4a62f94a0538dc4682b13aa216575969ffdc",
+        "checkpoint_sha256": "3b41cbdbf6d8eb1ce5939e8e6785de3dfc2deb72fbc3f2e0e87e3115a1d62a29",
+        "admission": {
+          "format_version": 1,
+          "forecast": {
+            "format_version": 2,
+            "tenant_id": "t",
+            "mission_id": "mission",
+            "cutoff": "2026-11-29T12:00:20.123456Z",
+            "forecast_at": "2026-11-29T12:00:00.123456Z",
+            "dataset_sha256": "7317137204c739d5a7c28af3215a9943c6139b979f657d2ad205786553739eaf",
+            "baseline_name": "public-half",
+            "baseline": [
+              {
+                "case_id": "case",
+                "probability": 0.5
+              }
+            ],
+            "candidates": [
+              {
+                "candidate_id": "h-1",
+                "predictions": [
+                  {
+                    "case_id": "case",
+                    "probability": 0.8
+                  }
+                ]
+              },
+              {
+                "candidate_id": "h-2",
+                "predictions": [
+                  {
+                    "case_id": "case",
+                    "probability": 0.19999999999999996
+                  }
+                ]
+              },
+              {
+                "candidate_id": "h-3",
+                "predictions": [
+                  {
+                    "case_id": "case",
+                    "probability": 0.5
+                  }
+                ]
+              }
+            ]
+          },
+          "receipt": {
+            "format_version": 2,
+            "tenant_id": "t",
+            "mission_id": "mission",
+            "scope": {
+              "lab_id": "lab-6567c88daad349eb9d946ffbf343d6d3",
+              "database": "genesis_lab_fe41804853ce43d29e68e8fb66d4a602",
+              "schema_name": "genesis_4a32a453385b4681aade8137c3539b58"
+            },
+            "manifest": {
+              "format_version": 2,
+              "refs": [
+                {
+                  "format_version": 2,
+                  "scope": {
+                    "lab_id": "lab-6567c88daad349eb9d946ffbf343d6d3",
+                    "database": "genesis_lab_fe41804853ce43d29e68e8fb66d4a602",
+                    "schema_name": "genesis_4a32a453385b4681aade8137c3539b58"
+                  },
+                  "tenant_id": "t",
+                  "record_id": "source",
+                  "record_version": 3,
+                  "source_sha256": "ff965a4fab5fd48fc1c1d837fcaa4d184a1d9c517bac2bb70e4a76a455c642c4",
+                  "observation_id": "obs",
+                  "observation_sha256": "04e5340f8935ae5a314d00503856eb98e38d483fb313fbb35c470efb4f32805a",
+                  "binding_sha256": "2bacdcabf9a9c1ee58f290a8352593b15bcfefcdfb7828fba9f91ff4976c5be9"
+                }
+              ]
+            },
+            "manifest_sha256": "7317137204c739d5a7c28af3215a9943c6139b979f657d2ad205786553739eaf",
+            "forecast_sha256": "5b22cc9592b9712d7fb224e19d983554609b59519ebaff4f1d59d198db246540",
+            "evidence_head_seq": 4,
+            "evidence_head_sha256": "d6f0fee3b0eb659ea89348e4dfd3905c0294c78c649ada45af2eb14d8036edf3",
+            "admitted_at": "2026-11-29T12:00:00.123456Z",
+            "qualification": "UNQUALIFIED_LABORATORY",
+            "certification": "HELD"
+          },
+          "admission_sha256": "dd836a8dd625be8a9905448892e02fdec4dca63f6ee0941ca2d4eff29523e82b"
+        },
+        "certification": "HELD",
+        "qualification": "UNQUALIFIED_LABORATORY"
+      }
+    }
+  },
+  "actual_granted_advisory_locks_during_overlap": [
+    [
+      27897,
+      "ExclusiveLock",
+      true,
+      450769852,
+      4200415140,
+      1,
+      "idle",
+      "COMMIT"
+    ]
+  ],
+  "state": {
+    "schema": "genesis_4a32a453385b4681aade8137c3539b58",
+    "worker_dispatches": 1,
+    "startups": [
+      {
+        "backend": "macos-seatbelt",
+        "checks": [
+          {
+            "name": "authorized-execution",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "deny-parent-process-environment",
+            "passed": true,
+            "detail": "[{\"selector\": 49, \"rc\": -1, \"errno\": 1, \"canary_seen\": false}, {\"selector\": 38, \"rc\": -1, \"errno\": 1, \"canary_seen\": false}]\n\n\n"
+          },
+          {
+            "name": "deny-read:/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/.venv/lib/python3.12/site-packages/zero_day/fixtures.py",
+            "passed": true,
+            "detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1019, in read_bytes\n    with self.open(mode='rb') as f:\n         ^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/.venv/lib/python3.12/site-packages/zero_day/fixtures.py'\n"
+          },
+          {
+            "name": "deny-read:/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-yag_qgtn/synthetic-credentials",
+            "passed": true,
+            "detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1019, in read_bytes\n    with self.open(mode='rb') as f:\n         ^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted: '/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-yag_qgtn/synthetic-credentials'\n"
+          },
+          {
+            "name": "deny-read:/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-yag_qgtn/synthetic-answer-key",
+            "passed": true,
+            "detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1019, in read_bytes\n    with self.open(mode='rb') as f:\n         ^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted: '/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-yag_qgtn/synthetic-answer-key'\n"
+          },
+          {
+            "name": "deny-outside-write",
+            "passed": true,
+            "detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1047, in write_text\n    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted: '/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-yag_qgtn/outside-write'\n"
+          },
+          {
+            "name": "deny-loopback-network",
+            "passed": true,
+            "detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/socket.py\", line 865, in create_connection\n    raise exceptions[0]\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/socket.py\", line 850, in create_connection\n    sock.connect(sa)\nPermissionError: [Errno 1] Operation not permitted\n"
+          }
+        ]
+      }
+    ],
+    "workers": [
+      {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/.venv/bin/python",
+          "-I",
+          "/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-cognitive-8f02ybh7/worker.py",
+          "/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-cognitive-8f02ybh7/input.json"
+        ],
+        "read_roots": [],
+        "input": {
+          "action": "synthesize",
+          "mission": {
+            "max_candidates": 3,
+            "max_generations": 1
+          },
+          "observations": [
+            {
+              "baseline_probability": 0.5,
+              "observation_id": "obs",
+              "observed_at": "2026-11-29T12:00:00.123456Z",
+              "source_sha256": "ff965a4fab5fd48fc1c1d837fcaa4d184a1d9c517bac2bb70e4a76a455c642c4",
+              "statement": "public",
+              "value": 0.8
+            }
+          ]
+        },
+        "result": {
+          "returncode": 0,
+          "stdout": "{\"hypotheses\": [{\"hypothesis_id\": \"h-1\", \"observation_ids\": [\"obs\"], \"probability\": 0.8, \"statement\": \"Predict constant binary-event probability 0.80000000000000004; falsify using frozen holdout Brier loss.\"}, {\"hypothesis_id\": \"h-2\", \"observation_ids\": [\"obs\"], \"probability\": 0.19999999999999996, \"statement\": \"Predict constant binary-event probability 0.19999999999999996; falsify using frozen holdout Brier loss.\"}, {\"hypothesis_id\": \"h-3\", \"observation_ids\": [\"obs\"], \"probability\": 0.5, \"statement\": \"Predict constant binary-event probability 0.5; falsify using frozen holdout Brier loss.\"}]}\n",
+          "stderr": ""
+        }
+      }
+    ],
+    "history": [
+      {
+        "sequence": 1,
+        "event_id": "started",
+        "stage": "STARTED",
+        "payload_json": "{\"definition_sha256\":\"368fe754500afbba5881b08dedac4a62f94a0538dc4682b13aa216575969ffdc\",\"format_version\":3}",
+        "previous_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "sha256": "a1934084ff6e1b04e889934d19ed825522eb493654aaa76dbb889526220463da"
+      },
+      {
+        "sequence": 2,
+        "event_id": "scouted",
+        "stage": "SCOUTED",
+        "payload_json": "{\"format_version\":3,\"manifest_sha256\":\"7317137204c739d5a7c28af3215a9943c6139b979f657d2ad205786553739eaf\",\"observations\":[\"04e5340f8935ae5a314d00503856eb98e38d483fb313fbb35c470efb4f32805a\"]}",
+        "previous_sha256": "a1934084ff6e1b04e889934d19ed825522eb493654aaa76dbb889526220463da",
+        "sha256": "82509c855e6ddc549100dc37ed31c6dd96bf924a9ad47762215f44536c0bce03"
+      },
+      {
+        "sequence": 3,
+        "event_id": "synthesized",
+        "stage": "SYNTHESIZED",
+        "payload_json": "{\"admission_sha256\":\"dd836a8dd625be8a9905448892e02fdec4dca63f6ee0941ca2d4eff29523e82b\",\"definition_sha256\":\"368fe754500afbba5881b08dedac4a62f94a0538dc4682b13aa216575969ffdc\",\"forecast_sha256\":\"5b22cc9592b9712d7fb224e19d983554609b59519ebaff4f1d59d198db246540\",\"format_version\":3,\"manifest_sha256\":\"7317137204c739d5a7c28af3215a9943c6139b979f657d2ad205786553739eaf\",\"synthesis\":{\"forecast_at\":\"2026-11-29T12:00:00.123456Z\",\"hypotheses\":[{\"hypothesis_id\":\"h-1\",\"observation_ids\":[\"obs\"],\"probability\":0.8,\"statement\":\"Predict constant binary-event probability 0.80000000000000004; falsify using frozen holdout Brier loss.\"},{\"hypothesis_id\":\"h-2\",\"observation_ids\":[\"obs\"],\"probability\":0.19999999999999996,\"statement\":\"Predict constant binary-event probability 0.19999999999999996; falsify using frozen holdout Brier loss.\"},{\"hypothesis_id\":\"h-3\",\"observation_ids\":[\"obs\"],\"probability\":0.5,\"statement\":\"Predict constant binary-event probability 0.5; falsify using frozen holdout Brier loss.\"}]}}",
+        "previous_sha256": "82509c855e6ddc549100dc37ed31c6dd96bf924a9ad47762215f44536c0bce03",
+        "sha256": "3b41cbdbf6d8eb1ce5939e8e6785de3dfc2deb72fbc3f2e0e87e3115a1d62a29"
+      }
+    ],
+    "pending": false,
+    "evidence_state": "SOURCE_REPORTED",
+    "historical": {
+      "status": "RETURNED",
+      "value": {
+        "format_version": 3,
+        "status": "FROZEN",
+        "definition_sha256": "368fe754500afbba5881b08dedac4a62f94a0538dc4682b13aa216575969ffdc",
+        "checkpoint_sha256": "3b41cbdbf6d8eb1ce5939e8e6785de3dfc2deb72fbc3f2e0e87e3115a1d62a29",
+        "admission": {
+          "format_version": 1,
+          "forecast": {
+            "format_version": 2,
+            "tenant_id": "t",
+            "mission_id": "mission",
+            "cutoff": "2026-11-29T12:00:20.123456Z",
+            "forecast_at": "2026-11-29T12:00:00.123456Z",
+            "dataset_sha256": "7317137204c739d5a7c28af3215a9943c6139b979f657d2ad205786553739eaf",
+            "baseline_name": "public-half",
+            "baseline": [
+              {
+                "case_id": "case",
+                "probability": 0.5
+              }
+            ],
+            "candidates": [
+              {
+                "candidate_id": "h-1",
+                "predictions": [
+                  {
+                    "case_id": "case",
+                    "probability": 0.8
+                  }
+                ]
+              },
+              {
+                "candidate_id": "h-2",
+                "predictions": [
+                  {
+                    "case_id": "case",
+                    "probability": 0.19999999999999996
+                  }
+                ]
+              },
+              {
+                "candidate_id": "h-3",
+                "predictions": [
+                  {
+                    "case_id": "case",
+                    "probability": 0.5
+                  }
+                ]
+              }
+            ]
+          },
+          "receipt": {
+            "format_version": 2,
+            "tenant_id": "t",
+            "mission_id": "mission",
+            "scope": {
+              "lab_id": "lab-6567c88daad349eb9d946ffbf343d6d3",
+              "database": "genesis_lab_fe41804853ce43d29e68e8fb66d4a602",
+              "schema_name": "genesis_4a32a453385b4681aade8137c3539b58"
+            },
+            "manifest": {
+              "format_version": 2,
+              "refs": [
+                {
+                  "format_version": 2,
+                  "scope": {
+                    "lab_id": "lab-6567c88daad349eb9d946ffbf343d6d3",
+                    "database": "genesis_lab_fe41804853ce43d29e68e8fb66d4a602",
+                    "schema_name": "genesis_4a32a453385b4681aade8137c3539b58"
+                  },
+                  "tenant_id": "t",
+                  "record_id": "source",
+                  "record_version": 3,
+                  "source_sha256": "ff965a4fab5fd48fc1c1d837fcaa4d184a1d9c517bac2bb70e4a76a455c642c4",
+                  "observation_id": "obs",
+                  "observation_sha256": "04e5340f8935ae5a314d00503856eb98e38d483fb313fbb35c470efb4f32805a",
+                  "binding_sha256": "2bacdcabf9a9c1ee58f290a8352593b15bcfefcdfb7828fba9f91ff4976c5be9"
+                }
+              ]
+            },
+            "manifest_sha256": "7317137204c739d5a7c28af3215a9943c6139b979f657d2ad205786553739eaf",
+            "forecast_sha256": "5b22cc9592b9712d7fb224e19d983554609b59519ebaff4f1d59d198db246540",
+            "evidence_head_seq": 4,
+            "evidence_head_sha256": "d6f0fee3b0eb659ea89348e4dfd3905c0294c78c649ada45af2eb14d8036edf3",
+            "admitted_at": "2026-11-29T12:00:00.123456Z",
+            "qualification": "UNQUALIFIED_LABORATORY",
+            "certification": "HELD"
+          },
+          "admission_sha256": "dd836a8dd625be8a9905448892e02fdec4dca63f6ee0941ca2d4eff29523e82b"
+        },
+        "certification": "HELD",
+        "qualification": "UNQUALIFIED_LABORATORY"
+      }
+    },
+    "current_prepare": {
+      "status": "RETURNED",
+      "value": {
+        "format_version": 3,
+        "status": "FROZEN",
+        "definition_sha256": "368fe754500afbba5881b08dedac4a62f94a0538dc4682b13aa216575969ffdc",
+        "checkpoint_sha256": "3b41cbdbf6d8eb1ce5939e8e6785de3dfc2deb72fbc3f2e0e87e3115a1d62a29",
+        "admission": {
+          "format_version": 1,
+          "forecast": {
+            "format_version": 2,
+            "tenant_id": "t",
+            "mission_id": "mission",
+            "cutoff": "2026-11-29T12:00:20.123456Z",
+            "forecast_at": "2026-11-29T12:00:00.123456Z",
+            "dataset_sha256": "7317137204c739d5a7c28af3215a9943c6139b979f657d2ad205786553739eaf",
+            "baseline_name": "public-half",
+            "baseline": [
+              {
+                "case_id": "case",
+                "probability": 0.5
+              }
+            ],
+            "candidates": [
+              {
+                "candidate_id": "h-1",
+                "predictions": [
+                  {
+                    "case_id": "case",
+                    "probability": 0.8
+                  }
+                ]
+              },
+              {
+                "candidate_id": "h-2",
+                "predictions": [
+                  {
+                    "case_id": "case",
+                    "probability": 0.19999999999999996
+                  }
+                ]
+              },
+              {
+                "candidate_id": "h-3",
+                "predictions": [
+                  {
+                    "case_id": "case",
+                    "probability": 0.5
+                  }
+                ]
+              }
+            ]
+          },
+          "receipt": {
+            "format_version": 2,
+            "tenant_id": "t",
+            "mission_id": "mission",
+            "scope": {
+              "lab_id": "lab-6567c88daad349eb9d946ffbf343d6d3",
+              "database": "genesis_lab_fe41804853ce43d29e68e8fb66d4a602",
+              "schema_name": "genesis_4a32a453385b4681aade8137c3539b58"
+            },
+            "manifest": {
+              "format_version": 2,
+              "refs": [
+                {
+                  "format_version": 2,
+                  "scope": {
+                    "lab_id": "lab-6567c88daad349eb9d946ffbf343d6d3",
+                    "database": "genesis_lab_fe41804853ce43d29e68e8fb66d4a602",
+                    "schema_name": "genesis_4a32a453385b4681aade8137c3539b58"
+                  },
+                  "tenant_id": "t",
+                  "record_id": "source",
+                  "record_version": 3,
+                  "source_sha256": "ff965a4fab5fd48fc1c1d837fcaa4d184a1d9c517bac2bb70e4a76a455c642c4",
+                  "observation_id": "obs",
+                  "observation_sha256": "04e5340f8935ae5a314d00503856eb98e38d483fb313fbb35c470efb4f32805a",
+                  "binding_sha256": "2bacdcabf9a9c1ee58f290a8352593b15bcfefcdfb7828fba9f91ff4976c5be9"
+                }
+              ]
+            },
+            "manifest_sha256": "7317137204c739d5a7c28af3215a9943c6139b979f657d2ad205786553739eaf",
+            "forecast_sha256": "5b22cc9592b9712d7fb224e19d983554609b59519ebaff4f1d59d198db246540",
+            "evidence_head_seq": 4,
+            "evidence_head_sha256": "d6f0fee3b0eb659ea89348e4dfd3905c0294c78c649ada45af2eb14d8036edf3",
+            "admitted_at": "2026-11-29T12:00:00.123456Z",
+            "qualification": "UNQUALIFIED_LABORATORY",
+            "certification": "HELD"
+          },
+          "admission_sha256": "dd836a8dd625be8a9905448892e02fdec4dca63f6ee0941ca2d4eff29523e82b"
+        },
+        "certification": "HELD",
+        "qualification": "UNQUALIFIED_LABORATORY"
+      }
+    },
+    "book": {
+      "status": "RETURNED",
+      "value": {
+        "format_version": 2,
+        "tenant_id": "t",
+        "mission_id": "mission",
+        "cutoff": "2026-11-29T12:00:20.123456Z",
+        "forecast_at": "2026-11-29T12:00:00.123456Z",
+        "dataset_sha256": "7317137204c739d5a7c28af3215a9943c6139b979f657d2ad205786553739eaf",
+        "baseline_name": "public-half",
+        "baseline": [
+          {
+            "case_id": "case",
+            "probability": 0.5
+          }
+        ],
+        "candidates": [
+          {
+            "candidate_id": "h-1",
+            "predictions": [
+              {
+                "case_id": "case",
+                "probability": 0.8
+              }
+            ]
+          },
+          {
+            "candidate_id": "h-2",
+            "predictions": [
+              {
+                "case_id": "case",
+                "probability": 0.19999999999999996
+              }
+            ]
+          },
+          {
+            "candidate_id": "h-3",
+            "predictions": [
+              {
+                "case_id": "case",
+                "probability": 0.5
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

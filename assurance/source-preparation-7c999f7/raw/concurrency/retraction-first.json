@@ -1,0 +1,160 @@
+{
+  "order": "retraction-first",
+  "results": {
+    "retract": {
+      "status": "RETURNED",
+      "value": {
+        "record_id": "source",
+        "tenant_id": "t",
+        "state": "RETRACTED",
+        "source_sha256": "ff965a4fab5fd48fc1c1d837fcaa4d184a1d9c517bac2bb70e4a76a455c642c4",
+        "parents": [],
+        "supporting_spans": [
+          {
+            "source_sha256": "ff965a4fab5fd48fc1c1d837fcaa4d184a1d9c517bac2bb70e4a76a455c642c4",
+            "start": 0,
+            "end": 97,
+            "quote": "{\"format_version\":1,\"synthetic\":true,\"statement\":\"public\",\"value\":0.8,\"baseline_probability\":0.5}"
+          }
+        ],
+        "version": 4
+      }
+    },
+    "prepare": {
+      "status": "RAISED",
+      "type": "EvidenceDenied",
+      "message": "current binding verification denied",
+      "traceback": "Traceback (most recent call last):\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/.venv/lib/python3.12/site-packages/zero_day/evidence.py\", line 339, in verify_current_binding\n    raise EvidenceDenied(\"stale or mismatched Observation binding\")\nzero_day.evidence.EvidenceDenied: stale or mismatched Observation binding\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-concurrency-review/probe.py\", line 65, in task\n    v=fn();results[name]={'status':'RETURNED','value':v.model_dump(mode='json') if hasattr(v,'model_dump') else str(v)}\n      ^^^^\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-concurrency-review/probe.py\", line 111, in <lambda>\n    threads.append(launch('prepare',lambda:l.controller.prepare(l.request,principals=l.grants),results))\n                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/.venv/lib/python3.12/site-packages/zero_day/source_controller.py\", line 327, in prepare\n    return self._commit(request, definition, saved, grants[Capability.EXPERIMENT], clock)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/.venv/lib/python3.12/site-packages/zero_day/source_controller.py\", line 342, in _commit\n    snapshot = gate._eligible_locked(db, frozen, manifest)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-concurrency-review/probe.py\", line 105, in eligible_locked\n    value=eligible(db,*a)\n          ^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/.venv/lib/python3.12/site-packages/zero_day/durable_source_gate.py\", line 425, in _eligible_locked\n    self._gate._check_fresh(db, frozen, manifest, owner)\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/.venv/lib/python3.12/site-packages/zero_day/source_gate.py\", line 233, in _check_fresh\n    observations = self._observations(owner, manifest, frozen.tenant_id)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/.venv/lib/python3.12/site-packages/zero_day/source_gate.py\", line 186, in _observations\n    current: BoundObservationReceipt = owner.verify_current_binding(\n                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/.venv/lib/python3.12/site-packages/zero_day/evidence.py\", line 341, in verify_current_binding\n    raise EvidenceDenied(\"current binding verification denied\") from exc\nzero_day.evidence.EvidenceDenied: current binding verification denied\n"
+    }
+  },
+  "blocking": {
+    "waiter": 27768,
+    "holder": 27767,
+    "samples": [
+      [
+        27768,
+        "Lock",
+        "advisory",
+        [
+          27767
+        ],
+        "SELECT pg_advisory_xact_lock($1)"
+      ]
+    ],
+    "actual_blocking_observed": true
+  },
+  "state": {
+    "schema": "genesis_976599dbebe843718c4c5f6084659da0",
+    "worker_dispatches": 1,
+    "startups": [
+      {
+        "backend": "macos-seatbelt",
+        "checks": [
+          {
+            "name": "authorized-execution",
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "name": "deny-parent-process-environment",
+            "passed": true,
+            "detail": "[{\"selector\": 49, \"rc\": -1, \"errno\": 1, \"canary_seen\": false}, {\"selector\": 38, \"rc\": -1, \"errno\": 1, \"canary_seen\": false}]\n\n\n"
+          },
+          {
+            "name": "deny-read:/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/.venv/lib/python3.12/site-packages/zero_day/fixtures.py",
+            "passed": true,
+            "detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1019, in read_bytes\n    with self.open(mode='rb') as f:\n         ^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/.venv/lib/python3.12/site-packages/zero_day/fixtures.py'\n"
+          },
+          {
+            "name": "deny-read:/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-oypx1_vv/synthetic-credentials",
+            "passed": true,
+            "detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1019, in read_bytes\n    with self.open(mode='rb') as f:\n         ^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted: '/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-oypx1_vv/synthetic-credentials'\n"
+          },
+          {
+            "name": "deny-read:/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-oypx1_vv/synthetic-answer-key",
+            "passed": true,
+            "detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1019, in read_bytes\n    with self.open(mode='rb') as f:\n         ^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted: '/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-oypx1_vv/synthetic-answer-key'\n"
+          },
+          {
+            "name": "deny-outside-write",
+            "passed": true,
+            "detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1047, in write_text\n    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted: '/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-oypx1_vv/outside-write'\n"
+          },
+          {
+            "name": "deny-loopback-network",
+            "passed": true,
+            "detail": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/socket.py\", line 865, in create_connection\n    raise exceptions[0]\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/socket.py\", line 850, in create_connection\n    sock.connect(sa)\nPermissionError: [Errno 1] Operation not permitted\n"
+          }
+        ]
+      }
+    ],
+    "workers": [
+      {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/.venv/bin/python",
+          "-I",
+          "/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-cognitive-rfrjfz3k/worker.py",
+          "/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-cognitive-rfrjfz3k/input.json"
+        ],
+        "read_roots": [],
+        "input": {
+          "action": "synthesize",
+          "mission": {
+            "max_candidates": 3,
+            "max_generations": 1
+          },
+          "observations": [
+            {
+              "baseline_probability": 0.5,
+              "observation_id": "obs",
+              "observed_at": "2026-11-29T12:00:00.123456Z",
+              "source_sha256": "ff965a4fab5fd48fc1c1d837fcaa4d184a1d9c517bac2bb70e4a76a455c642c4",
+              "statement": "public",
+              "value": 0.8
+            }
+          ]
+        },
+        "result": {
+          "returncode": 0,
+          "stdout": "{\"hypotheses\": [{\"hypothesis_id\": \"h-1\", \"observation_ids\": [\"obs\"], \"probability\": 0.8, \"statement\": \"Predict constant binary-event probability 0.80000000000000004; falsify using frozen holdout Brier loss.\"}, {\"hypothesis_id\": \"h-2\", \"observation_ids\": [\"obs\"], \"probability\": 0.19999999999999996, \"statement\": \"Predict constant binary-event probability 0.19999999999999996; falsify using frozen holdout Brier loss.\"}, {\"hypothesis_id\": \"h-3\", \"observation_ids\": [\"obs\"], \"probability\": 0.5, \"statement\": \"Predict constant binary-event probability 0.5; falsify using frozen holdout Brier loss.\"}]}\n",
+          "stderr": ""
+        }
+      }
+    ],
+    "history": [
+      {
+        "sequence": 1,
+        "event_id": "started",
+        "stage": "STARTED",
+        "payload_json": "{\"definition_sha256\":\"1b923aa2e801b5d7939cabb9cfddb393b2adb07de8e9a97c3326c6359c08560f\",\"format_version\":3}",
+        "previous_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "sha256": "86bf09e5c8b7471e28d6a6179895c7fb5f4fd3ed1a6d4defa7656b8ebaba4354"
+      },
+      {
+        "sequence": 2,
+        "event_id": "scouted",
+        "stage": "SCOUTED",
+        "payload_json": "{\"format_version\":3,\"manifest_sha256\":\"382e4693d3fff19c654808da8e8a060f80d39c002cc68714d1e92fe197ee369d\",\"observations\":[\"04e5340f8935ae5a314d00503856eb98e38d483fb313fbb35c470efb4f32805a\"]}",
+        "previous_sha256": "86bf09e5c8b7471e28d6a6179895c7fb5f4fd3ed1a6d4defa7656b8ebaba4354",
+        "sha256": "389d22af9ace3d18e8fc63bc17f53b5d605358fd769a9a48bcbfb0b039284e2f"
+      }
+    ],
+    "pending": true,
+    "evidence_state": "RETRACTED",
+    "historical": {
+      "status": "RAISED",
+      "type": "PhaseDenied",
+      "message": "source preparation has not committed"
+    },
+    "current_prepare": {
+      "status": "RAISED",
+      "type": "PhaseDenied",
+      "message": "abandoned source synthesis cannot be dispatched again"
+    },
+    "book": {
+      "status": "RAISED",
+      "type": "ForecastBookMissing",
+      "message": "frozen forecast unavailable"
+    }
+  }
+}

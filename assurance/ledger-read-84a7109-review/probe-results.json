@@ -1,0 +1,292 @@
+{
+  "sqlite_engine": "3.53.1",
+  "python": "3.12.14 (main, Sep 24 2026, 17:46:32) [Clang 22.1.3 ]",
+  "reviewed_blob_sha256": "0a7393c3b8f02805fef4a8f1a0df56817f09910b805605882b22d259083ad16c",
+  "results": [
+    {
+      "name": "exact-limit-UTF-8-current",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-8",
+        "fallback_branch": false,
+        "exact_bytes": 1048576
+      }
+    },
+    {
+      "name": "exact-limit-UTF-8-fallback",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-8",
+        "fallback_branch": true,
+        "exact_bytes": 1048576
+      }
+    },
+    {
+      "name": "metadata-UTF-8-payload_oversize",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-8",
+        "fault": "payload_oversize",
+        "body_requested": false,
+        "metadata_queries": 2
+      }
+    },
+    {
+      "name": "metadata-UTF-8-payload_blob",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-8",
+        "fault": "payload_blob",
+        "body_requested": false,
+        "metadata_queries": 2
+      }
+    },
+    {
+      "name": "metadata-UTF-8-header_blob",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-8",
+        "fault": "header_blob",
+        "body_requested": false,
+        "metadata_queries": 1
+      }
+    },
+    {
+      "name": "metadata-UTF-8-header_hugehash",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-8",
+        "fault": "header_hugehash",
+        "body_requested": false,
+        "metadata_queries": 1
+      }
+    },
+    {
+      "name": "metadata-UTF-8-event_scalar_blob",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-8",
+        "fault": "event_scalar_blob",
+        "body_requested": false,
+        "metadata_queries": 2
+      }
+    },
+    {
+      "name": "metadata-UTF-8-event_hugeid",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-8",
+        "fault": "event_hugeid",
+        "body_requested": false,
+        "metadata_queries": 2
+      }
+    },
+    {
+      "name": "metadata-UTF-8-pending_hugeid",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-8",
+        "fault": "pending_hugeid",
+        "body_requested": false,
+        "metadata_queries": 3
+      }
+    },
+    {
+      "name": "exact-limit-UTF-16le-current",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16le",
+        "fallback_branch": false,
+        "exact_bytes": 1048576
+      }
+    },
+    {
+      "name": "exact-limit-UTF-16le-fallback",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16le",
+        "fallback_branch": true,
+        "exact_bytes": 1048576
+      }
+    },
+    {
+      "name": "metadata-UTF-16le-payload_oversize",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16le",
+        "fault": "payload_oversize",
+        "body_requested": false,
+        "metadata_queries": 2
+      }
+    },
+    {
+      "name": "metadata-UTF-16le-payload_blob",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16le",
+        "fault": "payload_blob",
+        "body_requested": false,
+        "metadata_queries": 2
+      }
+    },
+    {
+      "name": "metadata-UTF-16le-header_blob",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16le",
+        "fault": "header_blob",
+        "body_requested": false,
+        "metadata_queries": 1
+      }
+    },
+    {
+      "name": "metadata-UTF-16le-header_hugehash",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16le",
+        "fault": "header_hugehash",
+        "body_requested": false,
+        "metadata_queries": 1
+      }
+    },
+    {
+      "name": "metadata-UTF-16le-event_scalar_blob",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16le",
+        "fault": "event_scalar_blob",
+        "body_requested": false,
+        "metadata_queries": 2
+      }
+    },
+    {
+      "name": "metadata-UTF-16le-event_hugeid",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16le",
+        "fault": "event_hugeid",
+        "body_requested": false,
+        "metadata_queries": 2
+      }
+    },
+    {
+      "name": "metadata-UTF-16le-pending_hugeid",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16le",
+        "fault": "pending_hugeid",
+        "body_requested": false,
+        "metadata_queries": 3
+      }
+    },
+    {
+      "name": "exact-limit-UTF-16be-current",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16be",
+        "fallback_branch": false,
+        "exact_bytes": 1048576
+      }
+    },
+    {
+      "name": "exact-limit-UTF-16be-fallback",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16be",
+        "fallback_branch": true,
+        "exact_bytes": 1048576
+      }
+    },
+    {
+      "name": "metadata-UTF-16be-payload_oversize",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16be",
+        "fault": "payload_oversize",
+        "body_requested": false,
+        "metadata_queries": 2
+      }
+    },
+    {
+      "name": "metadata-UTF-16be-payload_blob",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16be",
+        "fault": "payload_blob",
+        "body_requested": false,
+        "metadata_queries": 2
+      }
+    },
+    {
+      "name": "metadata-UTF-16be-header_blob",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16be",
+        "fault": "header_blob",
+        "body_requested": false,
+        "metadata_queries": 1
+      }
+    },
+    {
+      "name": "metadata-UTF-16be-header_hugehash",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16be",
+        "fault": "header_hugehash",
+        "body_requested": false,
+        "metadata_queries": 1
+      }
+    },
+    {
+      "name": "metadata-UTF-16be-event_scalar_blob",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16be",
+        "fault": "event_scalar_blob",
+        "body_requested": false,
+        "metadata_queries": 2
+      }
+    },
+    {
+      "name": "metadata-UTF-16be-event_hugeid",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16be",
+        "fault": "event_hugeid",
+        "body_requested": false,
+        "metadata_queries": 2
+      }
+    },
+    {
+      "name": "metadata-UTF-16be-pending_hugeid",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "encoding": "UTF-16be",
+        "fault": "pending_hugeid",
+        "body_requested": false,
+        "metadata_queries": 3
+      }
+    },
+    {
+      "name": "body-same-size-substitution",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "actual_same_transaction_sql_change": true,
+        "result": "LedgerCorruption"
+      }
+    },
+    {
+      "name": "duplicate-header-pre-body",
+      "result": "CONTROL_PASSED",
+      "detail": {
+        "read_limit": 2,
+        "result": "LedgerCorruption"
+      }
+    }
+  ],
+  "native_postgresql_executed": false,
+  "limits": [
+    "SQLite SQL engine and explicit same-connection mutation; no native PostgreSQL execution or actual concurrent TOCTOU writer.",
+    "Older branch simulated by version tuple, actual linked SQLite engine unchanged."
+  ]
+}

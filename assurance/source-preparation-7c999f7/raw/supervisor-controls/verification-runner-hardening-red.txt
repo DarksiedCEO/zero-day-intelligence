@@ -1,0 +1,48 @@
+.........................F..                                             [100%]
+=================================== FAILURES ===================================
+________________ test_child_deadline_fault_reaps_owned_process _________________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-645/test_child_deadline_fault_reap0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a2b3590>
+
+    def test_child_deadline_fault_reaps_owned_process(tmp_path, monkeypatch):
+        t = load()
+        events = []
+        class Child:
+            pid = 123456
+            rc = None
+            def poll(self):
+                return self.rc
+            def wait(self, timeout):
+                events.append(('wait', timeout))
+                self.rc = -2
+                return self.rc
+        monkeypatch.setattr(t.subprocess, 'Popen', lambda *a, **k: Child())
+        monkeypatch.setattr(t.os, 'killpg', lambda pid, sig: events.append(('signal', pid, sig)))
+        checks = [0]
+        def clock(*a):
+            checks[0] += 1
+            if checks[0] > 1:
+                raise RuntimeError('absolute UTC deadline exceeded')
+        monkeypatch.setattr(t, 'check_deadline', clock)
+>       result = t.execute_child(['fixed'], {}, tmp_path, 10, None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:188: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/verify_laboratory.py:160: in execute_child
+    check_deadline(deadline, deadline_utc)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = (85698.769148625, None)
+
+    def clock(*a):
+        checks[0] += 1
+        if checks[0] > 1:
+>           raise RuntimeError('absolute UTC deadline exceeded')
+E           RuntimeError: absolute UTC deadline exceeded
+
+tests/test_verification_runner.py:186: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/test_verification_runner.py::test_child_deadline_fault_reaps_owned_process
+1 failed, 27 passed in 0.32s

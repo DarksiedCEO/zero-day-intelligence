@@ -1,0 +1,124 @@
+{
+  "state": "COMPLETED",
+  "probes": [
+    "retraction-first",
+    "freeze-first",
+    "competing-prepare"
+  ],
+  "server_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/artifacts/source-controller-concurrency-review/server/run-pa5azpiz",
+  "lifecycle": {
+    "lifecycle_version": 2,
+    "lab_id": "lab-6567c88daad349eb9d946ffbf343d6d3",
+    "commands": [
+      {
+        "name": "initdb",
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/artifacts/postgres-lab/install/bin/initdb",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/artifacts/source-controller-concurrency-review/server/run-pa5azpiz/data",
+          "-U",
+          "genesis_lab",
+          "--auth-local=trust",
+          "--auth-host=reject",
+          "--no-locale",
+          "--encoding=UTF8"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "create-database",
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/artifacts/postgres-lab/install/bin/psql",
+          "-X",
+          "-w",
+          "-h",
+          "/private/tmp/genesis-pg-6y4rwazz/socket",
+          "-p",
+          "57439",
+          "-U",
+          "genesis_lab",
+          "-d",
+          "postgres",
+          "-v",
+          "ON_ERROR_STOP=1",
+          "-c",
+          "CREATE DATABASE \"genesis_lab_fe41804853ce43d29e68e8fb66d4a602\""
+        ],
+        "exit_code": 0
+      }
+    ],
+    "processes": [
+      {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/artifacts/postgres-lab/install/bin/postgres",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/artifacts/source-controller-concurrency-review/server/run-pa5azpiz/data"
+        ],
+        "parent_owned": true,
+        "started": true,
+        "ready": true,
+        "readiness_attempts": [
+          {
+            "name": "readiness-1-0",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-6y4rwazz/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 2
+          },
+          {
+            "name": "readiness-1-1",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-6y4rwazz/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "reaped": true,
+        "returncode": 0,
+        "pid": 27660,
+        "shutdown": {
+          "method": "Popen.send_signal",
+          "signal": 2,
+          "attempted": true,
+          "forced": false
+        }
+      }
+    ],
+    "server_started": true,
+    "stopped": true,
+    "faults": [],
+    "socket_alias": "/private/tmp/genesis-pg-6y4rwazz/socket",
+    "socket_target": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-controller-1849bb9-execution/artifacts/source-controller-concurrency-review/server/run-pa5azpiz/socket"
+  },
+  "lifecycle_sha256": "14a74df6eda1b3b73f3d1cc3bd08c86fd5b0b14cd9b9d62e10628a3f540f2366",
+  "elapsed_seconds": 2.3736970000027213,
+  "ended_at": "2026-11-29T19:47:39.420951+00:00"
+}

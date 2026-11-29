@@ -1,0 +1,108 @@
+............................FFF.                                         [100%]
+=================================== FAILURES ===================================
+______ test_late_publication_fault_removes_pass_summary[directory-fsync] _______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-649/test_late_publication_fault_re0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10bf5e150>
+stage = 'directory-fsync'
+
+    @pytest.mark.parametrize('stage', ['directory-fsync', 'directory-close'])
+    def test_late_publication_fault_removes_pass_summary(tmp_path, monkeypatch, stage):
+        t = load()
+        calls = [0]
+        fsync, close = t.os.fsync, t.os.close
+        if stage == 'directory-fsync':
+            def bad_fsync(fd):
+                calls[0] += 1
+                if calls[0] == 2:
+                    raise OSError('late directory fsync failure')
+                fsync(fd)
+            monkeypatch.setattr(t.os, 'fsync', bad_fsync)
+        else:
+            def bad_close(fd):
+                close(fd)
+                raise OSError('late directory close failure')
+            monkeypatch.setattr(t.os, 'close', bad_close)
+        with pytest.raises(OSError, match='late'):
+            t.publish(tmp_path, {'state': 'PASS'})
+>       assert not (tmp_path/'summary.json').exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = (PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-649/test_late_publication_fault_re0') / 'summary.json').exists
+
+tests/test_verification_runner.py:291: AssertionError
+______ test_late_publication_fault_removes_pass_summary[directory-close] _______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-649/test_late_publication_fault_re1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10bf5e2d0>
+stage = 'directory-close'
+
+    @pytest.mark.parametrize('stage', ['directory-fsync', 'directory-close'])
+    def test_late_publication_fault_removes_pass_summary(tmp_path, monkeypatch, stage):
+        t = load()
+        calls = [0]
+        fsync, close = t.os.fsync, t.os.close
+        if stage == 'directory-fsync':
+            def bad_fsync(fd):
+                calls[0] += 1
+                if calls[0] == 2:
+                    raise OSError('late directory fsync failure')
+                fsync(fd)
+            monkeypatch.setattr(t.os, 'fsync', bad_fsync)
+        else:
+            def bad_close(fd):
+                close(fd)
+                raise OSError('late directory close failure')
+            monkeypatch.setattr(t.os, 'close', bad_close)
+        with pytest.raises(OSError, match='late'):
+            t.publish(tmp_path, {'state': 'PASS'})
+>       assert not (tmp_path/'summary.json').exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = (PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-649/test_late_publication_fault_re1') / 'summary.json').exists
+
+tests/test_verification_runner.py:291: AssertionError
+________________ test_child_wait_error_is_failed_and_cleaned_up ________________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-649/test_child_wait_error_is_faile0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10bf5f890>
+
+    def test_child_wait_error_is_failed_and_cleaned_up(tmp_path, monkeypatch):
+        t = load()
+        class Child:
+            pid = 123457
+            rc = None
+            calls = 0
+            def poll(self):
+                return self.rc
+            def wait(self, timeout):
+                self.calls += 1
+                if self.calls == 1:
+                    raise OSError('wait fault')
+                self.rc = -2
+        monkeypatch.setattr(t.subprocess, 'Popen', lambda *a, **kw: Child())
+        monkeypatch.setattr(t.os, 'killpg', lambda *a: None)
+>       r = t.execute_child(['fixed'], {}, tmp_path, 10, None)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:309: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/verify_laboratory.py:235: in execute_child
+    child.wait(timeout=remaining)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_verification_runner.test_child_wait_error_is_failed_and_cleaned_up.<locals>.Child object at 0x10bf5f0e0>
+timeout = 0.25
+
+    def wait(self, timeout):
+        self.calls += 1
+        if self.calls == 1:
+>           raise OSError('wait fault')
+E           OSError: wait fault
+
+tests/test_verification_runner.py:305: OSError
+=========================== short test summary info ============================
+FAILED tests/test_verification_runner.py::test_late_publication_fault_removes_pass_summary[directory-fsync]
+FAILED tests/test_verification_runner.py::test_late_publication_fault_removes_pass_summary[directory-close]
+FAILED tests/test_verification_runner.py::test_child_wait_error_is_failed_and_cleaned_up
+3 failed, 29 passed in 0.29s

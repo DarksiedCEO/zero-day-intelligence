@@ -1,0 +1,520 @@
+FFFFFFFFFFFFFFFFFFFF                                                     [100%]
+=================================== FAILURES ===================================
+__________ test_fixed_profile_success_records_actual_argv_and_hashes ___________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-642/test_fixed_profile_success_rec0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106a0b2c0>
+
+    def test_fixed_profile_success_records_actual_argv_and_hashes(tmp_path, monkeypatch):
+>       t, out, calls = setup(tmp_path, monkeypatch)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_verification_runner.py:22: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+______________ test_exit_zero_is_insufficient_for_pass[changes0] _______________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-642/test_exit_zero_is_insufficient0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106a09e20>
+changes = {'cases': 0}
+
+    @pytest.mark.parametrize('changes', [{'cases': 0}, {'failures': 1}, {'skips': 1}, {'errors': 1}, {'rc': 1}])
+    def test_exit_zero_is_insufficient_for_pass(tmp_path, monkeypatch, changes):
+>       t, out, _ = setup(tmp_path, monkeypatch, **changes)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_verification_runner.py:22: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+______________ test_exit_zero_is_insufficient_for_pass[changes1] _______________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-642/test_exit_zero_is_insufficient1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106a33f20>
+changes = {'failures': 1}
+
+    @pytest.mark.parametrize('changes', [{'cases': 0}, {'failures': 1}, {'skips': 1}, {'errors': 1}, {'rc': 1}])
+    def test_exit_zero_is_insufficient_for_pass(tmp_path, monkeypatch, changes):
+>       t, out, _ = setup(tmp_path, monkeypatch, **changes)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_verification_runner.py:22: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+______________ test_exit_zero_is_insufficient_for_pass[changes2] _______________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-642/test_exit_zero_is_insufficient2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106a4da90>
+changes = {'skips': 1}
+
+    @pytest.mark.parametrize('changes', [{'cases': 0}, {'failures': 1}, {'skips': 1}, {'errors': 1}, {'rc': 1}])
+    def test_exit_zero_is_insufficient_for_pass(tmp_path, monkeypatch, changes):
+>       t, out, _ = setup(tmp_path, monkeypatch, **changes)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_verification_runner.py:22: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+______________ test_exit_zero_is_insufficient_for_pass[changes3] _______________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-642/test_exit_zero_is_insufficient3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106a4e630>
+changes = {'errors': 1}
+
+    @pytest.mark.parametrize('changes', [{'cases': 0}, {'failures': 1}, {'skips': 1}, {'errors': 1}, {'rc': 1}])
+    def test_exit_zero_is_insufficient_for_pass(tmp_path, monkeypatch, changes):
+>       t, out, _ = setup(tmp_path, monkeypatch, **changes)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_verification_runner.py:22: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+______________ test_exit_zero_is_insufficient_for_pass[changes4] _______________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-642/test_exit_zero_is_insufficient4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106a4f7a0>
+changes = {'rc': 1}
+
+    @pytest.mark.parametrize('changes', [{'cases': 0}, {'failures': 1}, {'skips': 1}, {'errors': 1}, {'rc': 1}])
+    def test_exit_zero_is_insufficient_for_pass(tmp_path, monkeypatch, changes):
+>       t, out, _ = setup(tmp_path, monkeypatch, **changes)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_verification_runner.py:22: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+______________________ test_changed_source_prevents_pass _______________________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-642/test_changed_source_prevents_p0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106a4cc20>
+
+    def test_changed_source_prevents_pass(tmp_path, monkeypatch):
+>       t, out, _ = setup(tmp_path, monkeypatch)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_verification_runner.py:22: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+_____________ test_launch_and_timeout_faults_are_published[fault0] _____________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-642/test_launch_and_timeout_faults0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106a4dc10>
+fault = OSError('cannot launch')
+
+    @pytest.mark.parametrize('fault', [OSError('cannot launch'), TimeoutError('expired')])
+    def test_launch_and_timeout_faults_are_published(tmp_path, monkeypatch, fault):
+>       t, out, _ = setup(tmp_path, monkeypatch)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:76: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_verification_runner.py:22: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+_____________ test_launch_and_timeout_faults_are_published[fault1] _____________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-642/test_launch_and_timeout_faults1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106a4f710>
+fault = TimeoutError('expired')
+
+    @pytest.mark.parametrize('fault', [OSError('cannot launch'), TimeoutError('expired')])
+    def test_launch_and_timeout_faults_are_published(tmp_path, monkeypatch, fault):
+>       t, out, _ = setup(tmp_path, monkeypatch)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:76: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_verification_runner.py:22: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+____________________ test_duplicate_output_never_overwrites ____________________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-642/test_duplicate_output_never_ov0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106b0a390>
+
+    def test_duplicate_output_never_overwrites(tmp_path, monkeypatch):
+>       t, out, _ = setup(tmp_path, monkeypatch)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_verification_runner.py:22: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+________________________ test_deadline_prevents_launch _________________________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-642/test_deadline_prevents_launch0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106b0b650>
+
+    def test_deadline_prevents_launch(tmp_path, monkeypatch):
+>       t, out, calls = setup(tmp_path, monkeypatch)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_verification_runner.py:22: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+________________________ test_invalid_options[changes0] ________________________
+
+changes = {'profile': 'arbitrary'}
+
+    @pytest.mark.parametrize('changes', [{'profile': 'arbitrary'}, {'lane': '../python'}, {'timeout_seconds': 0}, {'timeout_seconds': float('nan')}, {'timeout_seconds': True}, {'deadline_utc': datetime(2026, 1, 1)}])
+    def test_invalid_options(changes):
+        with pytest.raises(ValueError):
+>           load().Options(**changes)
+            ^^^^^^
+
+tests/test_verification_runner.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+________________________ test_invalid_options[changes1] ________________________
+
+changes = {'lane': '../python'}
+
+    @pytest.mark.parametrize('changes', [{'profile': 'arbitrary'}, {'lane': '../python'}, {'timeout_seconds': 0}, {'timeout_seconds': float('nan')}, {'timeout_seconds': True}, {'deadline_utc': datetime(2026, 1, 1)}])
+    def test_invalid_options(changes):
+        with pytest.raises(ValueError):
+>           load().Options(**changes)
+            ^^^^^^
+
+tests/test_verification_runner.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+________________________ test_invalid_options[changes2] ________________________
+
+changes = {'timeout_seconds': 0}
+
+    @pytest.mark.parametrize('changes', [{'profile': 'arbitrary'}, {'lane': '../python'}, {'timeout_seconds': 0}, {'timeout_seconds': float('nan')}, {'timeout_seconds': True}, {'deadline_utc': datetime(2026, 1, 1)}])
+    def test_invalid_options(changes):
+        with pytest.raises(ValueError):
+>           load().Options(**changes)
+            ^^^^^^
+
+tests/test_verification_runner.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+________________________ test_invalid_options[changes3] ________________________
+
+changes = {'timeout_seconds': nan}
+
+    @pytest.mark.parametrize('changes', [{'profile': 'arbitrary'}, {'lane': '../python'}, {'timeout_seconds': 0}, {'timeout_seconds': float('nan')}, {'timeout_seconds': True}, {'deadline_utc': datetime(2026, 1, 1)}])
+    def test_invalid_options(changes):
+        with pytest.raises(ValueError):
+>           load().Options(**changes)
+            ^^^^^^
+
+tests/test_verification_runner.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+________________________ test_invalid_options[changes4] ________________________
+
+changes = {'timeout_seconds': True}
+
+    @pytest.mark.parametrize('changes', [{'profile': 'arbitrary'}, {'lane': '../python'}, {'timeout_seconds': 0}, {'timeout_seconds': float('nan')}, {'timeout_seconds': True}, {'deadline_utc': datetime(2026, 1, 1)}])
+    def test_invalid_options(changes):
+        with pytest.raises(ValueError):
+>           load().Options(**changes)
+            ^^^^^^
+
+tests/test_verification_runner.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+________________________ test_invalid_options[changes5] ________________________
+
+changes = {'deadline_utc': datetime.datetime(2026, 1, 1, 0, 0)}
+
+    @pytest.mark.parametrize('changes', [{'profile': 'arbitrary'}, {'lane': '../python'}, {'timeout_seconds': 0}, {'timeout_seconds': float('nan')}, {'timeout_seconds': True}, {'deadline_utc': datetime(2026, 1, 1)}])
+    def test_invalid_options(changes):
+        with pytest.raises(ValueError):
+>           load().Options(**changes)
+            ^^^^^^
+
+tests/test_verification_runner.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+____________________ test_output_outside_artifacts_rejected ____________________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-642/test_output_outside_artifacts_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106a4e4b0>
+
+    def test_output_outside_artifacts_rejected(tmp_path, monkeypatch):
+>       t, _, _ = setup(tmp_path, monkeypatch)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_verification_runner.py:22: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+________________ test_publication_failure_cannot_return_success ________________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-642/test_publication_failure_canno0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106a08410>
+
+    def test_publication_failure_cannot_return_success(tmp_path, monkeypatch):
+>       t, out, _ = setup(tmp_path, monkeypatch)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_verification_runner.py:22: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+________ test_selected_profile_closed_and_environment_excludes_secrets _________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-642/test_selected_profile_closed_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106b0b380>
+
+    def test_selected_profile_closed_and_environment_excludes_secrets(tmp_path, monkeypatch):
+>       t, out, calls = setup(tmp_path, monkeypatch)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_verification_runner.py:22: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / 'tools/verify_laboratory.py'
+>       assert path.is_file(), 'verification supervisor not implemented'
+E       AssertionError: verification supervisor not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/verify_laboratory.py').is_file
+
+tests/test_verification_runner.py:13: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_verification_runner.py::test_fixed_profile_success_records_actual_argv_and_hashes
+FAILED tests/test_verification_runner.py::test_exit_zero_is_insufficient_for_pass[changes0]
+FAILED tests/test_verification_runner.py::test_exit_zero_is_insufficient_for_pass[changes1]
+FAILED tests/test_verification_runner.py::test_exit_zero_is_insufficient_for_pass[changes2]
+FAILED tests/test_verification_runner.py::test_exit_zero_is_insufficient_for_pass[changes3]
+FAILED tests/test_verification_runner.py::test_exit_zero_is_insufficient_for_pass[changes4]
+FAILED tests/test_verification_runner.py::test_changed_source_prevents_pass
+FAILED tests/test_verification_runner.py::test_launch_and_timeout_faults_are_published[fault0]
+FAILED tests/test_verification_runner.py::test_launch_and_timeout_faults_are_published[fault1]
+FAILED tests/test_verification_runner.py::test_duplicate_output_never_overwrites
+FAILED tests/test_verification_runner.py::test_deadline_prevents_launch - Ass...
+FAILED tests/test_verification_runner.py::test_invalid_options[changes0] - As...
+FAILED tests/test_verification_runner.py::test_invalid_options[changes1] - As...
+FAILED tests/test_verification_runner.py::test_invalid_options[changes2] - As...
+FAILED tests/test_verification_runner.py::test_invalid_options[changes3] - As...
+FAILED tests/test_verification_runner.py::test_invalid_options[changes4] - As...
+FAILED tests/test_verification_runner.py::test_invalid_options[changes5] - As...
+FAILED tests/test_verification_runner.py::test_output_outside_artifacts_rejected
+FAILED tests/test_verification_runner.py::test_publication_failure_cannot_return_success
+FAILED tests/test_verification_runner.py::test_selected_profile_closed_and_environment_excludes_secrets
+20 failed in 0.12s

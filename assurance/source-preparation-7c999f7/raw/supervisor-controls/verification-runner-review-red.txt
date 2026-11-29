@@ -1,0 +1,112 @@
+....................................FFF                                  [100%]
+=================================== FAILURES ===================================
+_____________ test_real_ignored_conftest_cannot_replace_collection _____________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-657/test_real_ignored_conftest_can0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a027800>
+
+    def test_real_ignored_conftest_cannot_replace_collection(tmp_path, monkeypatch):
+        import os
+        import subprocess
+        import time
+    
+        t = load()
+        root = tmp_path/'repository'
+        root.mkdir()
+        env = {'PATH': os.defpath, 'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': os.devnull}
+        def git(*args):
+            return subprocess.check_output(
+                ['/usr/bin/git', '-c', 'core.hooksPath=/dev/null', *args],
+                cwd=root, env=env, stderr=subprocess.DEVNULL,
+            )
+        git('init')
+        (root/'.gitignore').write_text('artifacts/\n')
+        (root/'tests').mkdir()
+        (root/'integration').mkdir()
+        (root/'tests/test_regular.py').write_text('def test_regular():\n    assert True\n')
+        git('add', '.gitignore', 'tests/test_regular.py')
+        git('-c', 'user.name=Control', '-c', 'user.email=control@invalid', 'commit', '-m', 'fixture')
+        commit = git('rev-parse', 'HEAD').decode().strip()
+        ignored = root/'tests/artifacts'
+        ignored.mkdir()
+        (ignored/'conftest.py').write_text('def pytest_collection_modifyitems(items):\n    items.clear()\n')
+        assert git('status', '--porcelain') == b''
+        monkeypatch.setattr(t, 'ROOT', root)
+        monkeypatch.setattr(t, 'fingerprint', lambda **kw: {'commit': commit, 'files': {}})
+        def forbidden(*args):
+            pytest.fail('ignored collection code must be rejected before interpreter/pytest launch')
+        monkeypatch.setattr(t, 'interpreter', forbidden)
+>       result = t.run(t.Options(), root/'artifacts/control')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:413: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/verify_laboratory.py:356: in run
+    python = interpreter(options.lane)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ('.venv',)
+
+    def forbidden(*args):
+>       pytest.fail('ignored collection code must be rejected before interpreter/pytest launch')
+E       Failed: ignored collection code must be rejected before interpreter/pytest launch
+
+tests/test_verification_runner.py:411: Failed
+___________ test_publication_collision_preserves_preexisting_summary ___________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-657/test_publication_collision_pre0')
+
+    def test_publication_collision_preserves_preexisting_summary(tmp_path):
+        t = load()
+        final = tmp_path/'summary.json'
+        final.write_bytes(b'child-owned evidence, never overwrite')
+>       with pytest.raises(FileExistsError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FileExistsError
+
+tests/test_verification_runner.py:425: Failed
+______ test_publication_success_and_staging_collision_preserve_ownership _______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-657/test_publication_success_and_s0')
+
+    def test_publication_success_and_staging_collision_preserve_ownership(tmp_path):
+        t = load()
+        t.publish(tmp_path, {'state': 'FAILED'})
+        assert json.loads((tmp_path/'summary.json').read_text()) == {'state': 'FAILED'}
+        other = tmp_path/'other'
+        other.mkdir()
+        (other/'summary.pending').write_bytes(b'preexisting staging')
+        with pytest.raises(FileExistsError):
+            t.publish(other, {'state': 'PASS'})
+>       assert (other/'summary.pending').read_bytes() == b'preexisting staging'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_verification_runner.py:439: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-657/test_publication_success_and_s0/other/summary.pending')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-657/test_publication_success_and_s0/other/summary.pending'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_verification_runner.py::test_real_ignored_conftest_cannot_replace_collection
+FAILED tests/test_verification_runner.py::test_publication_collision_preserves_preexisting_summary
+FAILED tests/test_verification_runner.py::test_publication_success_and_staging_collision_preserve_ownership
+3 failed, 36 passed in 0.36s

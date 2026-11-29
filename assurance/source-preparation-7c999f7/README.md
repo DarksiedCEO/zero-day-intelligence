@@ -1,0 +1,42 @@
+# Source preparation and recovery evidence
+
+At revision `7c999f7`, the focused PostgreSQL suite passed 21 cases on each runtime. A separate run exercised three controlled concurrency schedules using a real PostgreSQL server and a Seatbelt-isolated worker. At `ea7afb7`, the version-1 verification supervisor ran the complete unit profile on both runtimes. Each ran 1,015 tests. All 27 runtime modules have identical Git-blob contents at the two revisions. The supervisor, its tests and its documentation changed between them. [Revision, test and hash checks](verification.json)
+
+| Revision | Execution | Result | Original completion evidence |
+| --- | --- | --- | --- |
+| `1849bb9` | Source-controller PostgreSQL selection, Python 3.12 | 20 passed | Parent observed session 51206 exit 0. [JUnit](raw/native/1849bb9/native-controller312.xml) |
+| `7c999f7` | Corrected PostgreSQL selection, Python 3.12 | 21 passed | Parent observed session 46534 exit 0. [JUnit](raw/native/7c999f7/native-controller312.xml) |
+| `7c999f7` | Corrected PostgreSQL selection, Python 3.14 | 21 passed | Parent observed session 49640 exit 0. [JUnit](raw/native/7c999f7/native-controller314.xml) |
+| `7c999f7` | Concurrency schedules, Python 3.12 | Three completed | Executing reviewer observed session 95533 exit 0. [Execution receipt](raw/concurrency/execution-receipt.json) |
+| `ea7afb7` | Full unit profile, Python 3.12 | 1,015 passed | Supervisor recorded child exit 0 and reap. Parent observed session 25685 exit 0. [Summary](raw/supervisor-ea7afb7/unit-312/summary.json) |
+| `ea7afb7` | Full unit profile, Python 3.14 | 1,015 passed | Supervisor recorded child exit 0 and reap. Parent observed session 78248 exit 0. [Summary](raw/supervisor-ea7afb7/unit-314/summary.json) |
+
+All five pytest JUnit reports contain the stated number of testcase elements and zero failures, errors and skips. The focused PostgreSQL cases overlap across revisions and runtimes. The unit totals are per execution.
+
+## Controller revisions and the two review findings
+
+The `59b7e5f` source review found two issues. A clock advance during reservation allowed startup proof to begin after cutoff. The shared ledger history reader could also fetch event bodies before checking their persisted lengths. The retained pure probe used recording substitutes and stopped before returning bodies. The reviewer recorded exit 0 and the observed trace. [Original findings and invocation](raw/advisory-59b7e5f/review.md) · [Probe](raw/advisory-59b7e5f/probe.py)
+
+The first native run used `1849bb9`, which also contains separate receipt validation changes. Revision `7c999f7` added a cutoff check immediately after reservation, with a regression in the native selection. The builder reported 266 focused pure tests per runtime for the initial preparation work and 51 per runtime for the cutoff change. The original standalone pure-suite outputs were unavailable for curation. The 21-case native results are directly represented here. Bounded ledger reads arrived separately at `84a7109`, after the revisions exercised in this packet.
+
+Before the corrected native tests started, the Python 3.12 installed controller still matched the older blob. The first preflight recorded the mismatch. After explicit reinstallation, each runtime’s module check matched the corrected source. Curation also compared all 27 installed runtime files in the still-pinned controller clone on each interpreter with the corrected Git blobs. Those later checks and the original one-module checks have distinct timestamps and provenance. [Stale-wheel record](raw/native/7c999f7/stale-wheel-preflight.json) · [Python 3.12 rebuilt check](raw/native/7c999f7/installed-rebuilt312.json) · [Python 3.14 rebuilt check](raw/native/7c999f7/installed-rebuilt314.json)
+
+The original static-check session 78402 exited 0 as observed by the parent. Its two manifests each match 94 recorded file hashes at `1849bb9`. The source mypy output reports 27 files. The packet includes the recovered parent command details, Pytest output, PostgreSQL 18.7 copied-build manifest and owned server lifecycle logs. Native pytest commands used the explicit controller selector and had no SDK override. Their full ambient environments were not separately captured. PostgreSQL build metadata and the later supervised unit profile record SDK 15.4. [Parent attribution](parent-attribution.json) · [Original environment manifest](raw/native/1849bb9/environment312.json) · [Server binary relocation](raw/concurrency/postgres-relocation.json)
+
+## Observed concurrency
+
+- **Retraction acquired the lock first.** PostgreSQL recorded preparation waiting on the retraction backend. Once retraction committed, preparation denied the source and produced no forecast or admission. The retry’s assertions observed a terminal failed ledger and a consumed reservation without another dispatch. The exported ledger snapshot precedes that retry. [Trace](raw/concurrency/retraction-first.json)
+- **Preparation acquired the lock first.** PostgreSQL recorded retraction waiting. Preparation committed its forecast, admission and checkpoint before retraction. Historical recovery returned the original receipt. Current preparation then rejected the retracted source. [Trace](raw/concurrency/freeze-first.json)
+- **Two callers prepared the same definition.** The first caller held the mission lock while its worker paused. The second received an immediate busy response. A later retry recovered the same receipt. The stored history contained three events and the run recorded one dispatch. [Trace](raw/concurrency/competing-prepare.json)
+
+Each schedule retained its actual worker request and reply and seven passing startup controls. The before/after identity files match byte for byte. All 28 entries in the original concurrency inventory verified. The owned server recorded a normal, unforced shutdown and reap. These runs exercised one selected interleaving per schedule, one host, one server and public synthetic fixtures. Crash, transport-loss and sustained-contention coverage require other evidence. [Original report](raw/concurrency/report.md) · [Original inventory](raw/concurrency/inventory.json)
+
+## Supervisor evidence and limits
+
+Each profile-1 summary records 98 source, configuration, tool and test files, plus all 27 regular installed package file hashes. Curation compared the 98 recorded hashes with the `ea7afb7` Git blobs and the installed manifests with the same runtime blobs. The execution clone later moved to another revision. The original hashes and raw artifacts establish what those earlier runs used. [Python 3.12 output](raw/supervisor-ea7afb7/unit-312/stdout.log) · [Python 3.14 output](raw/supervisor-ea7afb7/unit-314/stdout.log)
+
+Elapsed time through child wait was 143.499 seconds on Python 3.12 and 148.214 seconds on Python 3.14. The summaries distinguish this interval from time before publication. Separate supervisor stdout files record publication completion. These timing observations assume responsive local filesystem operations. [Python 3.12 publication](raw/supervisor-ea7afb7/supervisor-venv.stdout.log) · [Python 3.14 publication](raw/supervisor-ea7afb7/supervisor-venv314.stdout.log)
+
+The supervisor has a separate 39-case focused result. Earlier controls exposed deadline cleanup, late publication failures, an ignored collection file and two output-ownership collisions. The packet preserves the failing outputs and subsequent passing outputs. A strict mypy invocation following the tool’s imports found 36 errors in two imported files and exited 1. The parent observed the tool-scoped invocation with `--follow-imports=silent` exit 0. Its stdout was not retained separately. The builder’s one-file mypy log has its own provenance. [39-case JUnit](raw/supervisor-controls/verification-runner-unit.xml) · [Ignored file and collision failures](raw/supervisor-controls/verification-runner-review-red.txt) · [Transitive mypy diagnostics](raw/supervisor-controls/verification-mypy-transitive-failure.log)
+
+This packet curates same-team builder and advisory work. Curation verified bytes, counts and attribution from completed runs. Production performance, independent certification, long-duration soak completion and later ledger/profile revisions are outside its scope. The packet includes original raw material, a source-path mapping and an inventory for byte verification. [Raw-source map](raw-sources.json) · [Packet inventory](inventory.json)

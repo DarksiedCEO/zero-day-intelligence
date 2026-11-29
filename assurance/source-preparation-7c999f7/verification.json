@@ -1,0 +1,232 @@
+{
+  "completed_runs": {
+    "corrected-native312": {
+      "exit_source": "parent observed original session completion",
+      "junit": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 21
+      },
+      "junit_path": "raw/native/7c999f7/native-controller312.xml",
+      "lifecycle_by_run_window": "run-9t6dv2xr",
+      "lifecycle_file_mtime_utc": "2026-11-29T19:42:41.020376+00:00",
+      "pytest_timestamp": "2026-11-29T11:42:38.522761-08:00",
+      "session": 46534,
+      "source": {
+        "commit": "7c999f712181b81af5b6304de85f317e48cd3068",
+        "tree": "6d62927c2602ee3e8b20cd32ce3a984a893ba643"
+      },
+      "terminal_exit": 0
+    },
+    "corrected-native314": {
+      "exit_source": "parent observed original session completion",
+      "junit": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 21
+      },
+      "junit_path": "raw/native/7c999f7/native-controller314.xml",
+      "lifecycle_by_run_window": "run-oawebkzm",
+      "lifecycle_file_mtime_utc": "2026-11-29T19:43:19.539534+00:00",
+      "pytest_timestamp": "2026-11-29T11:43:16.877660-08:00",
+      "session": 49640,
+      "source": {
+        "commit": "7c999f712181b81af5b6304de85f317e48cd3068",
+        "tree": "6d62927c2602ee3e8b20cd32ce3a984a893ba643"
+      },
+      "terminal_exit": 0
+    },
+    "initial-native312": {
+      "exit_source": "parent observed original session completion",
+      "junit": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 20
+      },
+      "junit_path": "raw/native/1849bb9/native-controller312.xml",
+      "lifecycle_by_run_window": "run-enq2ftfl",
+      "lifecycle_file_mtime_utc": "2026-11-29T19:40:35.292361+00:00",
+      "pytest_timestamp": "2026-11-29T11:40:29.112462-08:00",
+      "session": 51206,
+      "source": {
+        "commit": "1849bb9c24e085515f751890e99f9bb49d244dfb",
+        "tree": "130cd8b491242f88cb62c5fdd4646d54725c9507"
+      },
+      "terminal_exit": 0
+    },
+    "supervised-full-unit312": {
+      "child_exit": 0,
+      "child_reaped": true,
+      "elapsed_through_wait_seconds": 143.4992002910003,
+      "installed_entries_verified_at_execution": 27,
+      "junit": {
+        "errors": 0,
+        "failures": 0,
+        "skips": 0,
+        "tests": 1015
+      },
+      "profile_version": 1,
+      "source": {
+        "commit": "ea7afb777b783ece896ab276e0874b9293365ee3",
+        "tree": "5ba6948a4b523d5cc2d9b38b9c4cdcb2eb95919a"
+      },
+      "source_entries_verified": 98,
+      "supervisor_exit": 0,
+      "supervisor_exit_source": "parent observed original session completion",
+      "supervisor_session": 25685
+    },
+    "supervised-full-unit314": {
+      "child_exit": 0,
+      "child_reaped": true,
+      "elapsed_through_wait_seconds": 148.21422270800394,
+      "installed_entries_verified_at_execution": 27,
+      "junit": {
+        "errors": 0,
+        "failures": 0,
+        "skips": 0,
+        "tests": 1015
+      },
+      "profile_version": 1,
+      "source": {
+        "commit": "ea7afb777b783ece896ab276e0874b9293365ee3",
+        "tree": "5ba6948a4b523d5cc2d9b38b9c4cdcb2eb95919a"
+      },
+      "source_entries_verified": 98,
+      "supervisor_exit": 0,
+      "supervisor_exit_source": "parent observed original session completion",
+      "supervisor_session": 78248
+    }
+  },
+  "curated_at_utc": "2026-11-29T19:53:03.496161+00:00",
+  "fresh_7c999f7_installed_checkout_comparison": {
+    "312": {
+      "checked_at_curation": true,
+      "installed_sha256": {
+        "src/zero_day/__init__.py": "c0a145053ed183fca6ec940413d046facd6aeca5eb60056e390a9f633438971d",
+        "src/zero_day/__main__.py": "fa420f3f9b7aa9569e37966652bedf5bcb24dcbdb7428f7d98414d479f76778d",
+        "src/zero_day/cli.py": "3351d6614edbc3c64a62783f3a87b753885ae2dc93148d55435e46d7ee5737f1",
+        "src/zero_day/cognitive_worker.py": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428",
+        "src/zero_day/contracts.py": "eee5414edf6b40eb09bfea44e0ec3e4c7a7ca1e40589a18417f5d06d89b29b30",
+        "src/zero_day/controller.py": "9832359dedabc7687508c2359d8f9329135b154f3a9ef639583b1ac951e9e986",
+        "src/zero_day/durable_source_gate.py": "e8847e0145a23470df19ccdf1c1dfcd02b1f5bb3c586efd2ba1c8d3ff408e5b0",
+        "src/zero_day/evaluation.py": "982a103f2de34aa61554d1c4d1afb62f834a4d1bdda0f3aba33cf914f8b5c033",
+        "src/zero_day/evidence.py": "8f29540db7a71a3eb48fc462ee78c974a5a91f377cc98aad6cc5b1084ccff465",
+        "src/zero_day/fixtures.py": "7b0a64e9dbcc41371107568adc0563bdf1e6f7c254e1f810ab9c1abb95d07b1f",
+        "src/zero_day/forecast_book.py": "71cf6a488a240c52069d195d885ab698cac82a45728e62a48389c6f4f4c15c26",
+        "src/zero_day/isolated_synthesis.py": "a1572d0485c3325650ad9119b0cf0ad1bafa936e85cd618d339d7e954ef320f4",
+        "src/zero_day/isolation.py": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc",
+        "src/zero_day/job_queue.py": "b05b9fc1d8adff5617b52ed11132d286c2817492e53494b98d381088acb659ff",
+        "src/zero_day/ledger.py": "85ddd76f7d7e35251bf0bc5aa2f67846fa0a55780d1efebab4ea8467d44fcc15",
+        "src/zero_day/phased_controller.py": "d0ecc8bd0d14149dc8911c7085906833e42f655856502486ef7d78736188a0bf",
+        "src/zero_day/policy.py": "b0dd2a3d39438309a0c3795d3d94c131c5255c9d40b3ef3629ee6a8feed5d659",
+        "src/zero_day/postgres.py": "afd09135233fdf76fdcda1a96c77f2acecfa8cef5cadb925162b1d82f9984b76",
+        "src/zero_day/postgres_evidence.py": "37d9b6e01503bdda3f9db3dee8840116ec7a16456346f2e22d2fb53538a368fb",
+        "src/zero_day/postgres_forecast_book.py": "66a6fcc0d78cd27a7a62091a2d592837a3e57db38658090380e91e02f01faef5",
+        "src/zero_day/primitives.py": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+        "src/zero_day/registry.py": "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb",
+        "src/zero_day/source_controller.py": "9ea70ce2e5e32f53f1f7f589eb3ea0d735d0367509031ad8a737e3ee032fd0de",
+        "src/zero_day/source_evaluation.py": "740c84ba7873fb88a2ea91bcc37c6093e9751eaba82d9720c907e0ecf053d6bc",
+        "src/zero_day/source_gate.py": "2210cc21e814f1d85258af3b64d42d62229a2d932b41a69d8051415a68d5bd40",
+        "src/zero_day/source_import.py": "132ba75693792ed116a49258f98866062e71a292f5fbc3e402abbaa3ea7c31d5",
+        "src/zero_day/temporal.py": "7e038f392da8153d28dc4eaf74d590812495277f256b5c3caab50a9d2fbe344f"
+      },
+      "package_path": "artifacts/source-controller-1849bb9-execution/.venv/lib/python3.12/site-packages/zero_day"
+    },
+    "314": {
+      "checked_at_curation": true,
+      "installed_sha256": {
+        "src/zero_day/__init__.py": "c0a145053ed183fca6ec940413d046facd6aeca5eb60056e390a9f633438971d",
+        "src/zero_day/__main__.py": "fa420f3f9b7aa9569e37966652bedf5bcb24dcbdb7428f7d98414d479f76778d",
+        "src/zero_day/cli.py": "3351d6614edbc3c64a62783f3a87b753885ae2dc93148d55435e46d7ee5737f1",
+        "src/zero_day/cognitive_worker.py": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428",
+        "src/zero_day/contracts.py": "eee5414edf6b40eb09bfea44e0ec3e4c7a7ca1e40589a18417f5d06d89b29b30",
+        "src/zero_day/controller.py": "9832359dedabc7687508c2359d8f9329135b154f3a9ef639583b1ac951e9e986",
+        "src/zero_day/durable_source_gate.py": "e8847e0145a23470df19ccdf1c1dfcd02b1f5bb3c586efd2ba1c8d3ff408e5b0",
+        "src/zero_day/evaluation.py": "982a103f2de34aa61554d1c4d1afb62f834a4d1bdda0f3aba33cf914f8b5c033",
+        "src/zero_day/evidence.py": "8f29540db7a71a3eb48fc462ee78c974a5a91f377cc98aad6cc5b1084ccff465",
+        "src/zero_day/fixtures.py": "7b0a64e9dbcc41371107568adc0563bdf1e6f7c254e1f810ab9c1abb95d07b1f",
+        "src/zero_day/forecast_book.py": "71cf6a488a240c52069d195d885ab698cac82a45728e62a48389c6f4f4c15c26",
+        "src/zero_day/isolated_synthesis.py": "a1572d0485c3325650ad9119b0cf0ad1bafa936e85cd618d339d7e954ef320f4",
+        "src/zero_day/isolation.py": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc",
+        "src/zero_day/job_queue.py": "b05b9fc1d8adff5617b52ed11132d286c2817492e53494b98d381088acb659ff",
+        "src/zero_day/ledger.py": "85ddd76f7d7e35251bf0bc5aa2f67846fa0a55780d1efebab4ea8467d44fcc15",
+        "src/zero_day/phased_controller.py": "d0ecc8bd0d14149dc8911c7085906833e42f655856502486ef7d78736188a0bf",
+        "src/zero_day/policy.py": "b0dd2a3d39438309a0c3795d3d94c131c5255c9d40b3ef3629ee6a8feed5d659",
+        "src/zero_day/postgres.py": "afd09135233fdf76fdcda1a96c77f2acecfa8cef5cadb925162b1d82f9984b76",
+        "src/zero_day/postgres_evidence.py": "37d9b6e01503bdda3f9db3dee8840116ec7a16456346f2e22d2fb53538a368fb",
+        "src/zero_day/postgres_forecast_book.py": "66a6fcc0d78cd27a7a62091a2d592837a3e57db38658090380e91e02f01faef5",
+        "src/zero_day/primitives.py": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+        "src/zero_day/registry.py": "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb",
+        "src/zero_day/source_controller.py": "9ea70ce2e5e32f53f1f7f589eb3ea0d735d0367509031ad8a737e3ee032fd0de",
+        "src/zero_day/source_evaluation.py": "740c84ba7873fb88a2ea91bcc37c6093e9751eaba82d9720c907e0ecf053d6bc",
+        "src/zero_day/source_gate.py": "2210cc21e814f1d85258af3b64d42d62229a2d932b41a69d8051415a68d5bd40",
+        "src/zero_day/source_import.py": "132ba75693792ed116a49258f98866062e71a292f5fbc3e402abbaa3ea7c31d5",
+        "src/zero_day/temporal.py": "7e038f392da8153d28dc4eaf74d590812495277f256b5c3caab50a9d2fbe344f"
+      },
+      "package_path": "artifacts/source-controller-1849bb9-execution/.venv314/lib/python3.14/site-packages/zero_day"
+    }
+  },
+  "historical_environment_hashes_checked_at_1849bb9": {
+    "312": 94,
+    "314": 94
+  },
+  "only_paths_changed_between_corrected_and_supervisor_pins": [
+    "docs/VERIFICATION_RUNNER.md",
+    "tests/test_verification_runner.py",
+    "tools/verify_laboratory.py"
+  ],
+  "revisions": {
+    "1849bb9": {
+      "commit": "1849bb9c24e085515f751890e99f9bb49d244dfb",
+      "tree": "130cd8b491242f88cb62c5fdd4646d54725c9507"
+    },
+    "59b7e5f": {
+      "commit": "59b7e5f4b55938b586f25b3421cf903544b06090",
+      "tree": "9f1afea5e2fdbddbd0464ceb765ef809a87b5034"
+    },
+    "7c999f7": {
+      "commit": "7c999f712181b81af5b6304de85f317e48cd3068",
+      "tree": "6d62927c2602ee3e8b20cd32ce3a984a893ba643"
+    },
+    "ea7afb7": {
+      "commit": "ea7afb777b783ece896ab276e0874b9293365ee3",
+      "tree": "5ba6948a4b523d5cc2d9b38b9c4cdcb2eb95919a"
+    }
+  },
+  "runtime_sha256_equal_at_7c999f7_and_ea7afb7": {
+    "src/zero_day/__init__.py": "c0a145053ed183fca6ec940413d046facd6aeca5eb60056e390a9f633438971d",
+    "src/zero_day/__main__.py": "fa420f3f9b7aa9569e37966652bedf5bcb24dcbdb7428f7d98414d479f76778d",
+    "src/zero_day/cli.py": "3351d6614edbc3c64a62783f3a87b753885ae2dc93148d55435e46d7ee5737f1",
+    "src/zero_day/cognitive_worker.py": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428",
+    "src/zero_day/contracts.py": "eee5414edf6b40eb09bfea44e0ec3e4c7a7ca1e40589a18417f5d06d89b29b30",
+    "src/zero_day/controller.py": "9832359dedabc7687508c2359d8f9329135b154f3a9ef639583b1ac951e9e986",
+    "src/zero_day/durable_source_gate.py": "e8847e0145a23470df19ccdf1c1dfcd02b1f5bb3c586efd2ba1c8d3ff408e5b0",
+    "src/zero_day/evaluation.py": "982a103f2de34aa61554d1c4d1afb62f834a4d1bdda0f3aba33cf914f8b5c033",
+    "src/zero_day/evidence.py": "8f29540db7a71a3eb48fc462ee78c974a5a91f377cc98aad6cc5b1084ccff465",
+    "src/zero_day/fixtures.py": "7b0a64e9dbcc41371107568adc0563bdf1e6f7c254e1f810ab9c1abb95d07b1f",
+    "src/zero_day/forecast_book.py": "71cf6a488a240c52069d195d885ab698cac82a45728e62a48389c6f4f4c15c26",
+    "src/zero_day/isolated_synthesis.py": "a1572d0485c3325650ad9119b0cf0ad1bafa936e85cd618d339d7e954ef320f4",
+    "src/zero_day/isolation.py": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc",
+    "src/zero_day/job_queue.py": "b05b9fc1d8adff5617b52ed11132d286c2817492e53494b98d381088acb659ff",
+    "src/zero_day/ledger.py": "85ddd76f7d7e35251bf0bc5aa2f67846fa0a55780d1efebab4ea8467d44fcc15",
+    "src/zero_day/phased_controller.py": "d0ecc8bd0d14149dc8911c7085906833e42f655856502486ef7d78736188a0bf",
+    "src/zero_day/policy.py": "b0dd2a3d39438309a0c3795d3d94c131c5255c9d40b3ef3629ee6a8feed5d659",
+    "src/zero_day/postgres.py": "afd09135233fdf76fdcda1a96c77f2acecfa8cef5cadb925162b1d82f9984b76",
+    "src/zero_day/postgres_evidence.py": "37d9b6e01503bdda3f9db3dee8840116ec7a16456346f2e22d2fb53538a368fb",
+    "src/zero_day/postgres_forecast_book.py": "66a6fcc0d78cd27a7a62091a2d592837a3e57db38658090380e91e02f01faef5",
+    "src/zero_day/primitives.py": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+    "src/zero_day/registry.py": "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb",
+    "src/zero_day/source_controller.py": "9ea70ce2e5e32f53f1f7f589eb3ea0d735d0367509031ad8a737e3ee032fd0de",
+    "src/zero_day/source_evaluation.py": "740c84ba7873fb88a2ea91bcc37c6093e9751eaba82d9720c907e0ecf053d6bc",
+    "src/zero_day/source_gate.py": "2210cc21e814f1d85258af3b64d42d62229a2d932b41a69d8051415a68d5bd40",
+    "src/zero_day/source_import.py": "132ba75693792ed116a49258f98866062e71a292f5fbc3e402abbaa3ea7c31d5",
+    "src/zero_day/temporal.py": "7e038f392da8153d28dc4eaf74d590812495277f256b5c3caab50a9d2fbe344f"
+  },
+  "static_session_1849bb9": {
+    "parent_observed_exit": 0,
+    "session": 78402
+  }
+}
