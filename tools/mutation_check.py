@@ -192,6 +192,39 @@ MUTATIONS += (
 )
 
 
+# Public synthetic importer admission; original roster entries remain unchanged.
+MUTATIONS += (
+    Mutation(
+        "source-import-probability-bounds-after-float",
+        "source_import.py",
+        "                or number < 0\n                or number > 1\n",
+        "                or float(number) < 0\n                or float(number) > 1\n",
+        "test_source_import.py::test_exact_probability_domain_before_rounding",
+    ),
+    Mutation(
+        "source-import-flat-guard-omitted",
+        "source_import.py",
+        "    _flat_document(source)\n",
+        "",
+        "test_source_import.py::test_nested_containers_denied_before_decoder",
+    ),
+    Mutation(
+        "source-import-expected-sha-ignored",
+        "source_import.py",
+        "    if type(expected_sha256) is not str or expected_sha256 != digest:\n",
+        "    if type(expected_sha256) is not str:\n",
+        "test_source_import.py::test_hash_mismatch",
+    ),
+    Mutation(
+        "source-import-duplicate-key-guard-omitted",
+        "source_import.py",
+        "            object_pairs_hook=_pairs,\n",
+        "",
+        "test_source_import.py::test_more_hostile_documents",
+    ),
+)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

@@ -295,6 +295,55 @@ MUTATIONS += (
 )
 
 
+# Importer acknowledgments require native owner commits; no setup error is a kill.
+MUTATIONS += (
+    Mutation(
+        "source-import-authority-admission-omitted",
+        "source_import.py",
+        "        self._ledger.validate_authority(authority)\n",
+        "",
+        "../integration/postgres/test_source_import.py::test_authority_precedes_clock_and_io",
+    ),
+    Mutation(
+        "source-import-raw-ack-omitted",
+        "source_import.py",
+        "            _validate_ack(raw, record_id, tenant_id, expected_sha256, "
+        "EvidenceState.RAW, 1)\n",
+        "",
+        "../integration/postgres/test_source_import.py::test_intermediate_bad_ack_stops_at_actual_committed_prefix",
+    ),
+    Mutation(
+        "source-import-provenance-ack-omitted",
+        "source_import.py",
+        '            _validate_ack(\n'
+        '                resolved,\n'
+        '                record_id,\n'
+        '                tenant_id,\n'
+        '                expected_sha256,\n'
+        '                EvidenceState.PROVENANCE_RESOLVED,\n'
+        '                2,\n'
+        '            )\n',
+        "",
+        "../integration/postgres/test_source_import.py::test_intermediate_bad_ack_stops_at_actual_committed_prefix",
+    ),
+    Mutation(
+        "source-import-final-ack-omitted",
+        "source_import.py",
+        '            _validate_ack(\n'
+        '                final,\n'
+        '                record_id,\n'
+        '                tenant_id,\n'
+        '                expected_sha256,\n'
+        '                EvidenceState.SOURCE_REPORTED,\n'
+        '                3,\n'
+        '                (span,),\n'
+        '            )\n',
+        "",
+        "../integration/postgres/test_source_import.py::test_mismatched_final_acknowledgment_returns_no_receipt",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):

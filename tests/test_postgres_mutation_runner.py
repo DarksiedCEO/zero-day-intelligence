@@ -176,3 +176,40 @@ def test_parser_admission_requires_raw_explicit_argv(
                 module.requested_config(config)
     finally:
         config._ensure_unconfigure()
+
+
+def test_source_import_pg_catalog_preserves_original_and_collects_exact_detectors(tmp_path):
+    from dataclasses import asdict
+
+    module = load()
+    original = json.dumps(
+        [asdict(m) for m in module.MUTATIONS[:33]], sort_keys=True, separators=(",", ":")
+    ).encode()
+    assert hashlib.sha256(original).hexdigest() == (
+        "91e632ccc7705286b4eca21a3bf4e42ca11cb6b73a5b1f066e35c5d1faed0cbd"
+    )
+    additions = [m for m in module.MUTATIONS if m.name.startswith("source-import-")]
+    assert {m.name for m in additions} == {
+        "source-import-authority-admission-omitted",
+        "source-import-raw-ack-omitted",
+        "source-import-provenance-ack-omitted",
+        "source-import-final-ack-omitted",
+    }
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        original = root / "src/zero_day" / mutation.path
+        target = tmp_path / mutation.name
+        target.write_text(original.read_text())
+        module.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        detector = root / "tests" / mutation.test
+        result = subprocess.run(  # noqa: S603 -- fixed pytest collection, no fixture execution
+            [sys.executable, "-I", "-B", "-m", "pytest", "--collect-only", "-q", str(detector)],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        (tmp_path / (mutation.name + ".collect.txt")).write_text(result.stdout + result.stderr)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert "test_source_import.py::" in result.stdout

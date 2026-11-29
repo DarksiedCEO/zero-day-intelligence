@@ -109,3 +109,56 @@ def test_explicit_pytest_fail_is_a_deliberate_assertion(tmp_path: Path) -> None:
         "Failed: forbidden dispatch was reached</failure></testcase>",
     )
     assert checker.classify(1, junit) == "KILLED"
+
+
+def test_source_import_catalog_preserves_original_core_and_adds_closed_detectors(tmp_path):
+    import hashlib
+    from dataclasses import asdict
+
+    original = json.dumps(
+        [asdict(m) for m in checker.MUTATIONS[:18]], sort_keys=True, separators=(",", ":")
+    ).encode()
+    assert hashlib.sha256(original).hexdigest() == (
+        "545e1d8e285aaf691b986d180c41f3350daee89178a1ad178455d8a4ca84ceb1"
+    )
+    additions = [m for m in checker.MUTATIONS if m.name.startswith("source-import-")]
+    assert {m.name for m in additions} == {
+        "source-import-probability-bounds-after-float",
+        "source-import-flat-guard-omitted",
+        "source-import-expected-sha-ignored",
+        "source-import-duplicate-key-guard-omitted",
+    }
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        snapshot = tmp_path / mutation.name
+        checker.copy_snapshot(root, snapshot)
+        target = snapshot / "src/zero_day" / mutation.path
+        baseline = checker.run_tests(
+            Path(sys.executable),
+            snapshot,
+            mutation.test,
+            tmp_path / (mutation.name + "-baseline"),
+            30,
+        )
+        assert baseline["classification"] == "SURVIVED", baseline
+        checker.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        result = checker.run_tests(
+            Path(sys.executable),
+            snapshot,
+            mutation.test,
+            tmp_path / (mutation.name + "-mutant"),
+            30,
+        )
+        assert result["classification"] == "KILLED", result
+
+
+def test_validation_error_detector_is_inconclusive(tmp_path):
+    junit = report(
+        tmp_path / "validation.xml",
+        '<testcase><failure message="ValidationError">invalid contract</failure></testcase>',
+    )
+    junit.with_suffix(".classes.json").write_text(
+        json.dumps(["pydantic_core._pydantic_core.ValidationError"])
+    )
+    assert checker.classify(1, junit) == "INCONCLUSIVE"
