@@ -146,6 +146,10 @@ class PostgresEvidenceLedger:
         except psycopg.Error:
             raise PostgresUnavailable("evidence journal initialization unavailable") from None
 
+    def validate_authority(self, authority: EvidenceAuthority) -> None:
+        """Validate retained controller authority without reading or mutating storage."""
+        self._authorize(authority)
+
     def _authorize(self, authority: EvidenceAuthority) -> None:
         if type(authority) is not EvidenceAuthority or authority is not self.__authority:
             raise EvidenceDenied("controller authority required")

@@ -66,6 +66,10 @@ class EvidenceLedger:
         self.__records: dict[str, EvidenceRecord] = {}
         self.__sources: dict[tuple[str, str], bytes] = {}
 
+    def validate_authority(self, authority: EvidenceAuthority) -> None:
+        """Validate retained controller authority without reading or mutating storage."""
+        self._authorize(authority)
+
     def _authorize(self, authority: EvidenceAuthority) -> None:
         if type(authority) is not EvidenceAuthority or authority is not self.__authority:
             raise EvidenceDenied("controller authority required")
