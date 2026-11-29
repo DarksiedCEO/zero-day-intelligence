@@ -1,0 +1,75 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_private_key_is_rejected_before_any_ipc_syscall ______________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-530/test_private_key_is_rejected_b0')
+
+    def test_private_key_is_rejected_before_any_ipc_syscall(tmp_path):
+>       binary = build(tmp_path)
+                 ^^^^^^^^^^^^^^^
+
+tests/test_owned_sysv_shm.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-530/test_private_key_is_rejected_b0')
+
+    def build(tmp_path):
+        assert SOURCE.is_file(), "the owned SysV guard is not implemented"
+        override = os.environ.get("GENESIS_TEST_SDK")
+        if override is None:
+            selected = subprocess.check_output(
+                ["/usr/bin/xcrun", "--sdk", "macosx", "--show-sdk-path"], text=True, timeout=5
+            ).strip()
+        else:
+            selected = override
+        sdk = Path(selected).resolve(strict=True)
+        assert sdk.is_absolute() and (sdk / "usr/include/sys/shm.h").is_file()
+        shim = tmp_path / "guard-shim.c"
+        shim.write_text(SHIM.replace("GUARD_SOURCE", str(SOURCE)))
+        binary = tmp_path / "guard-shim"
+        argv = [
+            "/usr/bin/clang",
+            "-std=c11",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-isysroot",
+            str(sdk),
+            str(shim),
+            "-o",
+            str(binary),
+        ]
+        result = subprocess.run(  # noqa: S603 -- fixed local compiler and source
+            argv,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        manifest = {
+            "argv": argv,
+            "sdk": str(sdk),
+            "sdk_selection": "xcrun_default" if override is None else "explicit_GENESIS_TEST_SDK",
+            "exit_code": result.returncode,
+            "source_sha256": hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
+            "shim_sha256": hashlib.sha256(shim.read_bytes()).hexdigest(),
+            "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest()
+            if binary.exists()
+            else None,
+            "scope": "SDK-compiled test-only fake kernel; no actual IPC syscall",
+        }
+        (tmp_path / "build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+>       assert result.returncode == 0, result.stderr
+E       AssertionError: ld: tapi error: malformed file
+E         /Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk/usr/lib/libSystem.B.tbd:4:20: error: unknown architecture
+E                            arm64e.x1-macos, arm64e.x1-maccatalyst ]
+E                            ^~~~~~~~~~~~~~~
+E          in '/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk/usr/lib/libSystem.tbd'
+E         clang: error: linker command failed with exit code 1 (use -v to see invocation)
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/clang', '-std=c11', '-Wall', '-Wextra', '-Werror', '-isysroot', '/Library/Developer/C...OSX27.0.sdk/usr/lib/libSystem.tbd'\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n").returncode
+
+tests/test_owned_sysv_shm.py:115: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_owned_sysv_shm.py::test_private_key_is_rejected_before_any_ipc_syscall
+1 failed in 0.15s

@@ -1,0 +1,35 @@
+{
+  "recorded_at": "2026-11-29T17:51:00.498297+00:00",
+  "git_commit": "82a2fe4bf8c279c13c2269d91da2b93be0f4e61e",
+  "git_tree": "2a55ba49aa148eaf5360fc6a3265ebbf3649f934",
+  "source": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/owned_sysv_shm.c",
+  "source_sha256": "2b1b6bcbbaf841268a870ba929675f8650b37a3cd6a80849c27084d237730ccf",
+  "binary": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/ipc-leak-investigation/guard-build/owned-sysv-shm",
+  "binary_sha256": "d56a382fe7fbd6692f2a83256e539a746496acdc03fa5d1368de368f9c8a6423",
+  "compiler": "/usr/bin/clang",
+  "compiler_sha256": "61e77a2d557f8677a9da3b403c054c8b6e2d2ba5f6389bce100b55b65977df2e",
+  "compiler_version": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+  "sdk": "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk",
+  "selected_headers_sha256": {
+    "sys/shm.h": "edecf572620ad76549f31c5b0d423b7dc18368d01b5cbf47f38ce90b271147ff",
+    "sys/ipc.h": "1652c22a6b75f32f9a457099bf200252863499f655694141ddb191b0f5e73bfd"
+  },
+  "argv": [
+    "/usr/bin/clang",
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-isysroot",
+    "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk",
+    "tools/owned_sysv_shm.c",
+    "-o",
+    "artifacts/ipc-leak-investigation/guard-build/owned-sysv-shm"
+  ],
+  "observed_exit_code": 0,
+  "limits": [
+    "Same-host SDK compilation, not independent provenance or full SDK hash.",
+    "Guard is only a kernel identity predicate; parent proof supplies authority.",
+    "No actual IPC executed by this build command."
+  ]
+}

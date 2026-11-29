@@ -1,0 +1,1663 @@
+{
+  "observed_at": "2026-11-29T17:40:18.925481+00:00",
+  "ipc_inventory_sha256": "5ba3b8b92cf77eee4476252262d8422c1f09247ef45e4e92e079ddabee3b683a",
+  "segments_observed": 31,
+  "owned_exact_forced_orphan_candidates": [
+    {
+      "segment": {
+        "id": 3211282,
+        "key": 171208435,
+        "key_hex": "0x0a346ef3",
+        "mode": "--rw-------",
+        "owner": "andrelove",
+        "group": "staff",
+        "creator": "andrelove",
+        "creator_group": "staff",
+        "nattch": 0,
+        "size": 56,
+        "cpid": 38307,
+        "lpid": 38307,
+        "raw": "m 3211282 0x0a346ef3 --rw------- andrelove    staff andrelove    staff      0     56  38307  38307  8:06:28  8:06:28  8:06:28"
+      },
+      "postmaster_pid": 38307,
+      "postmaster_start_epoch": 1795968388,
+      "postmaster_pid_line7": "171208435   3211282",
+      "owned_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-q1if5isu",
+      "data_dir": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-q1if5isu/data",
+      "lab_id": "lab-6e07fd339338438ba327c47ae3f7f20b",
+      "retained_process_record": {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/postgres",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-q1if5isu/data"
+        ],
+        "parent_owned": true,
+        "started": true,
+        "ready": true,
+        "readiness_attempts": [
+          {
+            "name": "readiness-1-0",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-5bgtaclx/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 2
+          },
+          {
+            "name": "readiness-1-1",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-5bgtaclx/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "reaped": true,
+        "returncode": -9,
+        "pid": 38307,
+        "shutdown": {
+          "method": "Popen.send_signal",
+          "signal": 2,
+          "attempted": true,
+          "forced": true
+        }
+      },
+      "lifecycle_faults": [
+        "owned PostgreSQL child did not shut down normally"
+      ],
+      "proof_sha256": {
+        "artifacts/owned-process-test/run-q1if5isu/data/postmaster.pid": "670a6c75fb9baebfa5c8830d252428046c55a84dbfe595df1c6000d2892197d9",
+        "artifacts/owned-process-test/run-q1if5isu/.genesis-postgres-lab.json": "8966f497cea7b4e1f278e882a355f0a779e0a54834387191bc76cc73d667ae96",
+        "artifacts/owned-process-test/run-q1if5isu/lifecycle.json": "ee41713bf24eae4a83e73d7093426144a1efe3969712a7afcae4a201a866fa15"
+      },
+      "cleanup_status": "CANDIDATE_ONLY_NO_REMOVAL_AUTHORITY_EXERCISED",
+      "requirements_before_any_removal": [
+        "Fresh IPC_STAT by exact shmid rechecks key/cpid/uid/cuid/size/nattch0 and segment creation generation.",
+        "Reconfirm same owned marker/data/PIDfile identities; never trust mutable file alone.",
+        "No unrelated/live segment can be targeted; refuse any identity drift or nonzero attachment."
+      ],
+      "start_time_pacific": "2026-11-29T08:06:28-08:00",
+      "ipcs_ctime_clock": "8:06:28",
+      "ctime_clock_matches_start_epoch": true
+    },
+    {
+      "segment": {
+        "id": 4259857,
+        "key": 171224252,
+        "key_hex": "0x0a34acbc",
+        "mode": "--rw-------",
+        "owner": "andrelove",
+        "group": "staff",
+        "creator": "andrelove",
+        "creator_group": "staff",
+        "nattch": 0,
+        "size": 56,
+        "cpid": 39521,
+        "lpid": 39521,
+        "raw": "m 4259857 0x0a34acbc --rw------- andrelove    staff andrelove    staff      0     56  39521  39521  8:06:37  8:06:37  8:06:37"
+      },
+      "postmaster_pid": 39521,
+      "postmaster_start_epoch": 1795968397,
+      "postmaster_pid_line7": "171224252   4259857",
+      "owned_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-4hpb8w0w",
+      "data_dir": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-4hpb8w0w/data",
+      "lab_id": "lab-31b5aae7ea51401d823683530a8bde84",
+      "retained_process_record": {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/postgres",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-4hpb8w0w/data"
+        ],
+        "parent_owned": true,
+        "started": true,
+        "ready": true,
+        "readiness_attempts": [
+          {
+            "name": "readiness-1-0",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-i411zlsv/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 2
+          },
+          {
+            "name": "readiness-1-1",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-i411zlsv/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "reaped": true,
+        "returncode": -9,
+        "pid": 39521,
+        "shutdown": {
+          "method": "Popen.send_signal",
+          "signal": 2,
+          "attempted": true,
+          "forced": true
+        }
+      },
+      "lifecycle_faults": [
+        "owned PostgreSQL child did not shut down normally"
+      ],
+      "proof_sha256": {
+        "artifacts/owned-process-test/run-4hpb8w0w/data/postmaster.pid": "de657719ae2e6c973ca2f778aca2cf7b4336e6970d3d10294fbf5792d0f8635e",
+        "artifacts/owned-process-test/run-4hpb8w0w/.genesis-postgres-lab.json": "5f788185b6ddf353407aefb4fdeedcabc9d5a0aaae83d7f85a59022430f8e414",
+        "artifacts/owned-process-test/run-4hpb8w0w/lifecycle.json": "e979e26f1f50ec0a5d7e41bd46aba1318169a05d0bd0c39f3c38bf00842f2ac9"
+      },
+      "cleanup_status": "CANDIDATE_ONLY_NO_REMOVAL_AUTHORITY_EXERCISED",
+      "requirements_before_any_removal": [
+        "Fresh IPC_STAT by exact shmid rechecks key/cpid/uid/cuid/size/nattch0 and segment creation generation.",
+        "Reconfirm same owned marker/data/PIDfile identities; never trust mutable file alone.",
+        "No unrelated/live segment can be targeted; refuse any identity drift or nonzero attachment."
+      ],
+      "start_time_pacific": "2026-11-29T08:06:37-08:00",
+      "ipcs_ctime_clock": "8:06:37",
+      "ctime_clock_matches_start_epoch": true
+    },
+    {
+      "segment": {
+        "id": 2621456,
+        "key": 170926775,
+        "key_hex": "0x0a3022b7",
+        "mode": "--rw-------",
+        "owner": "andrelove",
+        "group": "staff",
+        "creator": "andrelove",
+        "creator_group": "staff",
+        "nattch": 0,
+        "size": 56,
+        "cpid": 84031,
+        "lpid": 84031,
+        "raw": "m 2621456 0x0a3022b7 --rw------- andrelove    staff andrelove    staff      0     56  84031  84031  7:39:28  7:39:28  7:39:28"
+      },
+      "postmaster_pid": 84031,
+      "postmaster_start_epoch": 1795966768,
+      "postmaster_pid_line7": "170926775   2621456",
+      "owned_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-0q10gcav",
+      "data_dir": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-0q10gcav/data",
+      "lab_id": "lab-5d4af855ee6b46beb8faf472336854ad",
+      "retained_process_record": {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/postgres",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-0q10gcav/data"
+        ],
+        "parent_owned": true,
+        "started": true,
+        "ready": true,
+        "readiness_attempts": [
+          {
+            "name": "readiness-1-0",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-jyg351u9/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 2
+          },
+          {
+            "name": "readiness-1-1",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-jyg351u9/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "reaped": true,
+        "returncode": -9,
+        "pid": 84031,
+        "shutdown": {
+          "method": "Popen.send_signal",
+          "signal": 2,
+          "attempted": true,
+          "forced": true
+        }
+      },
+      "lifecycle_faults": [
+        "owned PostgreSQL child did not shut down normally"
+      ],
+      "proof_sha256": {
+        "artifacts/owned-process-test/run-0q10gcav/data/postmaster.pid": "99e116fc0d8241156d2152bdb4c7ecfa1448eeb0c683fbecce0e048ea029f28b",
+        "artifacts/owned-process-test/run-0q10gcav/.genesis-postgres-lab.json": "5989ef71df1bceb2d46cb65cc3478223c55807042444e51045a3ad1f25281ef9",
+        "artifacts/owned-process-test/run-0q10gcav/lifecycle.json": "4f9dda8859184d99ef44fcb083190369055481b92b399fe0c1b8f0b3c5b0d19e"
+      },
+      "cleanup_status": "CANDIDATE_ONLY_NO_REMOVAL_AUTHORITY_EXERCISED",
+      "requirements_before_any_removal": [
+        "Fresh IPC_STAT by exact shmid rechecks key/cpid/uid/cuid/size/nattch0 and segment creation generation.",
+        "Reconfirm same owned marker/data/PIDfile identities; never trust mutable file alone.",
+        "No unrelated/live segment can be targeted; refuse any identity drift or nonzero attachment."
+      ],
+      "start_time_pacific": "2026-11-29T07:39:28-08:00",
+      "ipcs_ctime_clock": "7:39:28",
+      "ctime_clock_matches_start_epoch": true
+    },
+    {
+      "segment": {
+        "id": 17694722,
+        "key": 170638039,
+        "key_hex": "0x0a2bbad7",
+        "mode": "--rw-------",
+        "owner": "andrelove",
+        "group": "staff",
+        "creator": "andrelove",
+        "creator_group": "staff",
+        "nattch": 0,
+        "size": 56,
+        "cpid": 12615,
+        "lpid": 12615,
+        "raw": "m 17694722 0x0a2bbad7 --rw------- andrelove    staff andrelove    staff      0     56  12615  12615  0:45:27  0:45:27  0:45:27"
+      },
+      "postmaster_pid": 12615,
+      "postmaster_start_epoch": 1795941927,
+      "postmaster_pid_line7": "170638039  17694722",
+      "owned_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-2gw4anzh",
+      "data_dir": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-2gw4anzh/data",
+      "lab_id": "lab-fe656a9b22d84cb9a5981301dd90f9a5",
+      "retained_process_record": {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/postgres",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-2gw4anzh/data"
+        ],
+        "parent_owned": true,
+        "started": true,
+        "ready": true,
+        "readiness_attempts": [
+          {
+            "name": "readiness-1-0",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-itw5kn5n/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 2
+          },
+          {
+            "name": "readiness-1-1",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-itw5kn5n/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "reaped": true,
+        "returncode": -9,
+        "pid": 12615,
+        "shutdown": {
+          "method": "Popen.send_signal",
+          "signal": 2,
+          "attempted": true,
+          "forced": true
+        }
+      },
+      "lifecycle_faults": [
+        "owned PostgreSQL child did not shut down normally"
+      ],
+      "proof_sha256": {
+        "artifacts/owned-process-test/run-2gw4anzh/data/postmaster.pid": "111539e21f0f7b7a465511ee28e9ab86169532d403efb17277d8029fd9fb9c59",
+        "artifacts/owned-process-test/run-2gw4anzh/.genesis-postgres-lab.json": "496b6ad133655ac9577ead0d894d19fbaa7e289b09bd894b55d0d4a16b57aef1",
+        "artifacts/owned-process-test/run-2gw4anzh/lifecycle.json": "e51d6e5fbf04b7ca7bd9a6429da9d9e5ac71892f7cb9b954948f4c8fd3b3faa1"
+      },
+      "cleanup_status": "CANDIDATE_ONLY_NO_REMOVAL_AUTHORITY_EXERCISED",
+      "requirements_before_any_removal": [
+        "Fresh IPC_STAT by exact shmid rechecks key/cpid/uid/cuid/size/nattch0 and segment creation generation.",
+        "Reconfirm same owned marker/data/PIDfile identities; never trust mutable file alone.",
+        "No unrelated/live segment can be targeted; refuse any identity drift or nonzero attachment."
+      ],
+      "start_time_pacific": "2026-11-29T00:45:27-08:00",
+      "ipcs_ctime_clock": "0:45:27",
+      "ctime_clock_matches_start_epoch": true
+    },
+    {
+      "segment": {
+        "id": 4849679,
+        "key": 171029098,
+        "key_hex": "0x0a31b26a",
+        "mode": "--rw-------",
+        "owner": "andrelove",
+        "group": "staff",
+        "creator": "andrelove",
+        "creator_group": "staff",
+        "nattch": 0,
+        "size": 56,
+        "cpid": 98034,
+        "lpid": 98034,
+        "raw": "m 4849679 0x0a31b26a --rw------- andrelove    staff andrelove    staff      0     56  98034  98034  8:00:00  8:00:00  8:00:00"
+      },
+      "postmaster_pid": 98034,
+      "postmaster_start_epoch": 1795968000,
+      "postmaster_pid_line7": "171029098   4849679",
+      "owned_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-yhq9oplj",
+      "data_dir": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-yhq9oplj/data",
+      "lab_id": "lab-910acdb640d543ec8500b3bfe59f6275",
+      "retained_process_record": {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/postgres",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-yhq9oplj/data"
+        ],
+        "parent_owned": true,
+        "started": true,
+        "ready": true,
+        "readiness_attempts": [
+          {
+            "name": "readiness-1-0",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-mv4e5wvt/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 2
+          },
+          {
+            "name": "readiness-1-1",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-mv4e5wvt/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "reaped": true,
+        "returncode": -9,
+        "pid": 98034,
+        "shutdown": {
+          "method": "Popen.send_signal",
+          "signal": 2,
+          "attempted": true,
+          "forced": true
+        }
+      },
+      "lifecycle_faults": [
+        "owned PostgreSQL child did not shut down normally"
+      ],
+      "proof_sha256": {
+        "artifacts/owned-process-test/run-yhq9oplj/data/postmaster.pid": "213d725d11f621be6b00bbcf627d61b7ba9a30170f6a74d89b0d2dd0197d4e0c",
+        "artifacts/owned-process-test/run-yhq9oplj/.genesis-postgres-lab.json": "29dfbfa30a6ea9ea5babddfcc817d2cb67c7be860823b03d6a3c5e2e5099d67e",
+        "artifacts/owned-process-test/run-yhq9oplj/lifecycle.json": "c1d8d36b992b5c7873a1d8317829fe0490fb30106b9c2cf5a0f86527e4d40ac5"
+      },
+      "cleanup_status": "CANDIDATE_ONLY_NO_REMOVAL_AUTHORITY_EXERCISED",
+      "requirements_before_any_removal": [
+        "Fresh IPC_STAT by exact shmid rechecks key/cpid/uid/cuid/size/nattch0 and segment creation generation.",
+        "Reconfirm same owned marker/data/PIDfile identities; never trust mutable file alone.",
+        "No unrelated/live segment can be targeted; refuse any identity drift or nonzero attachment."
+      ],
+      "start_time_pacific": "2026-11-29T08:00:00-08:00",
+      "ipcs_ctime_clock": "8:00:00",
+      "ctime_clock_matches_start_epoch": true
+    },
+    {
+      "segment": {
+        "id": 3211287,
+        "key": 171496389,
+        "key_hex": "0x0a38d3c5",
+        "mode": "--rw-------",
+        "owner": "andrelove",
+        "group": "staff",
+        "creator": "andrelove",
+        "creator_group": "staff",
+        "nattch": 0,
+        "size": 56,
+        "cpid": 84266,
+        "lpid": 84266,
+        "raw": "m 3211287 0x0a38d3c5 --rw------- andrelove    staff andrelove    staff      0     56  84266  84266  8:24:15  8:24:15  8:24:15"
+      },
+      "postmaster_pid": 84266,
+      "postmaster_start_epoch": 1795969455,
+      "postmaster_pid_line7": "171496389   3211287",
+      "owned_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-y2lf2g7p",
+      "data_dir": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-y2lf2g7p/data",
+      "lab_id": "lab-466229cdae104f728248a7d8029bb166",
+      "retained_process_record": {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/postgres",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-y2lf2g7p/data"
+        ],
+        "parent_owned": true,
+        "started": true,
+        "ready": true,
+        "readiness_attempts": [
+          {
+            "name": "readiness-1-0",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-5vxf1bmh/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 2
+          },
+          {
+            "name": "readiness-1-1",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-5vxf1bmh/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "reaped": true,
+        "returncode": -9,
+        "pid": 84266,
+        "shutdown": {
+          "method": "Popen.send_signal",
+          "signal": 2,
+          "attempted": true,
+          "forced": true
+        }
+      },
+      "lifecycle_faults": [
+        "owned PostgreSQL child did not shut down normally"
+      ],
+      "proof_sha256": {
+        "artifacts/owned-process-test/run-y2lf2g7p/data/postmaster.pid": "ad31ead1d4b0976948d7e030cc181cc29d8965d83ab361c18662119fbcc929ba",
+        "artifacts/owned-process-test/run-y2lf2g7p/.genesis-postgres-lab.json": "4c7815794fa0a691cd50198d72a4ada78c04b9b703002aa1d66d182974567d51",
+        "artifacts/owned-process-test/run-y2lf2g7p/lifecycle.json": "501ea5f80ba835c8d574846ebb5024b54b1c321eca16e4bb0347da19c3c7f5b9"
+      },
+      "cleanup_status": "CANDIDATE_ONLY_NO_REMOVAL_AUTHORITY_EXERCISED",
+      "requirements_before_any_removal": [
+        "Fresh IPC_STAT by exact shmid rechecks key/cpid/uid/cuid/size/nattch0 and segment creation generation.",
+        "Reconfirm same owned marker/data/PIDfile identities; never trust mutable file alone.",
+        "No unrelated/live segment can be targeted; refuse any identity drift or nonzero attachment."
+      ],
+      "start_time_pacific": "2026-11-29T08:24:15-08:00",
+      "ipcs_ctime_clock": "8:24:15",
+      "ctime_clock_matches_start_epoch": true
+    },
+    {
+      "segment": {
+        "id": 16777221,
+        "key": 170626456,
+        "key_hex": "0x0a2b8d98",
+        "mode": "--rw-------",
+        "owner": "andrelove",
+        "group": "staff",
+        "creator": "andrelove",
+        "creator_group": "staff",
+        "nattch": 0,
+        "size": 56,
+        "cpid": 11368,
+        "lpid": 11368,
+        "raw": "m 16777221 0x0a2b8d98 --rw------- andrelove    staff andrelove    staff      0     56  11368  11368  0:45:14  0:45:14  0:45:14"
+      },
+      "postmaster_pid": 11368,
+      "postmaster_start_epoch": 1795941914,
+      "postmaster_pid_line7": "170626456  16777221",
+      "owned_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-3t0qm9q3",
+      "data_dir": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-3t0qm9q3/data",
+      "lab_id": "lab-9d1a31b267484dc9bf97a92fb6185361",
+      "retained_process_record": {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/postgres",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/owned-process-test/run-3t0qm9q3/data"
+        ],
+        "parent_owned": true,
+        "started": true,
+        "ready": true,
+        "readiness_attempts": [
+          {
+            "name": "readiness-1-0",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-32a0s8do/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 2
+          },
+          {
+            "name": "readiness-1-1",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-32a0s8do/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "reaped": true,
+        "returncode": -9,
+        "pid": 11368,
+        "shutdown": {
+          "method": "Popen.send_signal",
+          "signal": 2,
+          "attempted": true,
+          "forced": true
+        }
+      },
+      "lifecycle_faults": [
+        "owned PostgreSQL child did not shut down normally"
+      ],
+      "proof_sha256": {
+        "artifacts/owned-process-test/run-3t0qm9q3/data/postmaster.pid": "c515cb021f521ac46d40ce53d279504a16ef3904333401726804724913ca6ce9",
+        "artifacts/owned-process-test/run-3t0qm9q3/.genesis-postgres-lab.json": "7be83dd8681cfe318a7aac0aecd31868d90f61726426f04fb2aa3b94aac2e639",
+        "artifacts/owned-process-test/run-3t0qm9q3/lifecycle.json": "371865c3f788bc99621a14325c9abba2ff38ab39085e8d4b5fd8eb5df145b61f"
+      },
+      "cleanup_status": "CANDIDATE_ONLY_NO_REMOVAL_AUTHORITY_EXERCISED",
+      "requirements_before_any_removal": [
+        "Fresh IPC_STAT by exact shmid rechecks key/cpid/uid/cuid/size/nattch0 and segment creation generation.",
+        "Reconfirm same owned marker/data/PIDfile identities; never trust mutable file alone.",
+        "No unrelated/live segment can be targeted; refuse any identity drift or nonzero attachment."
+      ],
+      "start_time_pacific": "2026-11-29T00:45:14-08:00",
+      "ipcs_ctime_clock": "0:45:14",
+      "ctime_clock_matches_start_epoch": true
+    },
+    {
+      "segment": {
+        "id": 327702,
+        "key": 171334047,
+        "key_hex": "0x0a36599f",
+        "mode": "--rw-------",
+        "owner": "andrelove",
+        "group": "staff",
+        "creator": "andrelove",
+        "creator_group": "staff",
+        "nattch": 0,
+        "size": 56,
+        "cpid": 60281,
+        "lpid": 60281,
+        "raw": "m 327702 0x0a36599f --rw------- andrelove    staff andrelove    staff      0     56  60281  60281  8:10:57  8:10:58  8:10:57"
+      },
+      "postmaster_pid": 60281,
+      "postmaster_start_epoch": 1795968657,
+      "postmaster_pid_line7": "171334047    327702",
+      "owned_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/owned-process-test/run-jyq0_c2q",
+      "data_dir": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/owned-process-test/run-jyq0_c2q/data",
+      "lab_id": "lab-b28076559cda4f16a8f1e17bf149f59a",
+      "retained_process_record": {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/postgres-lab/install/bin/postgres",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/owned-process-test/run-jyq0_c2q/data"
+        ],
+        "parent_owned": true,
+        "started": true,
+        "ready": true,
+        "readiness_attempts": [
+          {
+            "name": "readiness-1-0",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-buxml0f8/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 2
+          },
+          {
+            "name": "readiness-1-1",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-buxml0f8/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "reaped": true,
+        "returncode": -9,
+        "pid": 60281,
+        "shutdown": {
+          "method": "Popen.send_signal",
+          "signal": 2,
+          "attempted": true,
+          "forced": true
+        }
+      },
+      "lifecycle_faults": [
+        "owned PostgreSQL child did not shut down normally"
+      ],
+      "proof_sha256": {
+        "artifacts/week-one-58b972a-execution/artifacts/owned-process-test/run-jyq0_c2q/data/postmaster.pid": "05bcf7218c47a34a4081b42a00c70f939980dea571bf0ee0df8abb0fcce6b112",
+        "artifacts/week-one-58b972a-execution/artifacts/owned-process-test/run-jyq0_c2q/.genesis-postgres-lab.json": "12c787034dd3b5d41824151d4d3f2de25749303617147beea8875955a6d9fd96",
+        "artifacts/week-one-58b972a-execution/artifacts/owned-process-test/run-jyq0_c2q/lifecycle.json": "8dc2309d2a177213d38ac30a31fb184ea6c3d3339b315ce89aa163cedd868c0e"
+      },
+      "cleanup_status": "CANDIDATE_ONLY_NO_REMOVAL_AUTHORITY_EXERCISED",
+      "requirements_before_any_removal": [
+        "Fresh IPC_STAT by exact shmid rechecks key/cpid/uid/cuid/size/nattch0 and segment creation generation.",
+        "Reconfirm same owned marker/data/PIDfile identities; never trust mutable file alone.",
+        "No unrelated/live segment can be targeted; refuse any identity drift or nonzero attachment."
+      ],
+      "start_time_pacific": "2026-11-29T08:10:57-08:00",
+      "ipcs_ctime_clock": "8:10:57",
+      "ctime_clock_matches_start_epoch": true
+    },
+    {
+      "segment": {
+        "id": 5373973,
+        "key": 171347592,
+        "key_hex": "0x0a368e88",
+        "mode": "--rw-------",
+        "owner": "andrelove",
+        "group": "staff",
+        "creator": "andrelove",
+        "creator_group": "staff",
+        "nattch": 0,
+        "size": 56,
+        "cpid": 60936,
+        "lpid": 60936,
+        "raw": "m 5373973 0x0a368e88 --rw------- andrelove    staff andrelove    staff      0     56  60936  60936  8:11:02  8:11:02  8:11:02"
+      },
+      "postmaster_pid": 60936,
+      "postmaster_start_epoch": 1795968662,
+      "postmaster_pid_line7": "171347592   5373973",
+      "owned_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/owned-process-test/run-t6q2249t",
+      "data_dir": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/owned-process-test/run-t6q2249t/data",
+      "lab_id": "lab-9778f38fdadd4594a90f8a7c6e3d45fd",
+      "retained_process_record": {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/postgres-lab/install/bin/postgres",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/owned-process-test/run-t6q2249t/data"
+        ],
+        "parent_owned": true,
+        "started": true,
+        "ready": true,
+        "readiness_attempts": [
+          {
+            "name": "readiness-1-0",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-_44b8cjq/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 2
+          },
+          {
+            "name": "readiness-1-1",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-_44b8cjq/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "reaped": true,
+        "returncode": -9,
+        "pid": 60936,
+        "shutdown": {
+          "method": "Popen.send_signal",
+          "signal": 2,
+          "attempted": true,
+          "forced": true
+        }
+      },
+      "lifecycle_faults": [
+        "owned PostgreSQL child did not shut down normally"
+      ],
+      "proof_sha256": {
+        "artifacts/week-one-58b972a-execution/artifacts/owned-process-test/run-t6q2249t/data/postmaster.pid": "6b2d29855ce3cb0a4a4d27a99d5cdefff0114d7d0e9f70c8cff5ee2af417e30d",
+        "artifacts/week-one-58b972a-execution/artifacts/owned-process-test/run-t6q2249t/.genesis-postgres-lab.json": "ad2df5f3cb7cfcbef613cd868ebb3e635469e436e90e88d05dc9c44aeb3ec6ad",
+        "artifacts/week-one-58b972a-execution/artifacts/owned-process-test/run-t6q2249t/lifecycle.json": "4cb1dd85fc0b4efe106ebddfbf656f85e4818a2ffdb69e1677f1fc8989f110e7"
+      },
+      "cleanup_status": "CANDIDATE_ONLY_NO_REMOVAL_AUTHORITY_EXERCISED",
+      "requirements_before_any_removal": [
+        "Fresh IPC_STAT by exact shmid rechecks key/cpid/uid/cuid/size/nattch0 and segment creation generation.",
+        "Reconfirm same owned marker/data/PIDfile identities; never trust mutable file alone.",
+        "No unrelated/live segment can be targeted; refuse any identity drift or nonzero attachment."
+      ],
+      "start_time_pacific": "2026-11-29T08:11:02-08:00",
+      "ipcs_ctime_clock": "8:11:02",
+      "ctime_clock_matches_start_epoch": true
+    },
+    {
+      "segment": {
+        "id": 11337748,
+        "key": 171686669,
+        "key_hex": "0x0a3bbb0d",
+        "mode": "--rw-------",
+        "owner": "andrelove",
+        "group": "staff",
+        "creator": "andrelove",
+        "creator_group": "staff",
+        "nattch": 0,
+        "size": 56,
+        "cpid": 22380,
+        "lpid": 22380,
+        "raw": "m 11337748 0x0a3bbb0d --rw------- andrelove    staff andrelove    staff      0     56  22380  22380  8:35:05  8:35:05  8:35:05"
+      },
+      "postmaster_pid": 22380,
+      "postmaster_start_epoch": 1795970105,
+      "postmaster_pid_line7": "171686669  11337748",
+      "owned_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-bc3650b-execution/artifacts/owned-process-test/run-lm4l7psf",
+      "data_dir": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-bc3650b-execution/artifacts/owned-process-test/run-lm4l7psf/data",
+      "lab_id": "lab-8c0a251bdc4c4e20a1c2d5593e64f6b4",
+      "retained_process_record": {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-bc3650b-execution/artifacts/postgres-lab/install/bin/postgres",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-bc3650b-execution/artifacts/owned-process-test/run-lm4l7psf/data"
+        ],
+        "parent_owned": true,
+        "started": true,
+        "ready": true,
+        "readiness_attempts": [
+          {
+            "name": "readiness-1-0",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-bc3650b-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-nwm5rr9y/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 2
+          },
+          {
+            "name": "readiness-1-1",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-bc3650b-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-nwm5rr9y/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "reaped": true,
+        "returncode": -9,
+        "pid": 22380,
+        "shutdown": {
+          "method": "Popen.send_signal",
+          "signal": 2,
+          "attempted": true,
+          "forced": true
+        }
+      },
+      "lifecycle_faults": [
+        "owned PostgreSQL child did not shut down normally"
+      ],
+      "proof_sha256": {
+        "artifacts/week-one-bc3650b-execution/artifacts/owned-process-test/run-lm4l7psf/data/postmaster.pid": "269a9d92b23130950ef9996048f886458f7c0943279409c6de0da4e85f6e8fd1",
+        "artifacts/week-one-bc3650b-execution/artifacts/owned-process-test/run-lm4l7psf/.genesis-postgres-lab.json": "600bf5e2809a760fdd5dd40d2786d64520825ddbcca4dbb1a52922f71b394a8e",
+        "artifacts/week-one-bc3650b-execution/artifacts/owned-process-test/run-lm4l7psf/lifecycle.json": "4d8e0111ac91b8ec1c0e913746d082872de4371f0077330d670ef7b55136011d"
+      },
+      "cleanup_status": "CANDIDATE_ONLY_NO_REMOVAL_AUTHORITY_EXERCISED",
+      "requirements_before_any_removal": [
+        "Fresh IPC_STAT by exact shmid rechecks key/cpid/uid/cuid/size/nattch0 and segment creation generation.",
+        "Reconfirm same owned marker/data/PIDfile identities; never trust mutable file alone.",
+        "No unrelated/live segment can be targeted; refuse any identity drift or nonzero attachment."
+      ],
+      "start_time_pacific": "2026-11-29T08:35:05-08:00",
+      "ipcs_ctime_clock": "8:35:05",
+      "ctime_clock_matches_start_epoch": true
+    },
+    {
+      "segment": {
+        "id": 3211292,
+        "key": 172018103,
+        "key_hex": "0x0a40c9b7",
+        "mode": "--rw-------",
+        "owner": "andrelove",
+        "group": "staff",
+        "creator": "andrelove",
+        "creator_group": "staff",
+        "nattch": 0,
+        "size": 56,
+        "cpid": 76838,
+        "lpid": 76838,
+        "raw": "m 3211292 0x0a40c9b7 --rw------- andrelove    staff andrelove    staff      0     56  76838  76838  9:02:43  9:02:44  9:02:43"
+      },
+      "postmaster_pid": 76838,
+      "postmaster_start_epoch": 1795971763,
+      "postmaster_pid_line7": "172018103   3211292",
+      "owned_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-1853fd8-execution/artifacts/owned-process-test/run-l9mr0m5d",
+      "data_dir": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-1853fd8-execution/artifacts/owned-process-test/run-l9mr0m5d/data",
+      "lab_id": "lab-23c72f0862bf409a906bca5fd77db35e",
+      "retained_process_record": {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-1853fd8-execution/artifacts/postgres-lab/install/bin/postgres",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-1853fd8-execution/artifacts/owned-process-test/run-l9mr0m5d/data"
+        ],
+        "parent_owned": true,
+        "started": true,
+        "ready": true,
+        "readiness_attempts": [
+          {
+            "name": "readiness-1-0",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-1853fd8-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-r5o4j9sv/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 2
+          },
+          {
+            "name": "readiness-1-1",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-1853fd8-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-r5o4j9sv/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "reaped": true,
+        "returncode": -9,
+        "pid": 76838,
+        "shutdown": {
+          "method": "Popen.send_signal",
+          "signal": 2,
+          "attempted": true,
+          "forced": true
+        }
+      },
+      "lifecycle_faults": [
+        "owned PostgreSQL child did not shut down normally"
+      ],
+      "proof_sha256": {
+        "artifacts/week-one-1853fd8-execution/artifacts/owned-process-test/run-l9mr0m5d/data/postmaster.pid": "18a7de20130c6e2cfe10024e208299d82786043a3136e2c1c86275efec579295",
+        "artifacts/week-one-1853fd8-execution/artifacts/owned-process-test/run-l9mr0m5d/.genesis-postgres-lab.json": "af0e452f300ac0472db109c53846b2480c40ad7990edbaa43793d8f8300dd040",
+        "artifacts/week-one-1853fd8-execution/artifacts/owned-process-test/run-l9mr0m5d/lifecycle.json": "c0f9caf72e2455fd928cf2817dbe357a2143df8da4d07a7217fe3ddbc39ac059"
+      },
+      "cleanup_status": "CANDIDATE_ONLY_NO_REMOVAL_AUTHORITY_EXERCISED",
+      "requirements_before_any_removal": [
+        "Fresh IPC_STAT by exact shmid rechecks key/cpid/uid/cuid/size/nattch0 and segment creation generation.",
+        "Reconfirm same owned marker/data/PIDfile identities; never trust mutable file alone.",
+        "No unrelated/live segment can be targeted; refuse any identity drift or nonzero attachment."
+      ],
+      "start_time_pacific": "2026-11-29T09:02:43-08:00",
+      "ipcs_ctime_clock": "9:02:43",
+      "ctime_clock_matches_start_epoch": true
+    },
+    {
+      "segment": {
+        "id": 3211291,
+        "key": 172011203,
+        "key_hex": "0x0a40aec3",
+        "mode": "--rw-------",
+        "owner": "andrelove",
+        "group": "staff",
+        "creator": "andrelove",
+        "creator_group": "staff",
+        "nattch": 0,
+        "size": 56,
+        "cpid": 76301,
+        "lpid": 76301,
+        "raw": "m 3211291 0x0a40aec3 --rw------- andrelove    staff andrelove    staff      0     56  76301  76301  9:02:41  9:02:41  9:02:41"
+      },
+      "postmaster_pid": 76301,
+      "postmaster_start_epoch": 1795971761,
+      "postmaster_pid_line7": "172011203   3211291",
+      "owned_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-1853fd8-execution/artifacts/owned-process-test/run-qcq6_tm7",
+      "data_dir": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-1853fd8-execution/artifacts/owned-process-test/run-qcq6_tm7/data",
+      "lab_id": "lab-0d1f88e174bc44d5b3394923ffa887ad",
+      "retained_process_record": {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-1853fd8-execution/artifacts/postgres-lab/install/bin/postgres",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-1853fd8-execution/artifacts/owned-process-test/run-qcq6_tm7/data"
+        ],
+        "parent_owned": true,
+        "started": true,
+        "ready": true,
+        "readiness_attempts": [
+          {
+            "name": "readiness-1-0",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-1853fd8-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-gakq9gnf/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 2
+          },
+          {
+            "name": "readiness-1-1",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-1853fd8-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-gakq9gnf/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "reaped": true,
+        "returncode": -9,
+        "pid": 76301,
+        "shutdown": {
+          "method": "Popen.send_signal",
+          "signal": 2,
+          "attempted": true,
+          "forced": true
+        }
+      },
+      "lifecycle_faults": [
+        "owned PostgreSQL child did not shut down normally"
+      ],
+      "proof_sha256": {
+        "artifacts/week-one-1853fd8-execution/artifacts/owned-process-test/run-qcq6_tm7/data/postmaster.pid": "31f30dd91100c89b003c9e8ab3480e931ebe1ac21f184ac3f4b6a51703caf86f",
+        "artifacts/week-one-1853fd8-execution/artifacts/owned-process-test/run-qcq6_tm7/.genesis-postgres-lab.json": "45961bb31627c9e44eadb27c7c5417fb3e64023f24ac143027052cceb21174c9",
+        "artifacts/week-one-1853fd8-execution/artifacts/owned-process-test/run-qcq6_tm7/lifecycle.json": "9b937d9f6cb017dcca7d8ec50427297fe045228ea2848cef450e5571bcb76136"
+      },
+      "cleanup_status": "CANDIDATE_ONLY_NO_REMOVAL_AUTHORITY_EXERCISED",
+      "requirements_before_any_removal": [
+        "Fresh IPC_STAT by exact shmid rechecks key/cpid/uid/cuid/size/nattch0 and segment creation generation.",
+        "Reconfirm same owned marker/data/PIDfile identities; never trust mutable file alone.",
+        "No unrelated/live segment can be targeted; refuse any identity drift or nonzero attachment."
+      ],
+      "start_time_pacific": "2026-11-29T09:02:41-08:00",
+      "ipcs_ctime_clock": "9:02:41",
+      "ctime_clock_matches_start_epoch": true
+    },
+    {
+      "segment": {
+        "id": 12124185,
+        "key": 172496500,
+        "key_hex": "0x0a481674",
+        "mode": "--rw-------",
+        "owner": "andrelove",
+        "group": "staff",
+        "creator": "andrelove",
+        "creator_group": "staff",
+        "nattch": 0,
+        "size": 56,
+        "cpid": 57589,
+        "lpid": 57589,
+        "raw": "m 12124185 0x0a481674 --rw------- andrelove    staff andrelove    staff      0     56  57589  57589  9:35:01  9:35:01  9:35:01"
+      },
+      "postmaster_pid": 57589,
+      "postmaster_start_epoch": 1795973701,
+      "postmaster_pid_line7": "172496500  12124185",
+      "owned_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-f8efb16-execution/artifacts/owned-process-test/run-jyz_9vj9",
+      "data_dir": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-f8efb16-execution/artifacts/owned-process-test/run-jyz_9vj9/data",
+      "lab_id": "lab-47cccdee4c914837b2e35fbeaea6d4e6",
+      "retained_process_record": {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-f8efb16-execution/artifacts/postgres-lab/install/bin/postgres",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-f8efb16-execution/artifacts/owned-process-test/run-jyz_9vj9/data"
+        ],
+        "parent_owned": true,
+        "started": true,
+        "ready": true,
+        "readiness_attempts": [
+          {
+            "name": "readiness-1-0",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-f8efb16-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-tjli_1pz/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 2
+          },
+          {
+            "name": "readiness-1-1",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-f8efb16-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-tjli_1pz/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "reaped": true,
+        "returncode": -9,
+        "pid": 57589,
+        "shutdown": {
+          "method": "Popen.send_signal",
+          "signal": 2,
+          "attempted": true,
+          "forced": true
+        }
+      },
+      "lifecycle_faults": [
+        "owned PostgreSQL child did not shut down normally"
+      ],
+      "proof_sha256": {
+        "artifacts/week-one-f8efb16-execution/artifacts/owned-process-test/run-jyz_9vj9/data/postmaster.pid": "3369a38f56846443374f424373abd7f3244046c76b2cc52bf48bb8250b584f06",
+        "artifacts/week-one-f8efb16-execution/artifacts/owned-process-test/run-jyz_9vj9/.genesis-postgres-lab.json": "7b034acce0126d2902019b8d18210a0517ec08ea62fe6af6d1365da9699f6250",
+        "artifacts/week-one-f8efb16-execution/artifacts/owned-process-test/run-jyz_9vj9/lifecycle.json": "b9f5bf7e0f2fe41026e5dd1931bc28ac73beeb261fb858645fe53f24711ca398"
+      },
+      "cleanup_status": "CANDIDATE_ONLY_NO_REMOVAL_AUTHORITY_EXERCISED",
+      "requirements_before_any_removal": [
+        "Fresh IPC_STAT by exact shmid rechecks key/cpid/uid/cuid/size/nattch0 and segment creation generation.",
+        "Reconfirm same owned marker/data/PIDfile identities; never trust mutable file alone.",
+        "No unrelated/live segment can be targeted; refuse any identity drift or nonzero attachment."
+      ],
+      "start_time_pacific": "2026-11-29T09:35:01-08:00",
+      "ipcs_ctime_clock": "9:35:01",
+      "ctime_clock_matches_start_epoch": true
+    },
+    {
+      "segment": {
+        "id": 983066,
+        "key": 171675691,
+        "key_hex": "0x0a3b902b",
+        "mode": "--rw-------",
+        "owner": "andrelove",
+        "group": "staff",
+        "creator": "andrelove",
+        "creator_group": "staff",
+        "nattch": 0,
+        "size": 56,
+        "cpid": 21421,
+        "lpid": 21421,
+        "raw": "m 983066 0x0a3b902b --rw------- andrelove    staff andrelove    staff      0     56  21421  21421  8:35:01  8:35:01  8:35:01"
+      },
+      "postmaster_pid": 21421,
+      "postmaster_start_epoch": 1795970101,
+      "postmaster_pid_line7": "171675691    983066",
+      "owned_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-bc3650b-execution/artifacts/owned-process-test/run-vhus_tv5",
+      "data_dir": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-bc3650b-execution/artifacts/owned-process-test/run-vhus_tv5/data",
+      "lab_id": "lab-2b1bc4397b434f65862a2284727ec317",
+      "retained_process_record": {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-bc3650b-execution/artifacts/postgres-lab/install/bin/postgres",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-bc3650b-execution/artifacts/owned-process-test/run-vhus_tv5/data"
+        ],
+        "parent_owned": true,
+        "started": true,
+        "ready": true,
+        "readiness_attempts": [
+          {
+            "name": "readiness-1-0",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-bc3650b-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-2suw3ze5/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 2
+          },
+          {
+            "name": "readiness-1-1",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-bc3650b-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-2suw3ze5/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "reaped": true,
+        "returncode": -9,
+        "pid": 21421,
+        "shutdown": {
+          "method": "Popen.send_signal",
+          "signal": 2,
+          "attempted": true,
+          "forced": true
+        }
+      },
+      "lifecycle_faults": [
+        "owned PostgreSQL child did not shut down normally"
+      ],
+      "proof_sha256": {
+        "artifacts/week-one-bc3650b-execution/artifacts/owned-process-test/run-vhus_tv5/data/postmaster.pid": "2476326731d7c4e949ae346996a8bb1c51a14ca96c338cb181263ac7b672bf86",
+        "artifacts/week-one-bc3650b-execution/artifacts/owned-process-test/run-vhus_tv5/.genesis-postgres-lab.json": "000fce71609e3e131091ef754f70179e7f40627a5d2fe9bb48fdcea135a752d0",
+        "artifacts/week-one-bc3650b-execution/artifacts/owned-process-test/run-vhus_tv5/lifecycle.json": "714de2957b550f10800d312b0ca10f026d5cc1add585b6ac94ab882d6a18888e"
+      },
+      "cleanup_status": "CANDIDATE_ONLY_NO_REMOVAL_AUTHORITY_EXERCISED",
+      "requirements_before_any_removal": [
+        "Fresh IPC_STAT by exact shmid rechecks key/cpid/uid/cuid/size/nattch0 and segment creation generation.",
+        "Reconfirm same owned marker/data/PIDfile identities; never trust mutable file alone.",
+        "No unrelated/live segment can be targeted; refuse any identity drift or nonzero attachment."
+      ],
+      "start_time_pacific": "2026-11-29T08:35:01-08:00",
+      "ipcs_ctime_clock": "8:35:01",
+      "ctime_clock_matches_start_epoch": true
+    },
+    {
+      "segment": {
+        "id": 4194334,
+        "key": 172264823,
+        "key_hex": "0x0a448d77",
+        "mode": "--rw-------",
+        "owner": "andrelove",
+        "group": "staff",
+        "creator": "andrelove",
+        "creator_group": "staff",
+        "nattch": 0,
+        "size": 56,
+        "cpid": 17137,
+        "lpid": 17137,
+        "raw": "m 4194334 0x0a448d77 --rw------- andrelove    staff andrelove    staff      0     56  17137  17137  9:21:36  9:21:37  9:21:36"
+      },
+      "postmaster_pid": 17137,
+      "postmaster_start_epoch": 1795972896,
+      "postmaster_pid_line7": "172264823   4194334",
+      "owned_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/artifacts/owned-process-test/run-mr_drraw",
+      "data_dir": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/artifacts/owned-process-test/run-mr_drraw/data",
+      "lab_id": "lab-ac2dd46ae7f74576a8d46e36de25e00a",
+      "retained_process_record": {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/artifacts/postgres-lab/install/bin/postgres",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/artifacts/owned-process-test/run-mr_drraw/data"
+        ],
+        "parent_owned": true,
+        "started": true,
+        "ready": true,
+        "readiness_attempts": [
+          {
+            "name": "readiness-1-0",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-q4x69f2q/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 2
+          },
+          {
+            "name": "readiness-1-1",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-q4x69f2q/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "reaped": true,
+        "returncode": -9,
+        "pid": 17137,
+        "shutdown": {
+          "method": "Popen.send_signal",
+          "signal": 2,
+          "attempted": true,
+          "forced": true
+        }
+      },
+      "lifecycle_faults": [
+        "owned PostgreSQL child did not shut down normally"
+      ],
+      "proof_sha256": {
+        "artifacts/week-one-publication-execution/artifacts/owned-process-test/run-mr_drraw/data/postmaster.pid": "ca72ad1a72dfdda5c7402a78237cfeae69b2e34c4ba40e6ffc2607018595dabe",
+        "artifacts/week-one-publication-execution/artifacts/owned-process-test/run-mr_drraw/.genesis-postgres-lab.json": "66335d73b237f07f1bf1e651e727c6e8e0b12ba02ed07f09ebaf2b5851dbbb30",
+        "artifacts/week-one-publication-execution/artifacts/owned-process-test/run-mr_drraw/lifecycle.json": "f303495a7c124c97b2744f28259b0510a441f5f0d677b92338616bf59224bbbe"
+      },
+      "cleanup_status": "CANDIDATE_ONLY_NO_REMOVAL_AUTHORITY_EXERCISED",
+      "requirements_before_any_removal": [
+        "Fresh IPC_STAT by exact shmid rechecks key/cpid/uid/cuid/size/nattch0 and segment creation generation.",
+        "Reconfirm same owned marker/data/PIDfile identities; never trust mutable file alone.",
+        "No unrelated/live segment can be targeted; refuse any identity drift or nonzero attachment."
+      ],
+      "start_time_pacific": "2026-11-29T09:21:36-08:00",
+      "ipcs_ctime_clock": "9:21:36",
+      "ctime_clock_matches_start_epoch": true
+    },
+    {
+      "segment": {
+        "id": 1966111,
+        "key": 172255157,
+        "key_hex": "0x0a4467b5",
+        "mode": "--rw-------",
+        "owner": "andrelove",
+        "group": "staff",
+        "creator": "andrelove",
+        "creator_group": "staff",
+        "nattch": 0,
+        "size": 56,
+        "cpid": 16259,
+        "lpid": 16259,
+        "raw": "m 1966111 0x0a4467b5 --rw------- andrelove    staff andrelove    staff      0     56  16259  16259  9:21:33  9:21:33  9:21:33"
+      },
+      "postmaster_pid": 16259,
+      "postmaster_start_epoch": 1795972893,
+      "postmaster_pid_line7": "172255157   1966111",
+      "owned_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/artifacts/owned-process-test/run-_2kz1pkl",
+      "data_dir": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/artifacts/owned-process-test/run-_2kz1pkl/data",
+      "lab_id": "lab-bb2a41bb3c5b45f29a78b98c54ed34fc",
+      "retained_process_record": {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/artifacts/postgres-lab/install/bin/postgres",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/artifacts/owned-process-test/run-_2kz1pkl/data"
+        ],
+        "parent_owned": true,
+        "started": true,
+        "ready": true,
+        "readiness_attempts": [
+          {
+            "name": "readiness-1-0",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-idnywhjk/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 2
+          },
+          {
+            "name": "readiness-1-1",
+            "argv": [
+              "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-publication-execution/artifacts/postgres-lab/install/bin/psql",
+              "-X",
+              "-w",
+              "-h",
+              "/private/tmp/genesis-pg-idnywhjk/socket",
+              "-p",
+              "57439",
+              "-U",
+              "genesis_lab",
+              "-d",
+              "postgres",
+              "-v",
+              "ON_ERROR_STOP=1",
+              "-c",
+              "SELECT 1"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "reaped": true,
+        "returncode": -9,
+        "pid": 16259,
+        "shutdown": {
+          "method": "Popen.send_signal",
+          "signal": 2,
+          "attempted": true,
+          "forced": true
+        }
+      },
+      "lifecycle_faults": [
+        "owned PostgreSQL child did not shut down normally"
+      ],
+      "proof_sha256": {
+        "artifacts/week-one-publication-execution/artifacts/owned-process-test/run-_2kz1pkl/data/postmaster.pid": "4b68050e231461a5049f3a9111bd9259a941c32fe753f5cd92ba8874ba3e57bf",
+        "artifacts/week-one-publication-execution/artifacts/owned-process-test/run-_2kz1pkl/.genesis-postgres-lab.json": "610c7e5f4e2fcb3b72842c07773f5c9563859149bfe33c95efa974e79def6f0e",
+        "artifacts/week-one-publication-execution/artifacts/owned-process-test/run-_2kz1pkl/lifecycle.json": "2e59df415b14774e27188a2d525dac3f15bc003177513c1c7a1845736a19edd1"
+      },
+      "cleanup_status": "CANDIDATE_ONLY_NO_REMOVAL_AUTHORITY_EXERCISED",
+      "requirements_before_any_removal": [
+        "Fresh IPC_STAT by exact shmid rechecks key/cpid/uid/cuid/size/nattch0 and segment creation generation.",
+        "Reconfirm same owned marker/data/PIDfile identities; never trust mutable file alone.",
+        "No unrelated/live segment can be targeted; refuse any identity drift or nonzero attachment."
+      ],
+      "start_time_pacific": "2026-11-29T09:21:33-08:00",
+      "ipcs_ctime_clock": "9:21:33",
+      "ctime_clock_matches_start_epoch": true
+    }
+  ],
+  "rejected_matching_pidfiles": [
+    {
+      "path": "artifacts/week-one-58b972a-execution/artifacts/soak-extended/server/run-ojt49y5c/data/postmaster.pid",
+      "class": "FileNotFoundError",
+      "reason": "[Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/soak-extended/server/run-ojt49y5c/lifecycl"
+    }
+  ],
+  "actions": "Read-only inspection only. No IPC removal, process signals, native server start or kernel change."
+}

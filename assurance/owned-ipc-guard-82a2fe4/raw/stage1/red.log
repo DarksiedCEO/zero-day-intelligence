@@ -1,0 +1,26 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_private_key_is_rejected_before_any_ipc_syscall ______________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-517/test_private_key_is_rejected_b0')
+
+    def test_private_key_is_rejected_before_any_ipc_syscall(tmp_path):
+>       binary = build(tmp_path)
+                 ^^^^^^^^^^^^^^^
+
+tests/test_owned_sysv_shm.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-517/test_private_key_is_rejected_b0')
+
+    def build(tmp_path):
+>       assert SOURCE.is_file(), "the owned SysV guard is not implemented"
+E       AssertionError: the owned SysV guard is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/owned_sysv_shm.c').is_file
+
+tests/test_owned_sysv_shm.py:68: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_owned_sysv_shm.py::test_private_key_is_rejected_before_any_ipc_syscall
+1 failed in 0.11s

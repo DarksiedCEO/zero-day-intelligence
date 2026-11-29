@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "/usr/bin/clang",
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-isysroot",
+    "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk",
+    "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/ipc-guard-stage1/pytest-explicit-final/test_identity_mismatch_or_atta3/guard-shim.c",
+    "-o",
+    "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/ipc-guard-stage1/pytest-explicit-final/test_identity_mismatch_or_atta3/guard-shim"
+  ],
+  "sdk": "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk",
+  "sdk_selection": "explicit_GENESIS_TEST_SDK",
+  "exit_code": 0,
+  "source_sha256": "2b1b6bcbbaf841268a870ba929675f8650b37a3cd6a80849c27084d237730ccf",
+  "shim_sha256": "6b8bd4c88cb5cf648d44014d7f8ba9fd0f9318fd0cb104a0e5df46b8ee134620",
+  "binary_sha256": "0b4cfee95493bc7ea94e39feb83c68b520f0ce27c040abc316ab0b3c88479a69",
+  "scope": "SDK-compiled test-only fake kernel; no actual IPC syscall"
+}

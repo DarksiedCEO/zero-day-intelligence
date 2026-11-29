@@ -1,0 +1,52 @@
+{
+  "component_commit": "82a2fe4bf8c279c13c2269d91da2b93be0f4e61e",
+  "component_tree": "2a55ba49aa148eaf5360fc6a3265ebbf3649f934",
+  "component_path": "tools/owned_sysv_shm.c",
+  "component_sha256": "2b1b6bcbbaf841268a870ba929675f8650b37a3cd6a80849c27084d237730ccf",
+  "curator": "/root/week_one_mutations",
+  "recorded_at": "2026-11-29T17:59:16.787590+00:00",
+  "guard_unit_proof": {
+    "explicit_sdk": "MacOSX15.4",
+    "counts": {
+      "cases": 31,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "test_source_sha256": "4df3d871cedf8e13bc44d645c27c378abf7c80b158158cb806683fc86cc7e55f",
+    "default_sdk": "MacOSX27.0",
+    "default_sdk_status": "FAILED_LINKER_COMPATIBILITY_NO_FALLBACK_OR_SKIP"
+  },
+  "native_synthetic_control": {
+    "segments_created": 1,
+    "segments_removed": 1,
+    "segment_id": 6291485,
+    "retained_creator_pid": 98031,
+    "creator_reaped": true,
+    "guard_observations": 9,
+    "preexisting_removed": 0,
+    "helper_binary_sha256": "17bc285c84f859df68d1d1816af6f66e9487d514636cc3f7c01239a6040daff6"
+  },
+  "historical_candidates": {
+    "count": 16,
+    "proof_files": 48,
+    "saved_initial_check_results": 16,
+    "saved_enforced_check_results": 16,
+    "operations": "CHECK_ONLY",
+    "helper_binary_sha256": "d56a382fe7fbd6692f2a83256e539a746496acdc03fa5d1368de368f9c8a6423",
+    "historical_segments_removed": 0,
+    "removal_status": "BLOCKED_AUTOMATIC_APPROVAL_REJECTION",
+    "approval": "PENDING_USER_EXCEPTION"
+  },
+  "native_build_note": "Two local guard builds have the same pinned C source; their distinct executable hashes are retained. No executable or whole SDK is bundled.",
+  "no_actions_in_curation": "Only filesystem/git-object reads, copies and metadata construction. No native guard, IPC, process probe, database, compile or cleanup script execution.",
+  "limitations": [
+    "Unsigned same-host builder evidence and advisory review, not independent E4/E5 assurance or certification.",
+    "Pinned component is the C guard at82a2fe4; final tests/docs have separately preserved exact source hashes.",
+    "Old16 orphan check receipts are saved observations, not continuing deletion authority.",
+    "Automatic review rejected historical removal before process creation; copied cleanup scripts are evidence only and must not be run while approval is pending.",
+    "One isolated synthetic removal is distinct from the16historical candidates; no historical or unrelated segment was removed.",
+    "Current SDK default compilation failed; explicit15.4 success does not relabel the default as green.",
+    "Kernel compare/remove race remains outside guarantee; no lifecycle-removal integration was performed."
+  ]
+}

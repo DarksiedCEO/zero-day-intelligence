@@ -1,0 +1,198 @@
+[
+  {
+    "name": "compile-guard",
+    "argv": [
+      "/usr/bin/clang",
+      "-std=c11",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-isysroot",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/owned_sysv_shm.c",
+      "-o",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/ipc-guard-stage1/native-control/guard"
+    ],
+    "started_at": "2026-11-29T17:52:09.366807+00:00",
+    "child_exited_at": "2026-11-29T17:52:09.423699+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "compile-fixture",
+    "argv": [
+      "/usr/bin/clang",
+      "-std=c11",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-isysroot",
+      "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/ipc-guard-stage1/native-control/fixture.c",
+      "-o",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/ipc-guard-stage1/native-control/fixture"
+    ],
+    "started_at": "2026-11-29T17:52:09.423875+00:00",
+    "child_exited_at": "2026-11-29T17:52:09.468994+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "compiler-version",
+    "argv": [
+      "/usr/bin/clang",
+      "--version"
+    ],
+    "started_at": "2026-11-29T17:52:09.469166+00:00",
+    "child_exited_at": "2026-11-29T17:52:09.479602+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "55f7662ee66d47566d9f08f35a12158ac9588e4852f788eed57fa3bf625c9a5d",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "attached-check",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/ipc-guard-stage1/native-control/guard",
+      "--check",
+      "6291485",
+      "368842918",
+      "98031",
+      "1795974729"
+    ],
+    "started_at": "2026-11-29T17:52:09.653170+00:00",
+    "child_exited_at": "2026-11-29T17:52:09.815957+00:00",
+    "exit_code": 65,
+    "stdout_sha256": "a0e8dc2bddd7a71d0ed0e7841ab7c4043322f510da1dcf44ca00a96f52758445",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "attached-remove",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/ipc-guard-stage1/native-control/guard",
+      "--remove",
+      "6291485",
+      "368842918",
+      "98031",
+      "1795974729"
+    ],
+    "started_at": "2026-11-29T17:52:09.816185+00:00",
+    "child_exited_at": "2026-11-29T17:52:09.818980+00:00",
+    "exit_code": 65,
+    "stdout_sha256": "e34d0fc1632e7395d77d4098c3144c91ed5b8c7e070577975382aa608c914b84",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "wrong-id",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/ipc-guard-stage1/native-control/guard",
+      "--check",
+      "6291486",
+      "368842918",
+      "98031",
+      "1795974729"
+    ],
+    "started_at": "2026-11-29T17:52:09.819294+00:00",
+    "child_exited_at": "2026-11-29T17:52:09.821819+00:00",
+    "exit_code": 65,
+    "stdout_sha256": "6c3576950096037cfccfd12fb625840c639b67ed01a4a4d3b41e03af0bf036fc",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "wrong-key",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/ipc-guard-stage1/native-control/guard",
+      "--check",
+      "6291485",
+      "1",
+      "98031",
+      "1795974729"
+    ],
+    "started_at": "2026-11-29T17:52:09.822029+00:00",
+    "child_exited_at": "2026-11-29T17:52:09.824611+00:00",
+    "exit_code": 65,
+    "stdout_sha256": "622ab0e97f9d9784f6d26652c4a845f018e4e017d1c84ce0cb0a496b2eb7a093",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "wrong-pid",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/ipc-guard-stage1/native-control/guard",
+      "--check",
+      "6291485",
+      "368842918",
+      "98032",
+      "1795974729"
+    ],
+    "started_at": "2026-11-29T17:52:09.824878+00:00",
+    "child_exited_at": "2026-11-29T17:52:09.827353+00:00",
+    "exit_code": 65,
+    "stdout_sha256": "7f034894fd7a3296f96bbdcd817286d0c8643af8c6c3b43e89acd10a9a0d5316",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "wrong-start",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/ipc-guard-stage1/native-control/guard",
+      "--check",
+      "6291485",
+      "368842918",
+      "98031",
+      "1795974730"
+    ],
+    "started_at": "2026-11-29T17:52:09.827542+00:00",
+    "child_exited_at": "2026-11-29T17:52:09.829927+00:00",
+    "exit_code": 65,
+    "stdout_sha256": "b201716f26af5c1a450a6a5b56d090637949847e5acfe8952b014ab01edfcff7",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "detached-check",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/ipc-guard-stage1/native-control/guard",
+      "--check",
+      "6291485",
+      "368842918",
+      "98031",
+      "1795974729"
+    ],
+    "started_at": "2026-11-29T17:52:09.830110+00:00",
+    "child_exited_at": "2026-11-29T17:52:09.832473+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "5816fe334fc6ade7040662368a1d3162da00605a0ac64628eab1a24b67709b8d",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "exact-remove",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/ipc-guard-stage1/native-control/guard",
+      "--remove",
+      "6291485",
+      "368842918",
+      "98031",
+      "1795974729"
+    ],
+    "started_at": "2026-11-29T17:52:09.834331+00:00",
+    "child_exited_at": "2026-11-29T17:52:09.836740+00:00",
+    "exit_code": 0,
+    "stdout_sha256": "dbb4ed7ed26c2343012222a050c13a43703079e2172b5513f3bf39d48c4239ec",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "confirmed-absent",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/ipc-guard-stage1/native-control/guard",
+      "--check",
+      "6291485",
+      "368842918",
+      "98031",
+      "1795974729"
+    ],
+    "started_at": "2026-11-29T17:52:09.836959+00:00",
+    "child_exited_at": "2026-11-29T17:52:09.839174+00:00",
+    "exit_code": 66,
+    "stdout_sha256": "75fc9a5f0d6207e97aaa91a8bf338e8b4ae11b2db7009719c6e516f78643135c",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

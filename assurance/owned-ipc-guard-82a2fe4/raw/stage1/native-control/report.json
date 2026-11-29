@@ -1,0 +1,227 @@
+{
+  "state": "COMPLETED",
+  "identity": {
+    "state": "CREATED_ATTACHED",
+    "id": 6291485,
+    "key": 368842918,
+    "pid": 98031,
+    "start": 1795974729,
+    "uid": 501,
+    "nattch": 1
+  },
+  "guard_source_sha256": "2b1b6bcbbaf841268a870ba929675f8650b37a3cd6a80849c27084d237730ccf",
+  "build_manifest": {
+    "compiler": "/usr/bin/clang",
+    "compiler_sha256": "61e77a2d557f8677a9da3b403c054c8b6e2d2ba5f6389bce100b55b65977df2e",
+    "sdk": "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk",
+    "sdk_settings_sha256": "ef439bf972bb4b45310699d2a31cd08466cbb0c30642bc9a48985c22856d42f4",
+    "sdk_shm_header_sha256": "edecf572620ad76549f31c5b0d423b7dc18368d01b5cbf47f38ce90b271147ff",
+    "guard_source_sha256": "2b1b6bcbbaf841268a870ba929675f8650b37a3cd6a80849c27084d237730ccf",
+    "guard_binary_sha256": "17bc285c84f859df68d1d1816af6f66e9487d514636cc3f7c01239a6040daff6",
+    "fixture_source_sha256": "db005f88e640944e2b0c7fb629a3d80631a9b3605566ed7b3690d1611790d789",
+    "fixture_binary_sha256": "bb1bb9552c69223310a89541e6dfa7e68e5a5d12901d5c37e6fd1c64dd9dd9cb",
+    "fixture_scope": "ONE new IPC_CREAT|IPC_EXCL0600 positive-key56-byte synthetic segment, separate from product guard."
+  },
+  "observations": [
+    {
+      "name": "attached-check",
+      "exit_code": 65,
+      "output": {
+        "version": 1,
+        "state": "DENIED",
+        "reason": "segment_still_attached",
+        "operation": "check",
+        "id": 6291485,
+        "key": 368842918,
+        "pid": 98031,
+        "start": 1795974729,
+        "errno": 0,
+        "snapshot": {
+          "uid": 501,
+          "cuid": 501,
+          "creator_pid": 98031,
+          "ctime": 1795974729,
+          "size": 56,
+          "nattch": 1
+        }
+      }
+    },
+    {
+      "name": "attached-remove",
+      "exit_code": 65,
+      "output": {
+        "version": 1,
+        "state": "DENIED",
+        "reason": "segment_still_attached",
+        "operation": "remove",
+        "id": 6291485,
+        "key": 368842918,
+        "pid": 98031,
+        "start": 1795974729,
+        "errno": 0,
+        "snapshot": {
+          "uid": 501,
+          "cuid": 501,
+          "creator_pid": 98031,
+          "ctime": 1795974729,
+          "size": 56,
+          "nattch": 1
+        }
+      }
+    },
+    {
+      "name": "wrong-id",
+      "exit_code": 65,
+      "output": {
+        "version": 1,
+        "state": "DENIED",
+        "reason": "key_id_mismatch",
+        "operation": "check",
+        "id": 6291486,
+        "key": 368842918,
+        "pid": 98031,
+        "start": 1795974729,
+        "errno": 0,
+        "snapshot": null
+      }
+    },
+    {
+      "name": "wrong-key",
+      "exit_code": 65,
+      "output": {
+        "version": 1,
+        "state": "DENIED",
+        "reason": "key_missing_id_still_present",
+        "operation": "check",
+        "id": 6291485,
+        "key": 1,
+        "pid": 98031,
+        "start": 1795974729,
+        "errno": 0,
+        "snapshot": {
+          "uid": 501,
+          "cuid": 501,
+          "creator_pid": 98031,
+          "ctime": 1795974729,
+          "size": 56,
+          "nattch": 0
+        }
+      }
+    },
+    {
+      "name": "wrong-pid",
+      "exit_code": 65,
+      "output": {
+        "version": 1,
+        "state": "DENIED",
+        "reason": "creator_pid_mismatch",
+        "operation": "check",
+        "id": 6291485,
+        "key": 368842918,
+        "pid": 98032,
+        "start": 1795974729,
+        "errno": 0,
+        "snapshot": {
+          "uid": 501,
+          "cuid": 501,
+          "creator_pid": 98031,
+          "ctime": 1795974729,
+          "size": 56,
+          "nattch": 0
+        }
+      }
+    },
+    {
+      "name": "wrong-start",
+      "exit_code": 65,
+      "output": {
+        "version": 1,
+        "state": "DENIED",
+        "reason": "ctime_mismatch",
+        "operation": "check",
+        "id": 6291485,
+        "key": 368842918,
+        "pid": 98031,
+        "start": 1795974730,
+        "errno": 0,
+        "snapshot": {
+          "uid": 501,
+          "cuid": 501,
+          "creator_pid": 98031,
+          "ctime": 1795974729,
+          "size": 56,
+          "nattch": 0
+        }
+      }
+    },
+    {
+      "name": "detached-check",
+      "exit_code": 0,
+      "output": {
+        "version": 1,
+        "state": "CHECKED",
+        "reason": "exact_unattached_owned_identity",
+        "operation": "check",
+        "id": 6291485,
+        "key": 368842918,
+        "pid": 98031,
+        "start": 1795974729,
+        "errno": 0,
+        "snapshot": {
+          "uid": 501,
+          "cuid": 501,
+          "creator_pid": 98031,
+          "ctime": 1795974729,
+          "size": 56,
+          "nattch": 0
+        }
+      }
+    },
+    {
+      "name": "exact-remove",
+      "exit_code": 0,
+      "output": {
+        "version": 1,
+        "state": "REMOVED",
+        "reason": "exact_owned_segment_absent_after_removal",
+        "operation": "remove",
+        "id": 6291485,
+        "key": 368842918,
+        "pid": 98031,
+        "start": 1795974729,
+        "errno": 0,
+        "snapshot": {
+          "uid": 501,
+          "cuid": 501,
+          "creator_pid": 98031,
+          "ctime": 1795974729,
+          "size": 56,
+          "nattch": 0
+        }
+      }
+    },
+    {
+      "name": "confirmed-absent",
+      "exit_code": 66,
+      "output": {
+        "version": 1,
+        "state": "ABSENT",
+        "reason": "missing_key_id_check",
+        "operation": "check",
+        "id": 6291485,
+        "key": 368842918,
+        "pid": 98031,
+        "start": 1795974729,
+        "errno": 22,
+        "snapshot": null
+      }
+    }
+  ],
+  "creator_reaped": true,
+  "one_owned_segment_removed": true,
+  "preexisting_segments_removed": 0,
+  "limits": [
+    "One same-host synthetic segment, not PostgreSQL lifecycle integration or independent assurance.",
+    "UID/size/ctime drift controls are additionally exercised in SDK-compiled fake-kernel tests."
+  ]
+}

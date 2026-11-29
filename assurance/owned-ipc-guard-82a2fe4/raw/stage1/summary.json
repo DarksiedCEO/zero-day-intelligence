@@ -1,0 +1,34 @@
+{
+  "status": "STAGE1_IMPLEMENTED_TESTED_NO_HARNESS_INTEGRATION",
+  "guard_source_sha256": "2b1b6bcbbaf841268a870ba929675f8650b37a3cd6a80849c27084d237730ccf",
+  "tests_sha256": "4df3d871cedf8e13bc44d645c27c378abf7c80b158158cb806683fc86cc7e55f",
+  "documentation_sha256": "256215e6f313744813224051e862ada97bcec8c02ad9519f420cd39861fb7dd4",
+  "tests": {
+    "initial_private_key_red": 1,
+    "absence_ambiguity_red": 2,
+    "explicit_15_4_sdk_passed": 31,
+    "explicit_errors_failures_skips": 0,
+    "default_27_sdk_check_failed": 1,
+    "default_failure": "Existing linker rejects arm64e.x1 in MacOSX27.0 libSystem.tbd; no automatic fallback or skip.",
+    "compiled_manifest_count": 31,
+    "actual_ipc_created_by_pytest": 0
+  },
+  "native_control": {
+    "segment_id": 6291485,
+    "retained_creator_pid": 98031,
+    "creator_reaped": true,
+    "guard_observations": 9,
+    "one_owned_segment_removed": true,
+    "preexisting_removed": 0,
+    "report_path": "native-control/report.json",
+    "build_manifest_path": "native-control/build-manifest.json"
+  },
+  "limits": [
+    "Same-host builder/guard calibration, not independent certification.",
+    "No PostgreSQL lifecycle integration in stage1.",
+    "No historical candidate cleanup or new native database starts by this task.",
+    "Malicious same-UID compare/remove race outside the guard claim."
+  ],
+  "ruff_exit": 0,
+  "diff_check_exit": 0
+}
