@@ -56,6 +56,27 @@ MUTATIONS = (
         "UPDATE {} SET status='QUEUED',token=NULL,worker_id=NULL,",
         "../integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected",
     ),
+    Mutation(
+        "evidence-controller-authority-ignored",
+        "postgres_evidence.py",
+        "if type(authority) is not EvidenceAuthority or authority is not self.__authority:",
+        "if False:",
+        "../integration/postgres/test_evidence.py::test_wrong_authority_and_semantic_promotion_do_not_change_state",
+    ),
+    Mutation(
+        "evidence-operation-digest-ignored",
+        "postgres_evidence.py",
+        "or digest != _event_digest(tenant, seq, encoded, result, previous)",
+        "or False",
+        "../integration/postgres/test_evidence.py::test_consistent_operation_and_result_corruption_requires_digest_check",
+    ),
+    Mutation(
+        "evidence-append-event-cap-ignored",
+        "postgres_evidence.py",
+        "if seq >= MAX_EVENTS:",
+        "if False:",
+        "../integration/postgres/test_evidence.py::test_replay_and_append_enforce_event_and_byte_limits",
+    ),
 )
 
 

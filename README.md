@@ -88,8 +88,8 @@ SQLite is a deliberately selected laboratory backend. The private PostgreSQL
 profile exercises the same ledger semantics and a bounded local queue. A managed
 production backend, production queue authority, external secret management and
 production tenant isolation remain deferred. A database writer can recompute the hash chain; it is not a
-signed audit trail. Evidence lifecycle storage is a separate in-memory component,
-not yet a durable production knowledge service.
+signed audit trail. Evidence lifecycle has separate in-memory and bounded PostgreSQL laboratory APIs.
+Neither is a durable production knowledge service or an independently qualified semantic memory.
 
 ## AEGIS readiness
 
@@ -124,5 +124,6 @@ deployments are part of this laboratory.
 - [Isolation details and limits](docs/ISOLATION.md)
 - [Evaluation conventions](docs/EVALUATION.md)
 - [Evidence lifecycle](docs/EVIDENCE_LIFECYCLE.md)
+- [Durable laboratory evidence](docs/POSTGRES_EVIDENCE.md)
 - [Versioned primitive registry](docs/PRIMITIVE_REGISTRY.md)
 - [AEGIS mutation supplement](docs/AEGIS_MUTATION_GAPS.md)

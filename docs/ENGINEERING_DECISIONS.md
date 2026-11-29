@@ -170,3 +170,15 @@ pending cancellation; startup deferral uses handlers so the detached server does
 not inherit blocked termination signals. Cleanup defers repeat cancellation while
 bounded shutdown finishes. SIGKILL and host loss cannot guarantee cleanup. Only
 owned instances and precisely owned socket aliases are eligible for teardown.
+
+## D023 — Durable evidence replays one transition owner
+
+Persist a bounded, versioned tenant operation journal through the existing
+EvidenceLedger rather than trusting stored record snapshots or introducing a
+second promotion policy. A transactional head detects tail loss that could hide
+a retraction. Opaque authority stays in process and must be supplied on reopen;
+lineage and source support are durable data, never restored privilege. The
+standalone PostgreSQL API does not silently change discovery classifications.
+Semantic promotions, malicious-owner resistance and signed audit authority remain
+held. Explicit count/byte bounds favor fail-closed capacity over automatic history
+truncation or unbounded replay.

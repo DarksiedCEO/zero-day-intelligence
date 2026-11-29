@@ -1,5 +1,7 @@
 # Offline evidence lifecycle
 
+The original in-memory API remains available. [PostgreSQL evidence](POSTGRES_EVIDENCE.md) adds a separate bounded durable operation journal using these same transition rules; neither backend supplies independent assurance.
+
 `EvidenceLedger` is an explicit in-memory laboratory backend. It is not durable,
 transactional PostgreSQL persistence, a signed receipt store, or independent
 assurance. The trusted controller creates `EvidenceAuthority`, constructs the
@@ -46,7 +48,7 @@ promotions in this laboratory. They raise `EvidenceDenied`; no default success
 or fallback exists. Mere source count cannot establish corroboration or
 replication. Qualified semantic attestations, trusted deterministic computation
 receipts with provenance, independent replication and evidence decay rules are
-not implemented. No persisted receipts, semantic qualification or certification
+not implemented. No independent receipts, semantic qualification or certification
 are claimed.
 
 This single-controller store does not support concurrent writers, persistence,
