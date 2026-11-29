@@ -1,0 +1,674 @@
+"""Fresh owned PostgreSQL + actual isolated deterministic worker, public cases only."""
+
+import importlib
+import json
+import os
+import selectors
+import signal
+import subprocess
+import sys
+import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+
+from zero_day.contracts import Mission, Observation, Outcome
+from zero_day.controller import laboratory_principals
+from zero_day.forecast_book import (
+    CaseProbability,
+    ForecastBookDenied,
+    OutcomeBundle,
+    ResolutionAuthority,
+    ResolvedOutcome,
+    ScoringAuthority,
+    SubmissionAuthority,
+)
+from zero_day.isolated_synthesis import IsolatedSynthesizer
+from zero_day.isolation import SandboxRunner
+from zero_day.ledger import LedgerConflict, MissionBusy, Stage
+from zero_day.policy import Capability, PolicyDenied
+from zero_day.postgres import PostgresConfig, PostgresLedger
+from zero_day.postgres_forecast_book import PostgresForecastBook
+
+
+class Crash(BaseException):
+    """Explicit injected interruption, not fabricated process-death evidence."""
+
+
+def module():
+    value = importlib.import_module("zero_day.phased_controller")
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+    return value
+
+
+def make(pg_config, monkeypatch, *, kind="positive", real_clock=False):
+    api = module()
+    clock = [datetime.now(UTC) if real_clock else datetime(2026, 1, 1, tzinfo=UTC)]
+    tenant, identity = "tenant", "phase-" + uuid.uuid4().hex
+    schema = "genesis_" + uuid.uuid4().hex
+    mission = Mission(
+        tenant_id=tenant,
+        mission_id=identity,
+        cutoff=clock[0] + timedelta(seconds=10 if real_clock else 60),
+    )
+    request = api.PreparationRequest(
+        mission=mission,
+        observations=tuple(
+            Observation(
+                observation_id=f"obs-{i:02d}",
+                source_sha256="a" * 64,
+                observed_at=clock[0],
+                statement="Known public synthetic engineering signal",
+                value=0.8 if kind == "positive" else 0.5,
+                baseline_probability=0.5,
+            )
+            for i in range(24)
+        ),
+        dataset_sha256="b" * 64,
+        baseline_name="public-cutoff-half",
+        baseline=tuple(
+            CaseProbability(case_id=f"case-{i:02d}", probability=0.5) for i in range(24)
+        ),
+    )
+    principals = laboratory_principals(mission, now=clock[0])
+    ledger = PostgresLedger(pg_config, schema=schema)
+    submission, resolution, scoring = (
+        SubmissionAuthority(),
+        ResolutionAuthority(),
+        ScoringAuthority(),
+    )
+    book = PostgresForecastBook(
+        pg_config,
+        schema=schema,
+        submission_authority=submission,
+        resolution_authority=resolution,
+        scoring_authority=scoring,
+    )
+    calls = []
+    original = IsolatedSynthesizer.synthesize
+
+    def counted(service, *args):
+        result = original(service, *args)
+        calls.append(service.last_input)
+        return result
+
+    monkeypatch.setattr(IsolatedSynthesizer, "synthesize", counted)
+    controller = api.PhasedController(
+        ledger,
+        book,
+        SandboxRunner(),
+        submission_authority=submission,
+        resolution_authority=resolution,
+        scoring_authority=scoring,
+        clock=(lambda: datetime.now(UTC)) if real_clock else (lambda: clock[0]),
+    )
+    return api, request, principals, ledger, book, controller, clock, calls, submission
+
+
+def completion(api, request, prepared, *, kind="positive", stamp=None):
+    stamp = stamp or request.mission.cutoff + timedelta(seconds=1)
+    return api.CompletionRequest(
+        preparation=request,
+        outcomes=OutcomeBundle(
+            tenant_id=request.mission.tenant_id,
+            mission_id=request.mission.mission_id,
+            forecast_sha256=prepared.forecast_sha256,
+            outcomes=tuple(
+                ResolvedOutcome(
+                    case_id=item.case_id,
+                    outcome=1 if kind == "positive" else i % 2,
+                    resolved_at=stamp,
+                )
+                for i, item in enumerate(request.baseline)
+            ),
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    "kind,expected", [("positive", Outcome.HELD), ("negative", Outcome.NO_DISCOVERY)]
+)
+def test_prepare_and_complete_replay_retain_all_gates(pg_config, monkeypatch, kind, expected):
+    api, request, grants, ledger, book, controller, clock, calls, _ = make(
+        pg_config, monkeypatch, kind=kind
+    )
+    ready = controller.prepare(request, principals=grants)
+    assert ready.status == "FROZEN" and len(ready.forecast_sha256) == 64
+    assert ready.stage_history == ("STARTED", "SCOUTED", "SYNTHESIZED")
+    assert controller.prepare(request, principals=grants) == ready
+    assert len(calls) == 1 and "outcome" not in calls[0] and "resolved_at" not in calls[0]
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    resolved = completion(api, request, ready, kind=kind)
+    packet = controller.complete(resolved, principals=grants)
+    assert packet.outcome is expected and packet.certification == "HELD"
+    assert packet.baseline_id == request.baseline_name and packet.schema_version == 2
+    assert len(packet.stage_history) == 7
+    assert controller.complete(resolved, principals=grants) == packet
+    assert controller.prepare(request, principals=grants).forecast_sha256 == ready.forecast_sha256
+    assert len(calls) == 1 and not ledger.has_pending(
+        request.mission.tenant_id, request.mission.mission_id
+    )
+
+
+@pytest.mark.parametrize("fault", ["outcome", "timestamp", "forecast", "scope", "partial"])
+def test_terminal_replay_validates_supplied_resolution_first(pg_config, monkeypatch, fault):
+    api, request, grants, ledger, _, controller, clock, _, _ = make(pg_config, monkeypatch)
+    ready = controller.prepare(request, principals=grants)
+    clock[0] = request.mission.cutoff + timedelta(seconds=3)
+    resolved = completion(api, request, ready)
+    packet = controller.complete(resolved, principals=grants)
+    value = resolved.outcomes.model_dump()
+    if fault in {"outcome", "timestamp"}:
+        first = value["outcomes"][0]
+        first["outcome" if fault == "outcome" else "resolved_at"] = (
+            0 if fault == "outcome" else request.mission.cutoff + timedelta(seconds=2)
+        )
+    elif fault == "forecast":
+        value["forecast_sha256"] = "c" * 64
+    elif fault == "scope":
+        value["tenant_id"] = "other"
+    else:
+        value["outcomes"] = value["outcomes"][:-1]
+    changed = api.CompletionRequest(
+        preparation=request, outcomes=OutcomeBundle.model_validate(value)
+    )
+    with pytest.raises((ForecastBookDenied, api.PhaseDenied)):
+        controller.complete(changed, principals=grants)
+    assert controller.complete(resolved, principals=grants) == packet
+    assert len(ledger.history(request.mission.tenant_id, request.mission.mission_id)) == 7
+
+
+@pytest.mark.parametrize(
+    "point",
+    ["reserved", "synthesized", "frozen", "resolved", "experimented", "challenged", "arbitrated"],
+)
+def test_interruption_resumes_only_safe_suffix(pg_config, monkeypatch, point):
+    api, request, grants, ledger, book, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    target = {
+        "reserved": (ledger, "reserve_execution"),
+        "synthesized": (ledger, "append"),
+        "frozen": (book, "submit"),
+        "resolved": (book, "resolve"),
+        "experimented": (ledger, "append"),
+        "challenged": (ledger, "append"),
+        "arbitrated": (ledger, "append"),
+    }[point]
+    owner, name = target
+    original = getattr(owner, name)
+
+    def crash_after(*args, **kwargs):
+        result = original(*args, **kwargs)
+        wanted = {
+            "synthesized": Stage.SYNTHESIZED,
+            "experimented": Stage.EXPERIMENTED,
+            "challenged": Stage.CHALLENGED,
+            "arbitrated": Stage.ARBITRATED,
+        }.get(point)
+        if wanted is None or args[3] is wanted:
+            raise Crash()
+        return result
+
+    if point in {"reserved", "synthesized", "frozen"}:
+        monkeypatch.setattr(owner, name, crash_after)
+        with pytest.raises(Crash):
+            controller.prepare(request, principals=grants)
+        monkeypatch.setattr(owner, name, original)
+        if point == "frozen":
+            clock[0] = request.mission.cutoff + timedelta(seconds=2)
+        ready = controller.prepare(request, principals=grants)
+        if point == "reserved":
+            assert ready.status == "FAILED" and not calls
+            assert ready.stage_history[-1] == "FAILED"
+            assert controller.prepare(request, principals=grants).status == "FAILED"
+            return
+    else:
+        ready = controller.prepare(request, principals=grants)
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    resolved = completion(api, request, ready)
+    if point in {"resolved", "experimented", "challenged", "arbitrated"}:
+        monkeypatch.setattr(owner, name, crash_after)
+        with pytest.raises(Crash):
+            controller.complete(resolved, principals=grants)
+        monkeypatch.setattr(owner, name, original)
+    packet = controller.complete(resolved, principals=grants)
+    assert packet.outcome is Outcome.HELD and len(packet.stage_history) == 7
+    assert len(calls) == 1
+
+
+def test_absent_freeze_after_deadline_is_held_without_resubmission(pg_config, monkeypatch):
+    _, request, grants, _, book, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    original = book.submit
+
+    def interrupt(*args, **kwargs):
+        raise Crash()
+
+    monkeypatch.setattr(book, "submit", interrupt)
+    with pytest.raises(Crash):
+        controller.prepare(request, principals=grants)
+    clock[0] = request.mission.cutoff + timedelta(seconds=1)
+    monkeypatch.setattr(book, "submit", lambda *a, **k: pytest.fail("late freeze attempted"))
+    ready = controller.prepare(request, principals=grants)
+    assert ready.status == "HELD" and ready.reason == "freeze_deadline_missed"
+    monkeypatch.setattr(book, "submit", original)
+    assert controller.prepare(request, principals=grants) == ready and len(calls) == 1
+
+
+def test_corrupt_freeze_is_not_treated_as_missing(pg_config, monkeypatch):
+    _, request, grants, _, book, controller, _, _, _ = make(pg_config, monkeypatch)
+    controller.prepare(request, principals=grants)
+
+    def denied(*args, **kwargs):
+        raise ForecastBookDenied("deliberate corruption control")
+
+    monkeypatch.setattr(book, "frozen", denied)
+    monkeypatch.setattr(book, "submit", lambda *a, **k: pytest.fail("corruption repaired"))
+    with pytest.raises(ForecastBookDenied):
+        controller.prepare(request, principals=grants)
+
+
+def test_expired_grants_cannot_replay_and_definitions_cannot_change(pg_config, monkeypatch):
+    _, request, grants, _, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    controller.prepare(request, principals=grants)
+    with pytest.raises(LedgerConflict):
+        controller.prepare(
+            request.model_copy(update={"baseline_name": "changed"}), principals=grants
+        )
+    clock[0] += timedelta(minutes=6)
+    with pytest.raises(PolicyDenied):
+        controller.prepare(request, principals=grants)
+    assert len(calls) == 1
+
+
+def test_other_mission_outcomes_cannot_be_committed_by_current_scope(pg_config, monkeypatch):
+    api, request, grants, _, book, controller, clock, _, _ = make(pg_config, monkeypatch)
+    first = controller.prepare(request, principals=grants)
+    other = request.model_copy(
+        update={"mission": request.mission.model_copy(update={"mission_id": "other-phase"})}
+    )
+    other_grants = laboratory_principals(other.mission, now=clock[0])
+    second = controller.prepare(other, principals=other_grants)
+    assert first.forecast_sha256 != second.forecast_sha256
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    alien = completion(api, other, second)
+    forged = api.CompletionRequest(preparation=request, outcomes=alien.outcomes)
+    with pytest.raises((ForecastBookDenied, api.PhaseDenied)):
+        controller.complete(forged, principals=grants)
+    with pytest.raises(ForecastBookDenied):
+        book.score(other.mission.tenant_id, other.mission.mission_id, authority=controller.scoring)
+
+
+def test_unprepared_completion_never_dispatches_or_resolves(pg_config, monkeypatch):
+    api, request, grants, ledger, book, controller, _, calls, _ = make(pg_config, monkeypatch)
+    from types import SimpleNamespace
+
+    resolved = completion(api, request, SimpleNamespace(forecast_sha256="c" * 64))
+    monkeypatch.setattr(book, "resolve", lambda *a, **k: pytest.fail("unprepared resolved"))
+    packet = controller.complete(resolved, principals=grants)
+    assert packet.outcome is Outcome.HELD and packet.reason == "not_prepared"
+    assert not calls and ledger.history(request.mission.tenant_id, request.mission.mission_id) == []
+
+
+@pytest.mark.parametrize("failure", ["unavailable", "proof"])
+def test_sandbox_failure_stays_held_on_replay_without_dispatch(pg_config, monkeypatch, failure):
+    _, request, grants, _, _, controller, _, _, _ = make(pg_config, monkeypatch)
+    from zero_day.isolated_synthesis import StartupProofFailed
+    from zero_day.isolation import SandboxUnavailable
+
+    calls = []
+
+    def unavailable(*args, **kwargs):
+        calls.append(1)
+        error = SandboxUnavailable if failure == "unavailable" else StartupProofFailed
+        raise error("deliberate test backend rejection")
+
+    monkeypatch.setattr(IsolatedSynthesizer, "synthesize", unavailable)
+    first = controller.prepare(request, principals=grants)
+    replay = controller.prepare(request, principals=grants)
+    assert first.status == replay.status == "HELD"
+    assert first == replay and calls == [1]
+    assert first.reason == (
+        "sandbox_unavailable" if failure == "unavailable" else "startup_proof_failed"
+    )
+
+
+def test_cutoff_during_synthesis_cannot_backdate_freeze(pg_config, monkeypatch):
+    _, request, grants, _, book, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    original = IsolatedSynthesizer.synthesize
+
+    def advance(*args):
+        result = original(*args)
+        clock[0] = request.mission.cutoff + timedelta(seconds=1)
+        return result
+
+    monkeypatch.setattr(IsolatedSynthesizer, "synthesize", advance)
+    monkeypatch.setattr(book, "submit", lambda *a, **k: pytest.fail("backdated late freeze"))
+    prepared = controller.prepare(request, principals=grants)
+    assert prepared.status == "HELD" and prepared.reason == "freeze_deadline_missed"
+    assert controller.prepare(request, principals=grants) == prepared and len(calls) == 1
+
+
+def test_completion_budget_exhaustion_is_explicit_and_does_not_resolve(pg_config, monkeypatch):
+    api, request, _, ledger, book, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    request = request.model_copy(
+        update={"mission": request.mission.model_copy(update={"max_steps": 3})}
+    )
+    grants = laboratory_principals(request.mission, now=clock[0])
+    ready = controller.prepare(request, principals=grants)
+    assert ready.status == "FROZEN"
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    result = controller.complete(completion(api, request, ready), principals=grants)
+    assert result.outcome is Outcome.FAILED and result.reason == "budget_exhausted"
+    assert len(result.stage_history) == 3 and len(calls) == 1
+    with pytest.raises(ForecastBookDenied):
+        book.score(
+            request.mission.tenant_id, request.mission.mission_id, authority=controller.scoring
+        )
+    assert not ledger.has_pending(request.mission.tenant_id, request.mission.mission_id)
+
+
+@pytest.mark.parametrize("steps,forbidden", [(3, "resolve"), (4, "adversary"), (5, "arbitrate")])
+def test_stage_budget_admits_before_pure_computation(pg_config, monkeypatch, steps, forbidden):
+    api, request, _, _, book, controller, clock, _, _ = make(pg_config, monkeypatch)
+    request = request.model_copy(
+        update={"mission": request.mission.model_copy(update={"max_steps": steps})}
+    )
+    grants = laboratory_principals(request.mission, now=clock[0])
+    ready = controller.prepare(request, principals=grants)
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    if forbidden == "resolve":
+        monkeypatch.setattr(book, "resolve", lambda *a, **k: pytest.fail("unbudgeted resolution"))
+        monkeypatch.setattr(book, "score", lambda *a, **k: pytest.fail("unbudgeted score"))
+    else:
+        monkeypatch.setattr(api, forbidden, lambda *a, **k: pytest.fail("unbudgeted primitive"))
+    result = controller.complete(completion(api, request, ready), principals=grants)
+    assert result.outcome is Outcome.FAILED and result.reason == "budget_exhausted"
+    assert len(result.stage_history) == steps
+
+
+def test_scout_budget_admits_before_pure_computation(pg_config, monkeypatch):
+    api, request, _, _, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    request = request.model_copy(
+        update={"mission": request.mission.model_copy(update={"max_steps": 1})}
+    )
+    grants = laboratory_principals(request.mission, now=clock[0])
+    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("unbudgeted scout"))
+    ready = controller.prepare(request, principals=grants)
+    assert ready.status == "FAILED" and ready.reason == "budget_exhausted"
+    assert ready.stage_history == ("STARTED",) and not calls
+
+
+@pytest.mark.parametrize("wrong_role", ["submission", "resolution", "scoring"])
+def test_constructor_rejects_wrong_book_role_before_any_io(pg_config, monkeypatch, wrong_role):
+    api, _, _, ledger, book, controller, _, _, _ = make(pg_config, monkeypatch)
+    roles = {
+        "submission_authority": controller.submission,
+        "resolution_authority": controller.resolution,
+        "scoring_authority": controller.scoring,
+    }
+    roles[wrong_role + "_authority"] = {
+        "submission": SubmissionAuthority,
+        "resolution": ResolutionAuthority,
+        "scoring": ScoringAuthority,
+    }[wrong_role]()
+    monkeypatch.setattr(PostgresConfig, "connect", lambda *a, **k: pytest.fail("role check did IO"))
+    monkeypatch.setattr(
+        IsolatedSynthesizer,
+        "synthesize",
+        lambda *a, **k: pytest.fail("role check dispatched worker"),
+    )
+    with pytest.raises(ForecastBookDenied):
+        api.PhasedController(ledger, book, SandboxRunner(), **roles)
+
+
+def test_invalid_worker_result_is_failed_once_not_left_retryable(pg_config, monkeypatch):
+    _, request, grants, _, _, controller, _, _, _ = make(pg_config, monkeypatch)
+    calls = []
+
+    def invalid(*args, **kwargs):
+        calls.append(1)
+        raise ValueError("deliberately malformed cognitive envelope")
+
+    monkeypatch.setattr(IsolatedSynthesizer, "synthesize", invalid)
+    first = controller.prepare(request, principals=grants)
+    replay = controller.prepare(request, principals=grants)
+    assert first == replay and first.status == "FAILED" and calls == [1]
+    assert first.reason == "execution_rejected"
+
+
+def test_expiry_during_synthesis_requires_fresh_phase_grant(pg_config, monkeypatch):
+    _, request, grants, _, book, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    grants[Capability.EXPERIMENT] = grants[Capability.EXPERIMENT].model_copy(
+        update={"expires_at": clock[0] + timedelta(seconds=1)}
+    )
+    original = IsolatedSynthesizer.synthesize
+
+    def advance(*args):
+        result = original(*args)
+        clock[0] += timedelta(seconds=2)
+        return result
+
+    monkeypatch.setattr(IsolatedSynthesizer, "synthesize", advance)
+    original_submit = book.submit
+    monkeypatch.setattr(book, "submit", lambda *a, **k: pytest.fail("expired grant submitted"))
+    with pytest.raises(PolicyDenied):
+        controller.prepare(request, principals=grants)
+    monkeypatch.setattr(book, "submit", original_submit)
+    fresh = laboratory_principals(request.mission, now=clock[0])
+    assert controller.prepare(request, principals=fresh).status == "FROZEN"
+    assert len(calls) == 1
+
+
+def test_same_config_and_schema_required_without_mission_mutation(pg_config, monkeypatch):
+    api, request, _, ledger, book, controller, _, _, _ = make(pg_config, monkeypatch)
+    other = PostgresLedger(pg_config, schema="genesis_" + uuid.uuid4().hex)
+    with pytest.raises(api.PhaseDenied):
+        api.PhasedController(
+            other,
+            book,
+            SandboxRunner(),
+            submission_authority=controller.submission,
+            resolution_authority=controller.resolution,
+            scoring_authority=controller.scoring,
+        )
+    with pytest.raises(LedgerConflict):
+        ledger.history(request.mission.tenant_id, request.mission.mission_id)
+
+
+def test_concurrent_prepare_has_one_cognitive_attempt(pg_config, monkeypatch):
+    _, request, grants, _, _, controller, _, calls, _ = make(pg_config, monkeypatch)
+    entered, release = threading.Event(), threading.Event()
+    original = IsolatedSynthesizer.synthesize
+
+    def block_once(*args):
+        entered.set()
+        assert release.wait(timeout=10), "test failed to release owned worker attempt"
+        return original(*args)
+
+    monkeypatch.setattr(IsolatedSynthesizer, "synthesize", block_once)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        first = pool.submit(controller.prepare, request, principals=grants)
+        try:
+            assert entered.wait(timeout=5), "first prepare never acquired mission"
+            with pytest.raises(MissionBusy):
+                controller.prepare(request, principals=grants)
+        finally:
+            release.set()
+        ready = first.result(timeout=20)
+    assert ready.status == "FROZEN" and len(calls) == 1
+    assert controller.prepare(request, principals=grants) == ready
+
+
+def test_synthesis_has_durable_charge_before_dispatch(pg_config, monkeypatch):
+    _, request, grants, ledger, _, controller, _, calls, _ = make(pg_config, monkeypatch)
+    original = IsolatedSynthesizer.synthesize
+    charged = []
+
+    def require_charge(*args):
+        assert ledger.has_pending(request.mission.tenant_id, request.mission.mission_id), (
+            "cognitive dispatch lacks its durable pre-execution charge"
+        )
+        charged.append(1)
+        return original(*args)
+
+    monkeypatch.setattr(IsolatedSynthesizer, "synthesize", require_charge)
+    prepared = controller.prepare(request, principals=grants)
+    assert prepared.status == "FROZEN"
+    assert controller.prepare(request, principals=grants) == prepared
+    assert charged == [1] and len(calls) == 1
+
+
+def test_concurrent_conflicting_completions_have_one_resolution(pg_config, monkeypatch):
+    api, request, grants, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    ready = controller.prepare(request, principals=grants)
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    first = completion(api, request, ready)
+    value = first.outcomes.model_dump()
+    value["outcomes"][0]["outcome"] = 0
+    second = api.CompletionRequest(
+        preparation=request, outcomes=OutcomeBundle.model_validate(value)
+    )
+    barrier = threading.Barrier(2)
+
+    def compete(value):
+        barrier.wait(timeout=5)
+        try:
+            return controller.complete(value, principals=grants)
+        except (MissionBusy, ForecastBookDenied) as exc:
+            return exc
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(compete, (first, second)))
+    packets = [r for r in results if isinstance(r, api.PhasedIntelligencePacket)]
+    assert len(packets) == 1 and len(calls) == 1
+    assert len(ledger.history(request.mission.tenant_id, request.mission.mission_id)) == 7
+    winner = first if isinstance(results[0], api.PhasedIntelligencePacket) else second
+    assert controller.complete(winner, principals=grants) == packets[0]
+
+
+@pytest.mark.parametrize("point", ["reserved", "frozen"])
+def test_owned_client_sigkill_preserves_phase_boundary(pg_config, monkeypatch, point):
+    api, request, grants, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    root = Path(__file__).resolve().parents[2]
+    config = {
+        "socket_dir": str(pg_config.socket_dir),
+        "data_dir": str(pg_config.data_dir),
+        "owned_root": str(pg_config.owned_root),
+        "database": pg_config.database,
+        "user": pg_config.user,
+        "port": pg_config.port,
+        "lab_id": pg_config.lab_id,
+    }
+    code = f"""
+import sys,json,time
+from pathlib import Path
+sys.path.insert(0,{str(root / "src")!r})
+from zero_day.phased_controller import PreparationRequest,PhasedController
+from zero_day.postgres import PostgresConfig,PostgresLedger
+from zero_day.postgres_forecast_book import PostgresForecastBook
+from zero_day.forecast_book import SubmissionAuthority,ResolutionAuthority,ScoringAuthority
+from zero_day.controller import laboratory_principals
+from zero_day.isolation import SandboxRunner
+data=json.loads(sys.argv[1])
+for key in ('socket_dir','data_dir','owned_root'):data[key]=Path(data[key])
+config=PostgresConfig(**data)
+request=PreparationRequest.model_validate_json(sys.argv[3])
+ledger=PostgresLedger(config,schema=sys.argv[2])
+s,r,c=SubmissionAuthority(),ResolutionAuthority(),ScoringAuthority()
+book=PostgresForecastBook(config,schema=sys.argv[2],submission_authority=s,
+                         resolution_authority=r,scoring_authority=c)
+owner,name=(ledger,'reserve_execution') if sys.argv[4]=='reserved' else (book,'submit')
+original=getattr(owner,name)
+def pause(*args,**kwargs):
+ result=original(*args,**kwargs)
+ print('PHASE_BOUNDARY_COMMITTED',flush=True)
+ time.sleep(60)
+ return result
+setattr(owner,name,pause)
+clock=lambda:request.observations[0].observed_at
+controller=PhasedController(ledger,book,SandboxRunner(),submission_authority=s,
+                           resolution_authority=r,scoring_authority=c,clock=clock)
+controller.prepare(request,principals=laboratory_principals(request.mission,now=clock()))
+"""
+    child = subprocess.Popen(  # noqa: S603 -- own fixed public-synthetic helper only
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            code,
+            json.dumps(config),
+            ledger.schema,
+            request.model_dump_json(),
+            point,
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env={"PATH": "/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1"},
+        text=True,
+    )
+    try:
+        assert child.stdout is not None
+        with selectors.DefaultSelector() as selector:
+            selector.register(child.stdout, selectors.EVENT_READ)
+            assert selector.select(timeout=10), "owned phase helper never reached boundary"
+        assert child.stdout.readline().strip() == "PHASE_BOUNDARY_COMMITTED"
+        os.kill(child.pid, signal.SIGKILL)
+        assert child.wait(timeout=5) == -signal.SIGKILL
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.wait(timeout=5)
+        if child.stdout:
+            child.stdout.close()
+        if child.stderr:
+            child.stderr.close()
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    prepared = controller.prepare(request, principals=grants)
+    assert not calls  # The parent never reruns the helper's cognitive attempt.
+    if point == "reserved":
+        assert prepared.status == "FAILED" and prepared.reason == "abandoned_execution"
+    else:
+        assert prepared.status == "FROZEN"
+        packet = controller.complete(completion(api, request, prepared), principals=grants)
+        assert len(packet.stage_history) == 7 and packet.outcome is Outcome.HELD
+
+
+def test_book_absence_has_a_distinct_error(pg_config):
+    api = importlib.import_module("zero_day.forecast_book")
+    assert hasattr(api, "ForecastBookMissing"), "missing and corrupt freezes must differ"
+    submission, resolution, scoring = (
+        SubmissionAuthority(),
+        ResolutionAuthority(),
+        ScoringAuthority(),
+    )
+    book = PostgresForecastBook(
+        pg_config,
+        schema="genesis_" + uuid.uuid4().hex,
+        submission_authority=submission,
+        resolution_authority=resolution,
+        scoring_authority=scoring,
+    )
+    with pytest.raises(api.ForecastBookMissing):
+        book.frozen("tenant", "absent", authority=submission)
+
+
+@pytest.mark.parametrize("kind", ["positive", "negative"])
+def test_actual_clock_phase_loop(pg_config, monkeypatch, kind):
+    api, request, grants, _, _, controller, _, calls, _ = make(
+        pg_config, monkeypatch, kind=kind, real_clock=True
+    )
+    ready = controller.prepare(request, principals=grants)
+    assert ready.status == "FROZEN"
+    deadline = time.monotonic() + 15
+    while datetime.now(UTC) <= request.mission.cutoff:
+        assert time.monotonic() < deadline, "actual cutoff wait exceeded bounded test window"
+        time.sleep(0.05)
+    stamp = datetime.now(UTC)
+    packet = controller.complete(
+        completion(api, request, ready, kind=kind, stamp=stamp), principals=grants
+    )
+    assert packet.outcome is (Outcome.HELD if kind == "positive" else Outcome.NO_DISCOVERY)
+    assert len(calls) == 1 and packet.certification == "HELD"

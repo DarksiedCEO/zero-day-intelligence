@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.046" timestamp="2026-11-29T16:20:50.231054+00:00" hostname="lvl04-dq153-489764a8-9b23-42da-b34e-694f164b49e2-829C38669CB5.local"><testcase classname="" name="test_corrupt_payload_or_truncated_chain_fails_on_reopen" time="0.004"><failure message="Failed: DID NOT RAISE LedgerCorruption">tmp_path = PosixPath('/private/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/pytest-of-runner/pytest-2/test_corrupt_payload_or_trunca0')
+
+    def test_corrupt_payload_or_truncated_chain_fails_on_reopen(tmp_path):
+        path = tmp_path / "run.sqlite"
+        ledger = Ledger(path)
+        register(ledger)
+        ledger.append("tenant", "mission", "start", Stage.STARTED, {})
+        with sqlite3.connect(path) as db:
+            # Keep valid canonical JSON so only the digest guard can detect this forgery.
+            forged = json.dumps({"forged": True}, sort_keys=True, separators=(",", ":"))
+            db.execute("UPDATE events SET payload=?", (forged,))
+&gt;       with pytest.raises(LedgerCorruption):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE LedgerCorruption
+
+tests/test_ledger.py:71: Failed</failure></testcase></testsuite></testsuites>

@@ -162,6 +162,66 @@ MUTATIONS = (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "phase-scout-budget-admission-omitted",
+        "phased_controller.py",
+        '        self.ledger.ensure_capacity(\n'
+        '            request.mission.tenant_id, request.mission.mission_id, "scouted"\n'
+        '        )\n',
+        "",
+        "../integration/postgres/test_phased_controller.py::test_scout_budget_admits_before_pure_computation",
+    ),
+    Mutation(
+        "phase-synthesis-reservation-omitted",
+        "phased_controller.py",
+        '                    self.ledger.reserve_execution(\n'
+        '                        tenant, identity, "synthesized", Stage.SYNTHESIZED\n'
+        '                    )\n',
+        "                    pass\n",
+        "../integration/postgres/test_phased_controller.py::test_synthesis_has_durable_charge_before_dispatch",
+    ),
+    Mutation(
+        "phase-freeze-fresh-grant-omitted",
+        "phased_controller.py",
+        '                    now = self._authorize('
+        'grants, request, Capability.EXPERIMENT, clock)\n',
+        "                    now = clock.now()\n",
+        "../integration/postgres/test_phased_controller.py::test_expiry_during_synthesis_requires_fresh_phase_grant",
+    ),
+    Mutation(
+        "phase-terminal-replay-skips-resolution-admission",
+        "phased_controller.py",
+        '        # This admission MUST precede cached terminal replay: a changed\n'
+        '        # resolution cannot borrow a prior result\'s successful disposition.\n',
+        '        cached = self._history(preparation)\n'
+        '        if cached and cached[-1].stage in {Stage.HELD, Stage.NO_DISCOVERY}:\n'
+        '            return self._packet(\n'
+        '                preparation, definition, Outcome.HELD, "unvalidated_cached_result"\n'
+        '            )\n',
+        "../integration/postgres/test_phased_controller.py::test_terminal_replay_validates_supplied_resolution_first[outcome]",
+    ),
+    Mutation(
+        "phase-book-role-binding-omitted",
+        "phased_controller.py",
+        '        book.validate_authorities(\n'
+        '            submission_authority=submission_authority,\n'
+        '            resolution_authority=resolution_authority,\n'
+        '            scoring_authority=scoring_authority,\n'
+        '        )\n',
+        "",
+        "../integration/postgres/test_phased_controller.py::test_constructor_rejects_wrong_book_role_before_any_io[submission]",
+    ),
+    Mutation(
+        "phase-challenge-budget-admission-omitted",
+        "phased_controller.py",
+        '        self.ledger.ensure_capacity(tenant, identity, "challenged")\n',
+        "",
+        "../integration/postgres/test_phased_controller.py::test_stage_budget_admits_before_pure_computation[4-adversary]",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):

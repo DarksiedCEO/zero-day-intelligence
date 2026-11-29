@@ -15,6 +15,7 @@ from zero_day.forecast_book import (
 from zero_day.forecast_book import (
     ForecastBookConflict,
     ForecastBookDenied,
+    ForecastBookMissing,
     FrozenForecastBundle,
     LaboratoryScoreReceipt,
     OutcomeBundle,
@@ -107,6 +108,18 @@ class PostgresForecastBook:
     def _scoring(self, authority: ScoringAuthority) -> None:
         if type(authority) is not ScoringAuthority or authority is not self.__scoring:
             raise ForecastBookDenied("scoring authority required")
+
+    def validate_authorities(
+        self,
+        *,
+        submission_authority: SubmissionAuthority,
+        resolution_authority: ResolutionAuthority,
+        scoring_authority: ScoringAuthority,
+    ) -> None:
+        """Check retained role identities without database access or mutations."""
+        self._submission(submission_authority)
+        self._resolution(resolution_authority)
+        self._scoring(scoring_authority)
 
     @staticmethod
     def _encoded(bundle: FrozenForecastBundle | OutcomeBundle) -> str:
@@ -313,9 +326,11 @@ class PostgresForecastBook:
             with self.config.connect() as db:
                 existing = self._load(db, tenant_id, mission_id, include_outcomes=False)
                 if existing is None:
-                    raise ForecastBookDenied("frozen forecast unavailable")
+                    raise ForecastBookMissing("frozen forecast unavailable")
                 return existing[0]
         except PostgresScopeError:
+            raise
+        except ForecastBookMissing:
             raise
         except psycopg.Error:
             raise PostgresUnavailable("forecast read unavailable") from None

@@ -1,0 +1,13 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_empty_sample_is_not_a_passing_score ___________________
+
+    def test_empty_sample_is_not_a_passing_score() -> None:
+>       with pytest.raises(EvaluationError, match="empty"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE EvaluationError
+
+tests/test_evaluation.py:85: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/genesis-mutation-paw6dx72/subject::test_empty_sample_is_not_a_passing_score
+1 failed in 0.11s

@@ -24,7 +24,7 @@ def load():
 def test_mutations_are_unique_exact_single_defects():
     module = load()
     root = Path(__file__).resolve().parents[1]
-    assert len(module.MUTATIONS) >= 20
+    assert len(module.MUTATIONS) >= 26
     assert len({m.name for m in module.MUTATIONS}) == len(module.MUTATIONS)
     for mutation in module.MUTATIONS:
         assert (root / "src/zero_day" / mutation.path).read_text().count(mutation.old) == 1

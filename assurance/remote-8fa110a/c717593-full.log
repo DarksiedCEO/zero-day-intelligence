@@ -1,0 +1,344 @@
+laboratory	Set up job	﻿2026-11-29T16:12:44.4750640Z Current runner version: '2.338.2'
+laboratory	Set up job	2026-11-29T16:12:44.4761640Z ##[group]Runner Image Provisioner
+laboratory	Set up job	2026-11-29T16:12:44.4762110Z Hosted Compute Agent
+laboratory	Set up job	2026-11-29T16:12:44.4762440Z Version: 20261111.635
+laboratory	Set up job	2026-11-29T16:12:44.4762810Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+laboratory	Set up job	2026-11-29T16:12:44.4763240Z Build Date: 2026-11-11T01:49:01Z
+laboratory	Set up job	2026-11-29T16:12:44.4763620Z Worker ID: {46c8582b-b7a7-4cee-9715-6bdfedb8bf1d}
+laboratory	Set up job	2026-11-29T16:12:44.4764010Z Region: westus
+laboratory	Set up job	2026-11-29T16:12:44.4764310Z Cloud: MacCloud
+laboratory	Set up job	2026-11-29T16:12:44.4764630Z ##[endgroup]
+laboratory	Set up job	2026-11-29T16:12:44.4765270Z ##[group]Operating System
+laboratory	Set up job	2026-11-29T16:12:44.4765610Z macOS
+laboratory	Set up job	2026-11-29T16:12:44.4765880Z 15.8.2
+laboratory	Set up job	2026-11-29T16:12:44.4766170Z 24H232
+laboratory	Set up job	2026-11-29T16:12:44.4766490Z ##[endgroup]
+laboratory	Set up job	2026-11-29T16:12:44.4766790Z ##[group]Runner Image
+laboratory	Set up job	2026-11-29T16:12:44.4767110Z Image: macos-15-arm64
+laboratory	Set up job	2026-11-29T16:12:44.4767450Z Version: 20261123.0558.1
+laboratory	Set up job	2026-11-29T16:12:44.4768080Z Included Software: https://github.com/actions/runner-images/blob/macos-15-arm64/20261123.0558/images/macos/macos-15-arm64-Readme.md
+laboratory	Set up job	2026-11-29T16:12:44.4802110Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-15-arm64%2F20261123.0558
+laboratory	Set up job	2026-11-29T16:12:44.4802720Z ##[endgroup]
+laboratory	Set up job	2026-11-29T16:12:44.4803290Z ##[group]GITHUB_TOKEN Permissions
+laboratory	Set up job	2026-11-29T16:12:44.4804140Z Contents: read
+laboratory	Set up job	2026-11-29T16:12:44.4804430Z Metadata: read
+laboratory	Set up job	2026-11-29T16:12:44.4804720Z ##[endgroup]
+laboratory	Set up job	2026-11-29T16:12:44.4805770Z Secret source: Actions
+laboratory	Set up job	2026-11-29T16:12:44.4806230Z Cache mode: write
+laboratory	Set up job	2026-11-29T16:12:44.4806570Z Prepare workflow directory
+laboratory	Set up job	2026-11-29T16:12:44.4970660Z Prepare all required actions
+laboratory	Set up job	2026-11-29T16:12:44.4998190Z Getting action download info
+laboratory	Set up job	2026-11-29T16:12:44.7030720Z Download action repository 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)
+laboratory	Set up job	2026-11-29T16:12:44.8700440Z Download action repository 'astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78' (SHA:37802adc94f370d6bfd71619e3f0bf239e1f3b78)
+laboratory	Set up job	2026-11-29T16:12:45.7993510Z Complete job name: laboratory
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	﻿2026-11-29T16:12:45.8479180Z ##[group]Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.8479880Z with:
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.8480230Z   persist-credentials: false
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.8480670Z   repository: DarksiedCEO/zero-day-intelligence
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.8483590Z   token: ***
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.8483920Z   ssh-strict: true
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.8484260Z   ssh-user: git
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.8484630Z   clean: true
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.8484980Z   sparse-checkout-cone-mode: true
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.8485390Z   fetch-depth: 1
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.8485730Z   fetch-tags: false
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.8486100Z   show-progress: true
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.8486430Z   lfs: false
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.8486750Z   submodules: false
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.8487170Z   set-safe-directory: true
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.8487550Z   allow-unsafe-pr-checkout: false
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.8488040Z ##[endgroup]
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.9846540Z Syncing repository: DarksiedCEO/zero-day-intelligence
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.9847850Z ##[group]Getting Git version info
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.9848640Z Working directory is '/Users/runner/work/zero-day-intelligence/zero-day-intelligence'
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:45.9849530Z [command]/opt/homebrew/bin/git version
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0023220Z git version 2.56.1
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0035280Z ##[endgroup]
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0041300Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/b459a2b6-4dc8-4f13-b5d3-bf2e0ea7c7f0/.gitconfig'
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0047720Z Temporarily overriding HOME='/Users/runner/work/_temp/b459a2b6-4dc8-4f13-b5d3-bf2e0ea7c7f0' before making global git config changes
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0048810Z Adding repository directory to the temporary git global config as a safe directory
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0050550Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/zero-day-intelligence/zero-day-intelligence
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0115780Z Deleting the contents of '/Users/runner/work/zero-day-intelligence/zero-day-intelligence'
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0117980Z ##[group]Determining repository object format
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0118830Z ##[endgroup]
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0119510Z ##[group]Initializing the repository
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0121500Z [command]/opt/homebrew/bin/git init /Users/runner/work/zero-day-intelligence/zero-day-intelligence
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0846910Z hint: Using 'master' as the name for the initial branch. This default branch name
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0847760Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0848480Z hint: to use in all of your new repositories, which will suppress this warning,
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0849020Z hint: call:
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0849340Z hint:
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0849720Z hint: 	git config --global init.defaultBranch <name>
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0850180Z hint:
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0850620Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0851280Z hint: 'development'. The just-created branch can be renamed via this command:
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0851850Z hint:
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0852180Z hint: 	git branch -m <name>
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0862030Z hint:
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0862510Z hint: Disable this message with "git config set advice.defaultBranchName false"
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0863340Z Initialized empty Git repository in /Users/runner/work/zero-day-intelligence/zero-day-intelligence/.git/
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0864770Z [command]/opt/homebrew/bin/git remote add origin https://github.com/DarksiedCEO/zero-day-intelligence
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0907960Z ##[endgroup]
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0908620Z ##[group]Disabling automatic garbage collection
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0910770Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0954080Z ##[endgroup]
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0954650Z ##[group]Setting up auth
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0955060Z Removing SSH command configuration
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.0958600Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.1000200Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.1592310Z Removing HTTP extra header
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.1597150Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.1639320Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.2177990Z Removing includeIf entries pointing to credentials config files
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.2181700Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.2225810Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.3020520Z [command]/opt/homebrew/bin/git config --file /Users/runner/work/_temp/git-credentials-fb2d3b6c-12c8-4596-8e31-667316eb6de4.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.3023040Z [command]/opt/homebrew/bin/git config --local includeIf.gitdir:/Users/runner/work/zero-day-intelligence/zero-day-intelligence/.git.path /Users/runner/work/_temp/git-credentials-fb2d3b6c-12c8-4596-8e31-667316eb6de4.config
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.3041660Z [command]/opt/homebrew/bin/git config --local includeIf.gitdir:/Users/runner/work/zero-day-intelligence/zero-day-intelligence/.git/worktrees/*.path /Users/runner/work/_temp/git-credentials-fb2d3b6c-12c8-4596-8e31-667316eb6de4.config
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.3085250Z [command]/opt/homebrew/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-fb2d3b6c-12c8-4596-8e31-667316eb6de4.config
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.3126800Z [command]/opt/homebrew/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-fb2d3b6c-12c8-4596-8e31-667316eb6de4.config
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.3176400Z ##[endgroup]
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.3177100Z ##[group]Fetching the repository
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:46.3181990Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c7175938d6736bc7c3f92559a8d378b715ecc96a:refs/remotes/origin/codex/genesis-implementation
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.1276590Z From https://github.com/DarksiedCEO/zero-day-intelligence
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.1278350Z  * [new ref]         c7175938d6736bc7c3f92559a8d378b715ecc96a -> origin/codex/genesis-implementation
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.1283380Z [command]/opt/homebrew/bin/git branch --list --remote origin/codex/genesis-implementation
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.1332130Z   origin/codex/genesis-implementation
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.1338850Z [command]/opt/homebrew/bin/git rev-parse refs/remotes/origin/codex/genesis-implementation
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.1374960Z c7175938d6736bc7c3f92559a8d378b715ecc96a
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.1377550Z ##[endgroup]
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.1378380Z ##[group]Determining the checkout info
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.1379460Z ##[endgroup]
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.1380670Z [command]/opt/homebrew/bin/git sparse-checkout disable
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.1435380Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.1474750Z ##[group]Checking out the ref
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.1477110Z [command]/opt/homebrew/bin/git checkout --progress --force -B codex/genesis-implementation refs/remotes/origin/codex/genesis-implementation
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.2698170Z Switched to a new branch 'codex/genesis-implementation'
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.2701960Z branch 'codex/genesis-implementation' set up to track 'origin/codex/genesis-implementation'.
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.2708800Z ##[endgroup]
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.2790220Z [command]/opt/homebrew/bin/git log -1 --format=%H
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.2848180Z c7175938d6736bc7c3f92559a8d378b715ecc96a
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.2854470Z ##[group]Removing auth
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.2855650Z Removing SSH command configuration
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.2857310Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.2912350Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.3522450Z Removing HTTP extra header
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.3524140Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.3569250Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4108260Z Removing includeIf entries pointing to credentials config files
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4110070Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4157700Z includeif.gitdir:/Users/runner/work/zero-day-intelligence/zero-day-intelligence/.git.path
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4159740Z includeif.gitdir:/Users/runner/work/zero-day-intelligence/zero-day-intelligence/.git/worktrees/*.path
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4161360Z includeif.gitdir:/github/workspace/.git.path
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4162370Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4165420Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/Users/runner/work/zero-day-intelligence/zero-day-intelligence/.git.path
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4200990Z /Users/runner/work/_temp/git-credentials-fb2d3b6c-12c8-4596-8e31-667316eb6de4.config
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4208910Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/Users/runner/work/zero-day-intelligence/zero-day-intelligence/.git.path /Users/runner/work/_temp/git-credentials-fb2d3b6c-12c8-4596-8e31-667316eb6de4.config
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4266850Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/Users/runner/work/zero-day-intelligence/zero-day-intelligence/.git/worktrees/*.path
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4304850Z /Users/runner/work/_temp/git-credentials-fb2d3b6c-12c8-4596-8e31-667316eb6de4.config
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4311050Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/Users/runner/work/zero-day-intelligence/zero-day-intelligence/.git/worktrees/*.path /Users/runner/work/_temp/git-credentials-fb2d3b6c-12c8-4596-8e31-667316eb6de4.config
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4351320Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4386470Z /github/runner_temp/git-credentials-fb2d3b6c-12c8-4596-8e31-667316eb6de4.config
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4391690Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-fb2d3b6c-12c8-4596-8e31-667316eb6de4.config
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4442910Z [command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4476330Z /github/runner_temp/git-credentials-fb2d3b6c-12c8-4596-8e31-667316eb6de4.config
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4481400Z [command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-fb2d3b6c-12c8-4596-8e31-667316eb6de4.config
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.4527930Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.5070640Z Removing credentials config '/Users/runner/work/_temp/git-credentials-fb2d3b6c-12c8-4596-8e31-667316eb6de4.config'
+laboratory	Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:12:47.5075560Z ##[endgroup]
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	﻿2026-11-29T16:12:47.5302390Z ##[group]Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.5303240Z with:
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.5303710Z   version: 0.12.19
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.5304230Z   python-version: 3.12.14
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.5304770Z   enable-cache: false
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.5305320Z   activate-environment: false
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.5306200Z   working-directory: /Users/runner/work/zero-day-intelligence/zero-day-intelligence
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.5312100Z   github-token: ***
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.5313310Z   cache-dependency-glob: **/*requirements*.txt
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	**/*requirements*.in
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	**/*constraints*.txt
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	**/*constraints*.in
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	**/pyproject.toml
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	**/uv.lock
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	**/*.py.lock
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.5314690Z   restore-cache: true
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.5315210Z   save-cache: true
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.5315720Z   prune-cache: true
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.5316230Z   cache-python: false
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.5316770Z   ignore-nothing-to-cache: false
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.5317380Z   ignore-empty-workdir: false
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.5317980Z   add-problem-matchers: true
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.5318580Z   resolution-strategy: highest
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.5319150Z ##[endgroup]
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.6429130Z Fetching version data from https://raw.githubusercontent.com/astral-sh/versions/main/v1/uv.ndjson ...
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.7132660Z Downloading uv from "https://releases.astral.sh/github/uv/releases/download/0.12.19/uv-aarch64-apple-darwin.tar.gz" ...
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.8782810Z [command]/usr/bin/tar xz -C /Users/runner/work/_temp/8ab721ef-d4ec-4981-97bb-b0b694525df2 -f /Users/runner/work/_temp/17c1a653-417b-4407-8c14-bae5c484af01
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.9488030Z Added /Users/runner/.local/bin to the path
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.9499730Z Added /Users/runner/hostedtoolcache/uv/0.12.19/aarch64 to the path
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.9511810Z Set UV_PYTHON_INSTALL_DIR to /Users/runner/work/_temp/uv-python-dir
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.9517840Z Added /Users/runner/work/_temp/uv-python-dir to the path
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.9541130Z Set UV_PYTHON to 3.12.14
+laboratory	Run astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78	2026-11-29T16:12:47.9568460Z Successfully installed uv version 0.12.19
+laboratory	Run uv python install 3.12.14	﻿2026-11-29T16:12:48.0110430Z ##[group]Run uv python install 3.12.14
+laboratory	Run uv python install 3.12.14	2026-11-29T16:12:48.0111630Z [36;1muv python install 3.12.14[0m
+laboratory	Run uv python install 3.12.14	2026-11-29T16:12:48.0150120Z shell: /bin/bash -e {0}
+laboratory	Run uv python install 3.12.14	2026-11-29T16:12:48.0150960Z env:
+laboratory	Run uv python install 3.12.14	2026-11-29T16:12:48.0151690Z   UV_PYTHON_INSTALL_DIR: /Users/runner/work/_temp/uv-python-dir
+laboratory	Run uv python install 3.12.14	2026-11-29T16:12:48.0152660Z   UV_PYTHON: 3.12.14
+laboratory	Run uv python install 3.12.14	2026-11-29T16:12:48.0153340Z ##[endgroup]
+laboratory	Run uv python install 3.12.14	2026-11-29T16:12:48.1454970Z Downloading cpython-3.12.14-macos-aarch64-none (download) (23.9MiB)
+laboratory	Run uv python install 3.12.14	2026-11-29T16:12:48.7476440Z  Downloaded cpython-3.12.14-macos-aarch64-none (download)
+laboratory	Run uv python install 3.12.14	2026-11-29T16:12:49.2072690Z Installed Python 3.12.14 in 1.14s
+laboratory	Run uv python install 3.12.14	2026-11-29T16:12:49.2073620Z  + cpython-3.12.14-macos-aarch64-none (python3.12)
+laboratory	Run uv sync --frozen --no-editable	﻿2026-11-29T16:12:49.2156420Z ##[group]Run uv sync --frozen --no-editable
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:49.2156920Z [36;1muv sync --frozen --no-editable[0m
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:49.2199030Z shell: /bin/bash -e {0}
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:49.2199250Z env:
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:49.2199470Z   UV_PYTHON_INSTALL_DIR: /Users/runner/work/_temp/uv-python-dir
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:49.2199730Z   UV_PYTHON: 3.12.14
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:49.2199930Z ##[endgroup]
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:49.3314520Z Using CPython 3.12.14
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:49.3414620Z Creating virtual environment at: .venv
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:49.3515980Z    Building zero-day-intelligence @ file:///Users/runner/work/zero-day-intelligence/zero-day-intelligence
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:49.7749590Z Downloading pydantic-core (2.0MiB)
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:49.8932270Z Downloading pygments (1.2MiB)
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:49.8934050Z Downloading ast-serialize (1.2MiB)
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:49.8935460Z Downloading psycopg-binary (3.9MiB)
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:49.8944440Z Downloading ruff (9.4MiB)
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:49.8944740Z Downloading mypy (13.7MiB)
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.1802740Z  Downloaded ast-serialize
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.1903500Z  Downloaded pygments
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.2077230Z  Downloaded pydantic-core
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.2589880Z  Downloaded psycopg-binary
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.3302800Z  Downloaded ruff
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.4904900Z  Downloaded mypy
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6588620Z       Built zero-day-intelligence @ file:///Users/runner/work/zero-day-intelligence/zero-day-intelligence
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6612970Z Prepared 21 packages in 1.32s
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6849670Z Installed 21 packages in 23ms
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6849920Z  + annotated-types==0.8.0
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6850220Z  + ast-serialize==0.13.1
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6850610Z  + hypothesis==6.170.23
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6850810Z  + iniconfig==2.3.1
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6850950Z  + librt==0.17.0
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6851100Z  + mypy==2.4.1
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6851270Z  + mypy-extensions==1.2.0
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6851640Z  + packaging==26.4
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6851840Z  + pathspec==1.1.1
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6852060Z  + pluggy==1.7.0
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6852240Z  + psycopg==3.3.9
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6852460Z  + psycopg-binary==3.3.9
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6852630Z  + pydantic==2.14.4
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6852800Z  + pydantic-core==2.50.5
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6852940Z  + pygments==2.21.0
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6853090Z  + pytest==9.2.0
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6853250Z  + ruff==0.16.7
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6853400Z  + sortedcontainers==2.4.0
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6853590Z  + typing-extensions==4.16.0
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6853780Z  + typing-inspection==0.4.5
+laboratory	Run uv sync --frozen --no-editable	2026-11-29T16:12:50.6854160Z  + zero-day-intelligence==0.1.0 (from file:///Users/runner/work/zero-day-intelligence/zero-day-intelligence)
+laboratory	Run uv run --frozen --no-editable ruff check src tests tools	﻿2026-11-29T16:12:50.7020870Z ##[group]Run uv run --frozen --no-editable ruff check src tests tools
+laboratory	Run uv run --frozen --no-editable ruff check src tests tools	2026-11-29T16:12:50.7021260Z [36;1muv run --frozen --no-editable ruff check src tests tools[0m
+laboratory	Run uv run --frozen --no-editable ruff check src tests tools	2026-11-29T16:12:50.7050710Z shell: /bin/bash -e {0}
+laboratory	Run uv run --frozen --no-editable ruff check src tests tools	2026-11-29T16:12:50.7050920Z env:
+laboratory	Run uv run --frozen --no-editable ruff check src tests tools	2026-11-29T16:12:50.7051130Z   UV_PYTHON_INSTALL_DIR: /Users/runner/work/_temp/uv-python-dir
+laboratory	Run uv run --frozen --no-editable ruff check src tests tools	2026-11-29T16:12:50.7051400Z   UV_PYTHON: 3.12.14
+laboratory	Run uv run --frozen --no-editable ruff check src tests tools	2026-11-29T16:12:50.7058340Z ##[endgroup]
+laboratory	Run uv run --frozen --no-editable ruff check src tests tools	2026-11-29T16:12:50.8184160Z All checks passed!
+laboratory	Run uv run --frozen --no-editable mypy	﻿2026-11-29T16:12:50.8223700Z ##[group]Run uv run --frozen --no-editable mypy
+laboratory	Run uv run --frozen --no-editable mypy	2026-11-29T16:12:50.8224020Z [36;1muv run --frozen --no-editable mypy[0m
+laboratory	Run uv run --frozen --no-editable mypy	2026-11-29T16:12:50.8254490Z shell: /bin/bash -e {0}
+laboratory	Run uv run --frozen --no-editable mypy	2026-11-29T16:12:50.8254910Z env:
+laboratory	Run uv run --frozen --no-editable mypy	2026-11-29T16:12:50.8255160Z   UV_PYTHON_INSTALL_DIR: /Users/runner/work/_temp/uv-python-dir
+laboratory	Run uv run --frozen --no-editable mypy	2026-11-29T16:12:50.8255500Z   UV_PYTHON: 3.12.14
+laboratory	Run uv run --frozen --no-editable mypy	2026-11-29T16:12:50.8255730Z ##[endgroup]
+laboratory	Run uv run --frozen --no-editable mypy	2026-11-29T16:12:51.9023980Z Success: no issues found in 21 source files
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	﻿2026-11-29T16:12:51.9183830Z ##[group]Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:51.9184310Z [36;1muv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml[0m
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:51.9221140Z shell: /bin/bash -e {0}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:51.9221320Z env:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:51.9221560Z   UV_PYTHON_INSTALL_DIR: /Users/runner/work/_temp/uv-python-dir
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:51.9221820Z   UV_PYTHON: 3.12.14
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:51.9221990Z ##[endgroup]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:53.2547540Z ============================= test session starts ==============================
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:53.2547990Z platform darwin -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:53.2548320Z rootdir: /Users/runner/work/zero-day-intelligence/zero-day-intelligence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:53.2548660Z configfile: pyproject.toml
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:53.2548870Z testpaths: tests
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:53.2549090Z plugins: hypothesis-6.170.23
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:53.2549250Z collected 598 items
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:53.2549340Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:53.3342080Z tests/test_aegis_mutation_gaps.py .....                                  [  0%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:53.4456150Z tests/test_cli.py ....                                                   [  1%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:53.5676710Z tests/test_contracts.py ..............................................   [  9%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:54.5326770Z tests/test_controller.py ...........                                     [ 11%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:54.5448190Z tests/test_evaluation.py ............................................... [ 18%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:54.6012040Z .....                                                                    [ 19%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:54.6087420Z tests/test_evidence.py ...............................                   [ 24%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:56.0140040Z tests/test_final_fix_wave.py .....................................       [ 31%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:56.0600480Z tests/test_forecast_book_contracts.py .................                  [ 33%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:56.3411530Z tests/test_isolated_synthesis.py ......                                  [ 34%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:57.7917410Z tests/test_isolation.py ..........................                       [ 39%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:12:57.7936880Z tests/test_job_queue_contracts.py ......                                 [ 40%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:13:11.8262370Z tests/test_laboratory_evidence_audit.py ................................ [ 45%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:10.6433120Z ........................................................................ [ 57%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:20.3581100Z ................                                                         [ 60%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:20.4128240Z tests/test_laboratory_soak.py .......................................... [ 67%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:20.4215830Z ......                                                                   [ 68%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:20.7973450Z tests/test_ledger.py ...............                                     [ 70%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:20.8019150Z tests/test_lossless_timestamps.py ...............                        [ 73%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:20.8095120Z tests/test_mutation_runner.py ............                               [ 75%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:20.8408120Z tests/test_persistence_ack.py ........                                   [ 76%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:20.8479480Z tests/test_policy.py .............................                       [ 81%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:20.8698850Z tests/test_postgres_config.py ......................                     [ 85%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:20.8751410Z tests/test_postgres_evidence_contracts.py ......                         [ 86%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:20.8779110Z tests/test_postgres_forecast_book_contracts.py ..........                [ 87%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:20.8952260Z tests/test_postgres_harness.py ................                          [ 90%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:21.1303310Z tests/test_postgres_mutation_runner.py ............                      [ 92%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:21.1405500Z tests/test_primitives.py ............................                    [ 97%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:21.1820260Z tests/test_registry.py ................                                  [100%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:21.1821150Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:21.1821420Z - generated xml file: /Users/runner/work/zero-day-intelligence/zero-day-intelligence/artifacts/tests.xml -
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T16:14:21.1821870Z ======================== 598 passed in 88.86s (0:01:28) ========================
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	﻿2026-11-29T16:14:21.2279200Z ##[group]Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:21.2279720Z [36;1muv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations[0m
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:21.2307170Z shell: /bin/bash -e {0}
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:21.2307330Z env:
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:21.2307580Z   UV_PYTHON_INSTALL_DIR: /Users/runner/work/_temp/uv-python-dir
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:21.2313470Z   UV_PYTHON: 3.12.14
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:21.2313600Z ##[endgroup]
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:22.4018440Z policy-default-allow: KILLED
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:22.7714560Z policy-scope-ignored: KILLED
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:23.1340180Z policy-expiry-ignored: KILLED
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:23.4275250Z ledger-digest-ignored: KILLED
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:24.6157870Z ledger-budget-ignored: INCONCLUSIVE
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:25.1571760Z evaluation-chronology-ignored: KILLED
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:25.5729840Z evaluation-empty-fake-success: KILLED
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:25.9308320Z worker-outcome-fields-accepted: KILLED
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:26.2973230Z arbiter-improvement-unheld: KILLED
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:26.6565290Z arbiter-negative-control-ignored: KILLED
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:27.0524450Z startup-proof-ignored: KILLED
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:27.4488460Z execution-reservation-omitted: KILLED
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:27.8420230Z controller-unavailable-fake-result: KILLED
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:28.2476180Z explicit-process-info-deny-removed: KILLED
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:28.6286720Z utc-offset-ignored: KILLED
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:29.0113520Z reservation-durable-confirmation-omitted: KILLED
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:29.3949630Z event-persistence-confirmation-omitted: KILLED
+laboratory	Run uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations	2026-11-29T16:14:30.0387490Z ##[error]Process completed with exit code 1.
+laboratory	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	﻿2026-11-29T16:14:30.0474590Z Post job cleanup.
+laboratory	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:14:30.1208100Z [command]/opt/homebrew/bin/git version
+laboratory	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:14:30.1254690Z git version 2.56.1
+laboratory	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:14:30.1270830Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/cb080c6e-7630-4872-9f57-3fb2b86e28d8/.gitconfig'
+laboratory	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:14:30.1277070Z Temporarily overriding HOME='/Users/runner/work/_temp/cb080c6e-7630-4872-9f57-3fb2b86e28d8' before making global git config changes
+laboratory	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:14:30.1277750Z Adding repository directory to the temporary git global config as a safe directory
+laboratory	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:14:30.1280030Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/zero-day-intelligence/zero-day-intelligence
+laboratory	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:14:30.1319310Z Removing SSH command configuration
+laboratory	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:14:30.1323100Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+laboratory	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:14:30.1363650Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+laboratory	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:14:30.1881850Z Removing HTTP extra header
+laboratory	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:14:30.1885880Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+laboratory	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:14:30.1925930Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+laboratory	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:14:30.2435890Z Removing includeIf entries pointing to credentials config files
+laboratory	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:14:30.2440550Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+laboratory	Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803	2026-11-29T16:14:30.2481630Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+laboratory	Complete job	﻿2026-11-29T16:14:30.3060500Z Cleaning up orphan processes

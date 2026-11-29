@@ -1,0 +1,28 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+______ test_cross_tenant_and_cross_mission_authority_is_denied[changes0] _______
+
+changes = {'tenant_id': 'other'}
+
+    @pytest.mark.parametrize("changes", [{"tenant_id": "other"}, {"mission_id": "other"}])
+    def test_cross_tenant_and_cross_mission_authority_is_denied(changes: dict[str, object]) -> None:
+>       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_policy.py:40: Failed
+______ test_cross_tenant_and_cross_mission_authority_is_denied[changes1] _______
+
+changes = {'mission_id': 'other'}
+
+    @pytest.mark.parametrize("changes", [{"tenant_id": "other"}, {"mission_id": "other"}])
+    def test_cross_tenant_and_cross_mission_authority_is_denied(changes: dict[str, object]) -> None:
+>       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_policy.py:40: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/genesis-mutation-j3lymgkw/subject::test_cross_tenant_and_cross_mission_authority_is_denied[changes0]
+FAILED ../../../../../../../../var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/genesis-mutation-j3lymgkw/subject::test_cross_tenant_and_cross_mission_authority_is_denied[changes1]
+2 failed in 0.07s

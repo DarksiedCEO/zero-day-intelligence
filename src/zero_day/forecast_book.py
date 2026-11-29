@@ -27,6 +27,10 @@ class ForecastBookConflict(ForecastBookDenied):
     """A scoped identity already binds different immutable content."""
 
 
+class ForecastBookMissing(ForecastBookDenied):
+    """No forecast exists; other denials must never be treated as absence."""
+
+
 class SubmissionAuthority:
     __slots__ = ()
 
