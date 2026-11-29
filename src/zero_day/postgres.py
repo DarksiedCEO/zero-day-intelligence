@@ -17,6 +17,7 @@ import psycopg
 from psycopg import sql
 
 from zero_day.ledger import (
+    MAX_STEPS,
     Ledger,
     LedgerConnection,
     LedgerCursor,
@@ -228,6 +229,15 @@ class _LedgerSQL:
 
 class PostgresLedger(Ledger):
     backend = "postgresql-laboratory"
+
+    def _bounded_integer(self, column: str, minimum: int) -> str:
+        return (
+            f"CASE WHEN pg_typeof({column})='integer'::regtype AND {column} BETWEEN {minimum} "
+            f"AND {MAX_STEPS} THEN {column} END"
+        )
+
+    def _text_bytes(self, column: str) -> str:
+        return f"CASE WHEN pg_typeof({column})='text'::regtype THEN octet_length({column}) END"
 
     def _flush_deferred_checks(self, db: LedgerConnection) -> None:
         db.execute("SET CONSTRAINTS ALL IMMEDIATE")

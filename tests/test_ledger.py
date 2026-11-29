@@ -254,3 +254,207 @@ def test_pending_budget_corruption_is_detected_on_reopen(tmp_path):
         db.execute("UPDATE missions SET max_steps=1")
     with pytest.raises(LedgerCorruption):
         Ledger(path).history("tenant", "mission")
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "header_steps",
+        "header_head",
+        "header_hash",
+        "row_count",
+        "payload_size",
+        "event_id",
+        "stage",
+        "hash",
+        "sequence_type",
+        "pending",
+        "pending_budget",
+    ],
+)
+def test_invalid_stored_metadata_never_requests_payloads(fault):
+    from types import SimpleNamespace
+
+    zero, digest = "0" * 64, "b" * 64
+    header = ["a" * 64, 3, 1, digest]
+    row = [1, "opened", "STARTED", zero, digest, 2]
+    rows, pending = [row], []
+    if fault == "header_steps":
+        header[1] = True
+    elif fault == "header_head":
+        header[2] = 4
+    elif fault == "header_hash":
+        header[3] = "x" * 64
+    elif fault == "row_count":
+        rows.append(row)
+    elif fault == "payload_size":
+        row[-1] = 1_048_577
+    elif fault == "event_id":
+        row[1] = "invalid id"
+    elif fault == "stage":
+        row[2] = "OTHER"
+    elif fault == "hash":
+        row[4] = "b" * 63
+    elif fault == "sequence_type":
+        row[0] = True
+    elif fault == "pending":
+        pending = [("other", "SCOUTED"), ("again", "SCOUTED")]
+    elif fault == "pending_budget":
+        header[1] = 1
+        pending = [("other", "SCOUTED")]
+
+    def execute(query, params):
+        if " FROM missions " in query:
+            return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+        if " FROM pending " in query:
+            assert "LIMIT 2" in query
+            return SimpleNamespace(fetchall=lambda: pending)
+        if " FROM events " in query:
+            assert not fault.startswith("header"), "events queried despite invalid header"
+            assert "THEN payload END" not in query and "stage,payload," not in query
+            assert "LIMIT" in query
+            return SimpleNamespace(fetchall=lambda: [tuple(r) for r in rows])
+        pytest.fail("unexpected read")
+
+    with pytest.raises(LedgerCorruption):
+        object.__new__(Ledger)._history(SimpleNamespace(execute=execute), "tenant", "mission")
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        b"{}",
+        "x" * 1_048_577,
+        "[" * (sys.getrecursionlimit() + 100) + "]" * (sys.getrecursionlimit() + 100),
+    ],
+    ids=["blob", "oversize", "deep"],
+)
+def test_sqlite_damaged_payload_reports_ledger_corruption(tmp_path, value):
+    ledger = Ledger(tmp_path / "read-limits.sqlite")
+    register(ledger)
+    ledger.append("tenant", "mission", "start", Stage.STARTED, {})
+    with sqlite3.connect(ledger.path) as db:
+        db.execute("UPDATE events SET payload=?", (value,))
+    with pytest.raises(LedgerCorruption):
+        ledger.history("tenant", "mission")
+
+
+@pytest.mark.parametrize("encoding", ["UTF-8", "UTF-16le", "UTF-16be"])
+def test_existing_sqlite_encoding_round_trips_exact_limit(tmp_path, encoding):
+    path = tmp_path / "existing.sqlite"
+    with sqlite3.connect(path) as db:
+        # Set the encoding before the ledger creates its first table.
+        db.execute(
+            {
+                "UTF-8": "PRAGMA encoding='UTF-8'",
+                "UTF-16le": "PRAGMA encoding='UTF-16le'",
+                "UTF-16be": "PRAGMA encoding='UTF-16be'",
+            }[encoding]
+        )
+        db.execute("CREATE TABLE keeper (n INTEGER)")
+        assert db.execute("PRAGMA encoding").fetchone() == (encoding,)
+    ledger = Ledger(path)
+    register(ledger)
+    value = {"v": "x" * (1_048_576 - len('{"v":""}'))}
+    event = ledger.append("tenant", "mission", "one", Stage.STARTED, value)
+    assert len(event.payload_json.encode()) == 1_048_576
+    assert Ledger(path).history("tenant", "mission") == [event]
+
+
+@pytest.mark.parametrize("column", ["event_id", "payload"])
+def test_invalid_sqlite_text_is_reported_as_corruption(tmp_path, column):
+    ledger = Ledger(tmp_path / "read-limits.sqlite")
+    register(ledger)
+    ledger.append("tenant", "mission", "start", Stage.STARTED, {})
+    with sqlite3.connect(ledger.path) as db:
+        db.execute(
+            {
+                "event_id": "UPDATE events SET event_id=CAST(X'FF' AS TEXT)",
+                "payload": "UPDATE events SET payload=CAST(X'FF' AS TEXT)",
+            }[column]
+        )
+    with pytest.raises(LedgerCorruption):
+        ledger.history("tenant", "mission")
+
+
+@pytest.mark.parametrize("change", ["size", "same_size", "identity", "missing", "null", "extra"])
+def test_body_readback_must_match_every_checked_row(tmp_path, change):
+    from types import SimpleNamespace
+
+    ledger = Ledger(tmp_path / "read-limits.sqlite")
+    register(ledger)
+    ledger.append("tenant", "mission", "one", Stage.STARTED, {})
+    with ledger._db() as db:
+
+        def execute(query, parameters):
+            if "THEN payload END" not in query:
+                return db.execute(query, parameters)
+            assert tuple(parameters) == (2, "tenant", "mission", 2)
+            # Emulate a changed row between the two statements, including a
+            # same-size valid JSON substitution, which only the chain digest finds.
+            if change in {"size", "same_size", "identity"}:
+                if change == "identity":
+                    db.execute("UPDATE events SET event_id=?", ("other",))
+                else:
+                    db.execute(
+                        "UPDATE events SET payload=?", ("[] " if change == "size" else "[]",)
+                    )
+            rows = db.execute(query, parameters).fetchall()
+            if change == "size":
+                assert rows[0][-1] is None
+            if change == "missing":
+                rows = []
+            elif change == "extra":
+                rows = rows + rows
+            elif change == "null":
+                rows = [None]
+            return SimpleNamespace(fetchall=lambda: rows)
+
+        with pytest.raises(LedgerCorruption):
+            ledger._history(SimpleNamespace(execute=execute), "tenant", "mission")
+
+
+@pytest.mark.parametrize(
+    ("table", "statement", "field_index"),
+    [
+        ("missions", "UPDATE missions SET max_steps=zeroblob(1048577)", 1),
+        ("missions", "UPDATE missions SET last_seq=1.5", 2),
+        ("missions", "UPDATE missions SET definition=hex(zeroblob(524289))", 0),
+        ("events", "UPDATE events SET event_id=hex(zeroblob(524289))", 1),
+        ("pending", "UPDATE pending SET event_id=hex(zeroblob(524289))", 0),
+    ],
+)
+def test_sqlite_bounds_damaged_scalars_in_database(tmp_path, table, statement, field_index):
+    from types import SimpleNamespace
+
+    ledger = Ledger(tmp_path / "scalar.sqlite")
+    register(ledger)
+    ledger.append("tenant", "mission", "start", Stage.STARTED, {})
+    ledger.reserve_execution("tenant", "mission", "next", Stage.SCOUTED)
+    with ledger._db() as db:
+        db.execute(statement)
+        checked = []
+
+        def execute(query, parameters):
+            assert "THEN payload END" not in query
+            rows = db.execute(query, parameters).fetchall()
+            if f" FROM {table} " in query:
+                assert rows[0][field_index] is None
+                checked.append(table)
+            return SimpleNamespace(fetchall=lambda: rows)
+
+        with pytest.raises(LedgerCorruption):
+            ledger._history(SimpleNamespace(execute=execute), "tenant", "mission")
+        assert checked == [table]
+
+
+def test_older_sqlite_length_projection_preserves_byte_cap(tmp_path, monkeypatch):
+    monkeypatch.setattr(sqlite3, "sqlite_version_info", (3, 42, 0))
+    ledger = Ledger(tmp_path / "older-length.sqlite")
+    register(ledger)
+    event = ledger.append("tenant", "mission", "start", Stage.STARTED, {"message": "é"})
+    assert ledger.history("tenant", "mission") == [event]
+    with sqlite3.connect(ledger.path) as db:
+        db.execute("UPDATE events SET payload=?", ("é" * 524_289,))
+    with pytest.raises(LedgerCorruption, match="invalid event metadata"):
+        ledger.history("tenant", "mission")

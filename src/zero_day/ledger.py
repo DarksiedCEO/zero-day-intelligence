@@ -76,6 +76,10 @@ ORDER = (
     Stage.ARBITRATED,
 )
 TERMINAL = frozenset({Stage.HELD, Stage.NO_DISCOVERY, Stage.FAILED, Stage.UNKNOWN})
+MAX_STEPS = 32
+MAX_PAYLOAD_BYTES = 1_048_576
+MAX_STAGE_BYTES = max(len(stage.value) for stage in Stage)
+DIGEST = re.compile(r"[a-f0-9]{64}\Z", re.ASCII)
 ZERO = "0" * 64
 IDENTIFIER = re.compile(r"[A-Za-z0-9_-]{1,64}\Z", re.ASCII)
 
@@ -92,6 +96,13 @@ class Event:
 
 def canonical(value: object) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def _sqlite_text(value: bytes) -> str:
+    try:
+        return value.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise LedgerCorruption("invalid stored text encoding") from exc
 
 
 def _identifier(value: str) -> None:
@@ -127,13 +138,70 @@ class Ledger:
         if self.backend != "sqlite-laboratory":
             raise LedgerConflict("persistence confirmation backend unavailable")
 
-    @staticmethod
-    def _header(db: LedgerConnection, tenant: str, mission: str) -> Any:
-        return db.execute(
-            "SELECT definition,max_steps,last_seq,last_hash FROM missions "
-            "WHERE tenant=? AND mission=?",
+    def _text_bytes(self, column: str) -> str:
+        """SQL fragments here take only fixed ledger column names, never request data."""
+        if self.backend != "sqlite-laboratory":
+            raise LedgerConflict("ledger byte-length projection unavailable")
+        # Canonical JSON, identifiers and hashes are printable ASCII. SQLite stores
+        # text in the database encoding, which can also be UTF-16 in an existing file.
+        # On SQLite 3.43+, octet_length(column) can read the stored byte count
+        # directly from record metadata. Older SQLite versions use the same file encoding.
+        physical = (
+            f"octet_length({column})"
+            if sqlite3.sqlite_version_info >= (3, 43, 0)
+            else f"length(CAST({column} AS BLOB))"
+        )
+        return (
+            f"CASE WHEN typeof({column})='text' THEN CASE "
+            f"WHEN length(CAST('x' AS BLOB))=1 THEN {physical} "
+            f"WHEN {physical} <= {2 * MAX_PAYLOAD_BYTES} "
+            f"AND instr({column},char(0))=0 AND {column} NOT GLOB '*[^ -~]*' "
+            f"THEN {physical}/2 END END"
+        )
+
+    def _bounded_integer(self, column: str, minimum: int) -> str:
+        return (
+            f"CASE WHEN typeof({column})='integer' AND {column} BETWEEN {minimum} "
+            f"AND {MAX_STEPS} THEN {column} END"
+        )
+
+    def _bounded_text(self, column: str, maximum: int) -> str:
+        return f"CASE WHEN {self._text_bytes(column)} BETWEEN 1 AND {maximum} THEN {column} END"
+
+    def _header(
+        self, db: LedgerConnection, tenant: str, mission: str
+    ) -> tuple[str, int, int, str] | None:
+        # SQL guards the scalar transfer even when a damaged SQLite integer contains a blob.
+        fields = ",".join(
+            (
+                self._bounded_text("definition", 64),
+                self._bounded_integer("max_steps", 1),
+                self._bounded_integer("last_seq", 0),
+                self._bounded_text("last_hash", 64),
+            )
+        )
+        rows = db.execute(
+            f"SELECT {fields} FROM missions WHERE tenant=? AND mission=? LIMIT 2",  # noqa: S608
             (tenant, mission),
-        ).fetchone()
+        ).fetchall()
+        if not rows:
+            return None
+        if len(rows) != 1 or type(rows[0]) is not tuple or len(rows[0]) != 4:
+            raise LedgerCorruption("invalid mission header")
+        definition, maximum, count, head = rows[0]
+        if (
+            type(maximum) is not int
+            or not 1 <= maximum <= MAX_STEPS
+            or type(count) is not int
+            or not 0 <= count <= maximum
+            or type(definition) is not str
+            or not DIGEST.fullmatch(definition)
+            or type(head) is not str
+            or not DIGEST.fullmatch(head)
+            or (count == 0 and head != ZERO)
+        ):
+            raise LedgerCorruption("invalid mission header")
+        return definition, maximum, count, head
 
     @staticmethod
     def _written(cursor: LedgerCursor) -> None:
@@ -188,6 +256,7 @@ class Ledger:
     @contextmanager
     def _db(self) -> Iterator[LedgerConnection]:
         db = sqlite3.connect(self.path, timeout=5, isolation_level=None)
+        db.text_factory = _sqlite_text
         try:
             db.execute("PRAGMA foreign_keys=ON")
             db.execute("BEGIN IMMEDIATE")
@@ -206,15 +275,12 @@ class Ledger:
         _identifier(mission)
         if not re.fullmatch(r"[a-f0-9]{64}", definition_sha256):
             raise ValueError("invalid definition digest")
-        if type(max_steps) is not int or not 1 <= max_steps <= 32:
+        if type(max_steps) is not int or not 1 <= max_steps <= MAX_STEPS:
             raise ValueError("max_steps must be an integer in 1..32")
         with self._db() as db:
-            existing = db.execute(
-                "SELECT definition,max_steps FROM missions WHERE tenant=? AND mission=?",
-                (tenant, mission),
-            ).fetchone()
+            existing = self._header(db, tenant, mission)
             if existing is not None:
-                if existing != (definition_sha256, max_steps):
+                if existing[:2] != (definition_sha256, max_steps):
                     raise LedgerConflict("mission definition changed")
                 self._history(db, tenant, mission)
                 return
@@ -234,56 +300,125 @@ class Ledger:
         header = self._header(db, tenant, mission)
         if header is None:
             raise LedgerConflict("unknown mission")
-        rows = db.execute(
-            "SELECT seq,event_id,stage,payload,previous_hash,hash FROM events "
-            "WHERE tenant=? AND mission=? ORDER BY seq",
-            (tenant, mission),
+        _, maximum, count, head = header
+        columns = ",".join(
+            (
+                self._bounded_integer("seq", 1),
+                self._bounded_text("event_id", 64),
+                self._bounded_text("stage", MAX_STAGE_BYTES),
+                self._bounded_text("previous_hash", 64),
+                self._bounded_text("hash", 64),
+            )
+        )
+        payload_bytes = self._text_bytes("payload")
+        selection = " FROM events WHERE tenant=? AND mission=? ORDER BY seq LIMIT ?"
+        params = (tenant, mission, count + 1)
+        metadata = db.execute(
+            "SELECT " + columns + "," + payload_bytes + selection, params
         ).fetchall()
-        events: list[Event] = []
+        if len(metadata) != count:
+            raise LedgerCorruption("mission event count differs from header")
+
         previous = ZERO
-        for number, row in enumerate(rows, 1):
+        previous_stage: Stage | None = None
+        ids: set[str] = set()
+        for index, row in enumerate(metadata, 1):
+            if type(row) is not tuple or len(row) != 6:
+                raise LedgerCorruption("invalid event metadata")
+            seq, event_id, stage, predecessor, digest, size = row
+            if (
+                type(seq) is not int
+                or seq != index
+                or type(event_id) is not str
+                or not IDENTIFIER.fullmatch(event_id)
+                or event_id in ids
+                or type(stage) is not str
+                or type(predecessor) is not str
+                or predecessor != previous
+                or type(digest) is not str
+                or not DIGEST.fullmatch(digest)
+                or type(size) is not int
+                or not 1 <= size <= MAX_PAYLOAD_BYTES
+            ):
+                raise LedgerCorruption("invalid event metadata")
             try:
-                event = Event(row[0], row[1], Stage(row[2]), row[3], row[4], row[5])
-                if canonical(json.loads(event.payload_json)) != event.payload_json:
-                    raise ValueError("noncanonical payload")
-                if event.sequence != number or event.previous_sha256 != previous:
-                    raise ValueError("broken sequence")
-                if _digest(tenant, mission, header[0], event) != event.sha256:
-                    raise ValueError("hash mismatch")
-                self._transition(events[-1].stage if events else None, event.stage)
-            except (ValueError, TypeError) as exc:
-                raise LedgerCorruption("invalid event history") from exc
-            previous = event.sha256
-            events.append(event)
+                current_stage = Stage(stage)
+                self._transition(previous_stage, current_stage)
+            except ValueError as exc:
+                raise LedgerCorruption("invalid event transition") from exc
+            ids.add(event_id)
+            previous, previous_stage = digest, current_stage
+
+        if previous != head:
+            raise LedgerCorruption("mission head does not match event metadata")
         pending = self._pending(db, tenant, mission)
-        if (
-            len(events) != header[2]
-            or previous != header[3]
-            or len(events) + len(pending) > header[1]
-        ):
+        if len(metadata) + len(pending) > maximum:
             raise LedgerCorruption("mission head or budget does not match history")
         if pending:
             event_id, stage = pending[0]
             try:
-                _identifier(event_id)
-                if stage not in ORDER[1:] or any(e.event_id == event_id for e in events):
-                    raise ValueError("invalid reserved execution")
-                self._transition(events[-1].stage if events else None, stage)
+                if event_id in ids:
+                    raise ValueError("completed reservation")
+                self._transition(previous_stage, stage)
             except ValueError as exc:
                 raise LedgerCorruption("invalid pending execution") from exc
+        if not metadata:
+            return []
+
+        # One checked size per contiguous seq. A changed size or unexpected seq yields
+        # NULL; fixed-size scalars are independently bounded in this second statement.
+        cases = " ".join(f"WHEN {n} THEN CAST(? AS INTEGER)" for n in range(1, count + 1))
+        projection = f"CASE WHEN {payload_bytes} = (CASE seq {cases} END) THEN payload END"
+        rows = db.execute(
+            "SELECT " + columns + "," + projection + selection,
+            (*[row[-1] for row in metadata], *params),
+        ).fetchall()
+        if len(rows) != count:
+            raise LedgerCorruption("event count changed during readback")
+        events: list[Event] = []
+        for row, checked in zip(rows, metadata, strict=True):
+            if (
+                type(row) is not tuple
+                or len(row) != 6
+                or type(row[0]) is not int
+                or row[:5] != checked[:5]
+                or type(row[5]) is not str
+            ):
+                raise LedgerCorruption("event changed during readback")
+            try:
+                if len(row[5].encode()) != checked[5]:
+                    raise ValueError("event size changed")
+                event = Event(row[0], row[1], Stage(row[2]), row[5], row[3], row[4])
+                if canonical(json.loads(event.payload_json)) != event.payload_json:
+                    raise ValueError("noncanonical payload")
+                if _digest(tenant, mission, header[0], event) != event.sha256:
+                    raise ValueError("hash mismatch")
+            except (ValueError, TypeError, RecursionError) as exc:
+                raise LedgerCorruption("invalid event history") from exc
+            events.append(event)
         return events
 
-    @staticmethod
-    def _pending(db: LedgerConnection, tenant: str, mission: str) -> list[tuple[str, Stage]]:
+    def _pending(self, db: LedgerConnection, tenant: str, mission: str) -> list[tuple[str, Stage]]:
+        fields = ",".join(
+            (self._bounded_text("event_id", 64), self._bounded_text("stage", MAX_STAGE_BYTES))
+        )
         rows = db.execute(
-            "SELECT event_id,stage FROM pending WHERE tenant=? AND mission=?", (tenant, mission)
+            f"SELECT {fields} FROM pending WHERE tenant=? AND mission=? LIMIT 2",  # noqa: S608
+            (tenant, mission),
         ).fetchall()
-        try:
-            if len(rows) > 1:
-                raise ValueError("multiple pending executions")
-            return [(row[0], Stage(row[1])) for row in rows]
-        except (ValueError, TypeError) as exc:
-            raise LedgerCorruption("invalid pending execution") from exc
+        if not rows:
+            return []
+        if len(rows) != 1 or type(rows[0]) is not tuple or len(rows[0]) != 2:
+            raise LedgerCorruption("invalid pending execution")
+        event_id, stage = rows[0]
+        if (
+            type(event_id) is not str
+            or not IDENTIFIER.fullmatch(event_id)
+            or type(stage) is not str
+            or stage not in ORDER[1:]
+        ):
+            raise LedgerCorruption("invalid pending execution")
+        return [(event_id, Stage(stage))]
 
     @staticmethod
     def _transition(previous: Stage | None, stage: Stage) -> None:
@@ -315,11 +450,9 @@ class Ledger:
                 raise LedgerConflict("pending execution requires completion, not retry")
             if any(event.event_id == event_id for event in events):
                 return
-            header = db.execute(
-                "SELECT max_steps FROM missions WHERE tenant=? AND mission=?", (tenant, mission)
-            ).fetchone()
+            header = self._header(db, tenant, mission)
             assert header is not None
-            if len(events) + len(pending) >= header[0]:
+            if len(events) + len(pending) >= header[1]:
                 raise BudgetExhausted("mission step budget exhausted")
 
     def reserve_execution(self, tenant: str, mission: str, event_id: str, stage: Stage) -> None:
@@ -389,7 +522,7 @@ class Ledger:
         if not isinstance(stage, Stage):
             raise ValueError("typed stage required")
         encoded = canonical(payload)
-        if len(encoded.encode()) > 1_048_576:
+        if len(encoded.encode()) > MAX_PAYLOAD_BYTES:
             raise ValueError("event payload exceeds 1 MiB")
         with self._db() as db:
             return self._append(db, tenant, mission, event_id, stage, encoded)
@@ -412,10 +545,7 @@ class Ledger:
                 if event.stage != stage or event.payload_json != encoded:
                     raise LedgerConflict("idempotency key reused for different content")
                 return event
-        header = db.execute(
-            "SELECT definition,max_steps FROM missions WHERE tenant=? AND mission=?",
-            (tenant, mission),
-        ).fetchone()
+        header = self._header(db, tenant, mission)
         assert header is not None
         if pending:
             if stage not in {pending[0][1], Stage.FAILED, Stage.UNKNOWN}:
