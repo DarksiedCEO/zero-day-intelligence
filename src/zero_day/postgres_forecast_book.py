@@ -222,6 +222,7 @@ class PostgresForecastBook:
         authority: SubmissionAuthority,
         now: datetime,
         connection: psycopg.Connection[Any] | None,
+        require_fresh: bool = False,
     ) -> str:
         """Submit on this owner's fresh connection or a trusted, already locked transaction."""
         self._submission(authority)
@@ -235,6 +236,10 @@ class PostgresForecastBook:
                     db, frozen.tenant_id, frozen.mission_id, include_outcomes=False
                 )
                 if existing is not None:
+                    if require_fresh:
+                        raise ForecastBookConflict(
+                            "guarded submission requires a fresh forecast identity"
+                        )
                     if existing[1] != digest or self._encoded(existing[0]) != encoded:
                         raise ForecastBookConflict("forecast identity contains different data")
                     return digest

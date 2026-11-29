@@ -24,7 +24,7 @@ from zero_day.forecast_book import (
     forecast_digest,
 )
 from zero_day.ledger import canonical
-from zero_day.postgres import PostgresUnavailable
+from zero_day.postgres import PostgresUnavailable, validate_lab_schema
 from zero_day.postgres_evidence import PostgresEvidenceLedger
 from zero_day.postgres_forecast_book import PostgresForecastBook
 from zero_day.temporal import LosslessAwareDatetime
@@ -39,19 +39,25 @@ class _Contract(StrictModel):
 
 
 class _Versioned(_Contract):
-    format_version: Literal[1] = 1
+    format_version: Literal[2] = 2
 
     @field_validator("format_version", mode="before")
     @classmethod
     def exact_version(cls, value: object) -> object:
-        if type(value) is not int or value != 1:
-            raise ValueError("source gate protocol 1 required")
+        if type(value) is not int or value != 2:
+            raise ValueError("source gate protocol 2 required")
         return value
 
 
 class EvidenceScope(_Contract):
     lab_id: Identifier
+    database: Identifier
     schema_name: Identifier
+
+    @field_validator("schema_name")
+    @classmethod
+    def exact_schema(cls, value: str) -> str:
+        return validate_lab_schema(value)
 
 
 class ObservationRef(_Versioned):
@@ -81,7 +87,7 @@ class ObservationRef(_Versioned):
         )
         scope = EvidenceScope.model_validate(scope)
         content = {
-            "domain": "zero-day.observation-binding-ref.v1",
+            "domain": "zero-day.observation-binding-ref.v2",
             "scope": scope.model_dump(mode="json"),
             "binding": recorded.model_dump(mode="json"),
         }
@@ -112,7 +118,7 @@ class SourceManifest(_Versioned):
 
     def sha256(self) -> str:
         content = {
-            "domain": "zero-day.observation-manifest.v1",
+            "domain": "zero-day.observation-manifest.v2",
             "manifest": self.model_dump(mode="json"),
         }
         return hashlib.sha256(canonical(content).encode()).hexdigest()
@@ -159,7 +165,11 @@ class SourceGate:
         self._evidence, self._book = evidence, book
         self._evidence_authority, self._submission = evidence_authority, submission_authority
         self._clock = clock
-        self._scope = EvidenceScope(lab_id=evidence.config.lab_id, schema_name=evidence.schema)
+        self._scope = EvidenceScope(
+            lab_id=evidence.config.lab_id,
+            database=evidence.config.database,
+            schema_name=evidence.schema,
+        )
 
     @property
     def scope(self) -> EvidenceScope:
@@ -225,7 +235,7 @@ class SourceGate:
                     )
                 now = self._now()
                 digest = self._book._submit(
-                    frozen, authority=self._submission, now=now, connection=db
+                    frozen, authority=self._submission, now=now, connection=db, require_fresh=True
                 )
                 if digest != expected:
                     raise SourceGateDenied("forecast owner did not acknowledge the exact bundle")

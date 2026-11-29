@@ -29,16 +29,26 @@ bundle = FrozenForecastBundle(dataset_sha256=manifest.sha256(), **forecast_field
 admission = gate.submit(bundle, manifest)
 ```
 
-An Observation reference contains the owned lab ID and schema, tenant, source
+An Observation reference contains the owned lab ID, database name and schema, tenant, source
 record ID/version, exact source SHA, Observation ID/SHA, and binding SHA.
 The binding SHA covers the canonical UTF-8 JSON object with keys `domain`,
-`scope` and `binding`. Its domain string is `zero-day.observation-binding-ref.v1`
+`scope` and `binding`. Its domain string is `zero-day.observation-binding-ref.v2`
 and the binding is the complete owner-derived format-1 binding result, including
 the normalized ingestion instant. Each manifest contains 1–64 refs for one
 tenant and scope, sorted by unique Observation ID, with distinct source record
 IDs. The manifest SHA covers the canonical object with domain
-`zero-day.observation-manifest.v1` and the full `manifest` value. It remains
+`zero-day.observation-manifest.v2` and the full `manifest` value. It remains
 stable when the tenant appends an unrelated event.
+
+Refs, manifests and admission receipts use gate format 2. Format 1 did not
+identify the database within the owned cluster. Gate format 2 rejects those
+older envelopes and requires the database even when loading a reference
+separately. Preserve earlier records as historical artifacts; no rewrite,
+backfill or new admission is inferred from them. The underlying source binding
+format remains 1. All laboratory owners require schemas with the ASCII
+`genesis_` prefix and a suffix of 1–55 lowercase letters, digits or underscores.
+The resulting maximum of 63 bytes keeps PostgreSQL identifiers and advisory
+lock inputs aligned.
 
 ## Admission, timing and recovery
 
@@ -62,7 +72,9 @@ certification is `HELD`.
 
 Every guarded submission requires a fresh tenant/mission forecast identity.
 A matching existing row could have come from the ordinary book API, so an
-identical retry also receives a conflict. The ordinary `book.submit` retains
+identical retry also receives a conflict. The gate checks the initially locked
+row and the book again requires absence at its canonical write decision.
+The ordinary `book.submit` retains
 its existing idempotency behavior. Invalid sources, expired cutoffs, conflicts,
 failed checks or uncertain database acknowledgments never issue a new guarded
 receipt. A lost response can leave a committed forecast. Inspect it with the

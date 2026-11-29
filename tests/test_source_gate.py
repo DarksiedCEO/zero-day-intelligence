@@ -29,11 +29,11 @@ def binding(**changes):
 
 
 def test_purpose_separated_scope_and_manifest():
-    scope = EvidenceScope(lab_id="lab", schema_name="genesis_one")
-    other = EvidenceScope(lab_id="other", schema_name="genesis_one")
+    scope = EvidenceScope(lab_id="lab", database="genesis_lab_one", schema_name="genesis_one")
+    other = EvidenceScope(lab_id="other", database="genesis_lab_one", schema_name="genesis_one")
     ref = ObservationRef.from_binding(scope, binding())
     raw = {
-        "domain": "zero-day.observation-binding-ref.v1",
+        "domain": "zero-day.observation-binding-ref.v2",
         "scope": scope.model_dump(mode="json"),
         "binding": binding().model_dump(mode="json"),
     }
@@ -50,7 +50,7 @@ def test_purpose_separated_scope_and_manifest():
 
 
 def test_manifest_requires_distinct_ordered_scoped_refs():
-    scope = EvidenceScope(lab_id="lab", schema_name="genesis_one")
+    scope = EvidenceScope(lab_id="lab", database="genesis_lab_one", schema_name="genesis_one")
     ref = ObservationRef.from_binding(scope, binding())
     second = ObservationRef.from_binding(scope, binding(record_id="s2", observation_id="z"))
     assert len(SourceManifest(refs=(ref, second)).refs) == 2
@@ -66,9 +66,9 @@ def test_manifest_requires_distinct_ordered_scoped_refs():
             SourceManifest(refs=refs)
 
 
-@pytest.mark.parametrize("bad", [True, 1.0, "1", 2])
+@pytest.mark.parametrize("bad", [True, 2.0, "2", 1])
 def test_manifest_exact_version(bad):
-    scope = EvidenceScope(lab_id="lab", schema_name="genesis_one")
+    scope = EvidenceScope(lab_id="lab", database="genesis_lab_one", schema_name="genesis_one")
     ref = ObservationRef.from_binding(scope, binding())
     with pytest.raises(ValidationError):
         SourceManifest(format_version=bad, refs=(ref,))
@@ -76,14 +76,14 @@ def test_manifest_exact_version(bad):
 
 @pytest.mark.parametrize("bad", [True, 3.0, "3", 2])
 def test_record_version_is_an_exact_integer(bad):
-    scope = EvidenceScope(lab_id="lab", schema_name="genesis_one")
+    scope = EvidenceScope(lab_id="lab", database="genesis_lab_one", schema_name="genesis_one")
     fields = ObservationRef.from_binding(scope, binding()).model_dump()
     with pytest.raises(ValidationError):
         ObservationRef.model_validate(fields | {"record_version": bad})
 
 
 def test_unchecked_copies_revalidated_and_identifier_collisions_deny():
-    scope = EvidenceScope(lab_id="lab", schema_name="genesis_one")
+    scope = EvidenceScope(lab_id="lab", database="genesis_lab_one", schema_name="genesis_one")
     a = ObservationRef.from_binding(scope, binding())
     b = ObservationRef.from_binding(scope, binding(record_id="s2", observation_id="oz"))
     m = SourceManifest(refs=(a, b))
@@ -93,7 +93,13 @@ def test_unchecked_copies_revalidated_and_identifier_collisions_deny():
             update={
                 "refs": (
                     a,
-                    b.model_copy(update={"scope": EvidenceScope(lab_id="x", schema_name="y")}),
+                    b.model_copy(
+                        update={
+                            "scope": EvidenceScope(
+                                lab_id="x", database="genesis_lab_one", schema_name="genesis_two"
+                            )
+                        }
+                    ),
                 )
             }
         ),
@@ -121,7 +127,7 @@ def test_unchecked_copies_revalidated_and_identifier_collisions_deny():
 def test_owner_time_microseconds_and_signed_zero_change_binding_hash():
     from datetime import timedelta
 
-    scope = EvidenceScope(lab_id="lab", schema_name="genesis_one")
+    scope = EvidenceScope(lab_id="lab", database="genesis_lab_one", schema_name="genesis_one")
     original = binding()
     ref = ObservationRef.from_binding(scope, original)
     later = original.model_copy(
@@ -144,4 +150,87 @@ def test_owner_time_microseconds_and_signed_zero_change_binding_hash():
     assert (
         ObservationRef.from_binding(scope, pos).binding_sha256
         != ObservationRef.from_binding(scope, neg).binding_sha256
+    )
+
+
+def test_requests_for_sibling_databases_have_distinct_scope_and_hashes():
+    a = EvidenceScope(lab_id="lab", schema_name="genesis_one", database="genesis_lab_one")
+    b = EvidenceScope(lab_id="lab", schema_name="genesis_one", database="genesis_lab_two")
+    ar, br = (ObservationRef.from_binding(scope, binding()) for scope in (a, b))
+    assert ar.format_version == br.format_version == 2
+    assert ar.binding_sha256 != br.binding_sha256
+    assert SourceManifest(refs=(ar,)).sha256() != SourceManifest(refs=(br,)).sha256()
+
+
+def test_explicit_old_ref_manifest_receipt_and_missing_database_are_denied():
+    from zero_day.source_gate import GuardedForecastReceipt
+
+    scope = EvidenceScope(lab_id="lab", database="genesis_lab_one", schema_name="genesis_one")
+    ref = ObservationRef.from_binding(scope, binding())
+    manifest = SourceManifest(refs=(ref,))
+    receipt = GuardedForecastReceipt(
+        tenant_id="t",
+        mission_id="m",
+        scope=scope,
+        manifest=manifest,
+        manifest_sha256=manifest.sha256(),
+        forecast_sha256="0" * 64,
+        evidence_head_seq=4,
+        evidence_head_sha256="a" * 64,
+        admitted_at=binding().imported_at,
+    )
+    for value in (ref, manifest, receipt):
+        assert value.format_version == 2
+        with pytest.raises(ValidationError):
+            type(value).model_validate(value.model_dump() | {"format_version": 1})
+    old_ref = ref.model_dump()
+    del old_ref["scope"]["database"]
+    with pytest.raises(ValidationError):
+        ObservationRef.model_validate(old_ref)
+    assert (
+        manifest.sha256()
+        == hashlib.sha256(
+            canonical(
+                {
+                    "domain": "zero-day.observation-manifest.v2",
+                    "manifest": manifest.model_dump(mode="json"),
+                }
+            ).encode()
+        ).hexdigest()
+    )
+
+
+def test_final_owner_lookup_refuses_occupied_identity_when_fresh_required(monkeypatch):
+    from zero_day.forecast_book import (
+        CandidateForecast,
+        CaseProbability,
+        ForecastBookConflict,
+        FrozenForecastBundle,
+        SubmissionAuthority,
+        forecast_digest,
+    )
+    from zero_day.postgres_forecast_book import PostgresForecastBook
+
+    book = object.__new__(PostgresForecastBook)
+    auth = SubmissionAuthority()
+    monkeypatch.setattr(book, "_PostgresForecastBook__submission", auth, raising=False)
+    now = datetime(2026, 11, 29, tzinfo=UTC)
+    sample = (CaseProbability(case_id="case", probability=0.5),)
+    frozen = FrozenForecastBundle(
+        tenant_id="t",
+        mission_id="m",
+        forecast_at=now,
+        cutoff=now,
+        baseline_name="public",
+        baseline=sample,
+        candidates=(CandidateForecast(candidate_id="h", predictions=sample),),
+        dataset_sha256="f" * 64,
+    )
+    monkeypatch.setattr(
+        book, "_load", lambda *a, **kw: (frozen, forecast_digest(frozen), None, None)
+    )
+    with pytest.raises(ForecastBookConflict):
+        book._submit(frozen, authority=auth, now=now, connection=object(), require_fresh=True)
+    assert book._submit(frozen, authority=auth, now=now, connection=object()) == forecast_digest(
+        frozen
     )

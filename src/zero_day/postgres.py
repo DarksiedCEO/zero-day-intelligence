@@ -233,8 +233,6 @@ class PostgresLedger(Ledger):
         db.execute("SET CONSTRAINTS ALL IMMEDIATE")
 
     def __init__(self, config: PostgresConfig, *, schema: str):
-        if not isinstance(schema, str) or not re.fullmatch(r"genesis_[a-z0-9_]{1,56}", schema):
-            raise PostgresScopeError("invalid laboratory schema")
         self.config = config
         self.schema = schema
         ensure_lab_schema(config, schema)
@@ -309,10 +307,16 @@ class PostgresLedger(Ledger):
             raise PostgresUnavailable("PostgreSQL laboratory lock unavailable") from None
 
 
+def validate_lab_schema(schema: str) -> str:
+    """Require a single exact spelling within PostgreSQL's 63-byte identifier limit."""
+    if type(schema) is not str or not re.fullmatch(r"genesis_[a-z0-9_]{1,55}", schema, re.ASCII):
+        raise PostgresScopeError("invalid laboratory schema")
+    return schema
+
+
 def ensure_lab_schema(config: PostgresConfig, schema: str) -> None:
     """Create or verify the shared laboratory schema ownership marker."""
-    if not isinstance(schema, str) or not re.fullmatch(r"genesis_[a-z0-9_]{1,56}", schema):
-        raise PostgresScopeError("invalid laboratory schema")
+    validate_lab_schema(schema)
     try:
         with config.connect() as db:
             db.execute(

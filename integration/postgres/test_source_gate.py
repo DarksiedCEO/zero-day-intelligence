@@ -303,3 +303,90 @@ def test_bad_clock_leaves_no_forecast(case, clock):
     with pytest.raises(SourceGateDenied):
         gate.submit(case.bundle, case.manifest)
     missing(case)
+
+
+def test_identifier_boundary_matches_owned_server_and_rejects_both_overlength_names(pg_config):
+    from zero_day.postgres import PostgresLedger, PostgresScopeError
+
+    # Different tests can share a fresh server: use a unique 63-byte legal name.
+    valid = "genesis_" + uuid4().hex + "a" * 23
+    assert len(valid.encode("ascii")) == 63
+    with pg_config.connect() as db:
+        assert int(db.execute("SHOW max_identifier_length").fetchone()[0]) == 63
+    PostgresLedger(pg_config, schema=valid)
+    for name in (valid + "x", valid + "y"):
+        with pytest.raises(PostgresScopeError):
+            PostgresLedger(pg_config, schema=name)
+    with pg_config.connect() as db:
+        row = db.execute(
+            "SELECT nspname::text FROM pg_namespace WHERE nspname::text=%s", (valid,)
+        ).fetchone()
+    assert row == (valid,)
+
+
+def test_sibling_database_ref_refused_with_identical_logical_binding(case):
+    from dataclasses import replace
+
+    db_name = "genesis_lab_gate_" + uuid4().hex
+    sibling = replace(case.config, database=db_name)
+    with case.config.connect() as admin:
+        admin.autocommit = True
+        admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(db_name)))
+    try:
+        sibling_evidence = PostgresEvidenceLedger(sibling, schema=case.schema, authority=case.ea)
+        sibling_book = PostgresForecastBook(
+            sibling,
+            schema=case.schema,
+            submission_authority=case.sa,
+            resolution_authority=ResolutionAuthority(),
+            scoring_authority=ScoringAuthority(),
+        )
+        sibling_gate = SourceGate(
+            sibling_evidence,
+            sibling_book,
+            evidence_authority=case.ea,
+            submission_authority=case.sa,
+            clock=lambda: NOW,
+        )
+        importer = SourceImporter(sibling_evidence, clock=lambda: NOW)
+        refs = []
+        for name in ("a", "b"):
+            bound = importer.import_bound_bytes(
+                name, "t", name, RAW, hashlib.sha256(RAW).hexdigest(), authority=case.ea
+            )
+            assert bound == case.evidence.historical_binding(name, "t", authority=case.ea)
+            refs.append(ObservationRef.from_binding(sibling_gate.scope, bound))
+        local = SourceManifest(refs=tuple(refs))
+        case.evidence.retract("a", "t", authority=case.ea)
+        with pytest.raises(SourceGateDenied):
+            sibling_gate.submit(case.bundle, case.manifest)
+        with pytest.raises(ForecastBookMissing):
+            sibling_book.frozen("t", "m", authority=case.sa)
+        accepted = sibling_gate.submit(
+            case.bundle.model_copy(update={"dataset_sha256": local.sha256()}), local
+        )
+        assert accepted.scope.database == db_name
+        assert accepted.manifest_sha256 != case.manifest.sha256()
+    finally:
+        with case.config.connect() as admin:
+            admin.autocommit = True
+            admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(db_name)))
+
+
+def test_final_actual_insert_before_canonical_lookup_cannot_receive_guarded_receipt(
+    case, monkeypatch
+):
+    original = case.book._submit
+
+    def insert_before_final_lookup(bundle, *, authority, now, connection, require_fresh=False):
+        assert connection is not None and require_fresh is True
+        # A real matching row now exists on the still-uncommitted transaction.
+        original(bundle, authority=authority, now=now, connection=connection)
+        return original(
+            bundle, authority=authority, now=now, connection=connection, require_fresh=require_fresh
+        )
+
+    monkeypatch.setattr(case.book, "_submit", insert_before_final_lookup)
+    with pytest.raises(ForecastBookConflict):
+        case.gate.submit(case.bundle, case.manifest)
+    missing(case)
