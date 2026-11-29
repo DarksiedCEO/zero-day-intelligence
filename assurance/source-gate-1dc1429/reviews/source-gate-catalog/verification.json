@@ -1,0 +1,81 @@
+{
+  "core_total": 26,
+  "native_total": 41,
+  "prior_core_24_sha256": "676b14c2e7754a8f301af728e15be573608d1523ee3c021e6e9ec0c4a93b35a2",
+  "prior_pg_39_sha256": "4ef32baf3e5603cc892389973d4fc7737344a3c4dfe36669b44ef5533ce35064",
+  "core_results": [
+    {
+      "mutation": {
+        "name": "source-gate-overlong-schema-admitted",
+        "path": "postgres.py",
+        "old": "r\"genesis_[a-z0-9_]{1,55}\"",
+        "new": "r\"genesis_[a-z0-9_]{1,56}\"",
+        "test": "test_lab_schema_scope.py::test_invalid_schema_precedes_all_owner_io"
+      },
+      "baseline": "SURVIVED",
+      "mutant": "KILLED",
+      "actual_failure_classes": [
+        "pytest.fail",
+        "pytest.fail",
+        "pytest.fail",
+        "pytest.fail",
+        "pytest.fail",
+        "pytest.fail",
+        "pytest.fail",
+        "pytest.fail",
+        "pytest.fail",
+        "pytest.fail"
+      ]
+    },
+    {
+      "mutation": {
+        "name": "source-gate-binding-reference-database-omitted",
+        "path": "source_gate.py",
+        "old": "            \"scope\": scope.model_dump(mode=\"json\"),\n",
+        "new": "            \"scope\": scope.model_dump(mode=\"json\", exclude={\"database\"}),\n",
+        "test": "test_source_gate.py::test_requests_for_sibling_databases_have_distinct_scope_and_hashes"
+      },
+      "baseline": "SURVIVED",
+      "mutant": "KILLED",
+      "actual_failure_classes": [
+        "builtins.AssertionError"
+      ]
+    }
+  ],
+  "pg_additions": [
+    {
+      "name": "source-gate-current-record-status-ignored",
+      "path": "evidence.py",
+      "old": "                record.state is not EvidenceState.SOURCE_REPORTED\n                or record.version != expected.record_version\n                or checked.model_dump_json() != expected.model_dump_json()\n",
+      "new": "                checked.model_dump_json() != expected.model_dump_json()\n",
+      "test": "../integration/postgres/test_source_gate.py::test_real_transactions_order_retraction_and_freeze[retraction]"
+    },
+    {
+      "name": "source-gate-final-canonical-fresh-check-ignored",
+      "path": "postgres_forecast_book.py",
+      "old": "                    if require_fresh:\n",
+      "new": "                    if False and require_fresh:\n",
+      "test": "../integration/postgres/test_source_gate.py::test_final_actual_insert_before_canonical_lookup_cannot_receive_guarded_receipt"
+    }
+  ],
+  "pg_execution": "NOT_RUN; only exact single patch, compile and native selector collection; parent serializes campaign",
+  "focused_tests": 32,
+  "red_missing_catalog_failures": 2,
+  "oracle_notes": {
+    "schema": "Existing five-owner detector forbids connection for two distinct64-byte spellings; deliberate pytest.fail shows overlong admission reached IO, never opens a database.",
+    "database_binding_digest": "Existing pure test asserts different binding_sha256 for identical logical bindings differing only database; this distinguishes primary digest without relying on manifest extra scope.",
+    "current_record": "Retraction-first ordered native transactions must deny freeze despite retained historical binding; mutant omits current record state+version admission while preserving payload equality. Native outcome pending.",
+    "final_fresh": "Real row inserted in same transaction before final canonical lookup must deny guarded receipt; mutant bypasses require_fresh only, preserving ordinary idempotency. Native outcome pending."
+  },
+  "limitations": [
+    "Builder classification only; not certification",
+    "Runtime/validation/setup exceptions remain INCONCLUSIVE",
+    "No production source guards edited; no DB or IPC operation"
+  ],
+  "sha256": {
+    "tools/mutation_check.py": "9c9189233e98591ef2d4bafaf8e68699bce419441e95a17c28f58c0b0aad1ccf",
+    "tools/postgres_mutation_check.py": "2e50a8e48e65e1dfb9e10b97c86ba369d5ae77c3099c67a113ded69f80c54143",
+    "tests/test_mutation_runner.py": "82282e6f776768b0787b541e2dcfa11c80d2c228fb055a6b1db96da53c2b70b3",
+    "tests/test_postgres_mutation_runner.py": "1e683115ef9d116aaa57cc946e15ee6f1202df99e927dbd55292b80eb178cef5"
+  }
+}

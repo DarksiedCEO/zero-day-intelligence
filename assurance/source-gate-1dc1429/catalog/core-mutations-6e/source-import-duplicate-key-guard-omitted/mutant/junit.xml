@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="11" time="0.139" timestamp="2026-11-29T10:28:47.601240-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_more_hostile_documents[raw0]" time="0.000" /><testcase classname="" name="test_more_hostile_documents[raw1]" time="0.000" /><testcase classname="" name="test_more_hostile_documents[raw2]" time="0.000" /><testcase classname="" name="test_more_hostile_documents[raw3]" time="0.000" /><testcase classname="" name="test_more_hostile_documents[raw4]" time="0.000" /><testcase classname="" name="test_more_hostile_documents[raw5]" time="0.000" /><testcase classname="" name="test_more_hostile_documents[raw6]" time="0.000" /><testcase classname="" name="test_more_hostile_documents[raw7]" time="0.000" /><testcase classname="" name="test_more_hostile_documents[raw8]" time="0.000" /><testcase classname="" name="test_more_hostile_documents[raw9]" time="0.000" /><testcase classname="" name="test_more_hostile_documents[raw10]" time="0.000"><failure message="Failed: DID NOT RAISE SourceImportDenied">raw = b'{"format_version": 1,"format_version":1, "synthetic": true, "statement": "na\xc3\xafve forecast", "value": 0.6, "baseline_probability": 0.5}'
+
+    @pytest.mark.parametrize(
+        "raw",
+        [
+            source(baseline_probability=True),
+            source(format_version=1.0),
+            source(synthetic="true"),
+            source(value=None),
+            source(value=[]),
+            source(value={}),
+            source(baseline_probability=-0.1),
+            source().replace(b"0.6", b"1e999"),
+            source().replace(b"0.6", b"Infinity"),
+            source().replace(b"0.6", b"-Infinity"),
+            source().replace(b'"format_version": 1', b'"format_version": 1,"format_version":1'),
+        ],
+    )
+    def test_more_hostile_documents(raw):
+&gt;       with pytest.raises(SourceImportDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportDenied
+
+tests/test_source_import.py:92: Failed</failure></testcase></testsuite></testsuites>

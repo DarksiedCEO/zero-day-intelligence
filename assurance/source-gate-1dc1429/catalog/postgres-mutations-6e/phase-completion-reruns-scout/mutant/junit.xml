@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.544" timestamp="2026-11-29T10:29:00.806641-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_phased_controller" name="test_prepare_and_complete_replays_never_run_scout" time="0.430"><failure message="Failed: saved Scout stage reran">pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-moo_e_np/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_2169828146ba42ffbeaf11aa9ed1b3f6', user='genesis_lab', port=57439, lab_id='lab-5ba71614ea774641ad75306bdbcbe22e')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x108ba2450&gt;
+
+    def test_prepare_and_complete_replays_never_run_scout(pg_config, monkeypatch):
+        api, request, grants, _, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+        prepared = controller.prepare(request, principals=grants)
+        monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("saved Scout stage reran"))
+        assert controller.prepare(request, principals=grants) == prepared
+        clock[0] = request.mission.cutoff + timedelta(seconds=2)
+        resolved = completion(api, request, prepared)
+        complete_grants = {
+            key: grants[key]
+            for key in (Capability.EXPERIMENT, Capability.CHALLENGE, Capability.ARBITRATE)
+        }
+&gt;       packet = controller.complete(resolved, principals=complete_grants)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-jwzhul9k/subject/integration/postgres/test_phased_controller.py:559: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-jwzhul9k/subject/src/zero_day/phased_controller.py:718: in complete
+    return self._complete_locked(request, preparation, definition, grants, clock)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-jwzhul9k/subject/src/zero_day/phased_controller.py:733: in _complete_locked
+    scout(preparation.observations, preparation.mission)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = ((Observation(observation_id='obs-00', source_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...6, 1, 1, 0, 1, tzinfo=datetime.timezone.utc), max_steps=16, max_candidates=8, max_generations=3, max_counterqueries=3))
+k = {}
+
+&gt;   monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("saved Scout stage reran"))
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: saved Scout stage reran
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-jwzhul9k/subject/integration/postgres/test_phased_controller.py:551: Failed</failure></testcase></testsuite></testsuites>

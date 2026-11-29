@@ -1,0 +1,18 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_requests_for_sibling_databases_have_distinct_scope_and_hashes ______
+
+    def test_requests_for_sibling_databases_have_distinct_scope_and_hashes():
+        a = EvidenceScope(lab_id="lab", schema_name="genesis_one", database="genesis_lab_one")
+        b = EvidenceScope(lab_id="lab", schema_name="genesis_one", database="genesis_lab_two")
+        ar, br = (ObservationRef.from_binding(scope, binding()) for scope in (a, b))
+        assert ar.format_version == br.format_version == 2
+>       assert ar.binding_sha256 != br.binding_sha256
+E       AssertionError: assert '4e3585894a31c98e3375f10e90ed58a8fd4a8610470ca74a2a10468c4362dc22' != '4e3585894a31c98e3375f10e90ed58a8fd4a8610470ca74a2a10468c4362dc22'
+E        +  where '4e3585894a31c98e3375f10e90ed58a8fd4a8610470ca74a2a10468c4362dc22' = ObservationRef(format_version=2, scope=EvidenceScope(lab_id='lab', database='genesis_lab_one', schema_name='genesis_on...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', binding_sha256='4e3585894a31c98e3375f10e90ed58a8fd4a8610470ca74a2a10468c4362dc22').binding_sha256
+E        +  and   '4e3585894a31c98e3375f10e90ed58a8fd4a8610470ca74a2a10468c4362dc22' = ObservationRef(format_version=2, scope=EvidenceScope(lab_id='lab', database='genesis_lab_two', schema_name='genesis_on...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', binding_sha256='4e3585894a31c98e3375f10e90ed58a8fd4a8610470ca74a2a10468c4362dc22').binding_sha256
+
+tests/test_source_gate.py:161: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-oxteaorb/subject::test_requests_for_sibling_databases_have_distinct_scope_and_hashes
+1 failed in 0.14s

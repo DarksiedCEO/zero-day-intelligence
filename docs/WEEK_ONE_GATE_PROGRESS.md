@@ -173,3 +173,68 @@ failed on the existing ledger-budget mutation INCONCLUSIVE result. Remote CI
 success is not claimed. Full Crew activation, independent reviewer isolation,
 sealed evaluator ownership, live data/provider authority and certification remain
 held. These limits do not block the authorized restricted laboratory work.
+
+## November 29 daytime continuation — durable source ownership
+
+Later checkpoints supersede the earlier running-status descriptions without
+altering their original failed evidence. The component soak at58b972a exited0:
+711 cycles,17,064 public synthetic case instances and29 client crash controls,
+with normal owned-server reaping. Its elapsed field was sampled before final
+publication; this is component composition, not the actual phased controller.
+The separate four-hour actual-PhasedController run atabb2f3c is still running.
+
+Commit1dc1429 remedied the source-gate database-scope omission and PostgreSQL
+schema-name truncation boundary. It executed887 unit and159 selected native
+integration cases on each interpreter, all passing. The6e0a210 expanded catalog
+executed25/26 core and39/41 PostgreSQL kills; both runners exited1 and retained
+the original three non-kills. Curated proof is being assembled separately.
+
+Commitd70ce810506c26af0216b6f8960659f0856cac86, tree
+40dd8894ea7f7cc6497d8e4d51cf98923b9926ce, executed916 unit and187 selected native
+cases on each of Python3.12 and3.14, with zero failures/errors/skips and all four
+observed exits0. Durable admission now commits the fresh forecast and original
+source receipt together, with historical recovery separate from current source
+eligibility. Review defects in trigger column coverage, index shape and capacity
+reservation have direct regression controls. The native selection excludes the
+resource-constrained forced-stop harness suites; this is not a full native pass.
+
+Atfb81bbced7b66c024c4486f44dcb50b7a89dbd81, tree
+05e81823bcf96a60755fa15db6c02c337c95c135, guarded evaluation and two source-bound
+five-primitive composition controls executed213 selected integration cases per
+interpreter, both exits0. Evaluation checks current source eligibility and scores
+the persisted forecast/outcome pair in one transaction. Its returned guarded
+receipt is ephemeral: a lost reply does not recover the original evaluation time
+or establish a durable mission decision. A separate prepare-only source-bound
+controller is under implementation, not yet a delivered controller guarantee.
+
+Thefb81 PostgreSQL catalog killed42/44, exit1, retaining queue-expiry INCONCLUSIVE
+and evidence-cap SURVIVED. Its first core attempt killed26/28: the process-info
+baseline could not execute inside the outer sandbox, so that additional result
+is INCONCLUSIVE. The native-access reproduction killed27/28, exit1, leaving only
+the original ledger-budget INCONCLUSIVE result. Python3.12 native-access broad
+verification passed941 cases, exit0; the Python3.14 run is still pending. Both first broad unit
+invocations also failed23 tests because actual Seatbelt execution was denied;
+these failed runs are retained and native-access verification is separate.
+
+Direct source-sensitive worker assertions atfd43b3c exposed a real binary-average
+rounding difference in the positive test, producing1 failed/1 passed. The7345d78
+test revision uses zero relative tolerance and absolute1e-15; its Python3.12
+native controls both passed, as did the Python3.14 reproduction, both exits0.
+
+Runtime dependency provenance found the locked psycopg-binary3.3.9 bundles
+OpenSSL3.5.9 and libpq18.6, distinct from the local PostgreSQL18.7 server. The
+vendor feed lists12 Low advisories affecting that OpenSSL range; reachability in
+this private Unix-socket profile has not been demonstrated or ruled out. No
+published qualifying Psycopg replacement was available in the saved primary
+queries. No dependency change or security exception was made. See
+assurance/runtime-dependencies-6e0a210 for exact limitations and feed receipts.
+
+Automatic approval review rejected deletion of16 historical shared-memory
+segments outside the authorized worktree. The explicit user exception remains
+unanswered; zero historical segments were removed. No indirect cleanup is
+authorized. Fresh normally stopped single-server tests continue within capacity.
+
+All results above remain builder-side laboratory evidence. Full qualified Crew
+and Red Team dispatch, protected evaluator custody, distinct independent
+validator/signer evidence and provider/data authority remain unresolved. The
+complete week-one mission is incomplete; production remains NOT_CERTIFIED.

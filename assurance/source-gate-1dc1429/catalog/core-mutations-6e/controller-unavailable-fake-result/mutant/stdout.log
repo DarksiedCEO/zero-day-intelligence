@@ -1,0 +1,30 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_sandbox_unavailable_never_falls_back ___________________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-585/test_sandbox_unavailable_never0')
+
+    def test_sandbox_unavailable_never_falls_back(tmp_path):
+        mission, observations, cases = synthetic_fixture("positive")
+    
+        class Missing(SandboxRunner):
+            def run(self, *args, **kwargs):
+                raise SandboxUnavailable("deliberate unavailable backend")
+    
+        packet = Controller(Ledger(tmp_path / "ledger.sqlite"), Missing()).run(
+            mission,
+            observations,
+            cases,
+            principals=laboratory_principals(mission, now=mission.cutoff),
+            now=mission.cutoff,
+        )
+>       assert packet.outcome == Outcome.HELD
+E       AssertionError: assert <Outcome.NO_D...NO_DISCOVERY'> == <Outcome.HELD: 'HELD'>
+E         
+E         - HELD
+E         + NO_DISCOVERY
+
+tests/test_controller.py:105: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-ofkb4t9s/subject::test_sandbox_unavailable_never_falls_back
+1 failed in 0.10s

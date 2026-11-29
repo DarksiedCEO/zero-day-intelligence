@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.197" timestamp="2026-11-29T10:29:03.923406-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_phased_controller" name="test_synthesize_reauthorizes_after_reservation_before_dispatch" time="0.080"><failure message="Failed: expired post-reservation dispatch">pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-moo_e_np/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_2169828146ba42ffbeaf11aa9ed1b3f6', user='genesis_lab', port=57439, lab_id='lab-5ba71614ea774641ad75306bdbcbe22e')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10c3465a0&gt;
+
+    def test_synthesize_reauthorizes_after_reservation_before_dispatch(pg_config, monkeypatch):
+        _, request, grants, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+        grants[Capability.SYNTHESIZE] = grants[Capability.SYNTHESIZE].model_copy(
+            update={"expires_at": clock[0] + timedelta(seconds=1)}
+        )
+        original_reserve = ledger.reserve_execution
+    
+        def advance(*args, **kwargs):
+            result = original_reserve(*args, **kwargs)
+            clock[0] += timedelta(seconds=2)
+            return result
+    
+        monkeypatch.setattr(ledger, "reserve_execution", advance)
+        monkeypatch.setattr(
+            IsolatedSynthesizer,
+            "synthesize",
+            lambda *a, **k: pytest.fail("expired post-reservation dispatch"),
+        )
+        with pytest.raises(PolicyDenied):
+&gt;           controller.prepare(request, principals=grants)
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-s6k9au6v/subject/integration/postgres/test_phased_controller.py:733: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-s6k9au6v/subject/src/zero_day/phased_controller.py:624: in prepare
+    hypotheses = service.synthesize(request.mission, request.observations)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = (&lt;zero_day.isolated_synthesis.IsolatedSynthesizer object at 0x10c37f6e0&gt;, Mission(mission_id='phase-da560c27a8f54a73bd...etime.timezone.utc), statement='Known public synthetic engineering signal', value=0.8, baseline_probability=0.5), ...))
+k = {}
+
+&gt;       lambda *a, **k: pytest.fail("expired post-reservation dispatch"),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+E   Failed: expired post-reservation dispatch
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-s6k9au6v/subject/integration/postgres/test_phased_controller.py:730: Failed</failure></testcase></testsuite></testsuites>

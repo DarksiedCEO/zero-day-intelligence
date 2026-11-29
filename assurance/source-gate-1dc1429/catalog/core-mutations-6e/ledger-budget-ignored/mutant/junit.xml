@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.113" timestamp="2026-11-29T10:28:39.469260-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_budget_atomic_under_concurrency" time="0.052"><failure message="zero_day.ledger.LedgerCorruption: mission head or budget does not match history">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-579/test_budget_atomic_under_concu0')
+
+    def test_budget_atomic_under_concurrency(tmp_path):
+        path = tmp_path / "run.sqlite"
+        ledger = Ledger(path)
+        register(ledger, limit=1)
+    
+        def append():
+            return Ledger(path).append("tenant", "mission", "start", Stage.STARTED, {})
+    
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = list(pool.map(lambda _: append(), range(8)))
+        assert len({event.sha256 for event in results}) == 1
+        assert len(ledger.history("tenant", "mission")) == 1
+        with pytest.raises(BudgetExhausted):
+&gt;           ledger.append("tenant", "mission", "scout", Stage.SCOUTED, {})
+
+tests/test_ledger.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-pnpcl0nl/subject/src/zero_day/ledger.py:395: in append
+    return self._append(db, tenant, mission, event_id, stage, encoded)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-pnpcl0nl/subject/src/zero_day/ledger.py:451: in _append
+    or self._history(db, tenant, mission) != [*events, event]
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;zero_day.ledger.Ledger object at 0x10739d850&gt;
+db = &lt;sqlite3.Connection object at 0x107283880&gt;, tenant = 'tenant'
+mission = 'mission'
+
+    def _history(self, db: LedgerConnection, tenant: str, mission: str) -&gt; list[Event]:
+        header = self._header(db, tenant, mission)
+        if header is None:
+            raise LedgerConflict("unknown mission")
+        rows = db.execute(
+            "SELECT seq,event_id,stage,payload,previous_hash,hash FROM events "
+            "WHERE tenant=? AND mission=? ORDER BY seq",
+            (tenant, mission),
+        ).fetchall()
+        events: list[Event] = []
+        previous = ZERO
+        for number, row in enumerate(rows, 1):
+            try:
+                event = Event(row[0], row[1], Stage(row[2]), row[3], row[4], row[5])
+                if canonical(json.loads(event.payload_json)) != event.payload_json:
+                    raise ValueError("noncanonical payload")
+                if event.sequence != number or event.previous_sha256 != previous:
+                    raise ValueError("broken sequence")
+                if _digest(tenant, mission, header[0], event) != event.sha256:
+                    raise ValueError("hash mismatch")
+                self._transition(events[-1].stage if events else None, event.stage)
+            except (ValueError, TypeError) as exc:
+                raise LedgerCorruption("invalid event history") from exc
+            previous = event.sha256
+            events.append(event)
+        pending = self._pending(db, tenant, mission)
+        if (
+            len(events) != header[2]
+            or previous != header[3]
+            or len(events) + len(pending) &gt; header[1]
+        ):
+&gt;           raise LedgerCorruption("mission head or budget does not match history")
+E           zero_day.ledger.LedgerCorruption: mission head or budget does not match history
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-pnpcl0nl/subject/src/zero_day/ledger.py:264: LedgerCorruption</failure></testcase></testsuite></testsuites>

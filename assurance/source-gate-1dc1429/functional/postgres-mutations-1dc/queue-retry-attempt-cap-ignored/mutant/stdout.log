@@ -1,0 +1,30 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_expired_is_held_then_explicit_retry_and_stale_ack_rejected ________
+
+queue = <zero_day.job_queue.JobQueue object at 0x1086fe810>
+
+    def test_expired_is_held_then_explicit_retry_and_stale_ack_rejected(queue):
+        queue.enqueue("tenant", "mission", "job", {}, 2)
+        old = queue.claim("tenant", "mission", "worker", now=NOW, lease_seconds=1)
+        expired = NOW + timedelta(seconds=1)
+        with pytest.raises(QueueConflict):
+            queue.complete(old, result={}, now=expired)
+        assert queue.claim("tenant", "mission", "worker", now=expired) is None
+        held = queue.enqueue("tenant", "mission", "job", {}, 2)
+        assert held.status == JobStatus.HELD
+        assert held.attempts == 1
+        assert queue.retry("tenant", "mission", "job").status == JobStatus.QUEUED
+        new = queue.claim("tenant", "mission", "worker", now=expired)
+        assert new.attempt == 2 and new.token != old.token
+        with pytest.raises(QueueConflict):
+            queue.fail(old, error_code="stale", now=expired)
+        assert queue.fail(new, error_code="test_failure", now=expired).status == JobStatus.FAILED
+>       with pytest.raises(QueueConflict):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE QueueConflict
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-r00zim7c/subject/integration/postgres/test_queue.py:70: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-r00zim7c/subject/integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected
+1 failed in 0.11s

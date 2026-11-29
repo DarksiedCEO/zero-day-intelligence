@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.096" timestamp="2026-11-29T10:28:44.171175-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_expiry_compares_fold_instants" time="0.001"><failure message="Failed: DID NOT RAISE PolicyDenied">def test_expiry_compares_fold_instants():
+        mission, _, _ = synthetic_fixture("positive")
+        principal = laboratory_principals(mission, now=EARLY)[Capability.OBSERVE]
+        principal = principal.model_copy(update={"expires_at": EARLY})
+&gt;       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_final_fix_wave.py:57: Failed</failure></testcase></testsuite></testsuites>

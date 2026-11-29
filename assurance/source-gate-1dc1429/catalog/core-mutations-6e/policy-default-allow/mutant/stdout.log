@@ -1,0 +1,64 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+____________ test_empty_capabilities_deny_every_operation[OBSERVE] _____________
+
+capability = <Capability.OBSERVE: 'OBSERVE'>
+
+    @pytest.mark.parametrize("capability", list(Capability))
+    def test_empty_capabilities_deny_every_operation(capability: Capability) -> None:
+>       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_policy.py:52: Failed
+___________ test_empty_capabilities_deny_every_operation[SYNTHESIZE] ___________
+
+capability = <Capability.SYNTHESIZE: 'SYNTHESIZE'>
+
+    @pytest.mark.parametrize("capability", list(Capability))
+    def test_empty_capabilities_deny_every_operation(capability: Capability) -> None:
+>       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_policy.py:52: Failed
+___________ test_empty_capabilities_deny_every_operation[EXPERIMENT] ___________
+
+capability = <Capability.EXPERIMENT: 'EXPERIMENT'>
+
+    @pytest.mark.parametrize("capability", list(Capability))
+    def test_empty_capabilities_deny_every_operation(capability: Capability) -> None:
+>       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_policy.py:52: Failed
+___________ test_empty_capabilities_deny_every_operation[CHALLENGE] ____________
+
+capability = <Capability.CHALLENGE: 'CHALLENGE'>
+
+    @pytest.mark.parametrize("capability", list(Capability))
+    def test_empty_capabilities_deny_every_operation(capability: Capability) -> None:
+>       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_policy.py:52: Failed
+___________ test_empty_capabilities_deny_every_operation[ARBITRATE] ____________
+
+capability = <Capability.ARBITRATE: 'ARBITRATE'>
+
+    @pytest.mark.parametrize("capability", list(Capability))
+    def test_empty_capabilities_deny_every_operation(capability: Capability) -> None:
+>       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_policy.py:52: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-3r9fp7ri/subject::test_empty_capabilities_deny_every_operation[OBSERVE]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-3r9fp7ri/subject::test_empty_capabilities_deny_every_operation[SYNTHESIZE]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-3r9fp7ri/subject::test_empty_capabilities_deny_every_operation[EXPERIMENT]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-3r9fp7ri/subject::test_empty_capabilities_deny_every_operation[CHALLENGE]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-3r9fp7ri/subject::test_empty_capabilities_deny_every_operation[ARBITRATE]
+5 failed in 0.09s

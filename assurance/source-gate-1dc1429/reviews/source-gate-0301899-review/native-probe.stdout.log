@@ -1,0 +1,50 @@
+{
+  "pin": "030189911ae8ae176ce990a51acd34b4efaa8275",
+  "tree": "0724ac11987b342fc433b73325f4e6178d5a2c69",
+  "argv": [
+    "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-0301899-execution/.venv/bin/python",
+    "../source-gate-0301899-review/native_probe.py",
+    "--fresh-native"
+  ],
+  "schema_length": 63,
+  "observations": {
+    "server": {
+      "version": "PostgreSQL 18.7 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+      "max_identifier_bytes": 63
+    },
+    "isolated_identifier_round_trip": {
+      "requested": "genesis_qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+      "stored": "genesis_qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+      "oid": 16385,
+      "byte_equal": false
+    },
+    "equal_repeat": "denied",
+    "first_freeze": {
+      "head": 4,
+      "digest": "9b432004629d67b374c92b626b46ca59743870bff4086fb6d2ff0c652ee64b79"
+    },
+    "local_exported_scopes": {
+      "databases": [
+        "genesis_lab_d6580a36f3e141ee96fb3274c42abe0b",
+        "genesis_lab_365fe16494f14f4ca40e3c115bdb9ebf"
+      ],
+      "scopes": [
+        {
+          "lab_id": "lab-80c30415cd4d46309305928541dcdd63",
+          "schema_name": "genesis_sssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+        },
+        {
+          "lab_id": "lab-80c30415cd4d46309305928541dcdd63",
+          "schema_name": "genesis_sssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+        }
+      ],
+      "distinct": false
+    }
+  },
+  "lifecycle_file": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-0301899-execution/artifacts/source-gate-native-conformance/run-oxisosjv/lifecycle.json",
+  "normal_reap": true,
+  "limits": [
+    "One independent 64-byte test schema, with no colliding peer. The gate submission uses the 63-byte boundary.",
+    "No cross-owner data lookup, interleaved write, or historical IPC operation."
+  ]
+}

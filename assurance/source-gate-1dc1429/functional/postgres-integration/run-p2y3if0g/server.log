@@ -1,0 +1,37 @@
+2026-11-29 10:14:19.892 PST [41447] LOG:  starting PostgreSQL 18.7 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-11-29 10:14:19.892 PST [41447] LOG:  listening on Unix socket "/private/tmp/genesis-pg-1pd1bls6/socket/.s.PGSQL.57439"
+2026-11-29 10:14:19.896 PST [41454] LOG:  database system was shut down at 2026-11-29 10:14:19 PST
+2026-11-29 10:14:19.897 PST [41447] LOG:  database system is ready to accept connections
+2026-11-29 10:14:20.778 PST [41452] LOG:  checkpoint starting: immediate force wait
+2026-11-29 10:14:20.834 PST [41452] LOG:  checkpoint complete: wrote 1229 buffers (7.5%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.039 s, sync=0.017 s, total=0.057 s; sync files=650, longest=0.001 s, average=0.001 s; distance=10658 kB, estimate=10658 kB; lsn=0/218CC28, redo lsn=0/218CBD0
+2026-11-29 10:14:21.236 PST [41882] ERROR:  relation "genesis_92ce1266c8a24958968756802226ff6a._genesis_owner" does not exist at character 27
+2026-11-29 10:14:21.236 PST [41882] STATEMENT:  SELECT owner,version FROM "genesis_92ce1266c8a24958968756802226ff6a"."_genesis_owner"
+2026-11-29 10:14:21.257 PST [41892] ERROR:  synthetic resolution failure
+2026-11-29 10:14:21.257 PST [41892] CONTEXT:  PL/pgSQL function genesis_811a375e3eec4e9a8dfa0ab9783ca557.reject_resolution() line 1 at RAISE
+2026-11-29 10:14:21.257 PST [41892] STATEMENT:  UPDATE "genesis_811a375e3eec4e9a8dfa0ab9783ca557"."forecast_books" SET outcomes=$1,outcomes_sha256=$2 WHERE tenant=$3 AND mission=$4
+2026-11-29 10:14:23.147 PST [42533] ERROR:  synthetic append failure
+2026-11-29 10:14:23.147 PST [42533] CONTEXT:  PL/pgSQL function genesis_5cedbe59c0234d2a8b3d5e5900212acf.reject_evidence_insert() line 1 at RAISE
+2026-11-29 10:14:23.147 PST [42533] STATEMENT:  INSERT INTO "genesis_5cedbe59c0234d2a8b3d5e5900212acf"."evidence_journal" (tenant,seq,operation,result,previous_hash,hash) VALUES ($1,$2,$3,$4,$5,$6)
+2026-11-29 10:14:23.170 PST [41447] LOG:  received fast shutdown request
+2026-11-29 10:14:23.170 PST [41447] LOG:  aborting any active transactions
+2026-11-29 10:14:23.173 PST [41447] LOG:  background worker "logical replication launcher" (PID 41457) exited with exit code 1
+2026-11-29 10:14:23.174 PST [41452] LOG:  shutting down
+2026-11-29 10:14:23.174 PST [41452] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 10:14:23.219 PST [41452] LOG:  checkpoint complete: wrote 1111 buffers (6.8%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.016 s, sync=0.030 s, total=0.046 s; sync files=1135, longest=0.001 s, average=0.001 s; distance=6574 kB, estimate=10249 kB; lsn=0/27F8690, redo lsn=0/27F8690
+2026-11-29 10:14:23.223 PST [41447] LOG:  database system is shut down
+2026-11-29 10:14:23.252 PST [42556] LOG:  starting PostgreSQL 18.7 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-11-29 10:14:23.252 PST [42556] LOG:  listening on Unix socket "/private/tmp/genesis-pg-1pd1bls6/socket/.s.PGSQL.57439"
+2026-11-29 10:14:23.256 PST [42564] LOG:  database system was shut down at 2026-11-29 10:14:23 PST
+2026-11-29 10:14:23.257 PST [42556] LOG:  database system is ready to accept connections
+2026-11-29 10:14:23.381 PST [42594] ERROR:  relation "genesis_9c88f88701464d5a9066b800a4b27bfa._genesis_owner" does not exist at character 27
+2026-11-29 10:14:23.381 PST [42594] STATEMENT:  SELECT owner,version FROM "genesis_9c88f88701464d5a9066b800a4b27bfa"."_genesis_owner"
+2026-11-29 10:14:23.399 PST [42599] ERROR:  synthetic head failure
+2026-11-29 10:14:23.399 PST [42599] CONTEXT:  PL/pgSQL function genesis_576f3e058b014058ad99dec582d5bfd8.reject_head_insert() line 1 at RAISE
+2026-11-29 10:14:23.399 PST [42599] STATEMENT:  INSERT INTO "genesis_576f3e058b014058ad99dec582d5bfd8"."evidence_heads" (tenant,last_seq,last_hash,total_bytes) VALUES ($1,$2,$3,$4) ON CONFLICT(tenant) DO UPDATE SET last_seq=EXCLUDED.last_seq, last_hash=EXCLUDED.last_hash,total_bytes=EXCLUDED.total_bytes
+2026-11-29 10:14:24.361 PST [42556] LOG:  received fast shutdown request
+2026-11-29 10:14:24.361 PST [42556] LOG:  aborting any active transactions
+2026-11-29 10:14:24.362 PST [42556] LOG:  background worker "logical replication launcher" (PID 42568) exited with exit code 1
+2026-11-29 10:14:24.362 PST [42561] LOG:  shutting down
+2026-11-29 10:14:24.362 PST [42561] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 10:14:24.377 PST [42561] LOG:  checkpoint complete: wrote 460 buffers (2.8%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.006 s, sync=0.009 s, total=0.016 s; sync files=322, longest=0.001 s, average=0.001 s; distance=2765 kB, estimate=2765 kB; lsn=0/2AABD40, redo lsn=0/2AABD40
+2026-11-29 10:14:24.380 PST [42556] LOG:  database system is shut down

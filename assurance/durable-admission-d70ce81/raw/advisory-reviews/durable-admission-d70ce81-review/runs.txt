@@ -1,0 +1,15 @@
+Working directory: zero-day-intelligence at d70ce810506c26af0216b6f8960659f0856cac86
+
+Command:
+env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_durable_source_gate.py tests/test_source_gate.py tests/test_postgres_evidence_contracts.py tests/test_postgres_forecast_book_contracts.py
+Exit: 0
+Output:
+..........................................................               [100%]
+58 passed in 0.16s
+
+Command:
+env PYTHONDONTWRITEBYTECODE=1 .venv314/bin/python -m pytest -q -p no:cacheprovider tests/test_durable_source_gate.py tests/test_source_gate.py tests/test_postgres_evidence_contracts.py tests/test_postgres_forecast_book_contracts.py
+Exit: 0
+Output:
+..........................................................               [100%]
+58 passed in 0.19s

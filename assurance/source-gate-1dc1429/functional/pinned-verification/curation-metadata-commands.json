@@ -1,0 +1,106 @@
+[
+  {
+    "name": "curation-environment312",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-1dc1429-execution/.venv/bin/python",
+      "-I",
+      "tools/environment_manifest.py",
+      "--output",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-1dc1429-execution/artifacts/pinned-verification/curation-environment312.json"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-1dc1429-execution",
+    "started_at": "2026-11-29T19:28:09.764452+00:00",
+    "child_exited_at": "2026-11-29T19:28:09.954039+00:00",
+    "exit_code": 0,
+    "scope": "Fresh metadata/static command only"
+  },
+  {
+    "name": "curation-installed312",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-1dc1429-execution/.venv/bin/python",
+      "-I",
+      "-c",
+      "from pathlib import Path\nimport hashlib,importlib.metadata,json,sys\nimport zero_day\nroot=Path.cwd(); package=Path(zero_day.__file__).parent\nassert package.is_relative_to(root/'.venv') or package.is_relative_to(root/'.venv314')\nfiles={p.name:{'source_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'installed_sha256':hashlib.sha256((package/p.name).read_bytes()).hexdigest()} for p in sorted((root/'src/zero_day').glob('*.py'))}\nassert len(files)==24 and all(v['source_sha256']==v['installed_sha256'] for v in files.values())\ndist=importlib.metadata.distribution('zero-day-intelligence'); declared={str(p):hashlib.sha256(Path(dist.locate_file(p)).read_bytes()).hexdigest() for p in sorted(dist.files,key=str) if '__pycache__' not in p.parts and p.suffix!='.pyc'}\nprint(json.dumps({'python':sys.version,'executable':sys.executable,'resolved_executable':str(Path(sys.executable).resolve()),'executable_sha256':hashlib.sha256(Path(sys.executable).resolve().read_bytes()).hexdigest(),'installed_package':str(package),'runtime_source_count':len(files),'runtime_source_files':files,'installed_distribution_declared_hashes':declared,'installed_distribution_inventory_sha256':hashlib.sha256(json.dumps(declared,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'limits':['Installed regular-wheel content inventory, not a preserved .whl archive or signed provenance.']},indent=2))\n"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-1dc1429-execution",
+    "started_at": "2026-11-29T19:28:09.954385+00:00",
+    "child_exited_at": "2026-11-29T19:28:10.023036+00:00",
+    "exit_code": 0,
+    "scope": "Fresh metadata/static command only"
+  },
+  {
+    "name": "curation-mypy312",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-1dc1429-execution/.venv/bin/python",
+      "-m",
+      "mypy",
+      "src"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-1dc1429-execution",
+    "started_at": "2026-11-29T19:28:10.023383+00:00",
+    "child_exited_at": "2026-11-29T19:28:12.278424+00:00",
+    "exit_code": 0,
+    "scope": "Fresh metadata/static command only"
+  },
+  {
+    "name": "curation-environment314",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-1dc1429-execution/.venv314/bin/python",
+      "-I",
+      "tools/environment_manifest.py",
+      "--output",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-1dc1429-execution/artifacts/pinned-verification/curation-environment314.json"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-1dc1429-execution",
+    "started_at": "2026-11-29T19:28:12.278731+00:00",
+    "child_exited_at": "2026-11-29T19:28:12.469754+00:00",
+    "exit_code": 0,
+    "scope": "Fresh metadata/static command only"
+  },
+  {
+    "name": "curation-installed314",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-1dc1429-execution/.venv314/bin/python",
+      "-I",
+      "-c",
+      "from pathlib import Path\nimport hashlib,importlib.metadata,json,sys\nimport zero_day\nroot=Path.cwd(); package=Path(zero_day.__file__).parent\nassert package.is_relative_to(root/'.venv') or package.is_relative_to(root/'.venv314')\nfiles={p.name:{'source_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'installed_sha256':hashlib.sha256((package/p.name).read_bytes()).hexdigest()} for p in sorted((root/'src/zero_day').glob('*.py'))}\nassert len(files)==24 and all(v['source_sha256']==v['installed_sha256'] for v in files.values())\ndist=importlib.metadata.distribution('zero-day-intelligence'); declared={str(p):hashlib.sha256(Path(dist.locate_file(p)).read_bytes()).hexdigest() for p in sorted(dist.files,key=str) if '__pycache__' not in p.parts and p.suffix!='.pyc'}\nprint(json.dumps({'python':sys.version,'executable':sys.executable,'resolved_executable':str(Path(sys.executable).resolve()),'executable_sha256':hashlib.sha256(Path(sys.executable).resolve().read_bytes()).hexdigest(),'installed_package':str(package),'runtime_source_count':len(files),'runtime_source_files':files,'installed_distribution_declared_hashes':declared,'installed_distribution_inventory_sha256':hashlib.sha256(json.dumps(declared,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'limits':['Installed regular-wheel content inventory, not a preserved .whl archive or signed provenance.']},indent=2))\n"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-1dc1429-execution",
+    "started_at": "2026-11-29T19:28:12.470099+00:00",
+    "child_exited_at": "2026-11-29T19:28:12.545722+00:00",
+    "exit_code": 0,
+    "scope": "Fresh metadata/static command only"
+  },
+  {
+    "name": "curation-mypy314",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-1dc1429-execution/.venv314/bin/python",
+      "-m",
+      "mypy",
+      "src"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-1dc1429-execution",
+    "started_at": "2026-11-29T19:28:12.546055+00:00",
+    "child_exited_at": "2026-11-29T19:28:14.453766+00:00",
+    "exit_code": 0,
+    "scope": "Fresh metadata/static command only"
+  },
+  {
+    "name": "curation-ruff",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-1dc1429-execution/.venv/bin/python",
+      "-m",
+      "ruff",
+      "check",
+      "src",
+      "tests",
+      "tools",
+      "integration"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-gate-1dc1429-execution",
+    "started_at": "2026-11-29T19:28:14.454077+00:00",
+    "child_exited_at": "2026-11-29T19:28:14.926524+00:00",
+    "exit_code": 0,
+    "scope": "Fresh metadata/static command only"
+  }
+]

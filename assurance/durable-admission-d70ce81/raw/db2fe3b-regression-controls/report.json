@@ -1,0 +1,35 @@
+{
+  "source_commit": "db2fe3be02047fc2a9d851b4b75b97ea62c93e9a",
+  "source_tree": "2a1bb7609da229b03fa2e026c66aeb0e60b1b187",
+  "detector_sha256": "6386982324a8f2b6931432b6ca7f3abc44166932d7534b5e988f223273155465",
+  "started_at": "2026-11-29T18:45:37.786955+00:00",
+  "records": [
+    {
+      "case": "guard_columns",
+      "state": "EXPECTED_RED",
+      "actual_exception": "_pytest.outcomes.Failed",
+      "detail": "DID NOT RAISE PostgresScopeError"
+    },
+    {
+      "case": "extra_unique_index",
+      "state": "EXPECTED_RED",
+      "actual_exception": "_pytest.outcomes.Failed",
+      "detail": "DID NOT RAISE PostgresScopeError"
+    },
+    {
+      "case": "extra_plain_index",
+      "state": "EXPECTED_RED",
+      "actual_exception": "_pytest.outcomes.Failed",
+      "detail": "DID NOT RAISE PostgresScopeError"
+    },
+    {
+      "case": "canonical_two_missions",
+      "state": "PASSED"
+    }
+  ],
+  "qualification": "UNQUALIFIED_LABORATORY",
+  "certification": "HELD",
+  "owned_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/durable-db2fe3b-execution/artifacts/review-controls/server/run-293ph92r",
+  "state": "COMPLETED",
+  "finished_at": "2026-11-29T18:45:38.465436+00:00"
+}

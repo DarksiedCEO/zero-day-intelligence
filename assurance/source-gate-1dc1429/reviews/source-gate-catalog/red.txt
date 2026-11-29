@@ -1,0 +1,58 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_source_gate_core_catalog_preserves_prior_and_distinguishes_scope_defects _
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-573/test_source_gate_core_catalog_0')
+
+    def test_source_gate_core_catalog_preserves_prior_and_distinguishes_scope_defects(tmp_path):
+        import hashlib
+        from dataclasses import asdict
+    
+        prior = json.dumps([asdict(m) for m in checker.MUTATIONS[:24]],
+                           sort_keys=True, separators=(",", ":")).encode()
+        assert hashlib.sha256(prior).hexdigest() == (
+            "676b14c2e7754a8f301af728e15be573608d1523ee3c021e6e9ec0c4a93b35a2"
+        )
+        additions = [m for m in checker.MUTATIONS if m.name.startswith("source-gate-")]
+>       assert {m.name for m in additions} == {
+            "source-gate-overlong-schema-admitted",
+            "source-gate-binding-reference-database-omitted",
+        }
+E       AssertionError: assert set() == {'source-gate...ema-admitted'}
+E         
+E         Extra items in the right set:
+E         'source-gate-overlong-schema-admitted'
+E         'source-gate-binding-reference-database-omitted'
+E         Use -v to get more diff
+
+tests/test_mutation_runner.py:206: AssertionError
+__ test_source_gate_pg_catalog_preserves_prior_and_collects_native_detectors ___
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-573/test_source_gate_pg_catalog_pr0')
+
+    def test_source_gate_pg_catalog_preserves_prior_and_collects_native_detectors(tmp_path):
+        from dataclasses import asdict
+    
+        module = load()
+        prior = json.dumps([asdict(m) for m in module.MUTATIONS[:39]],
+                           sort_keys=True, separators=(",", ":")).encode()
+        assert hashlib.sha256(prior).hexdigest() == (
+            "4ef32baf3e5603cc892389973d4fc7737344a3c4dfe36669b44ef5533ce35064"
+        )
+        additions = [m for m in module.MUTATIONS if m.name.startswith("source-gate-")]
+>       assert {m.name for m in additions} == {
+            "source-gate-current-record-status-ignored",
+            "source-gate-final-canonical-fresh-check-ignored",
+        }
+E       AssertionError: assert set() == {'source-gate...heck-ignored'}
+E         
+E         Extra items in the right set:
+E         'source-gate-current-record-status-ignored'
+E         'source-gate-final-canonical-fresh-check-ignored'
+E         Use -v to get more diff
+
+tests/test_postgres_mutation_runner.py:258: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_mutation_runner.py::test_source_gate_core_catalog_preserves_prior_and_distinguishes_scope_defects
+FAILED tests/test_postgres_mutation_runner.py::test_source_gate_pg_catalog_preserves_prior_and_collects_native_detectors
+2 failed, 30 deselected in 0.13s

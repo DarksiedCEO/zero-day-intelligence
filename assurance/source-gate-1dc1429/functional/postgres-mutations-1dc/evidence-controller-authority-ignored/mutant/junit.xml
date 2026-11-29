@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.124" timestamp="2026-11-29T10:20:35.449270-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_evidence" name="test_wrong_authority_and_semantic_promotion_do_not_change_state" time="0.019"><failure message="Failed: DID NOT RAISE EvidenceDenied">evidence = (&lt;zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x109cf7110&gt;, &lt;zero_day.evidence.EvidenceAuthority object at 0x109c77e60&gt;)
+
+    def test_wrong_authority_and_semantic_promotion_do_not_change_state(evidence):
+        ledger, authority = evidence
+        raw = ledger.add_raw("source", "tenant", b"registered", authority=authority)
+&gt;       with pytest.raises(EvidenceDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE EvidenceDenied
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-j7avpstv/subject/integration/postgres/test_evidence.py:58: Failed</failure></testcase></testsuite></testsuites>

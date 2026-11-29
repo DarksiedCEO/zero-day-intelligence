@@ -1,0 +1,13 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________________________ test_hash_mismatch ______________________________
+
+    def test_hash_mismatch():
+>       with pytest.raises(SourceImportDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportDenied
+
+tests/test_source_import.py:57: Failed
+=========================== short test summary info ============================
+FAILED tests/test_source_import.py::test_hash_mismatch - Failed: DID NOT RAIS...
+1 failed in 0.10s

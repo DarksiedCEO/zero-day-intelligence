@@ -1,0 +1,22 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_binding_denies_valid_partial_source_span _________________
+
+    def test_binding_denies_valid_partial_source_span():
+        auth = EvidenceAuthority()
+        ledger = EvidenceLedger(auth)
+        ledger.add_raw("r", "t", SOURCE, authority=auth)
+        ledger.transition("r", "t", EvidenceState.PROVENANCE_RESOLVED, authority=auth)
+        start = SOURCE.index(b"hello")
+        partial = SourceSpan(source_sha256=SHA, start=start, end=start + 5, quote="hello")
+        ledger.transition(
+            "r", "t", EvidenceState.SOURCE_REPORTED, supporting_spans=(partial,), authority=auth,
+        )
+>       with pytest.raises(EvidenceDenied, match="complete source span"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE EvidenceDenied
+
+tests/test_observation_binding.py:231: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-6g5p7egp/subject::test_binding_denies_valid_partial_source_span
+1 failed in 0.14s

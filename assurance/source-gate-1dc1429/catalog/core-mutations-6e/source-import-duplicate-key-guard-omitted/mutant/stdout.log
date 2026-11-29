@@ -1,0 +1,31 @@
+..........F                                                              [100%]
+=================================== FAILURES ===================================
+______________________ test_more_hostile_documents[raw10] ______________________
+
+raw = b'{"format_version": 1,"format_version":1, "synthetic": true, "statement": "na\xc3\xafve forecast", "value": 0.6, "baseline_probability": 0.5}'
+
+    @pytest.mark.parametrize(
+        "raw",
+        [
+            source(baseline_probability=True),
+            source(format_version=1.0),
+            source(synthetic="true"),
+            source(value=None),
+            source(value=[]),
+            source(value={}),
+            source(baseline_probability=-0.1),
+            source().replace(b"0.6", b"1e999"),
+            source().replace(b"0.6", b"Infinity"),
+            source().replace(b"0.6", b"-Infinity"),
+            source().replace(b'"format_version": 1', b'"format_version": 1,"format_version":1'),
+        ],
+    )
+    def test_more_hostile_documents(raw):
+>       with pytest.raises(SourceImportDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportDenied
+
+tests/test_source_import.py:92: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-u8t9gqn2/subject::test_more_hostile_documents[raw10]
+1 failed, 10 passed in 0.14s
