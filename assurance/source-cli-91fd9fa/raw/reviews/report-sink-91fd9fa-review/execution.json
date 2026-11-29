@@ -1,0 +1,39 @@
+{
+  "pin": "91fd9fabeb5334e9087f767c45d9d9c074c2f051",
+  "tree": "2877d4d37296aba08e2f61ca57c2ae720a38fce5",
+  "source_sha256": {
+    "tools/soak_laboratory.py": "11e12e951d65e12ed5662c39954eba72cb06c57fda25f8735d3834e7bb74fc5f",
+    "tools/run_source_laboratory.py": "10df39e10f22733a2cd26f5ee90b450548615cf2415ae20bbcfa55587c631d35",
+    "tests/test_source_laboratory_cli.py": "8588be0de126e1d75d6231a0ed79bc25921cd296ffc2a4fd6b6528ef6c9c0fef",
+    "tests/test_laboratory_soak.py": "9a6526238105f28150aea4c7e2a1b2a2bfb67f6597696e39f9fe9bdd52c60a69"
+  },
+  "matching_original_injector_sha256": "aa23f10f1af562c64a83c92de8263bde840c5e1e57f251a4d3ff9e64dd130ef2",
+  "commands": [
+    {
+      "script": "closure.py",
+      "argv_prefix": [
+        ".venv/bin/python",
+        "-I",
+        "-B"
+      ],
+      "exit": 0,
+      "tool_chunk": "b15aa9",
+      "raw": "result.json"
+    },
+    {
+      "script": "reader-checks.py",
+      "argv_prefix": [
+        ".venv/bin/python",
+        "-I",
+        "-B"
+      ],
+      "initial_harness_only_exit": 1,
+      "initial_tool_chunk": "aa3544",
+      "initial_reason": "Path assertion mixed resolved and unresolved macOS temporary path spellings. No reader controls executed.",
+      "corrected_exit": 0,
+      "corrected_tool_chunk": "2384a3",
+      "raw": "reader-results.json"
+    }
+  ],
+  "native_db": false
+}

@@ -1,0 +1,33 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_future_observations_reject_before_any_new_work ______________
+
+pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-ak9d1tkd/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_ba7171c3ea9b4de2859274508dcb24de', user='genesis_lab', port=57439, lab_id='lab-5f0b9f0520ad4e4dbc6dee41b0345e9f')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a715880>
+
+    def test_future_observations_reject_before_any_new_work(pg_config, monkeypatch):
+        api, request, grants, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+        request = request.model_copy(
+            update={
+                "observations": tuple(
+                    item.model_copy(update={"observed_at": clock[0] + timedelta(seconds=30)})
+                    for item in request.observations
+                )
+            }
+        )
+        monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("future observations scouted"))
+        monkeypatch.setattr(
+            IsolatedSynthesizer,
+            "synthesize",
+            lambda *a, **k: pytest.fail("future observations dispatched"),
+        )
+        with pytest.raises(api.PhaseDenied):
+            controller.prepare(request, principals=grants)
+>       with pytest.raises(LedgerConflict):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE LedgerConflict
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-1f_z8imz/subject/integration/postgres/test_phased_controller.py:543: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-1f_z8imz/subject/integration/postgres/test_phased_controller.py::test_future_observations_reject_before_any_new_work
+1 failed in 0.19s

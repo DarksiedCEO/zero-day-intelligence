@@ -1,0 +1,153 @@
+{
+  "pin": "fa3ea84cdcec4c13438ada20067407726b708186",
+  "tree": "c276ed0a1593d1dde3f03a260947cc39aee087ba",
+  "controls": {
+    "healthy": {
+      "exit": 0,
+      "summary": "COMPLETED",
+      "verified_stream_receipt": {
+        "bytes": 92,
+        "records": 2,
+        "sha256": "cc50c008891a1e8cc3a8909fc1007c179a6eb7ca8b99c40a123ab33edfd49643"
+      },
+      "terminal_stdout": "COMPLETED",
+      "fake_owner_sequence": [
+        "server-start",
+        "owners",
+        "positive",
+        "negative",
+        "server-reaped"
+      ]
+    },
+    "empty": {
+      "exit": 1,
+      "summary": null,
+      "verified_stream_receipt": null,
+      "terminal_stdout": "FAILED",
+      "fake_owner_sequence": [
+        "server-start",
+        "owners",
+        "positive",
+        "negative",
+        "server-reaped"
+      ]
+    },
+    "same-size": {
+      "exit": 1,
+      "summary": null,
+      "verified_stream_receipt": null,
+      "terminal_stdout": "FAILED",
+      "fake_owner_sequence": [
+        "server-start",
+        "owners",
+        "positive",
+        "negative",
+        "server-reaped"
+      ]
+    },
+    "absent": {
+      "exit": 1,
+      "summary": null,
+      "verified_stream_receipt": null,
+      "terminal_stdout": "FAILED",
+      "fake_owner_sequence": [
+        "server-start",
+        "owners",
+        "positive",
+        "negative",
+        "server-reaped"
+      ]
+    },
+    "replacement": {
+      "exit": 1,
+      "summary": null,
+      "verified_stream_receipt": null,
+      "terminal_stdout": "FAILED",
+      "fake_owner_sequence": [
+        "server-start",
+        "owners",
+        "positive",
+        "negative",
+        "server-reaped"
+      ]
+    },
+    "late-stream": {
+      "exit": 1,
+      "summary": null,
+      "verified_stream_receipt": null,
+      "terminal_stdout": "FAILED",
+      "fake_owner_sequence": [
+        "server-start",
+        "owners",
+        "positive",
+        "negative",
+        "server-reaped"
+      ]
+    },
+    "heartbeat-error": {
+      "exit": 1,
+      "summary": null,
+      "verified_stream_receipt": null,
+      "terminal_stdout": "FAILED",
+      "fake_owner_sequence": [
+        "server-start",
+        "owners",
+        "positive",
+        "negative",
+        "server-reaped"
+      ]
+    },
+    "late-utc": {
+      "exit": 0,
+      "summary": "COMPLETED",
+      "verified_stream_receipt": {
+        "bytes": 92,
+        "records": 2,
+        "sha256": "cc50c008891a1e8cc3a8909fc1007c179a6eb7ca8b99c40a123ab33edfd49643"
+      },
+      "terminal_stdout": "COMPLETED",
+      "fake_owner_sequence": [
+        "server-start",
+        "owners",
+        "positive",
+        "negative",
+        "server-reaped"
+      ]
+    },
+    "late-monotonic": {
+      "exit": 0,
+      "summary": "COMPLETED",
+      "verified_stream_receipt": {
+        "bytes": 92,
+        "records": 2,
+        "sha256": "cc50c008891a1e8cc3a8909fc1007c179a6eb7ca8b99c40a123ab33edfd49643"
+      },
+      "terminal_stdout": "COMPLETED",
+      "fake_owner_sequence": [
+        "server-start",
+        "owners",
+        "positive",
+        "negative",
+        "server-reaped"
+      ]
+    },
+    "late-stdout": {
+      "exit": 0,
+      "summary": "COMPLETED",
+      "verified_stream_receipt": {
+        "bytes": 92,
+        "records": 2,
+        "sha256": "cc50c008891a1e8cc3a8909fc1007c179a6eb7ca8b99c40a123ab33edfd49643"
+      },
+      "terminal_stdout": null,
+      "fake_owner_sequence": [
+        "server-start",
+        "owners",
+        "positive",
+        "negative",
+        "server-reaped"
+      ]
+    }
+  },
+  "native_db": false
+}

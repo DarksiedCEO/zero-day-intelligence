@@ -1,0 +1,24 @@
+{
+  "pin": "fa3ea84cdcec4c13438ada20067407726b708186",
+  "fault_model": "One stored byte differs despite a successful, full-length write with ordinary flush, fsync and close.",
+  "results": [
+    {
+      "simulated_storage_fault": "summary",
+      "exit": 0,
+      "summary_state": "COMPLETED",
+      "summary_cycles": 3,
+      "actual_records": 2,
+      "summary_receipt_records": 2,
+      "heartbeat_matches_published_summary": false
+    },
+    {
+      "simulated_storage_fault": "heartbeat",
+      "exit": 0,
+      "summary_state": "COMPLETED",
+      "summary_cycles": 2,
+      "actual_records": 2,
+      "summary_receipt_records": 2,
+      "heartbeat_matches_published_summary": false
+    }
+  ]
+}

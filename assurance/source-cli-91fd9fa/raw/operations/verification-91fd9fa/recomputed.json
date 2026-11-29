@@ -1,0 +1,54 @@
+[
+  {
+    "producer_runtime": "CPython-3.12.14",
+    "metadata_and_stream_match": true,
+    "cycle_stream": {
+      "sha256": "7b03c7bd03dcda9751d204752056501563ab6fb50356b2f7c5caf91123a8ac82",
+      "bytes": 281201,
+      "records": 2
+    },
+    "cases": [
+      {
+        "fixture": "positive",
+        "outcome": "HELD",
+        "cases": 24,
+        "events": 7,
+        "workers": 1
+      },
+      {
+        "fixture": "negative",
+        "outcome": "NO_DISCOVERY",
+        "cases": 24,
+        "events": 7,
+        "workers": 1
+      }
+    ],
+    "scope": "Reader uses original request plus retained producer build, not its own runtime; unsigned same-host builder recomputation."
+  },
+  {
+    "producer_runtime": "CPython-3.14.4",
+    "metadata_and_stream_match": true,
+    "cycle_stream": {
+      "sha256": "2751713e7ff284179ec7279e27eed9e1adfb3417b0c13dd0a81ada4950e93836",
+      "bytes": 284629,
+      "records": 2
+    },
+    "cases": [
+      {
+        "fixture": "positive",
+        "outcome": "HELD",
+        "cases": 24,
+        "events": 7,
+        "workers": 1
+      },
+      {
+        "fixture": "negative",
+        "outcome": "NO_DISCOVERY",
+        "cases": 24,
+        "events": 7,
+        "workers": 1
+      }
+    ],
+    "scope": "Reader uses original request plus retained producer build, not its own runtime; unsigned same-host builder recomputation."
+  }
+]

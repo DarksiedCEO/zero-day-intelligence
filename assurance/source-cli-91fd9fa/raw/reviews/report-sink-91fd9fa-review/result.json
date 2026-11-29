@@ -1,0 +1,32 @@
+{
+  "pin": "91fd9fabeb5334e9087f767c45d9d9c074c2f051",
+  "fault_model": "One stored byte differs despite a successful, full-length write with ordinary flush, fsync and close.",
+  "results": [
+    {
+      "case": "healthy",
+      "exit": 0,
+      "published": true,
+      "stdout_state": "COMPLETED",
+      "injected": [],
+      "actual_cycle_hash": "cc50c008891a1e8cc3a8909fc1007c179a6eb7ca8b99c40a123ab33edfd49643"
+    },
+    {
+      "case": "summary",
+      "exit": 1,
+      "published": false,
+      "stdout_state": "FAILED",
+      "injected": [
+        "summary"
+      ]
+    },
+    {
+      "case": "heartbeat",
+      "exit": 1,
+      "published": false,
+      "stdout_state": "FAILED",
+      "injected": [
+        "heartbeat"
+      ]
+    }
+  ]
+}

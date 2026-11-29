@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.158" timestamp="2026-11-29T12:34:05.902150-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_durable_source_gate" name="test_reopen_checks_guard_coverage_and_exact_primary_index[guard_columns]" time="0.041"><failure message="Failed: DID NOT RAISE PostgresScopeError">lab = namespace(gate=&lt;zero_day.durable_source_gate.DurableSourceGate object at 0x108c22a50&gt;, opened=&lt;function lab.&lt;locals&gt;.o...is_lab', port=57439, lab_id='lab-5f0b9f0520ad4e4dbc6dee41b0345e9f'), schema='genesis_99fd7542773d40e6811cee7aea5ae512')
+drift = 'guard_columns'
+
+    @pytest.mark.parametrize("drift", ["guard_columns", "extra_unique_index", "extra_plain_index"])
+    def test_reopen_checks_guard_coverage_and_exact_primary_index(lab, drift):
+        with lab.config.connect() as db:
+            if drift == "guard_columns":
+                db.execute(sql.SQL("DROP TRIGGER immutable ON {}").format(lab.gate._table))
+                db.execute(
+                    sql.SQL(
+                        "CREATE TRIGGER immutable BEFORE UPDATE OF version OR DELETE OR TRUNCATE "
+                        "ON {} FOR EACH STATEMENT EXECUTE FUNCTION {}()"
+                    ).format(
+                        lab.gate._table, sql.Identifier(lab.schema, "source_admissions_v1_immutable")
+                    )
+                )
+            elif drift == "extra_unique_index":
+                db.execute(
+                    sql.SQL("CREATE UNIQUE INDEX one_per_tenant ON {} (tenant)").format(lab.gate._table)
+                )
+            else:
+                db.execute(
+                    sql.SQL("CREATE INDEX extra_mission ON {} (mission)").format(lab.gate._table)
+                )
+&gt;       with pytest.raises(PostgresScopeError, match="write guard|table shape"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PostgresScopeError
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-i3zm_s1u/subject/integration/postgres/test_durable_source_gate.py:241: Failed</failure></testcase></testsuite></testsuites>

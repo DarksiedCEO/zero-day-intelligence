@@ -1,0 +1,54 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_no_receipt_or_forecast_survives_write_side_effect[late_source] ______
+
+lab = namespace(gate=<zero_day.durable_source_gate.DurableSourceGate object at 0x1089beb70>, opened=<function lab.<locals>.o...is_lab', port=57439, lab_id='lab-5f0b9f0520ad4e4dbc6dee41b0345e9f'), schema='genesis_fb9e9c7b77f24dc88f544280a5c8142a')
+fault = 'late_source'
+
+    @pytest.mark.parametrize(
+        "fault", ["suppress", "late_source", "late_resolution", "changed_receipt", "bad_forecast"]
+    )
+    def test_no_receipt_or_forecast_survives_write_side_effect(lab, fault):
+        source = lab.evidence.table
+        book = lab.book.table
+        actions = {
+            "suppress": sql.SQL("RETURN NULL;"),
+            "late_source": sql.SQL(
+                "UPDATE {} SET result=replace(result,'source','sourcx') "
+                "WHERE tenant=NEW.tenant AND seq=1; RETURN NEW;"
+            ).format(source),
+            "late_resolution": sql.SQL(
+                "UPDATE {} SET outcomes='[]', outcomes_sha256=repeat('0',64) "
+                "WHERE tenant=NEW.tenant AND mission=NEW.mission; RETURN NEW;"
+            ).format(book),
+            "changed_receipt": sql.SQL("NEW.digest := repeat('0',64); RETURN NEW;"),
+            "bad_forecast": sql.SQL(
+                "UPDATE {} SET forecast_sha256=repeat('0',64) "
+                "WHERE tenant=NEW.tenant AND mission=NEW.mission; RETURN NEW;"
+            ).format(book),
+        }
+        before = fault in ("suppress", "changed_receipt")
+        with lab.config.connect() as db:
+            fn = sql.Identifier(lab.schema, "fixture_effect")
+            db.execute(
+                sql.SQL("CREATE FUNCTION {}() RETURNS trigger LANGUAGE plpgsql AS {}").format(
+                    fn, sql.Literal("BEGIN " + actions[fault].as_string(db) + " END;")
+                )
+            )
+            trigger = (
+                "CREATE TRIGGER fixture BEFORE INSERT ON {} FOR EACH ROW EXECUTE FUNCTION {}()"
+                if before
+                else (
+                    "CREATE CONSTRAINT TRIGGER fixture AFTER INSERT ON {} "
+                    "DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION {}()"
+                )
+            )
+            db.execute(sql.SQL(trigger).format(lab.gate._table, fn))
+>       with pytest.raises((ForecastBookDenied, SourceGateDenied, EvidenceDenied)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (ForecastBookDenied, SourceGateDenied, EvidenceDenied)
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-wljdi_fq/subject/integration/postgres/test_durable_source_gate.py:300: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-wljdi_fq/subject/integration/postgres/test_durable_source_gate.py::test_no_receipt_or_forecast_survives_write_side_effect[late_source]
+1 failed in 0.16s

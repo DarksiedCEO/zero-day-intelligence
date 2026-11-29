@@ -1,0 +1,91 @@
+{
+  "lifecycle_version": 2,
+  "lab_id": "lab-1a4eb52f22204c819a165857f6c97aa3",
+  "commands": [
+    {
+      "name": "initdb",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-cli-6accfbf-execution/artifacts/postgres-lab/install/bin/initdb",
+        "-D",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-cli-6accfbf-execution/artifacts/source-baseline312/server/run-ye7e0ig7/data",
+        "-U",
+        "genesis_lab",
+        "--auth-local=trust",
+        "--auth-host=reject",
+        "--no-locale",
+        "--encoding=UTF8"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "create-database",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-cli-6accfbf-execution/artifacts/postgres-lab/install/bin/psql",
+        "-X",
+        "-w",
+        "-h",
+        "/private/tmp/genesis-pg-4ffpr6dd/socket",
+        "-p",
+        "57439",
+        "-U",
+        "genesis_lab",
+        "-d",
+        "postgres",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-c",
+        "CREATE DATABASE \"genesis_lab_07a7f51ca2b847f18a0819a92f18b6b3\""
+      ],
+      "exit_code": 0
+    }
+  ],
+  "processes": [
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-cli-6accfbf-execution/artifacts/postgres-lab/install/bin/postgres",
+        "-D",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-cli-6accfbf-execution/artifacts/source-baseline312/server/run-ye7e0ig7/data"
+      ],
+      "parent_owned": true,
+      "started": true,
+      "ready": true,
+      "readiness_attempts": [
+        {
+          "name": "readiness-1-0",
+          "argv": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-cli-6accfbf-execution/artifacts/postgres-lab/install/bin/psql",
+            "-X",
+            "-w",
+            "-h",
+            "/private/tmp/genesis-pg-4ffpr6dd/socket",
+            "-p",
+            "57439",
+            "-U",
+            "genesis_lab",
+            "-d",
+            "postgres",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-c",
+            "SELECT 1"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "reaped": true,
+      "returncode": 0,
+      "pid": 20224,
+      "shutdown": {
+        "method": "Popen.send_signal",
+        "signal": 2,
+        "attempted": true,
+        "forced": false
+      }
+    }
+  ],
+  "server_started": true,
+  "stopped": true,
+  "faults": [],
+  "socket_alias": "/private/tmp/genesis-pg-4ffpr6dd/socket",
+  "socket_target": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-cli-6accfbf-execution/artifacts/source-baseline312/server/run-ye7e0ig7/socket"
+}

@@ -1,0 +1,26 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_mismatched_final_acknowledgment_returns_no_receipt ____________
+
+owner = (<zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x10a506ea0>, <zero_day.evidence.EvidenceAuthority object at 0x10a4bbc00>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a5071a0>
+
+    def test_mismatched_final_acknowledgment_returns_no_receipt(owner, monkeypatch):
+        ledger, authority = owner
+        original = ledger.transition
+    
+        def mismatched(*args, **kwargs):
+            result = original(*args, **kwargs)
+            if result.state is EvidenceState.SOURCE_REPORTED:
+                return result.model_copy(update={"version": 4})
+            return result
+    
+        monkeypatch.setattr(ledger, "transition", mismatched)
+>       with pytest.raises(SourceImportFailed):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportFailed
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-hwc_61_m/subject/integration/postgres/test_source_import.py:226: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-hwc_61_m/subject/integration/postgres/test_source_import.py::test_mismatched_final_acknowledgment_returns_no_receipt
+1 failed in 0.12s

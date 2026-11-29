@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.122" timestamp="2026-11-29T12:33:40.127283-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_parent_process_arguments_cannot_reveal_synthetic_environment" time="0.063"><failure message="AssertionError: [{'selector': 49, 'rc': 0, 'errno': 0, 'canary_seen': True}, {'selector': 38, 'rc': 0, 'errno': 0, 'canary_seen': True}]&#10;assert False&#10; +  where False = all(&lt;generator object test_parent_process_arguments_cannot_reveal_synthetic_environment.&lt;locals&gt;.&lt;genexpr&gt; at 0x10abc5150&gt;)">runner = &lt;zero_day.isolation.SandboxRunner object at 0x10abb4080&gt;
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-737/test_parent_process_arguments_0')
+
+    def test_parent_process_arguments_cannot_reveal_synthetic_environment(
+        runner: SandboxRunner, tmp_path: Path
+    ) -&gt; None:
+        import json
+        import subprocess
+    
+        # Only this separate trusted helper's scrubbed environment is ever queried.
+        source = Path(__file__).resolve().parents[1] / "src"
+        probe = """import json, os
+    from types import SimpleNamespace
+    # Only the proof probe supplies fixed ctypes import metadata. Real worker code
+    # receives no shim; restore uname before the real libc sysctl calls below.
+    original_uname = os.uname
+    os.uname = lambda: SimpleNamespace(release='24.0.0')
+    import ctypes
+    os.uname = original_uname
+    libc = ctypes.CDLL('/usr/lib/libSystem.B.dylib', use_errno=True)
+    results = []
+    for selector in (49, 38):
+        mib = (ctypes.c_int * 3)(1, selector, os.getppid())
+        buffer = ctypes.create_string_buffer(262144)
+        size = ctypes.c_size_t(len(buffer))
+        ctypes.set_errno(0)
+        rc = libc.sysctl(mib, 3, buffer, ctypes.byref(size), None, 0)
+        results.append({'selector': selector, 'rc': rc, 'errno': ctypes.get_errno(),
+                        'canary_seen': b'GENESIS_SYNTHETIC_PARENT_CANARY' in buffer.raw})
+    print(json.dumps(results))
+    """
+        helper = (
+            f"import sys; sys.path.insert(0, {str(source)!r}); "
+            "from pathlib import Path; from zero_day.isolation import SandboxRunner; "
+            f'result = SandboxRunner().run([sys.executable, "-I", "-c", {probe!r}], '
+            f"read_roots=[], write_root=Path({str(tmp_path)!r})); "
+            "print(result.stdout); print(result.stderr, file=sys.stderr); "
+            "raise SystemExit(result.returncode)"
+        )
+        result = subprocess.run(  # noqa: S603 -- trusted helper, synthetic-only environment
+            [sys.executable, "-I", "-c", helper],
+            env={"PATH": "/usr/bin:/bin", "GENESIS_SYNTHETIC_PARENT_CANARY": "not-a-real-secret"},
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        assert result.returncode == 0, result.stderr
+        results = json.loads(result.stdout)
+        assert len(results) == 2
+&gt;       assert all(item["rc"] == -1 and item["errno"] == 1 for item in results), results
+E       AssertionError: [{'selector': 49, 'rc': 0, 'errno': 0, 'canary_seen': True}, {'selector': 38, 'rc': 0, 'errno': 0, 'canary_seen': True}]
+E       assert False
+E        +  where False = all(&lt;generator object test_parent_process_arguments_cannot_reveal_synthetic_environment.&lt;locals&gt;.&lt;genexpr&gt; at 0x10abc5150&gt;)
+
+tests/test_isolation.py:328: AssertionError</failure></testcase></testsuite></testsuites>

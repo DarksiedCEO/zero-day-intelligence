@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.115" timestamp="2026-11-29T12:34:00.840420-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_source_import" name="test_authority_precedes_clock_and_io" time="0.012"><failure message="Failed: wrong authority reached clock/storage">owner = (&lt;zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x10888ede0&gt;, &lt;zero_day.evidence.EvidenceAuthority object at 0x10883efe0&gt;)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10888e960&gt;
+
+    def test_authority_precedes_clock_and_io(owner, monkeypatch):
+        ledger, _ = owner
+    
+        def forbidden(*args, **kwargs):
+            pytest.fail("wrong authority reached clock/storage")
+    
+        monkeypatch.setattr(ledger.config.__class__, "connect", forbidden)
+        importer = SourceImporter(ledger, clock=forbidden)
+        with pytest.raises(EvidenceDenied):
+&gt;           importer.import_bytes(
+                "source", "tenant", "observation", SOURCE, SHA, authority=EvidenceAuthority()
+            )
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-jagvdw_v/subject/integration/postgres/test_source_import.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-jagvdw_v/subject/src/zero_day/source_import.py:257: in import_bytes
+    receipt = self._prepare(
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-jagvdw_v/subject/src/zero_day/source_import.py:216: in _prepare
+    current = self._clock()
+              ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (), kwargs = {}
+
+    def forbidden(*args, **kwargs):
+&gt;       pytest.fail("wrong authority reached clock/storage")
+E       Failed: wrong authority reached clock/storage
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-jagvdw_v/subject/integration/postgres/test_source_import.py:83: Failed</failure></testcase></testsuite></testsuites>

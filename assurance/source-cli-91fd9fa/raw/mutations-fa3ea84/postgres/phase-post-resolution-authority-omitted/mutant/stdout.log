@@ -1,0 +1,51 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_experiment_reauthorizes_after_resolution_before_scoring _________
+
+pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-ak9d1tkd/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_ba7171c3ea9b4de2859274508dcb24de', user='genesis_lab', port=57439, lab_id='lab-5f0b9f0520ad4e4dbc6dee41b0345e9f')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10c60b020>
+
+    def test_experiment_reauthorizes_after_resolution_before_scoring(pg_config, monkeypatch):
+        api, request, _, ledger, book, controller, clock, calls, _ = make(pg_config, monkeypatch)
+        prepared = controller.prepare(
+            request, principals=laboratory_principals(request.mission, now=clock[0])
+        )
+        clock[0] = request.mission.cutoff + timedelta(seconds=2)
+        grants = laboratory_principals(request.mission, now=clock[0])
+        grants[Capability.EXPERIMENT] = grants[Capability.EXPERIMENT].model_copy(
+            update={"expires_at": clock[0] + timedelta(seconds=1)}
+        )
+        resolved = completion(api, request, prepared)
+        original_resolve, original_score = book.resolve, book.score
+    
+        def advance(*args, **kwargs):
+            result = original_resolve(*args, **kwargs)
+            clock[0] += timedelta(seconds=2)
+            return result
+    
+        monkeypatch.setattr(book, "resolve", advance)
+        monkeypatch.setattr(book, "score", lambda *a, **k: pytest.fail("expired post-resolution score"))
+        with pytest.raises(PolicyDenied):
+>           controller.complete(resolved, principals=grants)
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-pg2hratg/subject/integration/postgres/test_phased_controller.py:762: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-pg2hratg/subject/src/zero_day/phased_controller.py:747: in complete
+    return self._complete_locked(request, preparation, definition, grants, clock)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-pg2hratg/subject/src/zero_day/phased_controller.py:791: in _complete_locked
+    receipt = self.book.score(tenant, identity, authority=self.scoring)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = ('tenant', 'phase-d4d7f05520604e7db45f809bc80bd61b')
+k = {'authority': <zero_day.forecast_book.ScoringAuthority object at 0x10c53ab80>}
+
+>   monkeypatch.setattr(book, "score", lambda *a, **k: pytest.fail("expired post-resolution score"))
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: expired post-resolution score
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-pg2hratg/subject/integration/postgres/test_phased_controller.py:760: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-pg2hratg/subject/integration/postgres/test_phased_controller.py::test_experiment_reauthorizes_after_resolution_before_scoring
+1 failed in 0.55s

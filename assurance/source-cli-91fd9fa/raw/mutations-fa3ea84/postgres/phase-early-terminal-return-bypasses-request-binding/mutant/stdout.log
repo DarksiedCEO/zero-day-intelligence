@@ -1,0 +1,38 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_terminal_replay_validates_supplied_resolution_first[outcome] _______
+
+pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-ak9d1tkd/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_ba7171c3ea9b4de2859274508dcb24de', user='genesis_lab', port=57439, lab_id='lab-5f0b9f0520ad4e4dbc6dee41b0345e9f')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10c07e2a0>
+fault = 'outcome'
+
+    @pytest.mark.parametrize("fault", ["outcome", "timestamp", "forecast", "scope", "partial"])
+    def test_terminal_replay_validates_supplied_resolution_first(pg_config, monkeypatch, fault):
+        api, request, grants, ledger, _, controller, clock, _, _ = make(pg_config, monkeypatch)
+        ready = controller.prepare(request, principals=grants)
+        clock[0] = request.mission.cutoff + timedelta(seconds=3)
+        resolved = completion(api, request, ready)
+        packet = controller.complete(resolved, principals=grants)
+        value = resolved.outcomes.model_dump()
+        if fault in {"outcome", "timestamp"}:
+            first = value["outcomes"][0]
+            first["outcome" if fault == "outcome" else "resolved_at"] = (
+                0 if fault == "outcome" else request.mission.cutoff + timedelta(seconds=2)
+            )
+        elif fault == "forecast":
+            value["forecast_sha256"] = "c" * 64
+        elif fault == "scope":
+            value["tenant_id"] = "other"
+        else:
+            value["outcomes"] = value["outcomes"][:-1]
+        changed = api.CompletionRequest(
+            preparation=request, outcomes=OutcomeBundle.model_validate(value)
+        )
+>       with pytest.raises((ForecastBookDenied, api.PhaseDenied)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (ForecastBookDenied, PhaseDenied)
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-uj2ci_2u/subject/integration/postgres/test_phased_controller.py:180: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-uj2ci_2u/subject/integration/postgres/test_phased_controller.py::test_terminal_replay_validates_supplied_resolution_first[outcome]
+1 failed in 0.63s

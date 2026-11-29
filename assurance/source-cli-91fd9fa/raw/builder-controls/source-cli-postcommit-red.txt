@@ -1,0 +1,37 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_optional_monotonic_failure_cannot_reverse_publication __________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-717/test_optional_monotonic_failur0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b209e50>
+
+    def test_optional_monotonic_failure_cannot_reverse_publication(tmp_path, monkeypatch):
+        t, out, _ = setup(tmp_path, monkeypatch)
+        original = t.time.monotonic
+        def failed_clock():
+            if (out / 'summary.json').exists():
+                raise OSError('post-publication monotonic unavailable')
+            return original()
+        monkeypatch.setattr(t.time, 'monotonic', failed_clock)
+>       assert t.main(['--output', str(out), '--pg-bin', str(tmp_path), '--window-seconds', '2']) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_source_laboratory_cli.py:426: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/run_source_laboratory.py:575: in main
+    "elapsed_before_terminal_stdout_seconds": time.monotonic() - started,
+                                              ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def failed_clock():
+        if (out / 'summary.json').exists():
+>           raise OSError('post-publication monotonic unavailable')
+E           OSError: post-publication monotonic unavailable
+
+tests/test_source_laboratory_cli.py:423: OSError
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":null,"event":"cycle_complete","fixture":"positive","outcome":null}
+{"certification":"HELD","cycle":null,"event":"cycle_complete","fixture":"negative","outcome":null}
+=========================== short test summary info ============================
+FAILED tests/test_source_laboratory_cli.py::test_optional_monotonic_failure_cannot_reverse_publication
+1 failed in 0.20s

@@ -1,0 +1,834 @@
+......................F..FFFFFFFFFFFF.FF................................ [ 79%]
+...................                                                      [100%]
+=================================== FAILURES ===================================
+_ test_unconfirmed_lifecycle_cannot_report_success_and_retains_failure_summary _
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-714/test_unconfirmed_lifecycle_can0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a426b10>
+capsys = <_pytest.capture.CaptureFixture object at 0x10a427470>
+
+    def test_unconfirmed_lifecycle_cannot_report_success_and_retains_failure_summary(
+        tmp_path, monkeypatch, capsys
+    ):
+        from contextlib import contextmanager
+        from types import SimpleNamespace
+    
+        tool = load()
+        output = tmp_path / "run"
+        owned = tmp_path / "owned"
+        owned.mkdir()
+        (owned / "lifecycle.json").write_text("{")
+        monkeypatch.setattr(tool, "validate_artifact_root", lambda value: output)
+        monkeypatch.setattr(tool, "fingerprint", lambda **kwargs: {"fixture": True})
+    
+        @contextmanager
+        def fake_owned(*args, **kwargs):
+            yield SimpleNamespace(owned_root=owned)
+    
+        monkeypatch.setattr(tool, "owned_postgres", fake_owned)
+        monkeypatch.setattr(
+            tool,
+            "run_loop",
+            lambda *args, **kwargs: {"state": "COMPLETED", "reason": "cycle_limit", "cycles": 1},
+        )
+        assert (
+            tool.main(
+                [
+                    "--duration-seconds",
+                    "30",
+                    "--max-cycles",
+                    "1",
+                    "--seed",
+                    "1",
+                    "--output",
+                    "unused",
+                    "--pg-bin",
+                    "unused",
+                ]
+            )
+            == 1
+        )
+        assert json.loads(capsys.readouterr().out)["state"] == "FAILED"
+>       report = json.loads((output / "summary.json").read_text())
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_laboratory_soak.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-714/test_unconfirmed_lifecycle_can0/run/summary.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-714/test_unconfirmed_lifecycle_can0/run/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+____________ test_mandatory_metadata_failure_cannot_publish_success ____________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-714/test_mandatory_metadata_failur0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a426ab0>
+
+    def test_mandatory_metadata_failure_cannot_publish_success(tmp_path, monkeypatch):
+        tool = load()
+        sink = tool.ReportSink(tmp_path)
+    
+        def unavailable(*args, **kwargs):
+            raise OSError("synthetic metadata disk fault")
+    
+        monkeypatch.setattr(sink, "finish_heartbeat", unavailable)
+        with pytest.raises(OSError, match="metadata"):
+>           sink.finish({"state": "COMPLETED", "cycles": 1, "certification": "HELD"})
+
+tests/test_laboratory_soak.py:313: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/soak_laboratory.py:338: in finish
+    require(type(value["cycles"]) is int and value["cycles"] == receipt["records"],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False, message = 'reported cycles differ from accepted cycle stream'
+
+    def require(value: object, message: str) -> None:
+        if not value:
+>           raise SoakFailure(message)
+E           soak_laboratory.SoakFailure: reported cycles differ from accepted cycle stream
+
+tools/soak_laboratory.py:78: SoakFailure
+____ test_publication_io_failure_keeps_final_summary_absent[write-summary] _____
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-714/test_publication_io_failure_ke0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a425a30>
+record = 'summary', phase = 'write'
+
+    @pytest.mark.parametrize("record", ["summary", "heartbeat"])
+    @pytest.mark.parametrize("phase", ["write", "flush", "fsync", "close"])
+    def test_publication_io_failure_keeps_final_summary_absent(tmp_path, monkeypatch, record, phase):
+        import errno
+        from contextlib import contextmanager
+    
+        tool = load()
+        sink = tool.ReportSink(tmp_path)
+        final = tmp_path / "summary.json"
+        opened = {}
+        seen = []
+        fdopen, fsync = tool.os.fdopen, tool.os.fsync
+    
+        def inject(fd, operation):
+            if opened.get(fd) == record and operation == phase:
+                seen.append(final.exists())
+                raise OSError(errno.EIO, f"{record} {phase} error")
+    
+        @contextmanager
+        def fault_stream(fd, *args, **kwargs):
+            with fdopen(fd, *args, **kwargs) as stream:
+                class Writer:
+                    def write(self, body):
+                        opened[fd] = "summary" if "state" in json.loads(body) else "heartbeat"
+                        result = stream.write(body)
+                        inject(fd, "write")
+                        return result
+    
+                    def flush(self):
+                        stream.flush()
+                        inject(fd, "flush")
+    
+                    def fileno(self):
+                        return fd
+    
+                yield Writer()
+            inject(fd, "close")
+    
+        def fault_sync(fd):
+            fsync(fd)
+            inject(fd, "fsync")
+    
+        monkeypatch.setattr(tool.os, "fdopen", fault_stream)
+        monkeypatch.setattr(tool.os, "fsync", fault_sync)
+        with pytest.raises(OSError, match=f"{record} {phase}"):
+>           sink.finish({"state": "COMPLETED", "cycles": 1})
+
+tests/test_laboratory_soak.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/soak_laboratory.py:338: in finish
+    require(type(value["cycles"]) is int and value["cycles"] == receipt["records"],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False, message = 'reported cycles differ from accepted cycle stream'
+
+    def require(value: object, message: str) -> None:
+        if not value:
+>           raise SoakFailure(message)
+E           soak_laboratory.SoakFailure: reported cycles differ from accepted cycle stream
+
+tools/soak_laboratory.py:78: SoakFailure
+___ test_publication_io_failure_keeps_final_summary_absent[write-heartbeat] ____
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-714/test_publication_io_failure_ke1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a96a240>
+record = 'heartbeat', phase = 'write'
+
+    @pytest.mark.parametrize("record", ["summary", "heartbeat"])
+    @pytest.mark.parametrize("phase", ["write", "flush", "fsync", "close"])
+    def test_publication_io_failure_keeps_final_summary_absent(tmp_path, monkeypatch, record, phase):
+        import errno
+        from contextlib import contextmanager
+    
+        tool = load()
+        sink = tool.ReportSink(tmp_path)
+        final = tmp_path / "summary.json"
+        opened = {}
+        seen = []
+        fdopen, fsync = tool.os.fdopen, tool.os.fsync
+    
+        def inject(fd, operation):
+            if opened.get(fd) == record and operation == phase:
+                seen.append(final.exists())
+                raise OSError(errno.EIO, f"{record} {phase} error")
+    
+        @contextmanager
+        def fault_stream(fd, *args, **kwargs):
+            with fdopen(fd, *args, **kwargs) as stream:
+                class Writer:
+                    def write(self, body):
+                        opened[fd] = "summary" if "state" in json.loads(body) else "heartbeat"
+                        result = stream.write(body)
+                        inject(fd, "write")
+                        return result
+    
+                    def flush(self):
+                        stream.flush()
+                        inject(fd, "flush")
+    
+                    def fileno(self):
+                        return fd
+    
+                yield Writer()
+            inject(fd, "close")
+    
+        def fault_sync(fd):
+            fsync(fd)
+            inject(fd, "fsync")
+    
+        monkeypatch.setattr(tool.os, "fdopen", fault_stream)
+        monkeypatch.setattr(tool.os, "fsync", fault_sync)
+        with pytest.raises(OSError, match=f"{record} {phase}"):
+>           sink.finish({"state": "COMPLETED", "cycles": 1})
+
+tests/test_laboratory_soak.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/soak_laboratory.py:338: in finish
+    require(type(value["cycles"]) is int and value["cycles"] == receipt["records"],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False, message = 'reported cycles differ from accepted cycle stream'
+
+    def require(value: object, message: str) -> None:
+        if not value:
+>           raise SoakFailure(message)
+E           soak_laboratory.SoakFailure: reported cycles differ from accepted cycle stream
+
+tools/soak_laboratory.py:78: SoakFailure
+____ test_publication_io_failure_keeps_final_summary_absent[flush-summary] _____
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-714/test_publication_io_failure_ke2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a96b3b0>
+record = 'summary', phase = 'flush'
+
+    @pytest.mark.parametrize("record", ["summary", "heartbeat"])
+    @pytest.mark.parametrize("phase", ["write", "flush", "fsync", "close"])
+    def test_publication_io_failure_keeps_final_summary_absent(tmp_path, monkeypatch, record, phase):
+        import errno
+        from contextlib import contextmanager
+    
+        tool = load()
+        sink = tool.ReportSink(tmp_path)
+        final = tmp_path / "summary.json"
+        opened = {}
+        seen = []
+        fdopen, fsync = tool.os.fdopen, tool.os.fsync
+    
+        def inject(fd, operation):
+            if opened.get(fd) == record and operation == phase:
+                seen.append(final.exists())
+                raise OSError(errno.EIO, f"{record} {phase} error")
+    
+        @contextmanager
+        def fault_stream(fd, *args, **kwargs):
+            with fdopen(fd, *args, **kwargs) as stream:
+                class Writer:
+                    def write(self, body):
+                        opened[fd] = "summary" if "state" in json.loads(body) else "heartbeat"
+                        result = stream.write(body)
+                        inject(fd, "write")
+                        return result
+    
+                    def flush(self):
+                        stream.flush()
+                        inject(fd, "flush")
+    
+                    def fileno(self):
+                        return fd
+    
+                yield Writer()
+            inject(fd, "close")
+    
+        def fault_sync(fd):
+            fsync(fd)
+            inject(fd, "fsync")
+    
+        monkeypatch.setattr(tool.os, "fdopen", fault_stream)
+        monkeypatch.setattr(tool.os, "fsync", fault_sync)
+        with pytest.raises(OSError, match=f"{record} {phase}"):
+>           sink.finish({"state": "COMPLETED", "cycles": 1})
+
+tests/test_laboratory_soak.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/soak_laboratory.py:338: in finish
+    require(type(value["cycles"]) is int and value["cycles"] == receipt["records"],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False, message = 'reported cycles differ from accepted cycle stream'
+
+    def require(value: object, message: str) -> None:
+        if not value:
+>           raise SoakFailure(message)
+E           soak_laboratory.SoakFailure: reported cycles differ from accepted cycle stream
+
+tools/soak_laboratory.py:78: SoakFailure
+___ test_publication_io_failure_keeps_final_summary_absent[flush-heartbeat] ____
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-714/test_publication_io_failure_ke3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a96a870>
+record = 'heartbeat', phase = 'flush'
+
+    @pytest.mark.parametrize("record", ["summary", "heartbeat"])
+    @pytest.mark.parametrize("phase", ["write", "flush", "fsync", "close"])
+    def test_publication_io_failure_keeps_final_summary_absent(tmp_path, monkeypatch, record, phase):
+        import errno
+        from contextlib import contextmanager
+    
+        tool = load()
+        sink = tool.ReportSink(tmp_path)
+        final = tmp_path / "summary.json"
+        opened = {}
+        seen = []
+        fdopen, fsync = tool.os.fdopen, tool.os.fsync
+    
+        def inject(fd, operation):
+            if opened.get(fd) == record and operation == phase:
+                seen.append(final.exists())
+                raise OSError(errno.EIO, f"{record} {phase} error")
+    
+        @contextmanager
+        def fault_stream(fd, *args, **kwargs):
+            with fdopen(fd, *args, **kwargs) as stream:
+                class Writer:
+                    def write(self, body):
+                        opened[fd] = "summary" if "state" in json.loads(body) else "heartbeat"
+                        result = stream.write(body)
+                        inject(fd, "write")
+                        return result
+    
+                    def flush(self):
+                        stream.flush()
+                        inject(fd, "flush")
+    
+                    def fileno(self):
+                        return fd
+    
+                yield Writer()
+            inject(fd, "close")
+    
+        def fault_sync(fd):
+            fsync(fd)
+            inject(fd, "fsync")
+    
+        monkeypatch.setattr(tool.os, "fdopen", fault_stream)
+        monkeypatch.setattr(tool.os, "fsync", fault_sync)
+        with pytest.raises(OSError, match=f"{record} {phase}"):
+>           sink.finish({"state": "COMPLETED", "cycles": 1})
+
+tests/test_laboratory_soak.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/soak_laboratory.py:338: in finish
+    require(type(value["cycles"]) is int and value["cycles"] == receipt["records"],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False, message = 'reported cycles differ from accepted cycle stream'
+
+    def require(value: object, message: str) -> None:
+        if not value:
+>           raise SoakFailure(message)
+E           soak_laboratory.SoakFailure: reported cycles differ from accepted cycle stream
+
+tools/soak_laboratory.py:78: SoakFailure
+____ test_publication_io_failure_keeps_final_summary_absent[fsync-summary] _____
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-714/test_publication_io_failure_ke4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a9698b0>
+record = 'summary', phase = 'fsync'
+
+    @pytest.mark.parametrize("record", ["summary", "heartbeat"])
+    @pytest.mark.parametrize("phase", ["write", "flush", "fsync", "close"])
+    def test_publication_io_failure_keeps_final_summary_absent(tmp_path, monkeypatch, record, phase):
+        import errno
+        from contextlib import contextmanager
+    
+        tool = load()
+        sink = tool.ReportSink(tmp_path)
+        final = tmp_path / "summary.json"
+        opened = {}
+        seen = []
+        fdopen, fsync = tool.os.fdopen, tool.os.fsync
+    
+        def inject(fd, operation):
+            if opened.get(fd) == record and operation == phase:
+                seen.append(final.exists())
+                raise OSError(errno.EIO, f"{record} {phase} error")
+    
+        @contextmanager
+        def fault_stream(fd, *args, **kwargs):
+            with fdopen(fd, *args, **kwargs) as stream:
+                class Writer:
+                    def write(self, body):
+                        opened[fd] = "summary" if "state" in json.loads(body) else "heartbeat"
+                        result = stream.write(body)
+                        inject(fd, "write")
+                        return result
+    
+                    def flush(self):
+                        stream.flush()
+                        inject(fd, "flush")
+    
+                    def fileno(self):
+                        return fd
+    
+                yield Writer()
+            inject(fd, "close")
+    
+        def fault_sync(fd):
+            fsync(fd)
+            inject(fd, "fsync")
+    
+        monkeypatch.setattr(tool.os, "fdopen", fault_stream)
+        monkeypatch.setattr(tool.os, "fsync", fault_sync)
+        with pytest.raises(OSError, match=f"{record} {phase}"):
+>           sink.finish({"state": "COMPLETED", "cycles": 1})
+
+tests/test_laboratory_soak.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/soak_laboratory.py:338: in finish
+    require(type(value["cycles"]) is int and value["cycles"] == receipt["records"],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False, message = 'reported cycles differ from accepted cycle stream'
+
+    def require(value: object, message: str) -> None:
+        if not value:
+>           raise SoakFailure(message)
+E           soak_laboratory.SoakFailure: reported cycles differ from accepted cycle stream
+
+tools/soak_laboratory.py:78: SoakFailure
+___ test_publication_io_failure_keeps_final_summary_absent[fsync-heartbeat] ____
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-714/test_publication_io_failure_ke5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a424c80>
+record = 'heartbeat', phase = 'fsync'
+
+    @pytest.mark.parametrize("record", ["summary", "heartbeat"])
+    @pytest.mark.parametrize("phase", ["write", "flush", "fsync", "close"])
+    def test_publication_io_failure_keeps_final_summary_absent(tmp_path, monkeypatch, record, phase):
+        import errno
+        from contextlib import contextmanager
+    
+        tool = load()
+        sink = tool.ReportSink(tmp_path)
+        final = tmp_path / "summary.json"
+        opened = {}
+        seen = []
+        fdopen, fsync = tool.os.fdopen, tool.os.fsync
+    
+        def inject(fd, operation):
+            if opened.get(fd) == record and operation == phase:
+                seen.append(final.exists())
+                raise OSError(errno.EIO, f"{record} {phase} error")
+    
+        @contextmanager
+        def fault_stream(fd, *args, **kwargs):
+            with fdopen(fd, *args, **kwargs) as stream:
+                class Writer:
+                    def write(self, body):
+                        opened[fd] = "summary" if "state" in json.loads(body) else "heartbeat"
+                        result = stream.write(body)
+                        inject(fd, "write")
+                        return result
+    
+                    def flush(self):
+                        stream.flush()
+                        inject(fd, "flush")
+    
+                    def fileno(self):
+                        return fd
+    
+                yield Writer()
+            inject(fd, "close")
+    
+        def fault_sync(fd):
+            fsync(fd)
+            inject(fd, "fsync")
+    
+        monkeypatch.setattr(tool.os, "fdopen", fault_stream)
+        monkeypatch.setattr(tool.os, "fsync", fault_sync)
+        with pytest.raises(OSError, match=f"{record} {phase}"):
+>           sink.finish({"state": "COMPLETED", "cycles": 1})
+
+tests/test_laboratory_soak.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/soak_laboratory.py:338: in finish
+    require(type(value["cycles"]) is int and value["cycles"] == receipt["records"],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False, message = 'reported cycles differ from accepted cycle stream'
+
+    def require(value: object, message: str) -> None:
+        if not value:
+>           raise SoakFailure(message)
+E           soak_laboratory.SoakFailure: reported cycles differ from accepted cycle stream
+
+tools/soak_laboratory.py:78: SoakFailure
+____ test_publication_io_failure_keeps_final_summary_absent[close-summary] _____
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-714/test_publication_io_failure_ke6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a495940>
+record = 'summary', phase = 'close'
+
+    @pytest.mark.parametrize("record", ["summary", "heartbeat"])
+    @pytest.mark.parametrize("phase", ["write", "flush", "fsync", "close"])
+    def test_publication_io_failure_keeps_final_summary_absent(tmp_path, monkeypatch, record, phase):
+        import errno
+        from contextlib import contextmanager
+    
+        tool = load()
+        sink = tool.ReportSink(tmp_path)
+        final = tmp_path / "summary.json"
+        opened = {}
+        seen = []
+        fdopen, fsync = tool.os.fdopen, tool.os.fsync
+    
+        def inject(fd, operation):
+            if opened.get(fd) == record and operation == phase:
+                seen.append(final.exists())
+                raise OSError(errno.EIO, f"{record} {phase} error")
+    
+        @contextmanager
+        def fault_stream(fd, *args, **kwargs):
+            with fdopen(fd, *args, **kwargs) as stream:
+                class Writer:
+                    def write(self, body):
+                        opened[fd] = "summary" if "state" in json.loads(body) else "heartbeat"
+                        result = stream.write(body)
+                        inject(fd, "write")
+                        return result
+    
+                    def flush(self):
+                        stream.flush()
+                        inject(fd, "flush")
+    
+                    def fileno(self):
+                        return fd
+    
+                yield Writer()
+            inject(fd, "close")
+    
+        def fault_sync(fd):
+            fsync(fd)
+            inject(fd, "fsync")
+    
+        monkeypatch.setattr(tool.os, "fdopen", fault_stream)
+        monkeypatch.setattr(tool.os, "fsync", fault_sync)
+        with pytest.raises(OSError, match=f"{record} {phase}"):
+>           sink.finish({"state": "COMPLETED", "cycles": 1})
+
+tests/test_laboratory_soak.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/soak_laboratory.py:338: in finish
+    require(type(value["cycles"]) is int and value["cycles"] == receipt["records"],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False, message = 'reported cycles differ from accepted cycle stream'
+
+    def require(value: object, message: str) -> None:
+        if not value:
+>           raise SoakFailure(message)
+E           soak_laboratory.SoakFailure: reported cycles differ from accepted cycle stream
+
+tools/soak_laboratory.py:78: SoakFailure
+___ test_publication_io_failure_keeps_final_summary_absent[close-heartbeat] ____
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-714/test_publication_io_failure_ke7')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a455040>
+record = 'heartbeat', phase = 'close'
+
+    @pytest.mark.parametrize("record", ["summary", "heartbeat"])
+    @pytest.mark.parametrize("phase", ["write", "flush", "fsync", "close"])
+    def test_publication_io_failure_keeps_final_summary_absent(tmp_path, monkeypatch, record, phase):
+        import errno
+        from contextlib import contextmanager
+    
+        tool = load()
+        sink = tool.ReportSink(tmp_path)
+        final = tmp_path / "summary.json"
+        opened = {}
+        seen = []
+        fdopen, fsync = tool.os.fdopen, tool.os.fsync
+    
+        def inject(fd, operation):
+            if opened.get(fd) == record and operation == phase:
+                seen.append(final.exists())
+                raise OSError(errno.EIO, f"{record} {phase} error")
+    
+        @contextmanager
+        def fault_stream(fd, *args, **kwargs):
+            with fdopen(fd, *args, **kwargs) as stream:
+                class Writer:
+                    def write(self, body):
+                        opened[fd] = "summary" if "state" in json.loads(body) else "heartbeat"
+                        result = stream.write(body)
+                        inject(fd, "write")
+                        return result
+    
+                    def flush(self):
+                        stream.flush()
+                        inject(fd, "flush")
+    
+                    def fileno(self):
+                        return fd
+    
+                yield Writer()
+            inject(fd, "close")
+    
+        def fault_sync(fd):
+            fsync(fd)
+            inject(fd, "fsync")
+    
+        monkeypatch.setattr(tool.os, "fdopen", fault_stream)
+        monkeypatch.setattr(tool.os, "fsync", fault_sync)
+        with pytest.raises(OSError, match=f"{record} {phase}"):
+>           sink.finish({"state": "COMPLETED", "cycles": 1})
+
+tests/test_laboratory_soak.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/soak_laboratory.py:338: in finish
+    require(type(value["cycles"]) is int and value["cycles"] == receipt["records"],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False, message = 'reported cycles differ from accepted cycle stream'
+
+    def require(value: object, message: str) -> None:
+        if not value:
+>           raise SoakFailure(message)
+E           soak_laboratory.SoakFailure: reported cycles differ from accepted cycle stream
+
+tools/soak_laboratory.py:78: SoakFailure
+________ test_concurrent_and_repeated_finish_preserve_first_publication ________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-714/test_concurrent_and_repeated_f0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10aa16f60>
+
+    def test_concurrent_and_repeated_finish_preserve_first_publication(tmp_path, monkeypatch):
+        import hashlib
+        import threading
+    
+        tool = load()
+        sink = tool.ReportSink(tmp_path)
+        started = threading.Event()
+        release = threading.Event()
+        errors = []
+        finish_heartbeat = sink.finish_heartbeat
+    
+        def hold_owner(summary):
+            if json.loads(summary)["cycles"] == 1:
+                started.set()
+                assert release.wait(timeout=5)
+            finish_heartbeat(summary)
+    
+        def publish():
+            try:
+                sink.finish({"state": "COMPLETED", "cycles": 1})
+            except Exception as exc:
+                errors.append(exc)
+    
+        monkeypatch.setattr(sink, "finish_heartbeat", hold_owner)
+        owner = threading.Thread(target=publish)
+        owner.start()
+        try:
+>           assert started.wait(timeout=5)
+E           assert False
+E            +  where False = wait(timeout=5)
+E            +    where wait = <threading.Event at 0x10aa175c0: unset>.wait
+
+tests/test_laboratory_soak.py:394: AssertionError
+____________ test_existing_summary_is_preserved_during_publication _____________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-714/test_existing_summary_is_prese0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10aaf8740>
+
+    def test_existing_summary_is_preserved_during_publication(tmp_path, monkeypatch):
+        tool = load()
+        sink = tool.ReportSink(tmp_path)
+        final = tmp_path / "summary.json"
+        original = b'{"state":"FAILED"}\n'
+        finish_heartbeat = sink.finish_heartbeat
+    
+        def existing_result(summary):
+            finish_heartbeat(summary)
+            final.write_bytes(original)
+    
+        monkeypatch.setattr(sink, "finish_heartbeat", existing_result)
+        with pytest.raises(FileExistsError):
+>           sink.finish({"state": "COMPLETED", "cycles": 1})
+
+tests/test_laboratory_soak.py:425: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/soak_laboratory.py:338: in finish
+    require(type(value["cycles"]) is int and value["cycles"] == receipt["records"],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False, message = 'reported cycles differ from accepted cycle stream'
+
+    def require(value: object, message: str) -> None:
+        if not value:
+>           raise SoakFailure(message)
+E           soak_laboratory.SoakFailure: reported cycles differ from accepted cycle stream
+
+tools/soak_laboratory.py:78: SoakFailure
+_ test_publication_preserves_existing_summary_with_stale_absence_observations __
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-714/test_publication_preserves_exi0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10aa15610>
+
+    def test_publication_preserves_existing_summary_with_stale_absence_observations(
+        tmp_path, monkeypatch
+    ):
+        tool = load()
+        sink = tool.ReportSink(tmp_path)
+        final = tmp_path / "summary.json"
+        original = b'{"state":"FAILED","cycles":0}\n'
+        final.write_bytes(original)
+        # A cached observation cannot grant permission to replace an existing result.
+        monkeypatch.setattr(tool.os.path, "lexists", lambda _: False)
+        with pytest.raises(FileExistsError):
+>           sink.finish({"state": "COMPLETED", "cycles": 1})
+
+tests/test_laboratory_soak.py:440: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/soak_laboratory.py:338: in finish
+    require(type(value["cycles"]) is int and value["cycles"] == receipt["records"],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False, message = 'reported cycles differ from accepted cycle stream'
+
+    def require(value: object, message: str) -> None:
+        if not value:
+>           raise SoakFailure(message)
+E           soak_laboratory.SoakFailure: reported cycles differ from accepted cycle stream
+
+tools/soak_laboratory.py:78: SoakFailure
+___ test_publication_backend_unavailable_preserves_staged_summary[platform] ____
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-714/test_publication_backend_unava0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a457e60>
+unavailable = 'platform'
+
+    @pytest.mark.parametrize("unavailable", ["platform", "symbol"])
+    def test_publication_backend_unavailable_preserves_staged_summary(
+        tmp_path, monkeypatch, unavailable
+    ):
+        import ctypes
+    
+        tool = load()
+        sink = tool.ReportSink(tmp_path)
+        if unavailable == "platform":
+            monkeypatch.setattr(tool.sys, "platform", "unsupported")
+        else:
+            monkeypatch.setattr(ctypes, "CDLL", lambda *_args, **_kwargs: object())
+        with pytest.raises(OSError, match="exclusive publication"):
+>           sink.finish({"state": "COMPLETED", "cycles": 1})
+
+tests/test_laboratory_soak.py:471: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/soak_laboratory.py:338: in finish
+    require(type(value["cycles"]) is int and value["cycles"] == receipt["records"],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False, message = 'reported cycles differ from accepted cycle stream'
+
+    def require(value: object, message: str) -> None:
+        if not value:
+>           raise SoakFailure(message)
+E           soak_laboratory.SoakFailure: reported cycles differ from accepted cycle stream
+
+tools/soak_laboratory.py:78: SoakFailure
+____ test_publication_backend_unavailable_preserves_staged_summary[symbol] _____
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-714/test_publication_backend_unava1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a454440>
+unavailable = 'symbol'
+
+    @pytest.mark.parametrize("unavailable", ["platform", "symbol"])
+    def test_publication_backend_unavailable_preserves_staged_summary(
+        tmp_path, monkeypatch, unavailable
+    ):
+        import ctypes
+    
+        tool = load()
+        sink = tool.ReportSink(tmp_path)
+        if unavailable == "platform":
+            monkeypatch.setattr(tool.sys, "platform", "unsupported")
+        else:
+            monkeypatch.setattr(ctypes, "CDLL", lambda *_args, **_kwargs: object())
+        with pytest.raises(OSError, match="exclusive publication"):
+>           sink.finish({"state": "COMPLETED", "cycles": 1})
+
+tests/test_laboratory_soak.py:471: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/soak_laboratory.py:338: in finish
+    require(type(value["cycles"]) is int and value["cycles"] == receipt["records"],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False, message = 'reported cycles differ from accepted cycle stream'
+
+    def require(value: object, message: str) -> None:
+        if not value:
+>           raise SoakFailure(message)
+E           soak_laboratory.SoakFailure: reported cycles differ from accepted cycle stream
+
+tools/soak_laboratory.py:78: SoakFailure
+=========================== short test summary info ============================
+FAILED tests/test_laboratory_soak.py::test_unconfirmed_lifecycle_cannot_report_success_and_retains_failure_summary
+FAILED tests/test_laboratory_soak.py::test_mandatory_metadata_failure_cannot_publish_success
+FAILED tests/test_laboratory_soak.py::test_publication_io_failure_keeps_final_summary_absent[write-summary]
+FAILED tests/test_laboratory_soak.py::test_publication_io_failure_keeps_final_summary_absent[write-heartbeat]
+FAILED tests/test_laboratory_soak.py::test_publication_io_failure_keeps_final_summary_absent[flush-summary]
+FAILED tests/test_laboratory_soak.py::test_publication_io_failure_keeps_final_summary_absent[flush-heartbeat]
+FAILED tests/test_laboratory_soak.py::test_publication_io_failure_keeps_final_summary_absent[fsync-summary]
+FAILED tests/test_laboratory_soak.py::test_publication_io_failure_keeps_final_summary_absent[fsync-heartbeat]
+FAILED tests/test_laboratory_soak.py::test_publication_io_failure_keeps_final_summary_absent[close-summary]
+FAILED tests/test_laboratory_soak.py::test_publication_io_failure_keeps_final_summary_absent[close-heartbeat]
+FAILED tests/test_laboratory_soak.py::test_concurrent_and_repeated_finish_preserve_first_publication
+FAILED tests/test_laboratory_soak.py::test_existing_summary_is_preserved_during_publication
+FAILED tests/test_laboratory_soak.py::test_publication_preserves_existing_summary_with_stale_absence_observations
+FAILED tests/test_laboratory_soak.py::test_publication_backend_unavailable_preserves_staged_summary[platform]
+FAILED tests/test_laboratory_soak.py::test_publication_backend_unavailable_preserves_staged_summary[symbol]
+15 failed, 76 passed in 5.50s

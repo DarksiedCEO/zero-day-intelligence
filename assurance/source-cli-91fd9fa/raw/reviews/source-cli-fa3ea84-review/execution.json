@@ -1,0 +1,42 @@
+{
+  "fixed": "fa3ea84cdcec4c13438ada20067407726b708186",
+  "tree": "c276ed0a1593d1dde3f03a260947cc39aee087ba",
+  "original": "5fb5c7ffd8602b4b51127cfb355bd78d0051ad5d",
+  "original_probe_sha256": "87d1c33bab3041f135f827e5f8f718d1903196221d8e7ab96d68ca3ef1b1abe3",
+  "fixed_blob_sha256": {
+    "tools/soak_laboratory.py": "22e4e9465192e702ebe94059d8a80655c0cad20092f09ca5fe40ce5dcb77edda",
+    "tools/run_source_laboratory.py": "10df39e10f22733a2cd26f5ee90b450548615cf2415ae20bbcfa55587c631d35",
+    "tests/test_source_laboratory_cli.py": "8588be0de126e1d75d6231a0ed79bc25921cd296ffc2a4fd6b6528ef6c9c0fef",
+    "tests/test_laboratory_soak.py": "a0a017f1d6eb928bb79004c6b456c0ef3b7c26c62c4abd24d1afd16843f92d68",
+    "docs/SOURCE_LABORATORY_CLI.md": "9303247a902b25a26cfa823add6848baf2713519c220c7ce613b57933bb9292b"
+  },
+  "invocations": [
+    {
+      "script": "original-probe.py",
+      "exit": 0,
+      "combined_shell_chunk": "39a29f",
+      "tests": 18,
+      "raw": "original-results.log"
+    },
+    {
+      "script": "fixed-probe.py operator",
+      "exit": 0,
+      "combined_shell_chunk": "bf996f",
+      "raw": "fixed-results.json"
+    },
+    {
+      "script": "fixed-probe.py pytest",
+      "exit": 0,
+      "combined_shell_chunk": "bf996f",
+      "tests": 39,
+      "raw": "pytest.log"
+    },
+    {
+      "script": "metadata-fault.py",
+      "exit": 0,
+      "combined_shell_chunk": "ea971b",
+      "raw": "metadata-fault.json"
+    }
+  ],
+  "runtime": "All scripts ran under .venv/bin/python -I -B, without native servers. The pytest invocations disabled automatic plugin loading."
+}

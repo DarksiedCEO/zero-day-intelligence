@@ -1,0 +1,43 @@
+{
+  "pin": "91fd9fabeb5334e9087f767c45d9d9c074c2f051",
+  "cases": {
+    "initial_fstat_failure": {
+      "descriptor_closed": true,
+      "errno": "EBADF"
+    },
+    "partial-read-success": {
+      "accepted": true,
+      "read_calls": 10
+    },
+    "unexpected-eof": {
+      "accepted": false,
+      "read_calls": 2,
+      "error": "SoakFailure"
+    },
+    "oversized-expectation": {
+      "accepted": false,
+      "read_calls": 0,
+      "error": "SoakFailure"
+    },
+    "size-mismatch": {
+      "accepted": false,
+      "read_calls": 0,
+      "error": "SoakFailure"
+    },
+    "different-regular-file": {
+      "accepted": false,
+      "read_calls": 0,
+      "error": "SoakFailure"
+    },
+    "symlink": {
+      "accepted": false,
+      "read_calls": 0,
+      "error": "OSError"
+    },
+    "directory": {
+      "accepted": false,
+      "read_calls": 0,
+      "error": "SoakFailure"
+    }
+  }
+}

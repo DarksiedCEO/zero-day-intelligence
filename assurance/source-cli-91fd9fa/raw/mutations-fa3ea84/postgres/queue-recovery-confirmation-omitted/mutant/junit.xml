@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.132" timestamp="2026-11-29T12:33:44.902729-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_persistence_ack" name="test_pg_suppressed_recovery_does_not_report_empty_expired_work" time="0.031"><failure message="Failed: DID NOT RAISE any of (QueueConflict, PostgresUnavailable)">pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-ak9d1tkd/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_ba7171c3ea9b4de2859274508dcb24de', user='genesis_lab', port=57439, lab_id='lab-5f0b9f0520ad4e4dbc6dee41b0345e9f')
+
+    def test_pg_suppressed_recovery_does_not_report_empty_expired_work(pg_config):
+        queue = queue_for(pg_config)
+        queue.enqueue("t", "m", "job", {}, 2)
+        queue.claim("t", "m", "worker", now=NOW, lease_seconds=1)
+        before = queue_rows(queue)
+        with trigger(pg_config, queue_schema(queue), "jobs", "UPDATE"):
+&gt;           with pytest.raises(QUEUE_DENIED):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE any of (QueueConflict, PostgresUnavailable)
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-_q2uxqw_/subject/integration/postgres/test_persistence_ack.py:235: Failed</failure></testcase></testsuite></testsuites>

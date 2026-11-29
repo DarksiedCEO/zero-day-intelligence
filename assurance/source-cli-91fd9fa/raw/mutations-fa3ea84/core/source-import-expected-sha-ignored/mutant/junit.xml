@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.147" timestamp="2026-11-29T12:33:43.623493-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_hash_mismatch" time="0.000"><failure message="Failed: DID NOT RAISE SourceImportDenied">def test_hash_mismatch():
+&gt;       with pytest.raises(SourceImportDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportDenied
+
+tests/test_source_import.py:57: Failed</failure></testcase></testsuite></testsuites>

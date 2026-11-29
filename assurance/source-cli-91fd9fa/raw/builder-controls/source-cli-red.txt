@@ -1,0 +1,213 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+_______ test_success_requires_both_controls_normal_reap_and_publication ________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-701/test_success_requires_both_con0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106b8bc50>
+
+    def test_success_requires_both_controls_normal_reap_and_publication(tmp_path, monkeypatch):
+>       t, out, calls = setup(tmp_path, monkeypatch)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_source_laboratory_cli.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_source_laboratory_cli.py:25: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1]/'tools/run_source_laboratory.py'
+>       assert path.is_file(), 'source laboratory CLI not implemented'
+E       AssertionError: source laboratory CLI not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_source_laboratory.py').is_file
+
+tests/test_source_laboratory_cli.py:16: AssertionError
+______________ test_failed_finalization_never_succeeds[lifecycle] ______________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-701/test_failed_finalization_never0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106b88e90>
+fault = 'lifecycle'
+
+    @pytest.mark.parametrize('fault',['lifecycle','source','publication'])
+    def test_failed_finalization_never_succeeds(tmp_path, monkeypatch, fault):
+>       t, out, calls = setup(tmp_path, monkeypatch)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_source_laboratory_cli.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_source_laboratory_cli.py:25: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1]/'tools/run_source_laboratory.py'
+>       assert path.is_file(), 'source laboratory CLI not implemented'
+E       AssertionError: source laboratory CLI not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_source_laboratory.py').is_file
+
+tests/test_source_laboratory_cli.py:16: AssertionError
+_______________ test_failed_finalization_never_succeeds[source] ________________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-701/test_failed_finalization_never1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106b9d9d0>
+fault = 'source'
+
+    @pytest.mark.parametrize('fault',['lifecycle','source','publication'])
+    def test_failed_finalization_never_succeeds(tmp_path, monkeypatch, fault):
+>       t, out, calls = setup(tmp_path, monkeypatch)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_source_laboratory_cli.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_source_laboratory_cli.py:25: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1]/'tools/run_source_laboratory.py'
+>       assert path.is_file(), 'source laboratory CLI not implemented'
+E       AssertionError: source laboratory CLI not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_source_laboratory.py').is_file
+
+tests/test_source_laboratory_cli.py:16: AssertionError
+_____________ test_failed_finalization_never_succeeds[publication] _____________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-701/test_failed_finalization_never2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106b9e300>
+fault = 'publication'
+
+    @pytest.mark.parametrize('fault',['lifecycle','source','publication'])
+    def test_failed_finalization_never_succeeds(tmp_path, monkeypatch, fault):
+>       t, out, calls = setup(tmp_path, monkeypatch)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_source_laboratory_cli.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_source_laboratory_cli.py:25: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1]/'tools/run_source_laboratory.py'
+>       assert path.is_file(), 'source laboratory CLI not implemented'
+E       AssertionError: source laboratory CLI not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_source_laboratory.py').is_file
+
+tests/test_source_laboratory_cli.py:16: AssertionError
+__________________ test_deadline_before_start_prevents_server __________________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-701/test_deadline_before_start_pre0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106b9f080>
+
+    def test_deadline_before_start_prevents_server(tmp_path, monkeypatch):
+>       t, out, calls = setup(tmp_path, monkeypatch)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_source_laboratory_cli.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_source_laboratory_cli.py:25: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1]/'tools/run_source_laboratory.py'
+>       assert path.is_file(), 'source laboratory CLI not implemented'
+E       AssertionError: source laboratory CLI not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_source_laboratory.py').is_file
+
+tests/test_source_laboratory_cli.py:16: AssertionError
+_______________ test_startup_crossing_deadline_prevents_owner_io _______________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-701/test_startup_crossing_deadline0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106b9fe00>
+
+    def test_startup_crossing_deadline_prevents_owner_io(tmp_path, monkeypatch):
+>       t, out, calls = setup(tmp_path, monkeypatch)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_source_laboratory_cli.py:85: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_source_laboratory_cli.py:25: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1]/'tools/run_source_laboratory.py'
+>       assert path.is_file(), 'source laboratory CLI not implemented'
+E       AssertionError: source laboratory CLI not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_source_laboratory.py').is_file
+
+tests/test_source_laboratory_cli.py:16: AssertionError
+__________________ test_duplicate_output_is_never_overwritten __________________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-701/test_duplicate_output_is_never0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106c2b0e0>
+
+    def test_duplicate_output_is_never_overwritten(tmp_path, monkeypatch):
+>       t, out, calls = setup(tmp_path, monkeypatch)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_source_laboratory_cli.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_source_laboratory_cli.py:25: in setup
+    t = load()
+        ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1]/'tools/run_source_laboratory.py'
+>       assert path.is_file(), 'source laboratory CLI not implemented'
+E       AssertionError: source laboratory CLI not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_source_laboratory.py').is_file
+
+tests/test_source_laboratory_cli.py:16: AssertionError
+____________ test_worker_capture_delegates_and_exports_exact_return ____________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-701/test_worker_capture_delegates_0')
+
+    def test_worker_capture_delegates_and_exports_exact_return(tmp_path):
+>       t=load()
+          ^^^^^^
+
+tests/test_source_laboratory_cli.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1]/'tools/run_source_laboratory.py'
+>       assert path.is_file(), 'source laboratory CLI not implemented'
+E       AssertionError: source laboratory CLI not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_source_laboratory.py').is_file
+
+tests/test_source_laboratory_cli.py:16: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_source_laboratory_cli.py::test_success_requires_both_controls_normal_reap_and_publication
+FAILED tests/test_source_laboratory_cli.py::test_failed_finalization_never_succeeds[lifecycle]
+FAILED tests/test_source_laboratory_cli.py::test_failed_finalization_never_succeeds[source]
+FAILED tests/test_source_laboratory_cli.py::test_failed_finalization_never_succeeds[publication]
+FAILED tests/test_source_laboratory_cli.py::test_deadline_before_start_prevents_server
+FAILED tests/test_source_laboratory_cli.py::test_startup_crossing_deadline_prevents_owner_io
+FAILED tests/test_source_laboratory_cli.py::test_duplicate_output_is_never_overwritten
+FAILED tests/test_source_laboratory_cli.py::test_worker_capture_delegates_and_exports_exact_return
+8 failed in 0.20s

@@ -1,0 +1,26 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_concurrent_contradictory_freeze_has_one_winner ______________
+
+book = (<zero_day.postgres_forecast_book.PostgresForecastBook object at 0x108530ad0>, <zero_day.forecast_book.SubmissionAutho...ecast_book.ResolutionAuthority object at 0x10842fd80>, <zero_day.forecast_book.ScoringAuthority object at 0x10842f860>)
+
+    def test_concurrent_contradictory_freeze_has_one_winner(book):
+        store, submit, _, _ = book
+        alternatives = (forecast(probability=0.7), forecast(probability=0.9))
+    
+        def attempt(bundle):
+            try:
+                return store.submit(bundle, authority=submit, now=CUTOFF)
+            except ForecastBookConflict:
+                return None
+    
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(attempt, alternatives))
+>       assert sum(result is not None for result in results) == 1
+E       assert 2 == 1
+E        +  where 2 = sum(<generator object test_concurrent_contradictory_freeze_has_one_winner.<locals>.<genexpr> at 0x1084e1e50>)
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-urvtw9me/subject/integration/postgres/test_forecast_book.py:187: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-urvtw9me/subject/integration/postgres/test_forecast_book.py::test_concurrent_contradictory_freeze_has_one_winner
+1 failed in 0.12s

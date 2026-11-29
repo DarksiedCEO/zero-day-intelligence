@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.159" timestamp="2026-11-29T12:33:49.145449-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_guarded_receipt_denies_loss_outside_canonical_clipping_range[log_loss]" time="0.001"><failure message="Failed: DID NOT RAISE ValidationError">field = 'log_loss'
+
+    @pytest.mark.parametrize("field", ["log_loss", "baseline_log_loss"])
+    def test_guarded_receipt_denies_loss_outside_canonical_clipping_range(field):
+        import json
+    
+        wire = receipt().model_dump(mode="json")
+        wire["score"]["scores"][0]["summary"][field] = 1000.0
+&gt;       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_source_evaluation.py:228: Failed</failure></testcase><testcase classname="" name="test_guarded_receipt_denies_loss_outside_canonical_clipping_range[baseline_log_loss]" time="0.000"><failure message="Failed: DID NOT RAISE ValidationError">field = 'baseline_log_loss'
+
+    @pytest.mark.parametrize("field", ["log_loss", "baseline_log_loss"])
+    def test_guarded_receipt_denies_loss_outside_canonical_clipping_range(field):
+        import json
+    
+        wire = receipt().model_dump(mode="json")
+        wire["score"]["scores"][0]["summary"][field] = 1000.0
+&gt;       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_source_evaluation.py:228: Failed</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,40 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_durable_envelope_denies_impossible_bound_source_event_count[1] ______
+
+refs = 1
+
+    @pytest.mark.parametrize("refs", [1, 64])
+    def test_durable_envelope_denies_impossible_bound_source_event_count(refs):
+        from pydantic import ValidationError
+    
+        from zero_day.durable_source_gate import DurableAdmission
+    
+        pair = durable_decision(refs)
+        changed = pair.receipt.model_copy(update={"evidence_head_seq": 4 * refs - 1})
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_durable_source_gate.py:269: Failed
+_____ test_durable_envelope_denies_impossible_bound_source_event_count[64] _____
+
+refs = 64
+
+    @pytest.mark.parametrize("refs", [1, 64])
+    def test_durable_envelope_denies_impossible_bound_source_event_count(refs):
+        from pydantic import ValidationError
+    
+        from zero_day.durable_source_gate import DurableAdmission
+    
+        pair = durable_decision(refs)
+        changed = pair.receipt.model_copy(update={"evidence_head_seq": 4 * refs - 1})
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_durable_source_gate.py:269: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-3hk8boqp/subject::test_durable_envelope_denies_impossible_bound_source_event_count[1]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-3hk8boqp/subject::test_durable_envelope_denies_impossible_bound_source_event_count[64]
+2 failed in 0.15s

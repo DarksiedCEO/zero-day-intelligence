@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.145" timestamp="2026-11-29T12:34:05.349145-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_source_gate" name="test_final_actual_insert_before_canonical_lookup_cannot_receive_guarded_receipt" time="0.037"><failure message="Failed: DID NOT RAISE ForecastBookConflict">case = namespace(evidence=&lt;zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x10c0d8770&gt;, book=&lt;zero_day.postgres_...is_lab', port=57439, lab_id='lab-5f0b9f0520ad4e4dbc6dee41b0345e9f'), schema='genesis_597a4d732ed644b4be29f7c18efa96cc')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10c076ff0&gt;
+
+    def test_final_actual_insert_before_canonical_lookup_cannot_receive_guarded_receipt(
+        case, monkeypatch
+    ):
+        original = case.book._submit
+    
+        def insert_before_final_lookup(bundle, *, authority, now, connection, require_fresh=False):
+            assert connection is not None and require_fresh is True
+            # A real matching row now exists on the still-uncommitted transaction.
+            original(bundle, authority=authority, now=now, connection=connection)
+            return original(
+                bundle, authority=authority, now=now, connection=connection, require_fresh=require_fresh
+            )
+    
+        monkeypatch.setattr(case.book, "_submit", insert_before_final_lookup)
+&gt;       with pytest.raises(ForecastBookConflict):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ForecastBookConflict
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-1ymt8nrq/subject/integration/postgres/test_source_gate.py:390: Failed</failure></testcase></testsuite></testsuites>

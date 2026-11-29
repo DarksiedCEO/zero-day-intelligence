@@ -1,0 +1,226 @@
+..............................................................FFFF.FFF.. [ 79%]
+................FFF                                                      [100%]
+=================================== FAILURES ===================================
+______ test_sink_verifies_accepted_cycle_stream_before_publication[empty] ______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-713/test_sink_verifies_accepted_cy0')
+fault = 'empty'
+
+    @pytest.mark.parametrize('fault',['empty','missing','same-length','replace-inode','symlink'])
+    def test_sink_verifies_accepted_cycle_stream_before_publication(tmp_path, fault):
+        tool=load();sink=tool.ReportSink(tmp_path)
+        sink.event({'index':0,'fixture':'positive'})
+        path=tmp_path/'cycles.jsonl';raw=path.read_bytes()
+        if fault=='empty':path.write_bytes(b'')
+        elif fault=='missing':path.unlink()
+        elif fault=='same-length':path.write_bytes(raw.replace(b'positive',b'negative'))
+        else:
+            path.unlink();other=tmp_path/'other';other.write_bytes(raw)
+            if fault=='symlink':path.symlink_to(other)
+            else:other.rename(path)
+>       with pytest.raises((tool.SoakFailure,OSError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (SoakFailure, OSError)
+
+tests/test_laboratory_soak.py:729: Failed
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":0,"event":"cycle_complete","fixture":"positive","outcome":null}
+_____ test_sink_verifies_accepted_cycle_stream_before_publication[missing] _____
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-713/test_sink_verifies_accepted_cy1')
+fault = 'missing'
+
+    @pytest.mark.parametrize('fault',['empty','missing','same-length','replace-inode','symlink'])
+    def test_sink_verifies_accepted_cycle_stream_before_publication(tmp_path, fault):
+        tool=load();sink=tool.ReportSink(tmp_path)
+        sink.event({'index':0,'fixture':'positive'})
+        path=tmp_path/'cycles.jsonl';raw=path.read_bytes()
+        if fault=='empty':path.write_bytes(b'')
+        elif fault=='missing':path.unlink()
+        elif fault=='same-length':path.write_bytes(raw.replace(b'positive',b'negative'))
+        else:
+            path.unlink();other=tmp_path/'other';other.write_bytes(raw)
+            if fault=='symlink':path.symlink_to(other)
+            else:other.rename(path)
+>       with pytest.raises((tool.SoakFailure,OSError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (SoakFailure, OSError)
+
+tests/test_laboratory_soak.py:729: Failed
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":0,"event":"cycle_complete","fixture":"positive","outcome":null}
+___ test_sink_verifies_accepted_cycle_stream_before_publication[same-length] ___
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-713/test_sink_verifies_accepted_cy2')
+fault = 'same-length'
+
+    @pytest.mark.parametrize('fault',['empty','missing','same-length','replace-inode','symlink'])
+    def test_sink_verifies_accepted_cycle_stream_before_publication(tmp_path, fault):
+        tool=load();sink=tool.ReportSink(tmp_path)
+        sink.event({'index':0,'fixture':'positive'})
+        path=tmp_path/'cycles.jsonl';raw=path.read_bytes()
+        if fault=='empty':path.write_bytes(b'')
+        elif fault=='missing':path.unlink()
+        elif fault=='same-length':path.write_bytes(raw.replace(b'positive',b'negative'))
+        else:
+            path.unlink();other=tmp_path/'other';other.write_bytes(raw)
+            if fault=='symlink':path.symlink_to(other)
+            else:other.rename(path)
+>       with pytest.raises((tool.SoakFailure,OSError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (SoakFailure, OSError)
+
+tests/test_laboratory_soak.py:729: Failed
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":0,"event":"cycle_complete","fixture":"positive","outcome":null}
+__ test_sink_verifies_accepted_cycle_stream_before_publication[replace-inode] __
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-713/test_sink_verifies_accepted_cy3')
+fault = 'replace-inode'
+
+    @pytest.mark.parametrize('fault',['empty','missing','same-length','replace-inode','symlink'])
+    def test_sink_verifies_accepted_cycle_stream_before_publication(tmp_path, fault):
+        tool=load();sink=tool.ReportSink(tmp_path)
+        sink.event({'index':0,'fixture':'positive'})
+        path=tmp_path/'cycles.jsonl';raw=path.read_bytes()
+        if fault=='empty':path.write_bytes(b'')
+        elif fault=='missing':path.unlink()
+        elif fault=='same-length':path.write_bytes(raw.replace(b'positive',b'negative'))
+        else:
+            path.unlink();other=tmp_path/'other';other.write_bytes(raw)
+            if fault=='symlink':path.symlink_to(other)
+            else:other.rename(path)
+>       with pytest.raises((tool.SoakFailure,OSError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (SoakFailure, OSError)
+
+tests/test_laboratory_soak.py:729: Failed
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":0,"event":"cycle_complete","fixture":"positive","outcome":null}
+__________ test_sink_receipt_binds_actual_stream_bytes_count_and_hash __________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-713/test_sink_receipt_binds_actual0')
+
+    def test_sink_receipt_binds_actual_stream_bytes_count_and_hash(tmp_path):
+        import hashlib
+        tool=load();sink=tool.ReportSink(tmp_path)
+        sink.event({'index':0,'fixture':'positive'})
+        sink.finish({'state':'COMPLETED','cycles':1})
+        value=json.loads((tmp_path/'summary.json').read_text());raw=(tmp_path/'cycles.jsonl').read_bytes()
+>       assert value['cycle_stream']=={'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw),'records':1}
+               ^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'cycle_stream'
+
+tests/test_laboratory_soak.py:740: KeyError
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":0,"event":"cycle_complete","fixture":"positive","outcome":null}
+________ test_sink_denies_late_stream_mutation_before_exclusive_publish ________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-713/test_sink_denies_late_stream_m0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108270770>
+
+    def test_sink_denies_late_stream_mutation_before_exclusive_publish(tmp_path,monkeypatch):
+        tool=load();sink=tool.ReportSink(tmp_path);sink.event({'index':0,'fixture':'positive'})
+        original=sink.finish_heartbeat
+        def late(summary):
+            original(summary)
+            path=tmp_path/'cycles.jsonl';path.write_bytes(path.read_bytes().replace(b'positive',b'negative'))
+        monkeypatch.setattr(sink,'finish_heartbeat',late)
+>       with pytest.raises(tool.SoakFailure):sink.finish({'state':'COMPLETED','cycles':1})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SoakFailure
+
+tests/test_laboratory_soak.py:750: Failed
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":0,"event":"cycle_complete","fixture":"positive","outcome":null}
+_______________ test_sink_count_must_match_provided_cycle_total ________________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-713/test_sink_count_must_match_pro0')
+
+    def test_sink_count_must_match_provided_cycle_total(tmp_path):
+        tool=load();sink=tool.ReportSink(tmp_path);sink.event({'index':0,'fixture':'positive'})
+>       with pytest.raises(tool.SoakFailure):sink.finish({'state':'COMPLETED','cycles':2})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SoakFailure
+
+tests/test_laboratory_soak.py:756: Failed
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":0,"event":"cycle_complete","fixture":"positive","outcome":null}
+____ test_optional_clock_failure_after_publication_keeps_committed_success _____
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-713/test_optional_clock_failure_af0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1087809e0>
+capsys = <_pytest.capture.CaptureFixture object at 0x108781c40>
+
+    def test_optional_clock_failure_after_publication_keeps_committed_success(tmp_path,monkeypatch,capsys):
+        t,out,_=setup(tmp_path,monkeypatch);clock=t.utc_now
+        def failed_clock():
+            if (out/'summary.json').exists():raise OSError('post-publication clock failed')
+            return clock()
+        monkeypatch.setattr(t,'utc_now',failed_clock)
+>       assert t.main(['--output',str(out),'--pg-bin',str(tmp_path),'--window-seconds','2'])==0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = <function main at 0x10875e660>(['--output', '/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-713/test_optional_cl...gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-713/test_optional_clock_failure_af0', '--window-seconds', '2'])
+E        +    where <function main at 0x10875e660> = <module 'run_source_laboratory' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_source_laboratory.py'>.main
+
+tests/test_source_laboratory_cli.py:373: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":null,"event":"cycle_complete","fixture":"positive","outcome":null}
+{"certification":"HELD","cycle":null,"event":"cycle_complete","fixture":"negative","outcome":null}
+{"cycles":2,"elapsed_before_terminal_stdout_seconds":0.000832499994430691,"publication_finished_at":null,"reason":"evidence_finalization_failed","state":"FAILED"}
+_ test_raw_worker_claims_must_equal_canonical_synthesis_checkpoint[statement] __
+
+changed = 'statement'
+
+    @pytest.mark.parametrize('changed',['statement','observation_ids'])
+    def test_raw_worker_claims_must_equal_canonical_synthesis_checkpoint(changed):
+        t=load();prep,frozen,capture=worker_fixture(t)
+        from zero_day.source_controller import _Checkpoint
+        from zero_day.phased_controller import _SavedSynthesis
+        from zero_day.ledger import Event,Stage
+        response=json.loads(capture['workers'][0]['result']['stdout'])
+        hs=tuple(t.Hypothesis.model_validate_json(json.dumps(h)) for h in response['hypotheses'])
+        checkpoint=_Checkpoint(format_version=3,definition_sha256='a'*64,manifest_sha256=prep.manifest.sha256(),
+            forecast_sha256=t.forecast_digest(frozen),admission_sha256='b'*64,
+            synthesis=_SavedSynthesis(hypotheses=hs,forecast_at=frozen.forecast_at))
+        events=[Event(i+1,str(i),stage,'{}','0'*64,'a'*64) for i,stage in enumerate([Stage.STARTED,Stage.SCOUTED])]
+        events.append(Event(3,'synthesized',Stage.SYNTHESIZED,checkpoint.model_dump_json(),'a'*64,'b'*64))
+>       t.validate_checkpoint_worker(capture,events)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'run_source_laboratory' has no attribute 'validate_checkpoint_worker'
+
+tests/test_source_laboratory_cli.py:393: AttributeError
+_ test_raw_worker_claims_must_equal_canonical_synthesis_checkpoint[observation_ids] _
+
+changed = 'observation_ids'
+
+    @pytest.mark.parametrize('changed',['statement','observation_ids'])
+    def test_raw_worker_claims_must_equal_canonical_synthesis_checkpoint(changed):
+        t=load();prep,frozen,capture=worker_fixture(t)
+        from zero_day.source_controller import _Checkpoint
+        from zero_day.phased_controller import _SavedSynthesis
+        from zero_day.ledger import Event,Stage
+        response=json.loads(capture['workers'][0]['result']['stdout'])
+        hs=tuple(t.Hypothesis.model_validate_json(json.dumps(h)) for h in response['hypotheses'])
+        checkpoint=_Checkpoint(format_version=3,definition_sha256='a'*64,manifest_sha256=prep.manifest.sha256(),
+            forecast_sha256=t.forecast_digest(frozen),admission_sha256='b'*64,
+            synthesis=_SavedSynthesis(hypotheses=hs,forecast_at=frozen.forecast_at))
+        events=[Event(i+1,str(i),stage,'{}','0'*64,'a'*64) for i,stage in enumerate([Stage.STARTED,Stage.SCOUTED])]
+        events.append(Event(3,'synthesized',Stage.SYNTHESIZED,checkpoint.model_dump_json(),'a'*64,'b'*64))
+>       t.validate_checkpoint_worker(capture,events)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'run_source_laboratory' has no attribute 'validate_checkpoint_worker'
+
+tests/test_source_laboratory_cli.py:393: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_laboratory_soak.py::test_sink_verifies_accepted_cycle_stream_before_publication[empty]
+FAILED tests/test_laboratory_soak.py::test_sink_verifies_accepted_cycle_stream_before_publication[missing]
+FAILED tests/test_laboratory_soak.py::test_sink_verifies_accepted_cycle_stream_before_publication[same-length]
+FAILED tests/test_laboratory_soak.py::test_sink_verifies_accepted_cycle_stream_before_publication[replace-inode]
+FAILED tests/test_laboratory_soak.py::test_sink_receipt_binds_actual_stream_bytes_count_and_hash
+FAILED tests/test_laboratory_soak.py::test_sink_denies_late_stream_mutation_before_exclusive_publish
+FAILED tests/test_laboratory_soak.py::test_sink_count_must_match_provided_cycle_total
+FAILED tests/test_source_laboratory_cli.py::test_optional_clock_failure_after_publication_keeps_committed_success
+FAILED tests/test_source_laboratory_cli.py::test_raw_worker_claims_must_equal_canonical_synthesis_checkpoint[statement]
+FAILED tests/test_source_laboratory_cli.py::test_raw_worker_claims_must_equal_canonical_synthesis_checkpoint[observation_ids]
+10 failed, 81 passed in 0.38s

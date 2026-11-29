@@ -1,0 +1,29 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_empty_late_prepare_has_no_stages_or_scout[16] ______________
+
+pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-ak9d1tkd/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_ba7171c3ea9b4de2859274508dcb24de', user='genesis_lab', port=57439, lab_id='lab-5f0b9f0520ad4e4dbc6dee41b0345e9f')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1081e5910>
+steps = 16
+
+    @pytest.mark.parametrize("steps", [1, 16])
+    def test_empty_late_prepare_has_no_stages_or_scout(pg_config, monkeypatch, steps):
+        api, request, _, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+        request = request.model_copy(
+            update={"mission": request.mission.model_copy(update={"max_steps": steps})}
+        )
+        clock[0] = request.mission.cutoff + timedelta(seconds=2)
+        grants = laboratory_principals(request.mission, now=clock[0])
+        monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("late initial Scout"))
+        prepared = controller.prepare(request, principals=grants)
+        assert prepared.status == "HELD" and prepared.reason == "freeze_deadline_missed"
+>       assert prepared.stage_history == () and not calls
+E       AssertionError: assert (('STARTED', 'FAILED') == ()
+E         
+E         Left contains 2 more items, first extra item: 'STARTED'
+E         Use -v to get more diff)
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-2nk6nyql/subject/integration/postgres/test_phased_controller.py:575: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-2nk6nyql/subject/integration/postgres/test_phased_controller.py::test_empty_late_prepare_has_no_stages_or_scout[16]
+1 failed in 0.19s

@@ -1,0 +1,28 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_wrong_existing_schema_owner_rejected ___________________
+
+pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-ak9d1tkd/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_ba7171c3ea9b4de2859274508dcb24de', user='genesis_lab', port=57439, lab_id='lab-5f0b9f0520ad4e4dbc6dee41b0345e9f')
+
+    def test_wrong_existing_schema_owner_rejected(pg_config):
+        schema = "genesis_" + uuid4().hex
+        with pg_config.connect() as db:
+            db.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+            db.execute(
+                sql.SQL("CREATE TABLE {} (owner TEXT, version INTEGER)").format(
+                    sql.Identifier(schema, "_genesis_owner")
+                )
+            )
+            db.execute(
+                sql.SQL("INSERT INTO {} VALUES ('foreign-owner', 1)").format(
+                    sql.Identifier(schema, "_genesis_owner")
+                )
+            )
+>       with pytest.raises(PostgresScopeError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PostgresScopeError
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-w2fm3wdc/subject/integration/postgres/test_ledger.py:178: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-w2fm3wdc/subject/integration/postgres/test_ledger.py::test_wrong_existing_schema_owner_rejected
+1 failed in 0.08s

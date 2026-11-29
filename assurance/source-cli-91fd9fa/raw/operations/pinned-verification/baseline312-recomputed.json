@@ -1,0 +1,27 @@
+{
+  "cycles_sha256_actual": "42496a7e8c13fe819b0a84700af7b588be5f95040e2f1b8e51843b31ce08d566",
+  "cycle_bytes_actual": 281200,
+  "cases": [
+    {
+      "fixture": "positive",
+      "outcome": "HELD",
+      "cases": 24,
+      "models_checked": 6,
+      "sources_checked": 24,
+      "workers": 1,
+      "startup_controls": 7,
+      "record_bytes": 144987
+    },
+    {
+      "fixture": "negative",
+      "outcome": "NO_DISCOVERY",
+      "cases": 24,
+      "models_checked": 6,
+      "sources_checked": 24,
+      "workers": 1,
+      "startup_controls": 7,
+      "record_bytes": 136213
+    }
+  ],
+  "scope": "Post-run builder recomputation; initial CLI lacks final stream integrity guard under injected faults."
+}

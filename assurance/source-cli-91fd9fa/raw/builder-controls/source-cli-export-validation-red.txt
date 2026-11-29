@@ -1,0 +1,19 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_model_export_revalidates_copied_completion_packet ____________
+
+    def test_model_export_revalidates_copied_completion_packet():
+        # Reuse the canonical test fixture builder; this imports no execution fixtures.
+        fixture_path=Path(__file__).with_name('test_source_completion.py')
+        spec=importlib.util.spec_from_file_location('source_packet_fixture',fixture_path)
+        fixture=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(fixture)
+        packet=fixture.packet().model_copy(update={'ledger_head_sha256':'0'*64})
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_source_laboratory_cli.py:363: Failed
+=========================== short test summary info ============================
+FAILED tests/test_source_laboratory_cli.py::test_model_export_revalidates_copied_completion_packet
+1 failed in 0.18s

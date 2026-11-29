@@ -1,0 +1,27 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_named_model_exports_include_each_hashed_body _______________
+
+    def test_named_model_exports_include_each_hashed_body():
+        t = load()
+        from zero_day.forecast_book import OutcomeBundle, ResolvedOutcome
+    
+        prep, frozen, _ = worker_fixture(t)
+        outcomes = OutcomeBundle(
+            tenant_id=prep.mission.tenant_id,
+            mission_id=prep.mission.mission_id,
+            forecast_sha256=t.forecast_digest(frozen),
+            outcomes=tuple(
+                ResolvedOutcome(case_id=p.case_id, outcome=1,
+                                resolved_at=prep.mission.cutoff+timedelta(seconds=1))
+                for p in frozen.baseline
+            ),
+        )
+>       export = t.export_models({'preparation': prep, 'frozen': frozen, 'outcomes': outcomes})
+                 ^^^^^^^^^^^^^^^
+E       AttributeError: module 'run_source_laboratory' has no attribute 'export_models'
+
+tests/test_source_laboratory_cli.py:342: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_source_laboratory_cli.py::test_named_model_exports_include_each_hashed_body
+1 failed in 0.26s

@@ -1,0 +1,95 @@
+{
+  "pin": "5fb5c7ffd8602b4b51127cfb355bd78d0051ad5d",
+  "tree": "55f82c2b68df64028df48c185905a2152f5ebdee",
+  "runtime": "3.12.14",
+  "isolated": true,
+  "cli_git_blob": "780d8a237e2d07e0a4278e4991bf7e5c9fb029c6",
+  "operator": {
+    "healthy": {
+      "operator_exit": 0,
+      "recorded_state": "COMPLETED",
+      "recorded_cycles": 2,
+      "actual_cycle_fixtures": [
+        "positive",
+        "negative"
+      ],
+      "heartbeat_binds_summary": true,
+      "terminal_stdout": "COMPLETED",
+      "fixture_calls": [
+        "server-start",
+        "owners",
+        "positive",
+        "negative",
+        "server-reaped"
+      ]
+    },
+    "changed_event": {
+      "operator_exit": 0,
+      "recorded_state": "COMPLETED",
+      "recorded_cycles": 2,
+      "actual_cycle_fixtures": [
+        "negative",
+        "negative"
+      ],
+      "heartbeat_binds_summary": true,
+      "terminal_stdout": "COMPLETED",
+      "fixture_calls": [
+        "server-start",
+        "owners",
+        "positive",
+        "negative",
+        "server-reaped"
+      ]
+    },
+    "missing_events": {
+      "operator_exit": 0,
+      "recorded_state": "COMPLETED",
+      "recorded_cycles": 2,
+      "actual_cycle_fixtures": [],
+      "heartbeat_binds_summary": true,
+      "terminal_stdout": "COMPLETED",
+      "fixture_calls": [
+        "server-start",
+        "owners",
+        "positive",
+        "negative",
+        "server-reaped"
+      ]
+    },
+    "post_publish_clock": {
+      "operator_exit": 1,
+      "recorded_state": "COMPLETED",
+      "recorded_cycles": 2,
+      "actual_cycle_fixtures": [
+        "positive",
+        "negative"
+      ],
+      "heartbeat_binds_summary": true,
+      "terminal_stdout": "FAILED",
+      "fixture_calls": [
+        "server-start",
+        "owners",
+        "positive",
+        "negative",
+        "server-reaped"
+      ]
+    }
+  },
+  "worker_validation": [
+    {
+      "changed_worker_reply_field": "healthy",
+      "accepted": true
+    },
+    {
+      "changed_worker_reply_field": "statement",
+      "accepted": true
+    },
+    {
+      "changed_worker_reply_field": "observation_ids",
+      "accepted": true
+    }
+  ]
+}
+Pinned fake-owner/contract test selection follows
+..................                                                       [100%]
+18 passed in 0.12s
