@@ -274,31 +274,47 @@ class PostgresForecastBook:
             raise ForecastBookDenied("forecast submission was not confirmed")
         # Inspect only an absence flag, never outcome bodies, when a
         # trigger could have injected a resolution during the insert.
+        if not self._unresolved(db, frozen.tenant_id, frozen.mission_id):
+            raise ForecastBookDenied("forecast submission was not confirmed")
+        return persisted[0]
+
+    def _unresolved(self, db: Any, tenant: str, mission: str) -> bool:
         unresolved = db.execute(
             self._sql(
                 "SELECT outcomes IS NULL AND outcomes_sha256 IS NULL FROM {} "
                 "WHERE tenant=%s AND mission=%s"
             ),
-            (frozen.tenant_id, frozen.mission_id),
+            (tenant, mission),
         ).fetchone()
-        if unresolved != (True,):
-            raise ForecastBookDenied("forecast submission was not confirmed")
-        return persisted[0]
+        return isinstance(unresolved, tuple) and len(unresolved) == 1 and unresolved[0] is True
 
     def resolve(
         self, outcomes: OutcomeBundle, *, authority: ResolutionAuthority, now: datetime
+    ) -> str:
+        return self._resolve(outcomes, authority=authority, now=now, connection=None)
+
+    def _resolve(
+        self,
+        outcomes: OutcomeBundle,
+        *,
+        authority: ResolutionAuthority,
+        now: datetime,
+        connection: psycopg.Connection[Any] | None,
+        require_fresh: bool = False,
     ) -> str:
         self._resolution(authority)
         try:
             outcome_bundle = OutcomeBundle.model_validate(outcomes)
             encoded = self._encoded(outcome_bundle)
             digest = outcome_digest(outcome_bundle)
-            with self.config.connect() as db:
+            with self.config.connect() if connection is None else nullcontext(connection) as db:
                 existing = self._load(db, outcome_bundle.tenant_id, outcome_bundle.mission_id)
                 if existing is None:
                     raise ForecastBookDenied("frozen forecast unavailable")
                 frozen, _, current, current_digest = existing
                 validate_resolution(frozen, outcome_bundle, now=now)
+                if require_fresh and current is not None:
+                    raise ForecastBookConflict("guarded evaluation requires fresh resolution")
                 if current is not None:
                     if current_digest != digest or self._encoded(current) != encoded:
                         raise ForecastBookConflict("resolution identity contains different data")
@@ -306,7 +322,8 @@ class PostgresForecastBook:
                 written = db.execute(
                     self._sql(
                         "UPDATE {} SET outcomes=%s,outcomes_sha256=%s "
-                        "WHERE tenant=%s AND mission=%s"
+                        "WHERE tenant=%s AND mission=%s "
+                        "AND outcomes IS NULL AND outcomes_sha256 IS NULL"
                     ),
                     (encoded, digest, outcome_bundle.tenant_id, outcome_bundle.mission_id),
                 )
@@ -357,14 +374,30 @@ class PostgresForecastBook:
     def score(
         self, tenant_id: str, mission_id: str, *, authority: ScoringAuthority
     ) -> LaboratoryScoreReceipt:
+        return self._score(tenant_id, mission_id, authority=authority, connection=None)
+
+    def _score(
+        self,
+        tenant_id: str,
+        mission_id: str,
+        *,
+        authority: ScoringAuthority,
+        connection: psycopg.Connection[Any] | None,
+        expected: tuple[FrozenForecastBundle, OutcomeBundle] | None = None,
+    ) -> LaboratoryScoreReceipt:
         self._scoring(authority)
         try:
             _identifier(tenant_id)
             _identifier(mission_id)
-            with self.config.connect() as db:
+            with self.config.connect() if connection is None else nullcontext(connection) as db:
                 existing = self._load(db, tenant_id, mission_id)
                 if existing is None or existing[2] is None:
                     raise ForecastBookDenied("complete frozen resolution required")
+                if expected is not None and (
+                    self._encoded(existing[0]) != self._encoded(expected[0])
+                    or self._encoded(existing[2]) != self._encoded(expected[1])
+                ):
+                    raise ForecastBookDenied("stored scoring inputs differ from admitted inputs")
                 return score_frozen(existing[0], existing[2])
         except PostgresScopeError:
             raise

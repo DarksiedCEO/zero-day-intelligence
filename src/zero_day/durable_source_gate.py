@@ -449,24 +449,30 @@ class DurableSourceGate:
         except psycopg.Error as exc:
             raise PostgresUnavailable("durable admission read unavailable") from exc
 
+    def _current_locked(self, db: Any, tenant: str, mission: str) -> tuple[CurrentAdmission, int]:
+        """Validate the admission and current evidence on one owner-controlled transaction."""
+        rows, byte_count = self._evidence._verified_rows(db, tenant)
+        owner = self._evidence._replay(tenant, rows)
+        decision = self._read_pair(db, tenant, mission)
+        receipt = decision.receipt
+        if (
+            receipt.evidence_head_seq > len(rows)
+            or rows[receipt.evidence_head_seq - 1][4] != receipt.evidence_head_sha256
+        ):
+            raise SourceGateDenied("durable admission evidence anchor mismatch")
+        observations = self._gate._observations(owner, receipt.manifest, tenant)
+        if any(o.observed_at > decision.forecast.forecast_at for o in observations):
+            raise SourceGateDenied("admitted Observation unavailable at forecast time")
+        current = CurrentAdmission(
+            admission=decision, current_head_seq=len(rows), current_head_sha256=rows[-1][4]
+        )
+        return current, byte_count
+
     def verify_current(self, tenant: str, mission: str) -> CurrentAdmission:
         self._read_request(tenant, mission)
         try:
             with self._evidence.config.connect() as db:
-                rows, _ = self._evidence._verified_rows(db, tenant)
-                owner = self._evidence._replay(tenant, rows)
-                decision = self._read_pair(db, tenant, mission)
-                receipt = decision.receipt
-                if (
-                    receipt.evidence_head_seq > len(rows)
-                    or rows[receipt.evidence_head_seq - 1][4] != receipt.evidence_head_sha256
-                ):
-                    raise SourceGateDenied("durable admission evidence anchor mismatch")
-                observations = self._gate._observations(owner, receipt.manifest, tenant)
-                if any(o.observed_at > decision.forecast.forecast_at for o in observations):
-                    raise SourceGateDenied("admitted Observation unavailable at forecast time")
-                return CurrentAdmission(
-                    admission=decision, current_head_seq=len(rows), current_head_sha256=rows[-1][4]
-                )
+                current, _ = self._current_locked(db, tenant, mission)
+                return current
         except psycopg.Error as exc:
             raise PostgresUnavailable("current admission verification unavailable") from exc
