@@ -26,7 +26,7 @@ Under the execution session lock, the cooperating owners use one data transactio
 
 The controller rechecks the experiment grant after the locks and before scoring. It authorizes the deterministic Adversary and Arbiter at their use points. A fresh completion appends EXPERIMENTED, CHALLENGED, ARBITRATED and the terminal event, with no execution reservation. Each append requires the exact previous prefix. After all writes and deferred effects, the owners verify the ledger history, header, pending set, original admission, forecast, outcomes, canonical score and evidence byte chain. The caller receives the packet after commit. The stored evaluation time denotes the resolution decision. The commit can finish later.
 
-The terminal hash comes from the stored event chain. It appears in the returned packet. Each event payload binds earlier data via the ledger predecessor and excludes its own hash. The packet includes the ordered source manifest, guarded score and both evidence anchors. Parsing a packet checks its internal consistency. Recovery additionally checks the owning journal, admission and book.
+The terminal hash comes from the stored event chain. It appears in the returned packet. Each event payload binds earlier data via the ledger predecessor and excludes its own hash. The packet includes the ordered source manifest, guarded score and both evidence anchors. During parsing, the ledger digest function reconstructs sequences 4 through 7 from the SYNTHESIZED checkpoint, definition, tenant, mission and canonical event payloads. The reconstructed terminal hash must match the packet. This verifies consistency within the supplied packet. Recovery additionally checks the owning journal, admission and book.
 
 | Durable state | Behavior |
 | --- | --- |

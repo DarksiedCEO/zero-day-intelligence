@@ -141,7 +141,8 @@ def packet():
         challenge=d.challenge,
         arbitration=d.arbitration,
         stage_history=(*ORDER, Stage.NO_DISCOVERY),
-        ledger_head_sha256="3" * 64,
+        # Canonical ledger digest of the four fixture events at sequences 4 through 7.
+        ledger_head_sha256="72fa896d9f546ba159694fca48cb15a64404949af2fe7c3a39bbad3cbc8505ab",
         runtime_id="local",
         code_sha256="4" * 64,
         primitive_registry_sha256="5" * 64,
@@ -213,3 +214,16 @@ def test_missing_grants_deny_before_build_reads_or_db(monkeypatch):
     with pytest.raises(PolicyDenied):
         service.complete(request(), principals={})
     service._preparation._ledger.exclusive.assert_not_called()
+
+
+@pytest.mark.parametrize("field", ["ledger_head_sha256", "checkpoint_sha256", "definition_sha256"])
+def test_exported_packet_binds_terminal_chain(field):
+    import json
+
+    from zero_day.source_completion import SourceCompletionPacket
+
+    original = packet()
+    assert SourceCompletionPacket.model_validate_json(original.model_dump_json()) == original
+    changed = original.model_dump(mode="json") | {field: "3" * 64}
+    with pytest.raises(ValidationError, match="terminal head"):
+        SourceCompletionPacket.model_validate_json(json.dumps(changed))

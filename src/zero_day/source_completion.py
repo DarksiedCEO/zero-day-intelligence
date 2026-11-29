@@ -16,7 +16,15 @@ from zero_day.forecast_book import (
     outcome_digest,
     validate_resolution,
 )
-from zero_day.ledger import MAX_PAYLOAD_BYTES, ORDER, BudgetExhausted, Event, Stage, canonical
+from zero_day.ledger import (
+    MAX_PAYLOAD_BYTES,
+    ORDER,
+    BudgetExhausted,
+    Event,
+    Stage,
+    _digest,
+    canonical,
+)
 from zero_day.phased_controller import (
     PhasedController,
     PhaseDenied,
@@ -97,6 +105,16 @@ class SourceCompletionPacket(_Experimented):
             or self.arbitration != arbitrate(results, self.challenge)
         ):
             raise ValueError("completion packet differs from its guarded score and disposition")
+        experiment = _Experimented(
+            definition_sha256=self.definition_sha256,
+            checkpoint_sha256=self.checkpoint_sha256,
+            evaluation=self.evaluation,
+        )
+        if (
+            _Decision(experiment, self.challenge, self.arbitration).terminal_head()
+            != self.ledger_head_sha256
+        ):
+            raise ValueError("completion packet terminal head differs from its four ledger events")
         return self
 
 
@@ -105,6 +123,16 @@ class _Decision:
     experiment: _Experimented
     challenge: ChallengeResult
     arbitration: Arbitration
+
+    def terminal_head(self) -> str:
+        receipt = self.experiment.evaluation
+        head = self.experiment.checkpoint_sha256
+        for sequence, (stage, encoded) in enumerate(self.payloads(), start=4):
+            event = Event(sequence, stage.value.lower(), stage, encoded, head, "")
+            head = _digest(
+                receipt.tenant_id, receipt.mission_id, self.experiment.definition_sha256, event
+            )
+        return head
 
     def payloads(self) -> tuple[tuple[Stage, str], ...]:
         terminal = Stage(self.arbitration.outcome.value)
