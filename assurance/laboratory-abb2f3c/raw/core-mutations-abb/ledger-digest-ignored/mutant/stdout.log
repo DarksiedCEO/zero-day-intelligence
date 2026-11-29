@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_corrupt_payload_or_truncated_chain_fails_on_reopen ____________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-534/test_corrupt_payload_or_trunca0')
+
+    def test_corrupt_payload_or_truncated_chain_fails_on_reopen(tmp_path):
+        path = tmp_path / "run.sqlite"
+        ledger = Ledger(path)
+        register(ledger)
+        ledger.append("tenant", "mission", "start", Stage.STARTED, {})
+        with sqlite3.connect(path) as db:
+            # Keep valid canonical JSON so only the digest guard can detect this forgery.
+            forged = json.dumps({"forged": True}, sort_keys=True, separators=(",", ":"))
+            db.execute("UPDATE events SET payload=?", (forged,))
+>       with pytest.raises(LedgerCorruption):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE LedgerCorruption
+
+tests/test_ledger.py:71: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-feflsu2i/subject::test_corrupt_payload_or_truncated_chain_fails_on_reopen
+1 failed in 0.07s

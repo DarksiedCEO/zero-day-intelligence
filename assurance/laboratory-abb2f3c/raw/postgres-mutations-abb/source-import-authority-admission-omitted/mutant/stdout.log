@@ -1,0 +1,39 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_authority_precedes_clock_and_io _____________________
+
+owner = (<zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x10a0be720>, <zero_day.evidence.EvidenceAuthority object at 0x10a07ac80>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a0be3c0>
+
+    def test_authority_precedes_clock_and_io(owner, monkeypatch):
+        ledger, _ = owner
+    
+        def forbidden(*args, **kwargs):
+            pytest.fail("wrong authority reached clock/storage")
+    
+        monkeypatch.setattr(ledger.config.__class__, "connect", forbidden)
+        importer = SourceImporter(ledger, clock=forbidden)
+        with pytest.raises(EvidenceDenied):
+>           importer.import_bytes(
+                "source", "tenant", "observation", SOURCE, SHA, authority=EvidenceAuthority()
+            )
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-0d13o__w/subject/integration/postgres/test_source_import.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-0d13o__w/subject/src/zero_day/source_import.py:257: in import_bytes
+    receipt = self._prepare(
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-0d13o__w/subject/src/zero_day/source_import.py:216: in _prepare
+    current = self._clock()
+              ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (), kwargs = {}
+
+    def forbidden(*args, **kwargs):
+>       pytest.fail("wrong authority reached clock/storage")
+E       Failed: wrong authority reached clock/storage
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-0d13o__w/subject/integration/postgres/test_source_import.py:83: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-0d13o__w/subject/integration/postgres/test_source_import.py::test_authority_precedes_clock_and_io
+1 failed in 0.12s

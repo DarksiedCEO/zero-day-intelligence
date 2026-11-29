@@ -1,0 +1,126 @@
+{
+  "source_commit": "abb2f3cac26c6991af26e67ec2447bd799ccea80",
+  "source_tree": "0ef82c8d9d4c6dce22908489d67941b349f915e9",
+  "recorded_at": "2026-11-29T18:02:34.967117+00:00",
+  "records": [
+    {
+      "session": 17117,
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "integration/postgres/test_observation_binding.py",
+        "integration/postgres/test_source_import.py",
+        "integration/postgres/test_evidence.py",
+        "integration/postgres/test_persistence_ack.py",
+        "--junitxml=artifacts/pinned-verification/binding-native312.xml"
+      ],
+      "environment": {},
+      "exit_code": 0,
+      "counts": {
+        "total": 101,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "log": "binding-native312.log",
+      "junit": "binding-native312.xml",
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution"
+    },
+    {
+      "session": 79622,
+      "argv": [
+        ".venv314/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "integration/postgres/test_observation_binding.py",
+        "integration/postgres/test_source_import.py",
+        "integration/postgres/test_evidence.py",
+        "integration/postgres/test_persistence_ack.py",
+        "--junitxml=artifacts/pinned-verification/binding-native314.xml"
+      ],
+      "environment": {},
+      "exit_code": 0,
+      "counts": {
+        "total": 101,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "log": "binding-native314.log",
+      "junit": "binding-native314.xml",
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution"
+    },
+    {
+      "session": 29275,
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests",
+        "-q",
+        "--junitxml=artifacts/pinned-verification/unit312.xml"
+      ],
+      "environment": {
+        "GENESIS_TEST_SDK": "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk"
+      },
+      "exit_code": 0,
+      "counts": {
+        "total": 844,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "log": "unit312.log",
+      "junit": "unit312.xml",
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution"
+    },
+    {
+      "session": 80155,
+      "argv": [
+        ".venv/bin/python",
+        "-I",
+        "tools/mutation_check.py",
+        "--output",
+        "artifacts/core-mutations-abb",
+        "--timeout",
+        "30"
+      ],
+      "exit_code": 1,
+      "killed": 21,
+      "total": 22,
+      "source_binding": "PINNED_CLEAN",
+      "source_unchanged": true,
+      "nonkills": [
+        {
+          "mutation": "ledger-budget-ignored",
+          "state": "INCONCLUSIVE"
+        }
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution"
+    },
+    {
+      "session": 73972,
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution",
+      "argv": [
+        ".venv/bin/python",
+        "tools/postgres_mutation_check.py",
+        "--output",
+        "artifacts/postgres-mutations-abb",
+        "--timeout",
+        "60"
+      ],
+      "exit_code": 1,
+      "killed": 35,
+      "total": 37,
+      "source_binding": "PINNED_CLEAN",
+      "source_unchanged": true
+    }
+  ],
+  "limits": [
+    "Builder-side same-host execution, not independent assurance.",
+    "Complete integration suite including forced-stop harness tests not rerun because historical IPC cleanup approval is pending."
+  ]
+}

@@ -1,0 +1,32 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_new_request_normalizes_equivalent_instants_without_changing_legacy_models _
+
+    def test_new_request_normalizes_equivalent_instants_without_changing_legacy_models():
+        module = api()
+        original = request()
+        zone = timezone(timedelta(hours=2))
+        mission = original.mission.model_copy(
+            update={"cutoff": original.mission.cutoff.astimezone(zone)}
+        )
+        observations = tuple(
+            item.model_copy(update={"observed_at": item.observed_at.astimezone(zone)})
+            for item in original.observations
+        )
+        changed = module.PreparationRequest(
+            mission=mission,
+            observations=observations,
+            dataset_sha256=original.dataset_sha256,
+            baseline_name=original.baseline_name,
+            baseline=original.baseline,
+        )
+>       assert module.preparation_digest(original) == module.preparation_digest(changed)
+E       AssertionError: assert 'e14bb4076477...95f0da8c61800' == '327fb0ef1098...eb9fedb5dae11'
+E         
+E         - 327fb0ef1098f8912e1dfaa1662225e34920a88446c6f62ed1eeb9fedb5dae11
+E         + e14bb4076477b50b16145e3d90fb3734034f73c9467da4b93ca95f0da8c61800
+
+tests/test_phased_controller.py:168: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-kond67qf/subject::test_new_request_normalizes_equivalent_instants_without_changing_legacy_models
+1 failed in 0.15s

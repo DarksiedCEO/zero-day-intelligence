@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.133" timestamp="2026-11-29T10:01:49.685563-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_source_import" name="test_mismatched_final_acknowledgment_returns_no_receipt" time="0.024"><failure message="Failed: DID NOT RAISE SourceImportFailed">owner = (&lt;zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x10c56abd0&gt;, &lt;zero_day.evidence.EvidenceAuthority object at 0x10c52b3e0&gt;)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10c56a810&gt;
+
+    def test_mismatched_final_acknowledgment_returns_no_receipt(owner, monkeypatch):
+        ledger, authority = owner
+        original = ledger.transition
+    
+        def mismatched(*args, **kwargs):
+            result = original(*args, **kwargs)
+            if result.state is EvidenceState.SOURCE_REPORTED:
+                return result.model_copy(update={"version": 4})
+            return result
+    
+        monkeypatch.setattr(ledger, "transition", mismatched)
+&gt;       with pytest.raises(SourceImportFailed):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportFailed
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-ylb29k2e/subject/integration/postgres/test_source_import.py:226: Failed</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_sqlite_append_cannot_acknowledge_trigger_widened_budget _________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-548/test_sqlite_append_cannot_ackn0')
+
+    def test_sqlite_append_cannot_acknowledge_trigger_widened_budget(tmp_path):
+        ledger = started(tmp_path)
+        before = ledger.history("t", "m")
+        with sqlite3.connect(ledger.path) as db:
+            db.execute(
+                "CREATE TRIGGER widen_budget AFTER UPDATE OF last_seq ON missions BEGIN "
+                "UPDATE missions SET max_steps=32 WHERE tenant=NEW.tenant AND mission=NEW.mission; END"
+            )
+        try:
+>           with pytest.raises(DENIED):
+                 ^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE any of (LedgerConflict, LedgerCorruption)
+
+tests/test_persistence_ack.py:132: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-i89x1icq/subject::test_sqlite_append_cannot_acknowledge_trigger_widened_budget
+1 failed in 0.10s

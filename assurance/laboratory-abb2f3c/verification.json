@@ -1,0 +1,307 @@
+{
+  "code_commit": "abb2f3cac26c6991af26e67ec2447bd799ccea80",
+  "code_tree": "0ef82c8d9d4c6dce22908489d67941b349f915e9",
+  "recorded_at": "2026-11-29T18:13:34.384352+00:00",
+  "producer": "/root/week_one_mutations",
+  "bundle_kind": "BUILDER_SIDE_COMPLETED_LIMITED_PROFILES",
+  "source_clean_after": true,
+  "runtime_source_count": 23,
+  "source_file_hash_count": 82,
+  "suites": {
+    "unit312": {
+      "total": 844,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "unit314": {
+      "total": 844,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "binding-native312": {
+      "total": 101,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "binding-native314": {
+      "total": 101,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    }
+  },
+  "execution_receipts": "raw/pinned-verification/execution-receipts-enriched.json",
+  "receipt_attribution": "Original retained records preserved. Unit314 actual argv/environment/session/exit confirmed by parent from tool command, without a fabricated wait receipt. Smoke argv/exit/elapsed are copied from actual parent supervisor.",
+  "mutations": {
+    "core-mutations-abb": {
+      "killed": 21,
+      "total": 22,
+      "nonkills": [
+        {
+          "name": "ledger-budget-ignored",
+          "classification": "INCONCLUSIVE",
+          "baseline_tests": {
+            "total": 1,
+            "failures": 0,
+            "errors": 0,
+            "skips": 0
+          },
+          "mutant_tests": {
+            "total": 1,
+            "failures": 1,
+            "errors": 0,
+            "skips": 0
+          }
+        }
+      ],
+      "source_binding": "PINNED_CLEAN",
+      "source_unchanged": true
+    },
+    "postgres-mutations-abb": {
+      "killed": 35,
+      "total": 37,
+      "nonkills": [
+        {
+          "name": "queue-expiry-automatic-redelivery",
+          "classification": "INCONCLUSIVE",
+          "baseline_tests": {
+            "total": 1,
+            "failures": 0,
+            "errors": 0,
+            "skips": 0
+          },
+          "mutant_tests": {
+            "total": 1,
+            "failures": 1,
+            "errors": 0,
+            "skips": 0
+          }
+        },
+        {
+          "name": "evidence-append-event-cap-ignored",
+          "classification": "SURVIVED",
+          "baseline_tests": {
+            "total": 1,
+            "failures": 0,
+            "errors": 0,
+            "skips": 0
+          },
+          "mutant_tests": {
+            "total": 1,
+            "failures": 0,
+            "errors": 0,
+            "skips": 0
+          }
+        }
+      ],
+      "source_binding": "PINNED_CLEAN",
+      "source_unchanged": true
+    }
+  },
+  "completed_smoke": {
+    "cycles": 2,
+    "resolved_cases": 48,
+    "exact_replay_sequences": 1,
+    "supervisor_exit": 0,
+    "supervisor_elapsed_through_exit_seconds": 22.239046958013205,
+    "summary_sha256": "85c5967b4e88430e1cb07e8709a579683c7152e47e8cc531b34c553a57754455",
+    "heartbeat_sha256": "98d6438eed05cdc36e605212ceef72422ca2d1effe69241ec1a3972623e60f57",
+    "lifecycle": {
+      "sha256": "3461a31c14caa7b17696337289e6b264dcb63f5a987bcd201f147d20476b9b8a",
+      "normal_unforced_reaping": true,
+      "recorded_pid": 26789,
+      "socket_alias_absent": true
+    },
+    "score_recomputation": [
+      {
+        "fixture": "negative",
+        "candidate_count": 1,
+        "case_count": 24,
+        "definition_sha256": "ff0f6c16a030d161a0b053fb15689ad1b5b7a287c24806d98e79785100540ed8",
+        "forecast_sha256": "1e66ae8857d93fbe4281ddd32f85efbdce11762831796c052b4871f2f3a57e99",
+        "outcomes_sha256": "bc2ec032ef1fc897b00b1eb5b511d3de9a309ab607235740bbdc1a242d537c2c",
+        "scores_equal": true,
+        "summaries": [
+          {
+            "count": 24,
+            "brier": 0.25,
+            "baseline_brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "baseline_log_loss": 0.6931471805599453,
+            "brier_improvement": 0.0
+          }
+        ]
+      },
+      {
+        "fixture": "positive",
+        "candidate_count": 3,
+        "case_count": 24,
+        "definition_sha256": "b58bf8574c6c00082b93e61c42c1890ed07bbdde5ab75be8dbed7f9e60b07ccd",
+        "forecast_sha256": "6c50b6b448b862395dd29f10fcf754df637e4e77d894bcdb44b9a89acb61567c",
+        "outcomes_sha256": "1c8b3e7c2ff104a9b59cecdbf4b2d0f80c51784992ad9ff4423f32db62966c75",
+        "scores_equal": true,
+        "summaries": [
+          {
+            "count": 24,
+            "brier": 0.03999999999999994,
+            "baseline_brier": 0.25,
+            "log_loss": 0.22314355131420957,
+            "baseline_log_loss": 0.6931471805599453,
+            "brier_improvement": 0.21000000000000008
+          },
+          {
+            "count": 24,
+            "brier": 0.6400000000000002,
+            "baseline_brier": 0.25,
+            "log_loss": 1.6094379124341012,
+            "baseline_log_loss": 0.6931471805599453,
+            "brier_improvement": -0.39000000000000024
+          },
+          {
+            "count": 24,
+            "brier": 0.25,
+            "baseline_brier": 0.25,
+            "log_loss": 0.6931471805599453,
+            "baseline_log_loss": 0.6931471805599453,
+            "brier_improvement": 0.0
+          }
+        ]
+      }
+    ]
+  },
+  "native_profile_server_lifecycles": [
+    {
+      "run": "run-14b3_3m8",
+      "processes": 2,
+      "lifecycle_sha256": "d92efb16b461c2313200f97ff15ec54218b0b4d1a48168e58d45e577629e05bc",
+      "normal_reaping": true
+    },
+    {
+      "run": "run-q1g20wf5",
+      "processes": 2,
+      "lifecycle_sha256": "28daf450ef56732ea402a3a77f6b058ac619945707d3e0f8cbaf90557c574baa",
+      "normal_reaping": true
+    }
+  ],
+  "environment": {
+    "312": {
+      "python": "3.12.14 (main, Sep 24 2026, 17:46:32) [Clang 22.1.3 ]",
+      "executable_sha256": "042454a41d6c32f2be126c4bbae2a4b8a54488c66f4b07379cd24dee75f93abb",
+      "runtime_source_count": 23,
+      "installed_distribution_inventory_sha256": "71f0292c6c55caf2511c33a1ed79ec2bd59aa79921304efd9f74bcedb7fd8f21",
+      "declared_nonbytecode_file_count": 33
+    },
+    "314": {
+      "python": "3.14.4 (main, Apr  7 2026, 13:13:20) [Clang 21.0.0 (clang-2100.0.123.102)]",
+      "executable_sha256": "5c3ea934d18a7979253ca08ff16151db78a896be29dbc37fd9bf7e7c549593b8",
+      "runtime_source_count": 23,
+      "installed_distribution_inventory_sha256": "26feb8006f0503b22f27de09c9c3a88ef35af42db29c7c91f85641725ccc368f",
+      "declared_nonbytecode_file_count": 33
+    }
+  },
+  "fresh_metadata_static_commands": [
+    {
+      "name": "curation-environment312",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution/.venv/bin/python",
+        "-I",
+        "tools/environment_manifest.py",
+        "--output",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution/artifacts/pinned-verification/curation-environment312.json"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution",
+      "started_at": "2026-11-29T18:08:20.706000+00:00",
+      "child_exited_at": "2026-11-29T18:08:20.848038+00:00",
+      "exit_code": 0,
+      "scope": "Fresh metadata/static command only"
+    },
+    {
+      "name": "curation-installed312",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution/.venv/bin/python",
+        "-I",
+        "-c",
+        "from pathlib import Path\nimport hashlib,importlib.metadata,json,sys\nimport zero_day\nroot=Path.cwd(); package=Path(zero_day.__file__).parent\nassert package.is_relative_to(root/'.venv') or package.is_relative_to(root/'.venv314')\nfiles={p.name:{'source_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'installed_sha256':hashlib.sha256((package/p.name).read_bytes()).hexdigest()} for p in sorted((root/'src/zero_day').glob('*.py'))}\nassert len(files)==23 and all(v['source_sha256']==v['installed_sha256'] for v in files.values())\ndist=importlib.metadata.distribution('zero-day-intelligence'); declared={str(p):hashlib.sha256(Path(dist.locate_file(p)).read_bytes()).hexdigest() for p in sorted(dist.files,key=str) if '__pycache__' not in p.parts and p.suffix!='.pyc'}\nprint(json.dumps({'python':sys.version,'executable':sys.executable,'resolved_executable':str(Path(sys.executable).resolve()),'executable_sha256':hashlib.sha256(Path(sys.executable).resolve().read_bytes()).hexdigest(),'installed_package':str(package),'runtime_source_count':len(files),'runtime_source_files':files,'installed_distribution_declared_hashes':declared,'installed_distribution_inventory_sha256':hashlib.sha256(json.dumps(declared,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'limits':['Installed regular-wheel content inventory, not a preserved .whl archive or signed provenance.']},indent=2))\n"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution",
+      "started_at": "2026-11-29T18:08:20.848334+00:00",
+      "child_exited_at": "2026-11-29T18:08:20.935437+00:00",
+      "exit_code": 0,
+      "scope": "Fresh metadata/static command only"
+    },
+    {
+      "name": "curation-environment314",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution/.venv314/bin/python",
+        "-I",
+        "tools/environment_manifest.py",
+        "--output",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution/artifacts/pinned-verification/curation-environment314.json"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution",
+      "started_at": "2026-11-29T18:08:20.935721+00:00",
+      "child_exited_at": "2026-11-29T18:08:21.080816+00:00",
+      "exit_code": 0,
+      "scope": "Fresh metadata/static command only"
+    },
+    {
+      "name": "curation-installed314",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution/.venv314/bin/python",
+        "-I",
+        "-c",
+        "from pathlib import Path\nimport hashlib,importlib.metadata,json,sys\nimport zero_day\nroot=Path.cwd(); package=Path(zero_day.__file__).parent\nassert package.is_relative_to(root/'.venv') or package.is_relative_to(root/'.venv314')\nfiles={p.name:{'source_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'installed_sha256':hashlib.sha256((package/p.name).read_bytes()).hexdigest()} for p in sorted((root/'src/zero_day').glob('*.py'))}\nassert len(files)==23 and all(v['source_sha256']==v['installed_sha256'] for v in files.values())\ndist=importlib.metadata.distribution('zero-day-intelligence'); declared={str(p):hashlib.sha256(Path(dist.locate_file(p)).read_bytes()).hexdigest() for p in sorted(dist.files,key=str) if '__pycache__' not in p.parts and p.suffix!='.pyc'}\nprint(json.dumps({'python':sys.version,'executable':sys.executable,'resolved_executable':str(Path(sys.executable).resolve()),'executable_sha256':hashlib.sha256(Path(sys.executable).resolve().read_bytes()).hexdigest(),'installed_package':str(package),'runtime_source_count':len(files),'runtime_source_files':files,'installed_distribution_declared_hashes':declared,'installed_distribution_inventory_sha256':hashlib.sha256(json.dumps(declared,sort_keys=True,separators=(',',':')).encode()).hexdigest(),'limits':['Installed regular-wheel content inventory, not a preserved .whl archive or signed provenance.']},indent=2))\n"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution",
+      "started_at": "2026-11-29T18:08:21.081099+00:00",
+      "child_exited_at": "2026-11-29T18:08:21.167047+00:00",
+      "exit_code": 0,
+      "scope": "Fresh metadata/static command only"
+    },
+    {
+      "name": "curation-ruff",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution/.venv/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "src",
+        "tests",
+        "tools",
+        "integration"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution",
+      "started_at": "2026-11-29T18:08:21.167341+00:00",
+      "child_exited_at": "2026-11-29T18:08:21.242719+00:00",
+      "exit_code": 0,
+      "scope": "Fresh metadata/static command only"
+    }
+  ],
+  "mypy": {
+    "status": "Reused saved raw success logs for both23-file profiles; no repeat.",
+    "command_attribution": "Invocation not separately retained in execution receipt; do not treat as a new observed child returncode."
+  },
+  "active_extended_soak": {
+    "session": 71599,
+    "state": "SEPARATE_ACTIVE_EXECUTION_NOT_COMPLETED_EVIDENCE",
+    "included": false
+  },
+  "historical_ipc_removal": {
+    "status": "BLOCKED_PENDING_USER_APPROVAL",
+    "removed": 0
+  },
+  "limits": [
+    "Builder-side same-host evidence, not independent E4/E5 assurance, signed attestation or certification.",
+    "844unit and101selectednative tests perinterpreter are separate limited profiles, not a complete integration/harness pass.",
+    "Full forced-stop integration remains held while historicalIPCcleanup is rejected/pending. Earlier f8 failedfullattempts remain valid historical failures, not erased by this bundle.",
+    "Core21/22 andPostgreSQL35/37 both exited1; three original nonkills remain INCONCLUSIVE, INCONCLUSIVE, SURVIVED. No relabeling as all-green.",
+    "The completed shortsmoke has2controls,48publicsyntheticcases,1APIreplay sequence; it is not the active4hoursoak or a predictive-skill/provider/cost claim.",
+    "Installed regular-wheel content hashes describe installed distribution bytes, not preserved original wheel archives or independent builds.",
+    "PostgreSQL copied same-host build; no executable, virtualenv, bytecode, SDK or database data bundled.",
+    "No suite/mutation rerun, database operation, IPC/helper action or active-soak artifact copy during curation.",
+    "Hashes are unsigned consistency checks under a trusted host, not protection from malicious same-UID replacement."
+  ]
+}

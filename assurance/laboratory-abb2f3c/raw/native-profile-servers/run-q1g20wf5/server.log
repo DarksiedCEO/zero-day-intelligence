@@ -1,0 +1,30 @@
+2026-11-29 09:56:40.971 PST [2812] LOG:  starting PostgreSQL 18.7 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-11-29 09:56:40.971 PST [2812] LOG:  listening on Unix socket "/private/tmp/genesis-pg-rlz3zl6d/socket/.s.PGSQL.57439"
+2026-11-29 09:56:40.975 PST [2819] LOG:  database system was shut down at 2026-11-29 09:56:40 PST
+2026-11-29 09:56:40.976 PST [2812] LOG:  database system is ready to accept connections
+2026-11-29 09:56:42.622 PST [3352] ERROR:  synthetic append failure
+2026-11-29 09:56:42.622 PST [3352] CONTEXT:  PL/pgSQL function genesis_323cc5670c384c3e9eb87a955ef59b4c.reject_evidence_insert() line 1 at RAISE
+2026-11-29 09:56:42.622 PST [3352] STATEMENT:  INSERT INTO "genesis_323cc5670c384c3e9eb87a955ef59b4c"."evidence_journal" (tenant,seq,operation,result,previous_hash,hash) VALUES ($1,$2,$3,$4,$5,$6)
+2026-11-29 09:56:42.643 PST [2812] LOG:  received fast shutdown request
+2026-11-29 09:56:42.644 PST [2812] LOG:  aborting any active transactions
+2026-11-29 09:56:42.646 PST [2812] LOG:  background worker "logical replication launcher" (PID 2822) exited with exit code 1
+2026-11-29 09:56:42.646 PST [2817] LOG:  shutting down
+2026-11-29 09:56:42.646 PST [2817] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 09:56:42.715 PST [2817] LOG:  checkpoint complete: wrote 1698 buffers (10.4%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.038 s, sync=0.031 s, total=0.069 s; sync files=1150, longest=0.001 s, average=0.001 s; distance=8992 kB, estimate=8992 kB; lsn=0/1FEC398, redo lsn=0/1FEC398
+2026-11-29 09:56:42.718 PST [2812] LOG:  database system is shut down
+2026-11-29 09:56:42.732 PST [3364] LOG:  starting PostgreSQL 18.7 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-11-29 09:56:42.732 PST [3364] LOG:  listening on Unix socket "/private/tmp/genesis-pg-rlz3zl6d/socket/.s.PGSQL.57439"
+2026-11-29 09:56:42.736 PST [3371] LOG:  database system was shut down at 2026-11-29 09:56:42 PST
+2026-11-29 09:56:42.740 PST [3364] LOG:  database system is ready to accept connections
+2026-11-29 09:56:42.864 PST [3399] ERROR:  relation "genesis_3d75d21b955f49a8aa9deefb14a8b313._genesis_owner" does not exist at character 27
+2026-11-29 09:56:42.864 PST [3399] STATEMENT:  SELECT owner,version FROM "genesis_3d75d21b955f49a8aa9deefb14a8b313"."_genesis_owner"
+2026-11-29 09:56:42.884 PST [3405] ERROR:  synthetic head failure
+2026-11-29 09:56:42.884 PST [3405] CONTEXT:  PL/pgSQL function genesis_5307786d9ffb456a918f57f2111d18a4.reject_head_insert() line 1 at RAISE
+2026-11-29 09:56:42.884 PST [3405] STATEMENT:  INSERT INTO "genesis_5307786d9ffb456a918f57f2111d18a4"."evidence_heads" (tenant,last_seq,last_hash,total_bytes) VALUES ($1,$2,$3,$4) ON CONFLICT(tenant) DO UPDATE SET last_seq=EXCLUDED.last_seq, last_hash=EXCLUDED.last_hash,total_bytes=EXCLUDED.total_bytes
+2026-11-29 09:56:43.842 PST [3364] LOG:  received fast shutdown request
+2026-11-29 09:56:43.842 PST [3364] LOG:  aborting any active transactions
+2026-11-29 09:56:43.843 PST [3364] LOG:  background worker "logical replication launcher" (PID 3374) exited with exit code 1
+2026-11-29 09:56:43.843 PST [3369] LOG:  shutting down
+2026-11-29 09:56:43.843 PST [3369] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 09:56:43.858 PST [3369] LOG:  checkpoint complete: wrote 444 buffers (2.7%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.006 s, sync=0.009 s, total=0.016 s; sync files=318, longest=0.001 s, average=0.001 s; distance=2714 kB, estimate=2714 kB; lsn=0/2292D50, redo lsn=0/2292D50
+2026-11-29 09:56:43.861 PST [3364] LOG:  database system is shut down

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.126" timestamp="2026-11-29T10:01:30.669417-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_persistence_ack" name="test_pg_suppressed_evidence_write_does_not_acknowledge_record[evidence_heads]" time="0.021"><failure message="Failed: DID NOT RAISE any of (EvidenceDenied, PostgresUnavailable)">pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-j011qoi5/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_b64617ecd2824667b3a8d552b9471259', user='genesis_lab', port=57439, lab_id='lab-811fc548136944c4966efbfab35c028c')
+table = 'evidence_heads'
+
+    @pytest.mark.parametrize("table", ["evidence_journal", "evidence_heads"])
+    def test_pg_suppressed_evidence_write_does_not_acknowledge_record(pg_config, table):
+        authority = EvidenceAuthority()
+        ledger = PostgresEvidenceLedger(pg_config, schema="genesis_" + uuid4().hex, authority=authority)
+        with trigger(pg_config, ledger.schema, table, "INSERT"):
+&gt;           with pytest.raises((EvidenceDenied, PostgresUnavailable)):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE any of (EvidenceDenied, PostgresUnavailable)
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-vx38ym1m/subject/integration/postgres/test_persistence_ack.py:140: Failed</failure></testcase></testsuite></testsuites>

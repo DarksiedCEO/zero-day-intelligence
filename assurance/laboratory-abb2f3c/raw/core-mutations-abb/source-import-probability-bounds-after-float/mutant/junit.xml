@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="8" time="0.146" timestamp="2026-11-29T09:57:53.937196-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_exact_probability_domain_before_rounding[1.00000000000000000000000000000000001-value]" time="0.000"><failure message="Failed: DID NOT RAISE SourceImportDenied">field = 'value', token = '1.00000000000000000000000000000000001'
+
+    @pytest.mark.parametrize("field", ["value", "baseline_probability"])
+    @pytest.mark.parametrize(
+        "token",
+        [
+            "1.00000000000000000000000000000000001",
+            "-1e-9999",
+            "1e9999999999999999999999999999999",
+            "9" * 5000,
+        ],
+    )
+    def test_exact_probability_domain_before_rounding(field, token):
+        original = b"0.6" if field == "value" else b"0.5"
+        raw = source().replace(original, token.encode())
+&gt;       with pytest.raises(SourceImportDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportDenied
+
+tests/test_source_import.py:109: Failed</failure></testcase><testcase classname="" name="test_exact_probability_domain_before_rounding[1.00000000000000000000000000000000001-baseline_probability]" time="0.000"><failure message="Failed: DID NOT RAISE SourceImportDenied">field = 'baseline_probability', token = '1.00000000000000000000000000000000001'
+
+    @pytest.mark.parametrize("field", ["value", "baseline_probability"])
+    @pytest.mark.parametrize(
+        "token",
+        [
+            "1.00000000000000000000000000000000001",
+            "-1e-9999",
+            "1e9999999999999999999999999999999",
+            "9" * 5000,
+        ],
+    )
+    def test_exact_probability_domain_before_rounding(field, token):
+        original = b"0.6" if field == "value" else b"0.5"
+        raw = source().replace(original, token.encode())
+&gt;       with pytest.raises(SourceImportDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportDenied
+
+tests/test_source_import.py:109: Failed</failure></testcase><testcase classname="" name="test_exact_probability_domain_before_rounding[-1e-9999-value]" time="0.000"><failure message="Failed: DID NOT RAISE SourceImportDenied">field = 'value', token = '-1e-9999'
+
+    @pytest.mark.parametrize("field", ["value", "baseline_probability"])
+    @pytest.mark.parametrize(
+        "token",
+        [
+            "1.00000000000000000000000000000000001",
+            "-1e-9999",
+            "1e9999999999999999999999999999999",
+            "9" * 5000,
+        ],
+    )
+    def test_exact_probability_domain_before_rounding(field, token):
+        original = b"0.6" if field == "value" else b"0.5"
+        raw = source().replace(original, token.encode())
+&gt;       with pytest.raises(SourceImportDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportDenied
+
+tests/test_source_import.py:109: Failed</failure></testcase><testcase classname="" name="test_exact_probability_domain_before_rounding[-1e-9999-baseline_probability]" time="0.000"><failure message="Failed: DID NOT RAISE SourceImportDenied">field = 'baseline_probability', token = '-1e-9999'
+
+    @pytest.mark.parametrize("field", ["value", "baseline_probability"])
+    @pytest.mark.parametrize(
+        "token",
+        [
+            "1.00000000000000000000000000000000001",
+            "-1e-9999",
+            "1e9999999999999999999999999999999",
+            "9" * 5000,
+        ],
+    )
+    def test_exact_probability_domain_before_rounding(field, token):
+        original = b"0.6" if field == "value" else b"0.5"
+        raw = source().replace(original, token.encode())
+&gt;       with pytest.raises(SourceImportDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportDenied
+
+tests/test_source_import.py:109: Failed</failure></testcase><testcase classname="" name="test_exact_probability_domain_before_rounding[1e9999999999999999999999999999999-value]" time="0.000" /><testcase classname="" name="test_exact_probability_domain_before_rounding[1e9999999999999999999999999999999-baseline_probability]" time="0.000" /><testcase classname="" name="test_exact_probability_domain_before_rounding[token3-value]" time="0.000" /><testcase classname="" name="test_exact_probability_domain_before_rounding[token3-baseline_probability]" time="0.000" /></testsuite></testsuites>

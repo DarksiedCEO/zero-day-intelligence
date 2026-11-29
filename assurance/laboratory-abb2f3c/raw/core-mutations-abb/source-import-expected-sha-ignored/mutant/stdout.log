@@ -1,0 +1,13 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________________________ test_hash_mismatch ______________________________
+
+    def test_hash_mismatch():
+>       with pytest.raises(SourceImportDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportDenied
+
+tests/test_source_import.py:57: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-w1f_kx2s/subject::test_hash_mismatch
+1 failed in 0.14s

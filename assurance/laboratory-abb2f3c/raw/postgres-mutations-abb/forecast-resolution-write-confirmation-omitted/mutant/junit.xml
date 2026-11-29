@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.131" timestamp="2026-11-29T10:01:30.150161-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_forecast_book" name="test_trigger_suppressed_write_cannot_report_acknowledgement[resolve]" time="0.025"><failure message="Failed: DID NOT RAISE ForecastBookDenied">book = (&lt;zero_day.postgres_forecast_book.PostgresForecastBook object at 0x10c80bb30&gt;, &lt;zero_day.forecast_book.SubmissionAutho...ecast_book.ResolutionAuthority object at 0x10c737cc0&gt;, &lt;zero_day.forecast_book.ScoringAuthority object at 0x10c737ba0&gt;)
+operation = 'resolve'
+
+    @pytest.mark.parametrize("operation", ["submit", "resolve"])
+    def test_trigger_suppressed_write_cannot_report_acknowledgement(book, operation):
+        store, submit, resolve, _ = book
+        frozen = forecast()
+        if operation == "resolve":
+            store.submit(frozen, authority=submit, now=CUTOFF)
+        before = rows(store)
+        function = sql.Identifier(store.schema, "suppress_forecast_write")
+        table = sql.Identifier(store.schema, "forecast_books")
+        event = sql.SQL("INSERT" if operation == "submit" else "UPDATE")
+        with store.config.connect() as db:
+            db.execute(sql.SQL("CREATE FUNCTION {}() RETURNS trigger LANGUAGE plpgsql AS "
+                               "$$ BEGIN RETURN NULL; END $$").format(function))
+            db.execute(sql.SQL("CREATE TRIGGER suppress_write BEFORE {} ON {} "
+                               "FOR EACH ROW EXECUTE FUNCTION {}()")
+                       .format(event, table, function))
+        try:
+&gt;           with pytest.raises(ForecastBookDenied):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ForecastBookDenied
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-q_6p933k/subject/integration/postgres/test_forecast_book.py:515: Failed</failure></testcase></testsuite></testsuites>

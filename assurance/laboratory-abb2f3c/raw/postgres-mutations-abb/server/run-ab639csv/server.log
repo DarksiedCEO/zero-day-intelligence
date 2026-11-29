@@ -1,0 +1,11 @@
+2026-11-29 10:01:22.484 PST [16609] LOG:  starting PostgreSQL 18.7 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-11-29 10:01:22.485 PST [16609] LOG:  listening on Unix socket "/private/tmp/genesis-pg-j011qoi5/socket/.s.PGSQL.57439"
+2026-11-29 10:01:22.488 PST [16616] LOG:  database system was shut down at 2026-11-29 10:01:22 PST
+2026-11-29 10:01:22.489 PST [16609] LOG:  database system is ready to accept connections
+2026-11-29 10:01:49.861 PST [16609] LOG:  received fast shutdown request
+2026-11-29 10:01:49.861 PST [16609] LOG:  aborting any active transactions
+2026-11-29 10:01:49.865 PST [16609] LOG:  background worker "logical replication launcher" (PID 16619) exited with exit code 1
+2026-11-29 10:01:49.865 PST [16614] LOG:  shutting down
+2026-11-29 10:01:49.866 PST [16614] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 10:01:49.994 PST [16614] LOG:  checkpoint complete: wrote 2504 buffers (15.3%), wrote 4 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.077 s, sync=0.051 s, total=0.129 s; sync files=1884, longest=0.002 s, average=0.001 s; distance=13956 kB, estimate=13956 kB; lsn=0/24C55D8, redo lsn=0/24C55D8
+2026-11-29 10:01:49.999 PST [16609] LOG:  database system is shut down

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.100" timestamp="2026-11-29T09:57:52.911239-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_sqlite_append_cannot_acknowledge_trigger_widened_budget" time="0.004"><failure message="Failed: DID NOT RAISE any of (LedgerConflict, LedgerCorruption)">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-548/test_sqlite_append_cannot_ackn0')
+
+    def test_sqlite_append_cannot_acknowledge_trigger_widened_budget(tmp_path):
+        ledger = started(tmp_path)
+        before = ledger.history("t", "m")
+        with sqlite3.connect(ledger.path) as db:
+            db.execute(
+                "CREATE TRIGGER widen_budget AFTER UPDATE OF last_seq ON missions BEGIN "
+                "UPDATE missions SET max_steps=32 WHERE tenant=NEW.tenant AND mission=NEW.mission; END"
+            )
+        try:
+&gt;           with pytest.raises(DENIED):
+                 ^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE any of (LedgerConflict, LedgerCorruption)
+
+tests/test_persistence_ack.py:132: Failed</failure></testcase></testsuite></testsuites>

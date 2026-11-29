@@ -1,0 +1,192 @@
+{
+  "source_commit": "abb2f3cac26c6991af26e67ec2447bd799ccea80",
+  "source_tree": "0ef82c8d9d4c6dce22908489d67941b349f915e9",
+  "recorded_at": "2026-11-29T18:02:34.967117+00:00",
+  "records": [
+    {
+      "session": 17117,
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "integration/postgres/test_observation_binding.py",
+        "integration/postgres/test_source_import.py",
+        "integration/postgres/test_evidence.py",
+        "integration/postgres/test_persistence_ack.py",
+        "--junitxml=artifacts/pinned-verification/binding-native312.xml"
+      ],
+      "environment": {},
+      "exit_code": 0,
+      "counts": {
+        "total": 101,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "log": "binding-native312.log",
+      "junit": "binding-native312.xml",
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution"
+    },
+    {
+      "session": 79622,
+      "argv": [
+        ".venv314/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "integration/postgres/test_observation_binding.py",
+        "integration/postgres/test_source_import.py",
+        "integration/postgres/test_evidence.py",
+        "integration/postgres/test_persistence_ack.py",
+        "--junitxml=artifacts/pinned-verification/binding-native314.xml"
+      ],
+      "environment": {},
+      "exit_code": 0,
+      "counts": {
+        "total": 101,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "log": "binding-native314.log",
+      "junit": "binding-native314.xml",
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution"
+    },
+    {
+      "session": 29275,
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests",
+        "-q",
+        "--junitxml=artifacts/pinned-verification/unit312.xml"
+      ],
+      "environment": {
+        "GENESIS_TEST_SDK": "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk"
+      },
+      "exit_code": 0,
+      "counts": {
+        "total": 844,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "log": "unit312.log",
+      "junit": "unit312.xml",
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution"
+    },
+    {
+      "session": 80155,
+      "argv": [
+        ".venv/bin/python",
+        "-I",
+        "tools/mutation_check.py",
+        "--output",
+        "artifacts/core-mutations-abb",
+        "--timeout",
+        "30"
+      ],
+      "exit_code": 1,
+      "killed": 21,
+      "total": 22,
+      "source_binding": "PINNED_CLEAN",
+      "source_unchanged": true,
+      "nonkills": [
+        {
+          "mutation": "ledger-budget-ignored",
+          "state": "INCONCLUSIVE"
+        }
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution"
+    },
+    {
+      "session": 73972,
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution",
+      "argv": [
+        ".venv/bin/python",
+        "tools/postgres_mutation_check.py",
+        "--output",
+        "artifacts/postgres-mutations-abb",
+        "--timeout",
+        "60"
+      ],
+      "exit_code": 1,
+      "killed": 35,
+      "total": 37,
+      "source_binding": "PINNED_CLEAN",
+      "source_unchanged": true
+    },
+    {
+      "session": 99557,
+      "argv": [
+        ".venv314/bin/python",
+        "-m",
+        "pytest",
+        "tests",
+        "-q",
+        "--junitxml=artifacts/pinned-verification/unit314.xml"
+      ],
+      "argv_attribution": "Actual argv confirmed by parent /root from tool command, session99557; no synthetic wait transcript.",
+      "environment_attribution": "Actual environment prefix confirmed by parent /root from tool command.",
+      "exit_code": 0,
+      "exit_attribution": "Parent /root bounded task instruction reports actual session99557 completed exit0.",
+      "counts": {
+        "total": 844,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "log": "unit314.log",
+      "junit": "unit314.xml",
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution",
+      "environment": {
+        "GENESIS_TEST_SDK": "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk"
+      },
+      "redirection_attribution": "Parent confirms > artifacts/pinned-verification/unit314.log 2>&1."
+    },
+    {
+      "session": 28953,
+      "argv": [
+        ".venv/bin/python",
+        "-I",
+        "tools/soak_phased_laboratory.py",
+        "--duration-seconds",
+        "120",
+        "--max-cycles",
+        "2",
+        "--seed",
+        "7",
+        "--window-seconds",
+        "10",
+        "--deadline-utc",
+        "2026-11-30T02:00:00Z",
+        "--output",
+        "artifacts/phased-soak-smoke",
+        "--pg-bin",
+        "artifacts/postgres-lab/install/bin"
+      ],
+      "argv_attribution": "Actual saved parent supervisor receipt, copied verbatim.",
+      "exit_code": 0,
+      "exit_attribution": "Saved supervisor child-exit observation and parent session28953 confirmation.",
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-two-abb2f3c-execution",
+      "child_elapsed_through_exit_seconds": 22.239046958013205,
+      "summary_sha256": "85c5967b4e88430e1cb07e8709a579683c7152e47e8cc531b34c553a57754455",
+      "counts": {
+        "cycles": 2,
+        "resolved_cases": 48,
+        "exact_replay_checks": 1
+      },
+      "supervisor": "phased-soak-supervisor.json",
+      "scope": "Completed shortsmoke only; active session71599/4hour run excluded."
+    }
+  ],
+  "limits": [
+    "Builder-side same-host execution, not independent assurance.",
+    "Complete integration suite including forced-stop harness tests not rerun because historical IPC cleanup approval is pending."
+  ],
+  "curation_attribution_recorded_at": "2026-11-29T18:08:53.391001+00:00",
+  "curation_scope": "Added attribution only; original execution-receipts.json is preserved unchanged. No suite, mutation, DB or IPC rerun.",
+  "parent_unit314_command_confirmation_recorded_at": "2026-11-29T18:13:34.006270+00:00"
+}

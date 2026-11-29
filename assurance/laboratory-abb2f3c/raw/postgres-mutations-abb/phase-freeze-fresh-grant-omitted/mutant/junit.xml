@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.495" timestamp="2026-11-29T10:01:34.769289-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_phased_controller" name="test_expiry_during_synthesis_requires_fresh_phase_grant" time="0.375"><failure message="Failed: expired grant submitted">pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-j011qoi5/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_b64617ecd2824667b3a8d552b9471259', user='genesis_lab', port=57439, lab_id='lab-811fc548136944c4966efbfab35c028c')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10cada4b0&gt;
+
+    def test_expiry_during_synthesis_requires_fresh_phase_grant(pg_config, monkeypatch):
+        _, request, grants, _, book, controller, clock, calls, _ = make(pg_config, monkeypatch)
+        grants[Capability.EXPERIMENT] = grants[Capability.EXPERIMENT].model_copy(
+            update={"expires_at": clock[0] + timedelta(seconds=1)}
+        )
+        original = IsolatedSynthesizer.synthesize
+    
+        def advance(*args):
+            result = original(*args)
+            clock[0] += timedelta(seconds=2)
+            return result
+    
+        monkeypatch.setattr(IsolatedSynthesizer, "synthesize", advance)
+        original_submit = book.submit
+        monkeypatch.setattr(book, "submit", lambda *a, **k: pytest.fail("expired grant submitted"))
+        with pytest.raises(PolicyDenied):
+&gt;           controller.prepare(request, principals=grants)
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-hz1o5bfe/subject/integration/postgres/test_phased_controller.py:459: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-hz1o5bfe/subject/src/zero_day/phased_controller.py:648: in prepare
+    digest = self.book.submit(expected, authority=self.submission, now=now)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = (FrozenForecastBundle(format_version=2, tenant_id='tenant', mission_id='phase-4b18bdd3612943648de1122443b8e16c', cutof...ty=0.5), CaseProbability(case_id='case-22', probability=0.5), CaseProbability(case_id='case-23', probability=0.5))))),)
+k = {'authority': &lt;zero_day.forecast_book.SubmissionAuthority object at 0x10caf10e0&gt;, 'now': datetime.datetime(2026, 1, 1, 0, 0, 2, tzinfo=datetime.timezone.utc)}
+
+&gt;   monkeypatch.setattr(book, "submit", lambda *a, **k: pytest.fail("expired grant submitted"))
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: expired grant submitted
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-hz1o5bfe/subject/integration/postgres/test_phased_controller.py:457: Failed</failure></testcase></testsuite></testsuites>
