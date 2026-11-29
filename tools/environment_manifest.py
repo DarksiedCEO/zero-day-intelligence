@@ -29,9 +29,10 @@ def main() -> int:
         ).strip()
 
     files = sorted(
-        path
-        for folder in ("src", "tests", "tools", "integration")
-        for path in (root / folder).rglob("*.py")
+        [path for folder in ("src", "tests", "tools", "integration")
+         for path in (root / folder).rglob("*.py")]
+        + list((root / "tools").rglob("*.c"))
+        + list((root / "tools").rglob("*.h"))
     )
     dependencies = []
     for distribution in sorted(

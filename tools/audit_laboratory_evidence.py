@@ -577,7 +577,11 @@ def source_hashes(
         safe_path(name.decode())
         for name in listed.split(b"\x00")
         if name
-        and (name.endswith(b".py") or include_config and name in {b"pyproject.toml", b"uv.lock"})
+        and (
+            name.endswith(b".py")
+            or name.startswith(b"tools/") and name.endswith((b".c", b".h"))
+            or include_config and name in {b"pyproject.toml", b"uv.lock"}
+        )
     }
     require(set(values) == expected)
     for name, expected in values.items():

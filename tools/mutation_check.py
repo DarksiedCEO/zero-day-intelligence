@@ -373,6 +373,22 @@ def pinned_subject(source: Path, hashes: dict[str, str]) -> list[str]:
     return identity
 
 
+def source_files(source: Path) -> list[Path]:
+    """Inventory Python inputs plus trusted native tools and their headers."""
+    return sorted(
+        [
+            *source.joinpath("src").rglob("*.py"),
+            *source.joinpath("tests").rglob("*.py"),
+            *source.joinpath("tools").rglob("*.py"),
+            *source.joinpath("tools").rglob("*.c"),
+            *source.joinpath("tools").rglob("*.h"),
+            *source.joinpath("integration").rglob("*.py"),
+            source / "uv.lock",
+            source / "pyproject.toml",
+        ]
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
@@ -384,17 +400,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("trusted .venv interpreter and timeout in (0,120] are required")
     output = args.output.absolute()
     output.mkdir(parents=True, exist_ok=False)
-    source_files = sorted(
-        [
-            *source.joinpath("src").rglob("*.py"),
-            *source.joinpath("tests").rglob("*.py"),
-            *source.joinpath("tools").rglob("*.py"),
-            *source.joinpath("integration").rglob("*.py"),
-            source / "uv.lock",
-            source / "pyproject.toml",
-        ]
-    )
-    before = {str(path.relative_to(source)): digest(path) for path in source_files}
+    files = source_files(source)
+    before = {str(path.relative_to(source)): digest(path) for path in files}
     try:
         pinned_identity = pinned_subject(source, before)
     except (ValueError, subprocess.CalledProcessError) as exc:
@@ -437,7 +444,7 @@ def main(argv: list[str] | None = None) -> int:
                     record["mutant"] = changed
                     record["state"] = changed["classification"]
         print(f"{mutation.name}: {record['state']}", flush=True)
-    after = {str(path.relative_to(source)): digest(path) for path in source_files}
+    after = {str(path.relative_to(source)): digest(path) for path in files}
     try:
         bound = pinned_subject(source, before) == pinned_identity
     except (ValueError, subprocess.CalledProcessError):

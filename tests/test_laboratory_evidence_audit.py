@@ -1023,3 +1023,28 @@ def test_v2_restart_and_retry_records_are_consistent(subject):
     js(path, report)
     inventory(repo, bundle)
     assert load().audit(repo, bundle.relative_to(repo))["state"] == "CONSISTENT"
+
+
+def test_auditor_binds_native_tool_sources_to_actual_git_blobs(tmp_path):
+    git(tmp_path, "init", "-qb", "codex/fixture")
+    files = {
+        "src/component.py": b"value = 1\n",
+        "tools/guard.c": b"int guard(void) { return 0; }\n",
+        "tools/guard.h": b"int guard(void);\n",
+    }
+    for name, data in files.items():
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    commit(tmp_path)
+    revision = git(tmp_path, "rev-parse", "HEAD")
+    tool = load()
+    values = {name: sha(data) for name, data in files.items()}
+    tool.source_hashes(tool.Reader(tmp_path), revision, values)
+    for name in ("tools/guard.c", "tools/guard.h"):
+        omitted = {key: digest for key, digest in values.items() if key != name}
+        with pytest.raises(tool.AuditError):
+            tool.source_hashes(tool.Reader(tmp_path), revision, omitted)
+        altered = dict(values, **{name: "0" * 64})
+        with pytest.raises(tool.AuditError):
+            tool.source_hashes(tool.Reader(tmp_path), revision, altered)

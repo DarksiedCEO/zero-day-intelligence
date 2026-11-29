@@ -505,7 +505,11 @@ def fingerprint(
         if not raw:
             continue
         name = raw.decode()
-        if not (name.endswith(".py") or name in {"pyproject.toml", "uv.lock"}):
+        if not (
+            name.endswith(".py")
+            or (name.startswith("tools/") and name.endswith((".c", ".h")))
+            or name in {"pyproject.toml", "uv.lock"}
+        ):
             continue
         require(len(files) < 512, "source inventory capacity")
         path = ROOT / name

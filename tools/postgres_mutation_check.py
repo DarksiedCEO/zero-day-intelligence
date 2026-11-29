@@ -354,6 +354,16 @@ def snapshot(source: Path, target: Path) -> None:
         )
 
 
+def source_files(source: Path) -> list[Path]:
+    """Inventory Python inputs plus trusted native tools and their headers."""
+    return sorted(
+        [p for folder in ("src", "tests", "tools", "integration")
+         for p in (source / folder).rglob("*.py")]
+        + list((source / "tools").rglob("*.c"))
+        + list((source / "tools").rglob("*.h"))
+    ) + [source / "pyproject.toml", source / "uv.lock"]
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
@@ -367,11 +377,7 @@ def main(argv=None) -> int:
         parser.error("timeout must be in (0,120]")
     output.mkdir(parents=True, exist_ok=False)
     interpreter = source / ".venv/bin/python"
-    files = sorted(
-        p
-        for folder in ("src", "tests", "tools", "integration")
-        for p in (source / folder).rglob("*.py")
-    ) + [source / "pyproject.toml", source / "uv.lock"]
+    files = source_files(source)
     before = {str(p.relative_to(source)): digest(p) for p in files}
     report = {
         "state": "INCONCLUSIVE",
