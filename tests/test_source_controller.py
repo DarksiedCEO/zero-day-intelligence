@@ -158,3 +158,52 @@ def test_late_startup_proof_prevents_actual_dispatch(monkeypatch, reason):
         IsolatedSynthesizer(sandbox)._synthesize(
             mission, (observed,), dispatch=(grant, lambda: now[0])
         )
+
+
+def test_cutoff_crossed_while_charging_prevents_startup(monkeypatch):
+    from contextlib import nullcontext
+    from unittest.mock import Mock
+
+    from zero_day.contracts import Observation
+    from zero_day.controller import laboratory_principals
+    from zero_day.isolation import SandboxRunner
+    from zero_day.ledger import Stage
+    from zero_day.phased_controller import PhaseDenied
+    from zero_day.policy import Capability
+    from zero_day.source_controller import SourceController
+
+    r = request()
+    now = [r.mission.cutoff - timedelta(seconds=1)]
+    grants = laboratory_principals(r.mission, now=now[0])
+    controller = object.__new__(SourceController)
+    ledger, gate = Mock(), Mock()
+    controller._ledger, controller._admissions, controller._sandbox = ledger, gate, SandboxRunner()
+    ledger.exclusive.return_value = nullcontext()
+    ledger.config.connect.return_value = nullcontext()
+    gate.scope = r.manifest.refs[0].scope
+    gate._gate._now.side_effect = lambda: now[0]
+    gate._evidence._load.return_value = (None, None, None, None)
+    gate._gate._observations.return_value = (
+        Observation(
+            observation_id="o",
+            source_sha256="a" * 64,
+            observed_at=now[0],
+            statement="public",
+            value=0.8,
+            baseline_probability=0.5,
+        ),
+    )
+    monkeypatch.setattr(controller, "_recover", lambda *args, **kw: ([], False, None))
+
+    def charge(*args):
+        assert now[0] < r.mission.cutoff
+        now[0] = r.mission.cutoff + timedelta(microseconds=1)
+        assert now[0] < grants[Capability.SYNTHESIZE].expires_at
+
+    ledger.reserve_execution.side_effect = charge
+    monkeypatch.setattr(
+        controller._sandbox, "self_test", lambda *_: pytest.fail("startup reached after cutoff")
+    )
+    with pytest.raises(PhaseDenied, match="deadline"):
+        controller.prepare(r, principals=grants)
+    ledger.reserve_execution.assert_called_once_with("t", "m", "synthesized", Stage.SYNTHESIZED)

@@ -392,3 +392,29 @@ def test_late_foreign_manifest_denied_without_new_ledger_events(lab, monkeypatch
     assert not calls
     with pytest.raises(LedgerConflict):
         lab.ledger.history("t", "mission")
+
+
+def test_cutoff_crossed_during_reservation_keeps_charge_without_startup(lab, monkeypatch):
+    reserve = lab.ledger.reserve_execution
+
+    def charge(*args):
+        reserve(*args)
+        lab.clock[0] = lab.request.mission.cutoff + timedelta(microseconds=1)
+        assert lab.clock[0] < lab.grants[Capability.SYNTHESIZE].expires_at
+
+    monkeypatch.setattr(lab.ledger, "reserve_execution", charge)
+    monkeypatch.setattr(
+        lab.sandbox, "self_test", lambda *_: pytest.fail("startup reached after cutoff")
+    )
+    with pytest.raises(PhaseDenied, match="deadline"):
+        prepare(lab)
+    assert lab.ledger.has_pending("t", "mission")
+    no_pair(lab)
+    with pytest.raises(PhaseDenied, match="abandoned"):
+        prepare(lab)
+    assert not lab.ledger.has_pending("t", "mission")
+    assert [event.stage for event in lab.ledger.history("t", "mission")] == [
+        Stage.STARTED,
+        Stage.SCOUTED,
+        Stage.FAILED,
+    ]

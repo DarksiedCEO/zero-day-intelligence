@@ -314,7 +314,10 @@ class SourceController:
                 raise PhaseDenied("source synthesis deadline expired")
             self._ledger.reserve_execution(t, m, "synthesized", Stage.SYNTHESIZED)
             grant = grants[Capability.SYNTHESIZE]
-            authorize(grant, mission, Capability.SYNTHESIZE, clock.now())
+            now = clock.now()
+            authorize(grant, mission, Capability.SYNTHESIZE, now)
+            if now > mission.cutoff:
+                raise PhaseDenied("source synthesis deadline expired before startup")
             hypotheses = IsolatedSynthesizer(self._sandbox)._synthesize(
                 mission, observations, dispatch=(grant, clock.now)
             )
