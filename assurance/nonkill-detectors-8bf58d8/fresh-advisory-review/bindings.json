@@ -1,0 +1,19 @@
+{
+  "base": "f57b3aa6e425463a3785a87e63268a45c51dd20a",
+  "builder_four_sqlite_phase_outputs_verified": true,
+  "live_postgres_runs": 0,
+  "proposed_tests": {
+    "integration/postgres/test_evidence.py": "11098845a254a1fd2a494fa87bbb167396ad274e47b498ed32f1e3bf5d578097",
+    "integration/postgres/test_queue.py": "cf16b134191b1d2e6af7400680ca60ce9a6cb64cfed54642130ba17af2822c50",
+    "tests/test_ledger.py": "5c95e3a15359252134f1b48f532326a8085dfc36f272e4559674d6ad44753ffd"
+  },
+  "reviewer_junit_cases": 1,
+  "tree": "ecc64c554b439094f7ab8b24c8a219c75cfcc0ca",
+  "unchanged_production_and_mutation_tool_files": {
+    "src/zero_day/job_queue.py": "b05b9fc1d8adff5617b52ed11132d286c2817492e53494b98d381088acb659ff",
+    "src/zero_day/ledger.py": "0a7393c3b8f02805fef4a8f1a0df56817f09910b805605882b22d259083ad16c",
+    "src/zero_day/postgres_evidence.py": "37d9b6e01503bdda3f9db3dee8840116ec7a16456346f2e22d2fb53538a368fb",
+    "tools/mutation_check.py": "a6e58591a354a6b8c1ad83ca78a4bc77c4b9f9bba87c7c12bd4bd91940c281b2",
+    "tools/postgres_mutation_check.py": "dd5b8b59af8428ca3e6276ebbd981ee78d6f67fac8869b9f62c4f96b363597b3"
+  }
+}

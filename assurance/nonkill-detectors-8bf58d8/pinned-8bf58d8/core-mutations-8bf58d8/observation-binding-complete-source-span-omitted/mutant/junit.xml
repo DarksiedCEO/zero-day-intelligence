@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.141" timestamp="2026-11-29T14:13:51.628499-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_binding_denies_valid_partial_source_span" time="0.001"><failure message="Failed: DID NOT RAISE EvidenceDenied">def test_binding_denies_valid_partial_source_span():
+        auth = EvidenceAuthority()
+        ledger = EvidenceLedger(auth)
+        ledger.add_raw("r", "t", SOURCE, authority=auth)
+        ledger.transition("r", "t", EvidenceState.PROVENANCE_RESOLVED, authority=auth)
+        start = SOURCE.index(b"hello")
+        partial = SourceSpan(source_sha256=SHA, start=start, end=start + 5, quote="hello")
+        ledger.transition(
+            "r", "t", EvidenceState.SOURCE_REPORTED, supporting_spans=(partial,), authority=auth,
+        )
+&gt;       with pytest.raises(EvidenceDenied, match="complete source span"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE EvidenceDenied
+
+tests/test_observation_binding.py:231: Failed</failure></testcase></testsuite></testsuites>

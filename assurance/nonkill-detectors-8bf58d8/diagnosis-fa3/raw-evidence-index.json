@@ -1,0 +1,140 @@
+{
+  "subject": {
+    "commit": "fa3ea84cdcec4c13438ada20067407726b708186",
+    "tree": "c276ed0a1593d1dde3f03a260947cc39aee087ba"
+  },
+  "read_only_diagnosis_no_execution": true,
+  "cases": [
+    {
+      "name": "ledger-budget-ignored",
+      "recorded_state": "INCONCLUSIVE",
+      "mutation": {
+        "name": "ledger-budget-ignored",
+        "new": "elif False:",
+        "old": "elif len(events) + len(pending) >= header[1]:",
+        "path": "ledger.py",
+        "test": "test_ledger.py::test_budget_atomic_under_concurrency"
+      },
+      "test_sha256": "13f20d8a43de31c65315412ad499681d67e8cc3739cd21dadab8ffa7e384ee88",
+      "source_before_sha256": "0a7393c3b8f02805fef4a8f1a0df56817f09910b805605882b22d259083ad16c",
+      "source_after_sha256": "4f86abf6a84a0d810012a2b95bb211723905bda87014174e6a6ff8da78beebb0",
+      "patch_sha256": "c6913bed5c51d7a8317188699ce79700d299068977fbc2e817cec1ae33bb3538",
+      "raw_directory": "artifacts/source-cli-6accfbf-execution/artifacts/core-mutations-fa3ea84/ledger-budget-ignored",
+      "phases": {
+        "baseline": {
+          "returncode": 0,
+          "classification": "SURVIVED",
+          "testcases": 1,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "failure_classes": [],
+          "junit_sha256": "e6d29d9655c79153ad77e6da94fec076e53b343dd4cddcc0568a1f84bfb72740",
+          "stdout_sha256": "976ea3fe6dfa65b827ec05fc16bf49cec94d3fda3b2d6ad4719708e74a38b32d"
+        },
+        "mutant": {
+          "returncode": 1,
+          "classification": "INCONCLUSIVE",
+          "testcases": 1,
+          "failures": 1,
+          "errors": 0,
+          "skips": 0,
+          "failure_classes": [
+            "zero_day.ledger.LedgerCorruption"
+          ],
+          "junit_sha256": "87a5f94941a85bbf68e6c92a547afa79292a12242bda1e02d873d53b291db448",
+          "stdout_sha256": "08b9a8aa80748710ad6abd841860a487b6f8d7b33ed0ece9cdd9c4325807f6f3"
+        }
+      },
+      "pinned_detector_path": "tests/test_ledger.py",
+      "source_and_detector_git_blob_verified": true
+    },
+    {
+      "name": "queue-expiry-automatic-redelivery",
+      "recorded_state": "INCONCLUSIVE",
+      "mutation": {
+        "name": "queue-expiry-automatic-redelivery",
+        "new": "UPDATE {} SET status='QUEUED',token=NULL,worker_id=NULL,",
+        "old": "UPDATE {} SET status='HELD',token=NULL,worker_id=NULL,",
+        "path": "job_queue.py",
+        "test": "../integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected"
+      },
+      "test_sha256": "c65a545a9121b4fd32d9a7bf6d8741b162a72cdacf21e01701af0571fff36af7",
+      "source_before_sha256": "b05b9fc1d8adff5617b52ed11132d286c2817492e53494b98d381088acb659ff",
+      "source_after_sha256": "ceb3622772bc46bdb5c3465a020d3e763f60d5433bbe2259fa215eb713615e31",
+      "patch_sha256": "f3da7901aa03e9b4c1b224c1f7f9d19902a2931988e1ce92f139d1e4047a33e7",
+      "raw_directory": "artifacts/source-cli-6accfbf-execution/artifacts/postgres-mutations-fa3ea84/queue-expiry-automatic-redelivery",
+      "phases": {
+        "baseline": {
+          "returncode": 0,
+          "classification": "SURVIVED",
+          "testcases": 1,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "failure_classes": [],
+          "junit_sha256": "b74c5de5db4024ffbffc028d2891c004615ff4a403da435d42acc79e674efbcc",
+          "stdout_sha256": "c91dad03511eb111dba9f317cdb7962c64ec389c7d259de488e167c78aac1b31"
+        },
+        "mutant": {
+          "returncode": 1,
+          "classification": "INCONCLUSIVE",
+          "testcases": 1,
+          "failures": 1,
+          "errors": 0,
+          "skips": 0,
+          "failure_classes": [
+            "zero_day.job_queue.QueueConflict"
+          ],
+          "junit_sha256": "8345f00858cfc73aec9e307560214bccbcfc473321516a900d53a5cdd308d4a5",
+          "stdout_sha256": "45e6d6890c445be5479c9567b84f5294a589a8ca96b6175722e9a156fa73b0bf"
+        }
+      },
+      "pinned_detector_path": "integration/postgres/test_queue.py",
+      "source_and_detector_git_blob_verified": true
+    },
+    {
+      "name": "evidence-append-event-cap-ignored",
+      "recorded_state": "SURVIVED",
+      "mutation": {
+        "name": "evidence-append-event-cap-ignored",
+        "new": "if False:",
+        "old": "if seq >= MAX_EVENTS:",
+        "path": "postgres_evidence.py",
+        "test": "../integration/postgres/test_evidence.py::test_replay_and_append_enforce_event_and_byte_limits"
+      },
+      "test_sha256": "0e718e44eb09d1899c0eaf7db393f1b02f2f203d619c01b4315527b3c70e5ccf",
+      "source_before_sha256": "37d9b6e01503bdda3f9db3dee8840116ec7a16456346f2e22d2fb53538a368fb",
+      "source_after_sha256": "a6c568dc0ab3936b096fa1c926326eca974f08680d9f4c5ef09b855d839bad5e",
+      "patch_sha256": "e02ad06d2ef65401f8e471faa4eb6d1b77ec065dde990ed87ca4bb216e563fc9",
+      "raw_directory": "artifacts/source-cli-6accfbf-execution/artifacts/postgres-mutations-fa3ea84/evidence-append-event-cap-ignored",
+      "phases": {
+        "baseline": {
+          "returncode": 0,
+          "classification": "SURVIVED",
+          "testcases": 1,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "failure_classes": [],
+          "junit_sha256": "e521eee15386e27809d0d8161ec8d1010076692ddb1cdec11df0c139ad7cd277",
+          "stdout_sha256": "976ea3fe6dfa65b827ec05fc16bf49cec94d3fda3b2d6ad4719708e74a38b32d"
+        },
+        "mutant": {
+          "returncode": 0,
+          "classification": "SURVIVED",
+          "testcases": 1,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "failure_classes": [],
+          "junit_sha256": "241db1abd87f600c1b909b9fe9133553f6377d91a6089b6448f4dd1f5a9743b0",
+          "stdout_sha256": "3be6ffcaecf85b5bd3eef3693ab214b0e7c9eb4e36d117fcf1825652de5eb298"
+        }
+      },
+      "pinned_detector_path": "integration/postgres/test_evidence.py",
+      "source_and_detector_git_blob_verified": true
+    }
+  ],
+  "source_patch_test_and_selected_raw_hashes_verified": true
+}

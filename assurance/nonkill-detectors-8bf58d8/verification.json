@@ -1,0 +1,237 @@
+{
+  "subject": {
+    "commit": "8bf58d824b93e2dbef4185f9b6aedceaf178eb0f",
+    "tree": "e890c2187f644647be345c388a80ea7732abd047"
+  },
+  "core": {
+    "killed": 32,
+    "total": 32,
+    "original": {
+      "killed": 13,
+      "total": 13
+    },
+    "exact_patch_phase_and_git_binding_checked": true,
+    "measurements": [
+      {
+        "name": "policy-default-allow",
+        "classification": "KILLED",
+        "test_sha256": "54fc842996a2329c5b492b78be74713d00594acc50bcf4c0f5da7d91d4eb029d",
+        "source_before_sha256": "b0dd2a3d39438309a0c3795d3d94c131c5255c9d40b3ef3629ee6a8feed5d659"
+      },
+      {
+        "name": "policy-scope-ignored",
+        "classification": "KILLED",
+        "test_sha256": "54fc842996a2329c5b492b78be74713d00594acc50bcf4c0f5da7d91d4eb029d",
+        "source_before_sha256": "b0dd2a3d39438309a0c3795d3d94c131c5255c9d40b3ef3629ee6a8feed5d659"
+      },
+      {
+        "name": "policy-expiry-ignored",
+        "classification": "KILLED",
+        "test_sha256": "54fc842996a2329c5b492b78be74713d00594acc50bcf4c0f5da7d91d4eb029d",
+        "source_before_sha256": "b0dd2a3d39438309a0c3795d3d94c131c5255c9d40b3ef3629ee6a8feed5d659"
+      },
+      {
+        "name": "ledger-digest-ignored",
+        "classification": "KILLED",
+        "test_sha256": "5c95e3a15359252134f1b48f532326a8085dfc36f272e4559674d6ad44753ffd",
+        "source_before_sha256": "0a7393c3b8f02805fef4a8f1a0df56817f09910b805605882b22d259083ad16c"
+      },
+      {
+        "name": "ledger-budget-ignored",
+        "classification": "KILLED",
+        "test_sha256": "5c95e3a15359252134f1b48f532326a8085dfc36f272e4559674d6ad44753ffd",
+        "source_before_sha256": "0a7393c3b8f02805fef4a8f1a0df56817f09910b805605882b22d259083ad16c"
+      },
+      {
+        "name": "evaluation-chronology-ignored",
+        "classification": "KILLED",
+        "test_sha256": "e9a8c081fc1c76e9864643bd61b2642cc1cab40293c2127c06cfdbc907d6f233",
+        "source_before_sha256": "982a103f2de34aa61554d1c4d1afb62f834a4d1bdda0f3aba33cf914f8b5c033"
+      },
+      {
+        "name": "evaluation-empty-fake-success",
+        "classification": "KILLED",
+        "test_sha256": "e9a8c081fc1c76e9864643bd61b2642cc1cab40293c2127c06cfdbc907d6f233",
+        "source_before_sha256": "982a103f2de34aa61554d1c4d1afb62f834a4d1bdda0f3aba33cf914f8b5c033"
+      },
+      {
+        "name": "worker-outcome-fields-accepted",
+        "classification": "KILLED",
+        "test_sha256": "7e0be0ebdbee028075b3771632bdb30c5cec266fbc99b311f477e2774c9079b3",
+        "source_before_sha256": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428"
+      },
+      {
+        "name": "arbiter-improvement-unheld",
+        "classification": "KILLED",
+        "test_sha256": "7e0be0ebdbee028075b3771632bdb30c5cec266fbc99b311f477e2774c9079b3",
+        "source_before_sha256": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd"
+      },
+      {
+        "name": "arbiter-negative-control-ignored",
+        "classification": "KILLED",
+        "test_sha256": "7e0be0ebdbee028075b3771632bdb30c5cec266fbc99b311f477e2774c9079b3",
+        "source_before_sha256": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd"
+      },
+      {
+        "name": "startup-proof-ignored",
+        "classification": "KILLED",
+        "test_sha256": "de66c3d2d5ee0984b9d932235067eb5696a4900d0b8d66655458d00f1d190e17",
+        "source_before_sha256": "a1572d0485c3325650ad9119b0cf0ad1bafa936e85cd618d339d7e954ef320f4"
+      },
+      {
+        "name": "execution-reservation-omitted",
+        "classification": "KILLED",
+        "test_sha256": "de66c3d2d5ee0984b9d932235067eb5696a4900d0b8d66655458d00f1d190e17",
+        "source_before_sha256": "9832359dedabc7687508c2359d8f9329135b154f3a9ef639583b1ac951e9e986"
+      },
+      {
+        "name": "controller-unavailable-fake-result",
+        "classification": "KILLED",
+        "test_sha256": "de66c3d2d5ee0984b9d932235067eb5696a4900d0b8d66655458d00f1d190e17",
+        "source_before_sha256": "9832359dedabc7687508c2359d8f9329135b154f3a9ef639583b1ac951e9e986"
+      },
+      {
+        "name": "explicit-process-info-deny-removed",
+        "classification": "KILLED",
+        "test_sha256": "35ad5c58afe3d4d8889d509e4ecd1dc84a48d171aa05ac63be1b85ad07c9758f",
+        "source_before_sha256": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc"
+      },
+      {
+        "name": "utc-offset-ignored",
+        "classification": "KILLED",
+        "test_sha256": "dbadda7192451f104928567d1a84ab8bf1d3ece6c2c4ebcc8e18e1318e51e34c",
+        "source_before_sha256": "7e038f392da8153d28dc4eaf74d590812495277f256b5c3caab50a9d2fbe344f"
+      },
+      {
+        "name": "reservation-durable-confirmation-omitted",
+        "classification": "KILLED",
+        "test_sha256": "8dc29499d79484f35ac9005dbcdb5f161a186bc9ab4e32c5695278a19fa6ff27",
+        "source_before_sha256": "0a7393c3b8f02805fef4a8f1a0df56817f09910b805605882b22d259083ad16c"
+      },
+      {
+        "name": "event-persistence-confirmation-omitted",
+        "classification": "KILLED",
+        "test_sha256": "8dc29499d79484f35ac9005dbcdb5f161a186bc9ab4e32c5695278a19fa6ff27",
+        "source_before_sha256": "0a7393c3b8f02805fef4a8f1a0df56817f09910b805605882b22d259083ad16c"
+      },
+      {
+        "name": "phase-cutoff-utc-canonicalization-omitted",
+        "classification": "KILLED",
+        "test_sha256": "a4ec7c718397fb7dd4e3d785f3cd45122921bd0b0890542332af7875f57bcf0c",
+        "source_before_sha256": "3b41534bb4814cf90dc2e17fd46f0f48965af310238f4884bd56bd4f112e5d17"
+      },
+      {
+        "name": "source-import-probability-bounds-after-float",
+        "classification": "KILLED",
+        "test_sha256": "e75781c2e0138a0c39bc96f091054cd9a7779b878f1211888eddbf4bc19caaae",
+        "source_before_sha256": "132ba75693792ed116a49258f98866062e71a292f5fbc3e402abbaa3ea7c31d5"
+      },
+      {
+        "name": "source-import-flat-guard-omitted",
+        "classification": "KILLED",
+        "test_sha256": "e75781c2e0138a0c39bc96f091054cd9a7779b878f1211888eddbf4bc19caaae",
+        "source_before_sha256": "132ba75693792ed116a49258f98866062e71a292f5fbc3e402abbaa3ea7c31d5"
+      },
+      {
+        "name": "source-import-expected-sha-ignored",
+        "classification": "KILLED",
+        "test_sha256": "e75781c2e0138a0c39bc96f091054cd9a7779b878f1211888eddbf4bc19caaae",
+        "source_before_sha256": "132ba75693792ed116a49258f98866062e71a292f5fbc3e402abbaa3ea7c31d5"
+      },
+      {
+        "name": "source-import-duplicate-key-guard-omitted",
+        "classification": "KILLED",
+        "test_sha256": "e75781c2e0138a0c39bc96f091054cd9a7779b878f1211888eddbf4bc19caaae",
+        "source_before_sha256": "132ba75693792ed116a49258f98866062e71a292f5fbc3e402abbaa3ea7c31d5"
+      },
+      {
+        "name": "observation-binding-actual-ack-python-revalidation-omitted",
+        "classification": "KILLED",
+        "test_sha256": "aba0b01589c9f74c4e74335d23b4dcb43038d2547825a931b4595c0c82367eed",
+        "source_before_sha256": "132ba75693792ed116a49258f98866062e71a292f5fbc3e402abbaa3ea7c31d5"
+      },
+      {
+        "name": "observation-binding-complete-source-span-omitted",
+        "classification": "KILLED",
+        "test_sha256": "aba0b01589c9f74c4e74335d23b4dcb43038d2547825a931b4595c0c82367eed",
+        "source_before_sha256": "8f29540db7a71a3eb48fc462ee78c974a5a91f377cc98aad6cc5b1084ccff465"
+      },
+      {
+        "name": "source-gate-overlong-schema-admitted",
+        "classification": "KILLED",
+        "test_sha256": "dadb4fc9c0e68d03322a05661de0ec6b18df3ab892541787e9671025966e4510",
+        "source_before_sha256": "aedb997dec4f71b23052fb472852fa5fcdf1ca4b2e0fcc401ed89c5152bd9802"
+      },
+      {
+        "name": "source-gate-binding-reference-database-omitted",
+        "classification": "KILLED",
+        "test_sha256": "6be60362440b86c5e0472499382a6cd80f031dec7bce7642b4140e62d4c08c08",
+        "source_before_sha256": "2210cc21e814f1d85258af3b64d42d62229a2d932b41a69d8051415a68d5bd40"
+      },
+      {
+        "name": "durable-admission-capacity-reservation-omitted",
+        "classification": "KILLED",
+        "test_sha256": "0b1904b775b89ecfba37e07c4aa2b48688a175f1d2d022bf8a79ddff4ddbe614",
+        "source_before_sha256": "e8847e0145a23470df19ccdf1c1dfcd02b1f5bb3c586efd2ba1c8d3ff408e5b0"
+      },
+      {
+        "name": "durable-admission-canonical-receipt-check-omitted",
+        "classification": "KILLED",
+        "test_sha256": "0b1904b775b89ecfba37e07c4aa2b48688a175f1d2d022bf8a79ddff4ddbe614",
+        "source_before_sha256": "e8847e0145a23470df19ccdf1c1dfcd02b1f5bb3c586efd2ba1c8d3ff408e5b0"
+      },
+      {
+        "name": "intrinsic-current-admission-head-inconsistent-accepted",
+        "classification": "KILLED",
+        "test_sha256": "0b1904b775b89ecfba37e07c4aa2b48688a175f1d2d022bf8a79ddff4ddbe614",
+        "source_before_sha256": "e8847e0145a23470df19ccdf1c1dfcd02b1f5bb3c586efd2ba1c8d3ff408e5b0"
+      },
+      {
+        "name": "intrinsic-durable-admission-minimum-source-events-ignored",
+        "classification": "KILLED",
+        "test_sha256": "0b1904b775b89ecfba37e07c4aa2b48688a175f1d2d022bf8a79ddff4ddbe614",
+        "source_before_sha256": "e8847e0145a23470df19ccdf1c1dfcd02b1f5bb3c586efd2ba1c8d3ff408e5b0"
+      },
+      {
+        "name": "intrinsic-guarded-score-clipped-loss-bound-ignored",
+        "classification": "KILLED",
+        "test_sha256": "1a3cff2baf527f417c10e982e2a794bf6fa1220ae69cb20eab436fa791de4fad",
+        "source_before_sha256": "1f4c1be764f0411624e3a7e9c2800b801da60a1e1ad8348eeef1a7785588a030"
+      },
+      {
+        "name": "source-preparation-post-reservation-cutoff-ignored",
+        "classification": "KILLED",
+        "test_sha256": "1a7ae28838c1ff36023e83b6ccc27e82b7ea126a35515437c717f0cc6834d766",
+        "source_before_sha256": "b3dd62f6c64bcb334966d7d30cb62f125ceb1412a55b731191c1b9e08528a934"
+      }
+    ]
+  },
+  "units": {
+    "unit-venv": {
+      "summary_sha256": "06d225a46a094458caa7290bc19231e564a7d22cc8c514b288bfd6061169b0ff",
+      "junit": {
+        "tests": 1193,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "child_elapsed_through_wait_seconds": 196.20960529200966
+    },
+    "unit-venv314": {
+      "summary_sha256": "6bba4fedcb0d352a2b904f99df6d08063fb75d21205fec14fc1bbe8c0e0b94c1",
+      "junit": {
+        "tests": 1193,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "child_elapsed_through_wait_seconds": 202.02427191699098
+    }
+  },
+  "fresh_installed_runtime_hash_count_each": 28,
+  "source_clean_after": true,
+  "postgres_detector_status": "UNEXECUTED at this scoped checkpoint; no PostgreSQL campaign included.",
+  "historical_fa3": "Unchanged ledger INCONCLUSIVE; queue INCONCLUSIVE; evidence SURVIVED.",
+  "working_tree_proof": "Separate earlier two-lane SQLite baseline/mutant proof, not retroactively pinned.",
+  "no_suite_or_mutation_reruns_or_native_actions": true
+}

@@ -1,0 +1,96 @@
+FFFF....                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_exact_probability_domain_before_rounding[1.00000000000000000000000000000000001-value] _
+
+field = 'value', token = '1.00000000000000000000000000000000001'
+
+    @pytest.mark.parametrize("field", ["value", "baseline_probability"])
+    @pytest.mark.parametrize(
+        "token",
+        [
+            "1.00000000000000000000000000000000001",
+            "-1e-9999",
+            "1e9999999999999999999999999999999",
+            "9" * 5000,
+        ],
+    )
+    def test_exact_probability_domain_before_rounding(field, token):
+        original = b"0.6" if field == "value" else b"0.5"
+        raw = source().replace(original, token.encode())
+>       with pytest.raises(SourceImportDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportDenied
+
+tests/test_source_import.py:109: Failed
+_ test_exact_probability_domain_before_rounding[1.00000000000000000000000000000000001-baseline_probability] _
+
+field = 'baseline_probability', token = '1.00000000000000000000000000000000001'
+
+    @pytest.mark.parametrize("field", ["value", "baseline_probability"])
+    @pytest.mark.parametrize(
+        "token",
+        [
+            "1.00000000000000000000000000000000001",
+            "-1e-9999",
+            "1e9999999999999999999999999999999",
+            "9" * 5000,
+        ],
+    )
+    def test_exact_probability_domain_before_rounding(field, token):
+        original = b"0.6" if field == "value" else b"0.5"
+        raw = source().replace(original, token.encode())
+>       with pytest.raises(SourceImportDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportDenied
+
+tests/test_source_import.py:109: Failed
+________ test_exact_probability_domain_before_rounding[-1e-9999-value] _________
+
+field = 'value', token = '-1e-9999'
+
+    @pytest.mark.parametrize("field", ["value", "baseline_probability"])
+    @pytest.mark.parametrize(
+        "token",
+        [
+            "1.00000000000000000000000000000000001",
+            "-1e-9999",
+            "1e9999999999999999999999999999999",
+            "9" * 5000,
+        ],
+    )
+    def test_exact_probability_domain_before_rounding(field, token):
+        original = b"0.6" if field == "value" else b"0.5"
+        raw = source().replace(original, token.encode())
+>       with pytest.raises(SourceImportDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportDenied
+
+tests/test_source_import.py:109: Failed
+_ test_exact_probability_domain_before_rounding[-1e-9999-baseline_probability] _
+
+field = 'baseline_probability', token = '-1e-9999'
+
+    @pytest.mark.parametrize("field", ["value", "baseline_probability"])
+    @pytest.mark.parametrize(
+        "token",
+        [
+            "1.00000000000000000000000000000000001",
+            "-1e-9999",
+            "1e9999999999999999999999999999999",
+            "9" * 5000,
+        ],
+    )
+    def test_exact_probability_domain_before_rounding(field, token):
+        original = b"0.6" if field == "value" else b"0.5"
+        raw = source().replace(original, token.encode())
+>       with pytest.raises(SourceImportDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportDenied
+
+tests/test_source_import.py:109: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-rz2dhmns/subject::test_exact_probability_domain_before_rounding[1.00000000000000000000000000000000001-value]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-rz2dhmns/subject::test_exact_probability_domain_before_rounding[1.00000000000000000000000000000000001-baseline_probability]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-rz2dhmns/subject::test_exact_probability_domain_before_rounding[-1e-9999-value]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-rz2dhmns/subject::test_exact_probability_domain_before_rounding[-1e-9999-baseline_probability]
+4 failed, 4 passed in 0.14s

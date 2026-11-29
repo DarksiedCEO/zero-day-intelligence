@@ -1,0 +1,307 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_submit_reserves_exact_receipt_before_body_fetch_or_forecast_write[full_count] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10873d970>
+capacity = 'full_count'
+
+    @pytest.mark.parametrize("capacity", ["full_count", "full_bytes", "one_byte_short"])
+    def test_submit_reserves_exact_receipt_before_body_fetch_or_forecast_write(monkeypatch, capacity):
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+    
+        from psycopg import sql
+    
+        import zero_day.durable_source_gate as durable
+        from zero_day.forecast_book import (
+            CandidateForecast,
+            CaseProbability,
+            FrozenForecastBundle,
+            forecast_digest,
+        )
+        from zero_day.source_gate import SourceGate
+    
+        r = receipt()
+        sample = (CaseProbability(case_id="one", probability=0.5),)
+        frozen = FrozenForecastBundle(
+            tenant_id=r.tenant_id,
+            mission_id=r.mission_id,
+            forecast_at=r.admitted_at,
+            cutoff=r.admitted_at,
+            baseline_name="half",
+            baseline=sample,
+            candidates=(CandidateForecast(candidate_id="h", predictions=sample),),
+            dataset_sha256=r.manifest_sha256,
+        )
+        intended = r.model_copy(update={"forecast_sha256": forecast_digest(frozen)})
+        wire_size = len(_encode(intended)[0].encode())
+        existing_size = 4096
+        monkeypatch.setattr(durable, "MAX_ADMISSIONS", 1 if capacity == "full_count" else 10)
+        byte_cap = {
+            "full_count": existing_size + wire_size,
+            "full_bytes": existing_size,
+            "one_byte_short": existing_size + wire_size - 1,
+        }[capacity]
+        monkeypatch.setattr(durable, "MAX_TENANT_BYTES", byte_cap)
+    
+        queries, clock_calls, locks = [], [], []
+    
+        def execute(query, args):
+            assert "octet_length(receipt)" in query.as_string(), "receipt bodies or DML reached"
+            queries.append(query)
+            return SimpleNamespace(fetchall=lambda: [("other", 1, existing_size, 64)])
+    
+        db = SimpleNamespace(execute=execute)
+        synthetic_owner = object()
+        gate = object.__new__(DurableSourceGate)
+        gate._table = sql.Identifier(r.scope.schema_name, "source_admissions_v1")
+        gate._evidence = SimpleNamespace(
+            config=SimpleNamespace(connect=lambda: nullcontext(db)),
+            _load=lambda *args: (synthetic_owner, r.evidence_head_seq, r.evidence_head_sha256, 100),
+        )
+        gate._gate = object.__new__(SourceGate)
+        gate._gate._scope = r.scope
+        gate._gate._submission = object()
+        gate._book = gate._gate._book = SimpleNamespace(
+            _submit=lambda *a, **kw: pytest.fail("forecast write reached on exhausted capacity")
+        )
+        gate._gate._request = lambda bundle, manifest: (bundle, manifest)
+        gate._gate._check_fresh = lambda *args: locks.append("both")
+    
+        def clock():
+            assert locks == ["both"]
+            clock_calls.append(1)
+            return r.admitted_at
+    
+        gate._gate._clock = clock
+        with pytest.raises(SourceGateDenied, match="capacity"):
+>           gate.submit(frozen, r.manifest)
+
+tests/test_durable_source_gate.py:353: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_x3b9ys1/subject/src/zero_day/durable_source_gate.py:489: in submit
+    plan = self._plan_locked(db, frozen, manifest, snapshot)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_x3b9ys1/subject/src/zero_day/durable_source_gate.py:440: in _plan_locked
+    before, prior_bytes = self._rows(db, tenant)
+                          ^^^^^^^^^^^^^^^^^^^^^^
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_x3b9ys1/subject/src/zero_day/durable_source_gate.py:384: in _rows
+    rows = db.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+query = Composed([SQL('\n            SELECT a.mission,a.version,a.receipt,a.digest FROM '), Identifier('genesis_ssssssssssssss...ength(a.receipt)\n            WHERE a.tenant=%s AND octet_length(a.digest)=64 ORDER BY a.mission LIMIT %s\n        ')])
+args = (['other'], [4096], 'tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt', 2)
+
+    def execute(query, args):
+>       assert "octet_length(receipt)" in query.as_string(), "receipt bodies or DML reached"
+E       AssertionError: receipt bodies or DML reached
+E       assert 'octet_length(receipt)' in '\n            SELECT a.mission,a.version,a.receipt,a.digest FROM "genesis_sssssssssssssssssssssssssssssssssssssssssss...t_length(a.receipt)\n            WHERE a.tenant=%s AND octet_length(a.digest)=64 ORDER BY a.mission LIMIT %s\n        '
+E        +  where '\n            SELECT a.mission,a.version,a.receipt,a.digest FROM "genesis_sssssssssssssssssssssssssssssssssssssssssss...t_length(a.receipt)\n            WHERE a.tenant=%s AND octet_length(a.digest)=64 ORDER BY a.mission LIMIT %s\n        ' = as_string()
+E        +    where as_string = Composed([SQL('\n            SELECT a.mission,a.version,a.receipt,a.digest FROM '), Identifier('genesis_ssssssssssssss...ength(a.receipt)\n            WHERE a.tenant=%s AND octet_length(a.digest)=64 ORDER BY a.mission LIMIT %s\n        ')]).as_string
+
+tests/test_durable_source_gate.py:325: AssertionError
+_ test_submit_reserves_exact_receipt_before_body_fetch_or_forecast_write[full_bytes] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109d4bec0>
+capacity = 'full_bytes'
+
+    @pytest.mark.parametrize("capacity", ["full_count", "full_bytes", "one_byte_short"])
+    def test_submit_reserves_exact_receipt_before_body_fetch_or_forecast_write(monkeypatch, capacity):
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+    
+        from psycopg import sql
+    
+        import zero_day.durable_source_gate as durable
+        from zero_day.forecast_book import (
+            CandidateForecast,
+            CaseProbability,
+            FrozenForecastBundle,
+            forecast_digest,
+        )
+        from zero_day.source_gate import SourceGate
+    
+        r = receipt()
+        sample = (CaseProbability(case_id="one", probability=0.5),)
+        frozen = FrozenForecastBundle(
+            tenant_id=r.tenant_id,
+            mission_id=r.mission_id,
+            forecast_at=r.admitted_at,
+            cutoff=r.admitted_at,
+            baseline_name="half",
+            baseline=sample,
+            candidates=(CandidateForecast(candidate_id="h", predictions=sample),),
+            dataset_sha256=r.manifest_sha256,
+        )
+        intended = r.model_copy(update={"forecast_sha256": forecast_digest(frozen)})
+        wire_size = len(_encode(intended)[0].encode())
+        existing_size = 4096
+        monkeypatch.setattr(durable, "MAX_ADMISSIONS", 1 if capacity == "full_count" else 10)
+        byte_cap = {
+            "full_count": existing_size + wire_size,
+            "full_bytes": existing_size,
+            "one_byte_short": existing_size + wire_size - 1,
+        }[capacity]
+        monkeypatch.setattr(durable, "MAX_TENANT_BYTES", byte_cap)
+    
+        queries, clock_calls, locks = [], [], []
+    
+        def execute(query, args):
+            assert "octet_length(receipt)" in query.as_string(), "receipt bodies or DML reached"
+            queries.append(query)
+            return SimpleNamespace(fetchall=lambda: [("other", 1, existing_size, 64)])
+    
+        db = SimpleNamespace(execute=execute)
+        synthetic_owner = object()
+        gate = object.__new__(DurableSourceGate)
+        gate._table = sql.Identifier(r.scope.schema_name, "source_admissions_v1")
+        gate._evidence = SimpleNamespace(
+            config=SimpleNamespace(connect=lambda: nullcontext(db)),
+            _load=lambda *args: (synthetic_owner, r.evidence_head_seq, r.evidence_head_sha256, 100),
+        )
+        gate._gate = object.__new__(SourceGate)
+        gate._gate._scope = r.scope
+        gate._gate._submission = object()
+        gate._book = gate._gate._book = SimpleNamespace(
+            _submit=lambda *a, **kw: pytest.fail("forecast write reached on exhausted capacity")
+        )
+        gate._gate._request = lambda bundle, manifest: (bundle, manifest)
+        gate._gate._check_fresh = lambda *args: locks.append("both")
+    
+        def clock():
+            assert locks == ["both"]
+            clock_calls.append(1)
+            return r.admitted_at
+    
+        gate._gate._clock = clock
+        with pytest.raises(SourceGateDenied, match="capacity"):
+>           gate.submit(frozen, r.manifest)
+
+tests/test_durable_source_gate.py:353: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_x3b9ys1/subject/src/zero_day/durable_source_gate.py:489: in submit
+    plan = self._plan_locked(db, frozen, manifest, snapshot)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_x3b9ys1/subject/src/zero_day/durable_source_gate.py:440: in _plan_locked
+    before, prior_bytes = self._rows(db, tenant)
+                          ^^^^^^^^^^^^^^^^^^^^^^
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_x3b9ys1/subject/src/zero_day/durable_source_gate.py:384: in _rows
+    rows = db.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+query = Composed([SQL('\n            SELECT a.mission,a.version,a.receipt,a.digest FROM '), Identifier('genesis_ssssssssssssss...ength(a.receipt)\n            WHERE a.tenant=%s AND octet_length(a.digest)=64 ORDER BY a.mission LIMIT %s\n        ')])
+args = (['other'], [4096], 'tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt', 11)
+
+    def execute(query, args):
+>       assert "octet_length(receipt)" in query.as_string(), "receipt bodies or DML reached"
+E       AssertionError: receipt bodies or DML reached
+E       assert 'octet_length(receipt)' in '\n            SELECT a.mission,a.version,a.receipt,a.digest FROM "genesis_sssssssssssssssssssssssssssssssssssssssssss...t_length(a.receipt)\n            WHERE a.tenant=%s AND octet_length(a.digest)=64 ORDER BY a.mission LIMIT %s\n        '
+E        +  where '\n            SELECT a.mission,a.version,a.receipt,a.digest FROM "genesis_sssssssssssssssssssssssssssssssssssssssssss...t_length(a.receipt)\n            WHERE a.tenant=%s AND octet_length(a.digest)=64 ORDER BY a.mission LIMIT %s\n        ' = as_string()
+E        +    where as_string = Composed([SQL('\n            SELECT a.mission,a.version,a.receipt,a.digest FROM '), Identifier('genesis_ssssssssssssss...ength(a.receipt)\n            WHERE a.tenant=%s AND octet_length(a.digest)=64 ORDER BY a.mission LIMIT %s\n        ')]).as_string
+
+tests/test_durable_source_gate.py:325: AssertionError
+_ test_submit_reserves_exact_receipt_before_body_fetch_or_forecast_write[one_byte_short] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109e60950>
+capacity = 'one_byte_short'
+
+    @pytest.mark.parametrize("capacity", ["full_count", "full_bytes", "one_byte_short"])
+    def test_submit_reserves_exact_receipt_before_body_fetch_or_forecast_write(monkeypatch, capacity):
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+    
+        from psycopg import sql
+    
+        import zero_day.durable_source_gate as durable
+        from zero_day.forecast_book import (
+            CandidateForecast,
+            CaseProbability,
+            FrozenForecastBundle,
+            forecast_digest,
+        )
+        from zero_day.source_gate import SourceGate
+    
+        r = receipt()
+        sample = (CaseProbability(case_id="one", probability=0.5),)
+        frozen = FrozenForecastBundle(
+            tenant_id=r.tenant_id,
+            mission_id=r.mission_id,
+            forecast_at=r.admitted_at,
+            cutoff=r.admitted_at,
+            baseline_name="half",
+            baseline=sample,
+            candidates=(CandidateForecast(candidate_id="h", predictions=sample),),
+            dataset_sha256=r.manifest_sha256,
+        )
+        intended = r.model_copy(update={"forecast_sha256": forecast_digest(frozen)})
+        wire_size = len(_encode(intended)[0].encode())
+        existing_size = 4096
+        monkeypatch.setattr(durable, "MAX_ADMISSIONS", 1 if capacity == "full_count" else 10)
+        byte_cap = {
+            "full_count": existing_size + wire_size,
+            "full_bytes": existing_size,
+            "one_byte_short": existing_size + wire_size - 1,
+        }[capacity]
+        monkeypatch.setattr(durable, "MAX_TENANT_BYTES", byte_cap)
+    
+        queries, clock_calls, locks = [], [], []
+    
+        def execute(query, args):
+            assert "octet_length(receipt)" in query.as_string(), "receipt bodies or DML reached"
+            queries.append(query)
+            return SimpleNamespace(fetchall=lambda: [("other", 1, existing_size, 64)])
+    
+        db = SimpleNamespace(execute=execute)
+        synthetic_owner = object()
+        gate = object.__new__(DurableSourceGate)
+        gate._table = sql.Identifier(r.scope.schema_name, "source_admissions_v1")
+        gate._evidence = SimpleNamespace(
+            config=SimpleNamespace(connect=lambda: nullcontext(db)),
+            _load=lambda *args: (synthetic_owner, r.evidence_head_seq, r.evidence_head_sha256, 100),
+        )
+        gate._gate = object.__new__(SourceGate)
+        gate._gate._scope = r.scope
+        gate._gate._submission = object()
+        gate._book = gate._gate._book = SimpleNamespace(
+            _submit=lambda *a, **kw: pytest.fail("forecast write reached on exhausted capacity")
+        )
+        gate._gate._request = lambda bundle, manifest: (bundle, manifest)
+        gate._gate._check_fresh = lambda *args: locks.append("both")
+    
+        def clock():
+            assert locks == ["both"]
+            clock_calls.append(1)
+            return r.admitted_at
+    
+        gate._gate._clock = clock
+        with pytest.raises(SourceGateDenied, match="capacity"):
+>           gate.submit(frozen, r.manifest)
+
+tests/test_durable_source_gate.py:353: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_x3b9ys1/subject/src/zero_day/durable_source_gate.py:489: in submit
+    plan = self._plan_locked(db, frozen, manifest, snapshot)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_x3b9ys1/subject/src/zero_day/durable_source_gate.py:440: in _plan_locked
+    before, prior_bytes = self._rows(db, tenant)
+                          ^^^^^^^^^^^^^^^^^^^^^^
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_x3b9ys1/subject/src/zero_day/durable_source_gate.py:384: in _rows
+    rows = db.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+query = Composed([SQL('\n            SELECT a.mission,a.version,a.receipt,a.digest FROM '), Identifier('genesis_ssssssssssssss...ength(a.receipt)\n            WHERE a.tenant=%s AND octet_length(a.digest)=64 ORDER BY a.mission LIMIT %s\n        ')])
+args = (['other'], [4096], 'tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt', 11)
+
+    def execute(query, args):
+>       assert "octet_length(receipt)" in query.as_string(), "receipt bodies or DML reached"
+E       AssertionError: receipt bodies or DML reached
+E       assert 'octet_length(receipt)' in '\n            SELECT a.mission,a.version,a.receipt,a.digest FROM "genesis_sssssssssssssssssssssssssssssssssssssssssss...t_length(a.receipt)\n            WHERE a.tenant=%s AND octet_length(a.digest)=64 ORDER BY a.mission LIMIT %s\n        '
+E        +  where '\n            SELECT a.mission,a.version,a.receipt,a.digest FROM "genesis_sssssssssssssssssssssssssssssssssssssssssss...t_length(a.receipt)\n            WHERE a.tenant=%s AND octet_length(a.digest)=64 ORDER BY a.mission LIMIT %s\n        ' = as_string()
+E        +    where as_string = Composed([SQL('\n            SELECT a.mission,a.version,a.receipt,a.digest FROM '), Identifier('genesis_ssssssssssssss...ength(a.receipt)\n            WHERE a.tenant=%s AND octet_length(a.digest)=64 ORDER BY a.mission LIMIT %s\n        ')]).as_string
+
+tests/test_durable_source_gate.py:325: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_x3b9ys1/subject::test_submit_reserves_exact_receipt_before_body_fetch_or_forecast_write[full_count]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_x3b9ys1/subject::test_submit_reserves_exact_receipt_before_body_fetch_or_forecast_write[full_bytes]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_x3b9ys1/subject::test_submit_reserves_exact_receipt_before_body_fetch_or_forecast_write[one_byte_short]
+3 failed in 0.16s

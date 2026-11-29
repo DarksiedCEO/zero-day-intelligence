@@ -1,0 +1,74 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_budget_atomic_under_concurrency _____________________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-729/test_budget_atomic_under_concu0')
+
+    def test_budget_atomic_under_concurrency(tmp_path):
+        path = tmp_path / "run.sqlite"
+        ledger = Ledger(path)
+        register(ledger, limit=1)
+    
+        def append():
+            return Ledger(path).append("tenant", "mission", "start", Stage.STARTED, {})
+    
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = list(pool.map(lambda _: append(), range(8)))
+        assert len({event.sha256 for event in results}) == 1
+        assert len(ledger.history("tenant", "mission")) == 1
+        with pytest.raises(BudgetExhausted):
+>           ledger.append("tenant", "mission", "scout", Stage.SCOUTED, {})
+
+tests/test_ledger.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-d30fq2vf/subject/src/zero_day/ledger.py:528: in append
+    return self._append(db, tenant, mission, event_id, stage, encoded)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-d30fq2vf/subject/src/zero_day/ledger.py:580: in _append
+    self._header(db, tenant, mission) != (header[0], header[1], event.sequence, digest)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.ledger.Ledger object at 0x106bcb770>
+db = <sqlite3.Connection object at 0x106b1fd30>, tenant = 'tenant'
+mission = 'mission'
+
+    def _header(
+        self, db: LedgerConnection, tenant: str, mission: str
+    ) -> tuple[str, int, int, str] | None:
+        # SQL guards the scalar transfer even when a damaged SQLite integer contains a blob.
+        fields = ",".join(
+            (
+                self._bounded_text("definition", 64),
+                self._bounded_integer("max_steps", 1),
+                self._bounded_integer("last_seq", 0),
+                self._bounded_text("last_hash", 64),
+            )
+        )
+        rows = db.execute(
+            f"SELECT {fields} FROM missions WHERE tenant=? AND mission=? LIMIT 2",  # noqa: S608
+            (tenant, mission),
+        ).fetchall()
+        if not rows:
+            return None
+        if len(rows) != 1 or type(rows[0]) is not tuple or len(rows[0]) != 4:
+            raise LedgerCorruption("invalid mission header")
+        definition, maximum, count, head = rows[0]
+        if (
+            type(maximum) is not int
+            or not 1 <= maximum <= MAX_STEPS
+            or type(count) is not int
+            or not 0 <= count <= maximum
+            or type(definition) is not str
+            or not DIGEST.fullmatch(definition)
+            or type(head) is not str
+            or not DIGEST.fullmatch(head)
+            or (count == 0 and head != ZERO)
+        ):
+>           raise LedgerCorruption("invalid mission header")
+E           zero_day.ledger.LedgerCorruption: invalid mission header
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-d30fq2vf/subject/src/zero_day/ledger.py:203: LedgerCorruption
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-d30fq2vf/subject::test_budget_atomic_under_concurrency
+1 failed in 0.12s

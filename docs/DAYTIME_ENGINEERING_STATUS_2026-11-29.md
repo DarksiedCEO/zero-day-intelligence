@@ -132,3 +132,28 @@ and the ten Block 00 readiness actions. Full week-one acceptance and independent
 assurance remain incomplete. Restricted week-two laboratory development is
 permitted by the founder's authorization.
 [Acceptance reconciliation](../assurance/acceptance-828a342/report.md).
+
+## 14:45 Pacific continuation
+
+Revision `8bf58d824b93e2dbef4185f9b6aedceaf178eb0f` strengthens three existing
+mutation detectors at real early work and transaction boundaries. Runtime guards,
+original mutant tuples and the strict failure classifier are unchanged. Both
+local Python lanes passed 1,193 unit tests. The unchanged full core catalog killed
+32/32 mutants, including the original ledger-budget omission. The new PostgreSQL
+detectors remain unexecuted at this snapshot, waiting for the endurance server's
+normal shutdown. Historical fa3 classifications remain intact.
+[New detector evidence](../assurance/nonkill-detectors-8bf58d8/README.md).
+
+The first hosted 8bf unit run failed because default checkout depth 1 omitted the
+original producer Git objects used by the retained auditor fixtures. The exact
+local shallow reproduction matched all six failures and thirteen setup errors;
+history hydration with identical source and fixture bytes passed all 39 focused
+cases. Revision `057c9183eef79c0104bc38d12b746721d5c5506c` changes only checkout
+to full history. Its hosted run 46318284503 completed successfully with1,193 tests,
+the expected negative synthetic CLI and 32 distinct core mutation kills.
+[CI reproduction and actual hosted result](../assurance/ci-producer-history-057c918/README.md).
+
+The source endurance run remains active; there is no final completion claim for
+it. All broader independent custody, provider/data, qualification, dependency
+and historical IPC gates described above remain held. A passing branch-owned
+builder workflow does not provide production certification.

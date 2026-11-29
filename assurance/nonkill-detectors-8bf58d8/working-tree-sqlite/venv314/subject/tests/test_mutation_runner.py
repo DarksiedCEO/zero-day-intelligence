@@ -1,0 +1,310 @@
+"""Mutation evidence must distinguish killed defects from broken execution."""
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+PATH = Path(__file__).resolve().parents[1] / "tools" / "mutation_check.py"
+spec = importlib.util.spec_from_file_location("genesis_mutation_check", PATH)
+assert spec and spec.loader
+checker = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = checker
+spec.loader.exec_module(checker)
+
+
+def report(path: Path, body: str) -> Path:
+    path.write_text(f"<testsuites><testsuite>{body}</testsuite></testsuites>")
+    classes = []
+    if "<failure" in body:
+        classes = [
+            "pytest.fail"
+            if "Failed: " in body
+            else "builtins.AssertionError"
+            if "AssertionError" in body
+            else "builtins.AttributeError"
+        ]
+    path.with_suffix(".classes.json").write_text(json.dumps(classes))
+    return path
+
+
+def test_core_roster_targets_are_unique_and_present() -> None:
+    root = Path(__file__).resolve().parents[1]
+    assert len(checker.MUTATIONS) >= 18
+    assert len({item.name for item in checker.MUTATIONS}) == len(checker.MUTATIONS)
+    for item in checker.MUTATIONS:
+        assert (root / "src/zero_day" / item.path).read_text().count(item.old) == 1
+        assert item.old != item.new
+        assert (root / "tests" / item.test.split("::")[0]).is_file()
+
+
+def test_genuine_assertion_failure_kills_mutant(tmp_path: Path) -> None:
+    junit = report(
+        tmp_path / "result.xml",
+        '<testcase><failure message="AssertionError">assert False</failure></testcase>',
+    )
+    assert checker.classify(1, junit) == "KILLED"
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        '<testcase><error message="collection failed"/></testcase>',
+        '<testcase><failure message="AttributeError">unexpected exception</failure></testcase>',
+        "<testcase><skipped/></testcase>",
+        "",
+    ],
+)
+def test_runner_errors_and_absent_coverage_never_kill(tmp_path: Path, body: str) -> None:
+    assert checker.classify(1, report(tmp_path / "result.xml", body)) == "INCONCLUSIVE"
+
+
+def test_clean_executed_test_survives(tmp_path: Path) -> None:
+    assert checker.classify(0, report(tmp_path / "result.xml", "<testcase/>")) == "SURVIVED"
+
+
+def test_missing_or_malformed_junit_is_inconclusive(tmp_path: Path) -> None:
+    path = tmp_path / "missing.xml"
+    assert checker.classify(1, path) == "INCONCLUSIVE"
+    path.write_text("not XML")
+    assert checker.classify(1, path) == "INCONCLUSIVE"
+
+
+def test_patch_rejects_ambiguous_source_without_modifying_it(tmp_path: Path) -> None:
+    path = tmp_path / "code.py"
+    path.write_text("guard\nguard\n")
+    with pytest.raises(ValueError, match="exactly once"):
+        checker.apply_patch(path, "guard", "disabled")
+    assert path.read_text() == "guard\nguard\n"
+
+
+def test_skipped_baseline_cannot_qualify_for_mutation(tmp_path: Path) -> None:
+    assert (
+        checker.classify(0, report(tmp_path / "result.xml", "<testcase><skipped/></testcase>"))
+        == "INCONCLUSIVE"
+    )
+
+
+def test_failed_expected_rejection_is_a_real_kill(tmp_path: Path) -> None:
+    junit = report(
+        tmp_path / "result.xml",
+        '<testcase><failure message="Failed: DID NOT RAISE ValueError"/></testcase>',
+    )
+    assert checker.classify(1, junit) == "KILLED"
+
+
+def test_assertion_text_cannot_hide_non_test_exit(tmp_path: Path) -> None:
+    junit = report(
+        tmp_path / "result.xml", '<testcase><failure message="AssertionError"/></testcase>'
+    )
+    assert checker.classify(2, junit) == "INCONCLUSIVE"
+
+
+def test_explicit_pytest_fail_is_a_deliberate_assertion(tmp_path: Path) -> None:
+    junit = report(
+        tmp_path / "result.xml",
+        '<testcase><failure message="Failed: forbidden dispatch was reached">'
+        "Failed: forbidden dispatch was reached</failure></testcase>",
+    )
+    assert checker.classify(1, junit) == "KILLED"
+
+
+def test_source_import_catalog_preserves_original_core_and_adds_closed_detectors(tmp_path):
+    import hashlib
+    from dataclasses import asdict
+
+    original = json.dumps(
+        [asdict(m) for m in checker.MUTATIONS[:18]], sort_keys=True, separators=(",", ":")
+    ).encode()
+    assert hashlib.sha256(original).hexdigest() == (
+        "545e1d8e285aaf691b986d180c41f3350daee89178a1ad178455d8a4ca84ceb1"
+    )
+    additions = [m for m in checker.MUTATIONS if m.name.startswith("source-import-")]
+    assert {m.name for m in additions} == {
+        "source-import-probability-bounds-after-float",
+        "source-import-flat-guard-omitted",
+        "source-import-expected-sha-ignored",
+        "source-import-duplicate-key-guard-omitted",
+    }
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        snapshot = tmp_path / mutation.name
+        checker.copy_snapshot(root, snapshot)
+        target = snapshot / "src/zero_day" / mutation.path
+        baseline = checker.run_tests(
+            Path(sys.executable),
+            snapshot,
+            mutation.test,
+            tmp_path / (mutation.name + "-baseline"),
+            30,
+        )
+        assert baseline["classification"] == "SURVIVED", baseline
+        checker.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        result = checker.run_tests(
+            Path(sys.executable),
+            snapshot,
+            mutation.test,
+            tmp_path / (mutation.name + "-mutant"),
+            30,
+        )
+        assert result["classification"] == "KILLED", result
+
+
+def test_validation_error_detector_is_inconclusive(tmp_path):
+    junit = report(
+        tmp_path / "validation.xml",
+        '<testcase><failure message="ValidationError">invalid contract</failure></testcase>',
+    )
+    junit.with_suffix(".classes.json").write_text(
+        json.dumps(["pydantic_core._pydantic_core.ValidationError"])
+    )
+    assert checker.classify(1, junit) == "INCONCLUSIVE"
+
+
+def test_bound_observation_core_catalog_preserves_prior_entries_and_distinguishes(tmp_path):
+    import hashlib
+    from dataclasses import asdict
+
+    prior = json.dumps([asdict(m) for m in checker.MUTATIONS[:22]],
+                       sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(prior).hexdigest() == (
+        "a88bf3d0f2c88a71fbcd62f4b34cc046aa442829db093bb3314f14654dd4d6de"
+    )
+    additions = [m for m in checker.MUTATIONS if m.name.startswith("observation-binding-")]
+    assert {m.name for m in additions} == {
+        "observation-binding-actual-ack-python-revalidation-omitted",
+        "observation-binding-complete-source-span-omitted",
+    }
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        snapshot = tmp_path / mutation.name
+        checker.copy_snapshot(root, snapshot)
+        baseline = checker.run_tests(Path(sys.executable), snapshot, mutation.test,
+                                     tmp_path / (mutation.name + "-baseline"), 30)
+        assert baseline["classification"] == "SURVIVED", baseline
+        target = snapshot / "src/zero_day" / mutation.path
+        checker.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        mutated = checker.run_tests(Path(sys.executable), snapshot, mutation.test,
+                                    tmp_path / (mutation.name + "-mutant"), 30)
+        assert mutated["classification"] == "KILLED", mutated
+
+
+def test_source_gate_core_catalog_preserves_prior_and_distinguishes_scope_defects(tmp_path):
+    import hashlib
+    from dataclasses import asdict
+
+    prior = json.dumps([asdict(m) for m in checker.MUTATIONS[:24]],
+                       sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(prior).hexdigest() == (
+        "676b14c2e7754a8f301af728e15be573608d1523ee3c021e6e9ec0c4a93b35a2"
+    )
+    additions = [m for m in checker.MUTATIONS if m.name.startswith("source-gate-")]
+    assert {m.name for m in additions} == {
+        "source-gate-overlong-schema-admitted",
+        "source-gate-binding-reference-database-omitted",
+    }
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        snapshot = tmp_path / mutation.name
+        checker.copy_snapshot(root, snapshot)
+        baseline = checker.run_tests(Path(sys.executable), snapshot, mutation.test,
+                                     tmp_path / (mutation.name + "-baseline"), 30)
+        assert baseline["classification"] == "SURVIVED", baseline
+        target = snapshot / "src/zero_day" / mutation.path
+        checker.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        mutant = checker.run_tests(Path(sys.executable), snapshot, mutation.test,
+                                   tmp_path / (mutation.name + "-mutant"), 30)
+        assert mutant["classification"] == "KILLED", mutant
+
+
+def test_durable_admission_core_catalog_preserves_prior_and_detects_defects(tmp_path):
+    import hashlib
+    from dataclasses import asdict
+    from xml.etree import ElementTree
+
+    prior = json.dumps(
+        [asdict(m) for m in checker.MUTATIONS[:26]], sort_keys=True, separators=(",", ":")
+    ).encode()
+    assert hashlib.sha256(prior).hexdigest() == (
+        "cce3a4defa47459ab0df1a8afab0114197331ea64639bd39704cf70ce78feead"
+    )
+    expected = {
+        "durable-admission-capacity-reservation-omitted": {
+            "full_count", "full_bytes", "one_byte_short",
+        },
+        "durable-admission-canonical-receipt-check-omitted": {
+            "space", "missing", "duplicate", "hash",
+        },
+    }
+    additions = [m for m in checker.MUTATIONS if m.name.startswith("durable-admission-")]
+    assert {m.name for m in additions} == expected.keys()
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        snapshot = tmp_path / mutation.name
+        checker.copy_snapshot(root, snapshot)
+        baseline_dir = tmp_path / (mutation.name + "-baseline")
+        baseline = checker.run_tests(
+            Path(sys.executable), snapshot, mutation.test, baseline_dir, 30
+        )
+        assert baseline["classification"] == "SURVIVED", baseline
+        target = snapshot / "src/zero_day" / mutation.path
+        checker.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        evidence = tmp_path / (mutation.name + "-mutant")
+        mutant = checker.run_tests(Path(sys.executable), snapshot, mutation.test, evidence, 30)
+        assert mutant["classification"] == "KILLED", mutant
+        cases = ElementTree.parse(evidence / "junit.xml").iter("testcase")  # noqa: S314
+        failed = {case.attrib["name"] for case in cases if case.find("failure") is not None}
+        method = mutation.test.split("::")[1]
+        assert failed == {f"{method}[{param}]" for param in expected[mutation.name]}
+
+
+def test_intrinsic_and_startup_catalog_preserves_prior_and_detects_new_guards(tmp_path):
+    import hashlib
+    from dataclasses import asdict
+    from xml.etree import ElementTree
+
+    prior = json.dumps(
+        [asdict(m) for m in checker.MUTATIONS[:28]], sort_keys=True, separators=(",", ":")
+    ).encode()
+    assert hashlib.sha256(prior).hexdigest() == (
+        "10bdb4519d5d5e48b6f6b346948edff648adb7b32eb7d3b9e0f12cde4cb23238"
+    )
+    expected = {
+        "intrinsic-current-admission-head-inconsistent-accepted": {
+            "earlier", "same-sequence-different-hash",
+        },
+        "intrinsic-durable-admission-minimum-source-events-ignored": {"1", "64"},
+        "intrinsic-guarded-score-clipped-loss-bound-ignored": {"log_loss", "baseline_log_loss"},
+        "source-preparation-post-reservation-cutoff-ignored": None,
+    }
+    assert len(checker.MUTATIONS) == 32
+    additions = checker.MUTATIONS[28:]
+    assert {m.name for m in additions} == expected.keys()
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        snapshot = tmp_path / mutation.name
+        checker.copy_snapshot(root, snapshot)
+        baseline = checker.run_tests(
+            Path(sys.executable), snapshot, mutation.test,
+            tmp_path / (mutation.name + "-baseline"), 30,
+        )
+        assert baseline["classification"] == "SURVIVED", baseline
+        target = snapshot / "src/zero_day" / mutation.path
+        checker.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        evidence = tmp_path / (mutation.name + "-mutant")
+        mutant = checker.run_tests(Path(sys.executable), snapshot, mutation.test, evidence, 30)
+        assert mutant["classification"] == "KILLED", mutant
+        classes = json.loads((evidence / "junit.classes.json").read_text())
+        assert classes and set(classes) <= {"builtins.AssertionError", "pytest.fail"}
+        cases = ElementTree.parse(evidence / "junit.xml").iter("testcase")  # noqa: S314
+        failed = {case.attrib["name"] for case in cases if case.find("failure") is not None}
+        method = mutation.test.split("::")[1]
+        params = expected[mutation.name]
+        assert failed == ({method} if params is None else {f"{method}[{p}]" for p in params})

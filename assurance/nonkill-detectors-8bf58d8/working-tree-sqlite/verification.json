@@ -1,0 +1,137 @@
+{
+  "scope": "FOCUSED_WORKING_TREE_DETECTOR_PROOF_NOT_FRESH_PINNED_FULL_CAMPAIGN",
+  "head_observed": "f57b3aa6e425463a3785a87e63268a45c51dd20a",
+  "tree_observed": "ecc64c554b439094f7ab8b24c8a219c75cfcc0ca",
+  "mutation": {
+    "name": "ledger-budget-ignored",
+    "path": "ledger.py",
+    "old": "elif len(events) + len(pending) >= header[1]:",
+    "new": "elif False:",
+    "test": "test_ledger.py::test_budget_atomic_under_concurrency"
+  },
+  "source_and_detector_stable": true,
+  "results": [
+    {
+      "lane": ".venv",
+      "source_before_sha256": "0a7393c3b8f02805fef4a8f1a0df56817f09910b805605882b22d259083ad16c",
+      "mutated_source_sha256": "4f86abf6a84a0d810012a2b95bb211723905bda87014174e6a6ff8da78beebb0",
+      "detector_sha256": "5c95e3a15359252134f1b48f532326a8085dfc36f272e4559674d6ad44753ffd",
+      "baseline": {
+        "command": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+          "-I",
+          "-c",
+          "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/original-nonkills-test-strengthening/venv/baseline",
+          "-q",
+          "-p",
+          "mutation_exception_plugin",
+          "-c",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/original-nonkills-test-strengthening/venv/subject/pyproject.toml",
+          "tests/test_ledger.py::test_budget_atomic_under_concurrency",
+          "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/original-nonkills-test-strengthening/venv/baseline/junit.xml"
+        ],
+        "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/original-nonkills-test-strengthening/venv/subject",
+        "returncode": 0,
+        "classification": "SURVIVED",
+        "stdout_sha256": "4e8b6c5a89da44bf05d17100903172be04033067c113a6831bdfafbd42b7da52",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "junit_sha256": "dfc33470146caf9c973e88249143ac37a851757feb46562490c6d386c101d18f",
+        "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "exception_plugin_sha256": "89907933543c35d96094a7b27150e8a94042463cbcac11cdc403d2c25b9d8449"
+      },
+      "mutant": {
+        "command": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+          "-I",
+          "-c",
+          "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/original-nonkills-test-strengthening/venv/mutant",
+          "-q",
+          "-p",
+          "mutation_exception_plugin",
+          "-c",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/original-nonkills-test-strengthening/venv/subject/pyproject.toml",
+          "tests/test_ledger.py::test_budget_atomic_under_concurrency",
+          "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/original-nonkills-test-strengthening/venv/mutant/junit.xml"
+        ],
+        "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/original-nonkills-test-strengthening/venv/subject",
+        "returncode": 1,
+        "classification": "KILLED",
+        "stdout_sha256": "834e2307549743e28373f6ac7347555bf04d7d59d63d6903d2c7988a449f8550",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "junit_sha256": "ca0c31c22caaa0b8a2398afe4f285b6ca85aa9626ffcc6d9705a8f6be53bd03f",
+        "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+        "exception_plugin_sha256": "bec783c8b564e57abbf47e49954bc76300151d6252b12ffc95abd7bc0f5f2a1e"
+      },
+      "actual_failure_classes": [
+        "pytest.fail"
+      ]
+    },
+    {
+      "lane": ".venv314",
+      "source_before_sha256": "0a7393c3b8f02805fef4a8f1a0df56817f09910b805605882b22d259083ad16c",
+      "mutated_source_sha256": "4f86abf6a84a0d810012a2b95bb211723905bda87014174e6a6ff8da78beebb0",
+      "detector_sha256": "5c95e3a15359252134f1b48f532326a8085dfc36f272e4559674d6ad44753ffd",
+      "baseline": {
+        "command": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+          "-I",
+          "-c",
+          "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/original-nonkills-test-strengthening/venv314/baseline",
+          "-q",
+          "-p",
+          "mutation_exception_plugin",
+          "-c",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/original-nonkills-test-strengthening/venv314/subject/pyproject.toml",
+          "tests/test_ledger.py::test_budget_atomic_under_concurrency",
+          "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/original-nonkills-test-strengthening/venv314/baseline/junit.xml"
+        ],
+        "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/original-nonkills-test-strengthening/venv314/subject",
+        "returncode": 0,
+        "classification": "SURVIVED",
+        "stdout_sha256": "c91dad03511eb111dba9f317cdb7962c64ec389c7d259de488e167c78aac1b31",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "junit_sha256": "b1eac14e0c64fbf3a99b5a06dc0565d2f626cebe3554e8d11738f23292f0a5af",
+        "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "exception_plugin_sha256": "f449bc4a891a69209f56abe08076b3c0f1f1bef410f0025d52eb903b1eeb0894"
+      },
+      "mutant": {
+        "command": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+          "-I",
+          "-c",
+          "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/original-nonkills-test-strengthening/venv314/mutant",
+          "-q",
+          "-p",
+          "mutation_exception_plugin",
+          "-c",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/original-nonkills-test-strengthening/venv314/subject/pyproject.toml",
+          "tests/test_ledger.py::test_budget_atomic_under_concurrency",
+          "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/original-nonkills-test-strengthening/venv314/mutant/junit.xml"
+        ],
+        "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/original-nonkills-test-strengthening/venv314/subject",
+        "returncode": 1,
+        "classification": "KILLED",
+        "stdout_sha256": "3c7e581a82823b108546ee5919a5c0cf5f2d5a5027ab53da1f1e72831092b8d7",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "junit_sha256": "aea8490424919e1878513979d080a83a59a6c41e3331014ad351e6199ccadf1a",
+        "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+        "exception_plugin_sha256": "933c3b5ee41042d5d1e0db453baf490fd41d1f0e74a728addd979f0314d7fd7b"
+      },
+      "actual_failure_classes": [
+        "pytest.fail"
+      ]
+    }
+  ],
+  "modified_test_hashes": {
+    "tests/test_ledger.py": "5c95e3a15359252134f1b48f532326a8085dfc36f272e4559674d6ad44753ffd",
+    "integration/postgres/test_queue.py": "cf16b134191b1d2e6af7400680ca60ce9a6cb64cfed54642130ba17af2822c50",
+    "integration/postgres/test_evidence.py": "11098845a254a1fd2a494fa87bbb167396ad274e47b498ed32f1e3bf5d578097"
+  },
+  "postgres_queue_and_evidence_execution": "UNEXECUTED; syntax compiled and source-reviewed only; no DB, native fixture or campaign launched.",
+  "historical_fa3_classifications": "UNCHANGED: ledger INCONCLUSIVE, queue INCONCLUSIVE, evidence SURVIVED.",
+  "runtime_classifier_catalog_edits": false
+}

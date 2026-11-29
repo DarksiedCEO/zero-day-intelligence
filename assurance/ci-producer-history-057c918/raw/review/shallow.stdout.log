@@ -1,0 +1,788 @@
+F....................EEEEEEEEEEEEEFFFFF                                  [100%]
+==================================== ERRORS ====================================
+_______________ ERROR at setup of test_compact_projection[None] ________________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+        summary = json.loads((GOLD / "summary.json").read_bytes())
+        records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+        # 5e added the compact producer. Build a test-only source map from real Git objects.
+        commit, tree = (
+            "5e6f4cc9df9d7d6957181432444d2388902d8987",
+            "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+        )
+        git = auditor.GitReader(ROOT)
+        paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+        summary["source"].update(
+>           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+                                                               ^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_source_evidence_audit.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_laboratory_evidence.py:550: in blob
+    size = self.git("cat-file", "-s", target).strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_source_laboratory.py:113: in git
+    return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_laboratory_evidence.py:536: in git
+    require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+
+    def require(condition: object) -> None:
+        if not condition:
+>           raise AuditError("inconsistent laboratory evidence")
+E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+
+tools/audit_laboratory_evidence.py:51: AuditError
+__________ ERROR at setup of test_compact_projection[unsampled_hash] ___________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+        summary = json.loads((GOLD / "summary.json").read_bytes())
+        records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+        # 5e added the compact producer. Build a test-only source map from real Git objects.
+        commit, tree = (
+            "5e6f4cc9df9d7d6957181432444d2388902d8987",
+            "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+        )
+        git = auditor.GitReader(ROOT)
+        paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+        summary["source"].update(
+>           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+                                                               ^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_source_evidence_audit.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_laboratory_evidence.py:550: in blob
+    size = self.git("cat-file", "-s", target).strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_source_laboratory.py:113: in git
+    return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_laboratory_evidence.py:536: in git
+    require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+
+    def require(condition: object) -> None:
+        if not condition:
+>           raise AuditError("inconsistent laboratory evidence")
+E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+
+tools/audit_laboratory_evidence.py:51: AuditError
+__________ ERROR at setup of test_compact_projection[unsampled_bytes] __________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+        summary = json.loads((GOLD / "summary.json").read_bytes())
+        records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+        # 5e added the compact producer. Build a test-only source map from real Git objects.
+        commit, tree = (
+            "5e6f4cc9df9d7d6957181432444d2388902d8987",
+            "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+        )
+        git = auditor.GitReader(ROOT)
+        paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+        summary["source"].update(
+>           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+                                                               ^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_source_evidence_audit.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_laboratory_evidence.py:550: in blob
+    size = self.git("cat-file", "-s", target).strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_source_laboratory.py:113: in git
+    return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_laboratory_evidence.py:536: in git
+    require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+
+    def require(condition: object) -> None:
+        if not condition:
+>           raise AuditError("inconsistent laboratory evidence")
+E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+
+tools/audit_laboratory_evidence.py:51: AuditError
+____________ ERROR at setup of test_compact_projection[replay_hash] ____________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+        summary = json.loads((GOLD / "summary.json").read_bytes())
+        records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+        # 5e added the compact producer. Build a test-only source map from real Git objects.
+        commit, tree = (
+            "5e6f4cc9df9d7d6957181432444d2388902d8987",
+            "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+        )
+        git = auditor.GitReader(ROOT)
+        paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+        summary["source"].update(
+>           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+                                                               ^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_source_evidence_audit.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_laboratory_evidence.py:550: in blob
+    size = self.git("cat-file", "-s", target).strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_source_laboratory.py:113: in git
+    return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_laboratory_evidence.py:536: in git
+    require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+
+    def require(condition: object) -> None:
+        if not condition:
+>           raise AuditError("inconsistent laboratory evidence")
+E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+
+tools/audit_laboratory_evidence.py:51: AuditError
+________ ERROR at setup of test_compact_projection[wrong_final_sample] _________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+        summary = json.loads((GOLD / "summary.json").read_bytes())
+        records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+        # 5e added the compact producer. Build a test-only source map from real Git objects.
+        commit, tree = (
+            "5e6f4cc9df9d7d6957181432444d2388902d8987",
+            "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+        )
+        git = auditor.GitReader(ROOT)
+        paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+        summary["source"].update(
+>           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+                                                               ^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_source_evidence_audit.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_laboratory_evidence.py:550: in blob
+    size = self.git("cat-file", "-s", target).strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_source_laboratory.py:113: in git
+    return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_laboratory_evidence.py:536: in git
+    require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+
+    def require(condition: object) -> None:
+        if not condition:
+>           raise AuditError("inconsistent laboratory evidence")
+E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+
+tools/audit_laboratory_evidence.py:51: AuditError
+___________ ERROR at setup of test_compact_projection[case_deadline] ___________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+        summary = json.loads((GOLD / "summary.json").read_bytes())
+        records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+        # 5e added the compact producer. Build a test-only source map from real Git objects.
+        commit, tree = (
+            "5e6f4cc9df9d7d6957181432444d2388902d8987",
+            "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+        )
+        git = auditor.GitReader(ROOT)
+        paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+        summary["source"].update(
+>           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+                                                               ^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_source_evidence_audit.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_laboratory_evidence.py:550: in blob
+    size = self.git("cat-file", "-s", target).strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_source_laboratory.py:113: in git
+    return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_laboratory_evidence.py:536: in git
+    require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+
+    def require(condition: object) -> None:
+        if not condition:
+>           raise AuditError("inconsistent laboratory evidence")
+E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+
+tools/audit_laboratory_evidence.py:51: AuditError
+___________ ERROR at setup of test_compact_projection[source_scope] ____________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+        summary = json.loads((GOLD / "summary.json").read_bytes())
+        records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+        # 5e added the compact producer. Build a test-only source map from real Git objects.
+        commit, tree = (
+            "5e6f4cc9df9d7d6957181432444d2388902d8987",
+            "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+        )
+        git = auditor.GitReader(ROOT)
+        paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+        summary["source"].update(
+>           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+                                                               ^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_source_evidence_audit.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_laboratory_evidence.py:550: in blob
+    size = self.git("cat-file", "-s", target).strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_source_laboratory.py:113: in git
+    return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_laboratory_evidence.py:536: in git
+    require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+
+    def require(condition: object) -> None:
+        if not condition:
+>           raise AuditError("inconsistent laboratory evidence")
+E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+
+tools/audit_laboratory_evidence.py:51: AuditError
+____________ ERROR at setup of test_compact_projection[wrong_last] _____________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+        summary = json.loads((GOLD / "summary.json").read_bytes())
+        records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+        # 5e added the compact producer. Build a test-only source map from real Git objects.
+        commit, tree = (
+            "5e6f4cc9df9d7d6957181432444d2388902d8987",
+            "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+        )
+        git = auditor.GitReader(ROOT)
+        paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+        summary["source"].update(
+>           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+                                                               ^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_source_evidence_audit.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_laboratory_evidence.py:550: in blob
+    size = self.git("cat-file", "-s", target).strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_source_laboratory.py:113: in git
+    return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_laboratory_evidence.py:536: in git
+    require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+
+    def require(condition: object) -> None:
+        if not condition:
+>           raise AuditError("inconsistent laboratory evidence")
+E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+
+tools/audit_laboratory_evidence.py:51: AuditError
+________ ERROR at setup of test_compact_projection[zero_label_rehashed] ________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+        summary = json.loads((GOLD / "summary.json").read_bytes())
+        records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+        # 5e added the compact producer. Build a test-only source map from real Git objects.
+        commit, tree = (
+            "5e6f4cc9df9d7d6957181432444d2388902d8987",
+            "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+        )
+        git = auditor.GitReader(ROOT)
+        paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+        summary["source"].update(
+>           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+                                                               ^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_source_evidence_audit.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_laboratory_evidence.py:550: in blob
+    size = self.git("cat-file", "-s", target).strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_source_laboratory.py:113: in git
+    return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_laboratory_evidence.py:536: in git
+    require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+
+    def require(condition: object) -> None:
+        if not condition:
+>           raise AuditError("inconsistent laboratory evidence")
+E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+
+tools/audit_laboratory_evidence.py:51: AuditError
+_______ ERROR at setup of test_compact_projection[source_body_rehashed] ________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+        summary = json.loads((GOLD / "summary.json").read_bytes())
+        records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+        # 5e added the compact producer. Build a test-only source map from real Git objects.
+        commit, tree = (
+            "5e6f4cc9df9d7d6957181432444d2388902d8987",
+            "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+        )
+        git = auditor.GitReader(ROOT)
+        paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+        summary["source"].update(
+>           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+                                                               ^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_source_evidence_audit.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_laboratory_evidence.py:550: in blob
+    size = self.git("cat-file", "-s", target).strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_source_laboratory.py:113: in git
+    return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_laboratory_evidence.py:536: in git
+    require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+
+    def require(condition: object) -> None:
+        if not condition:
+>           raise AuditError("inconsistent laboratory evidence")
+E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+
+tools/audit_laboratory_evidence.py:51: AuditError
+___________ ERROR at setup of test_compact_projection[wrong_reason] ____________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+        summary = json.loads((GOLD / "summary.json").read_bytes())
+        records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+        # 5e added the compact producer. Build a test-only source map from real Git objects.
+        commit, tree = (
+            "5e6f4cc9df9d7d6957181432444d2388902d8987",
+            "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+        )
+        git = auditor.GitReader(ROOT)
+        paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+        summary["source"].update(
+>           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+                                                               ^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_source_evidence_audit.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_laboratory_evidence.py:550: in blob
+    size = self.git("cat-file", "-s", target).strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_source_laboratory.py:113: in git
+    return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_laboratory_evidence.py:536: in git
+    require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+
+    def require(condition: object) -> None:
+        if not condition:
+>           raise AuditError("inconsistent laboratory evidence")
+E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+
+tools/audit_laboratory_evidence.py:51: AuditError
+____________ ERROR at setup of test_compact_projection[late_worker] ____________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+        summary = json.loads((GOLD / "summary.json").read_bytes())
+        records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+        # 5e added the compact producer. Build a test-only source map from real Git objects.
+        commit, tree = (
+            "5e6f4cc9df9d7d6957181432444d2388902d8987",
+            "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+        )
+        git = auditor.GitReader(ROOT)
+        paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+        summary["source"].update(
+>           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+                                                               ^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_source_evidence_audit.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_laboratory_evidence.py:550: in blob
+    size = self.git("cat-file", "-s", target).strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_source_laboratory.py:113: in git
+    return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_laboratory_evidence.py:536: in git
+    require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+
+    def require(condition: object) -> None:
+        if not condition:
+>           raise AuditError("inconsistent laboratory evidence")
+E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+
+tools/audit_laboratory_evidence.py:51: AuditError
+________ ERROR at setup of test_compact_projection[wrong_startup_type] _________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+        summary = json.loads((GOLD / "summary.json").read_bytes())
+        records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+        # 5e added the compact producer. Build a test-only source map from real Git objects.
+        commit, tree = (
+            "5e6f4cc9df9d7d6957181432444d2388902d8987",
+            "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+        )
+        git = auditor.GitReader(ROOT)
+        paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+        summary["source"].update(
+>           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+                                                               ^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/test_source_evidence_audit.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_laboratory_evidence.py:550: in blob
+    size = self.git("cat-file", "-s", target).strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_source_laboratory.py:113: in git
+    return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/audit_laboratory_evidence.py:536: in git
+    require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+
+    def require(condition: object) -> None:
+        if not condition:
+>           raise AuditError("inconsistent laboratory evidence")
+E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+
+tools/audit_laboratory_evidence.py:51: AuditError
+=================================== FAILURES ===================================
+__________________ test_original_producer_version_is_admitted __________________
+
+    def test_original_producer_version_is_admitted():
+        result = auditor.audit(GOLD, COMMIT, TREE)
+>       assert result["state"] == "CONSISTENT", result
+E       AssertionError: {'state': 'INCONSISTENT', 'error': {'stage': 'source', 'cycle_ordinal': None}}
+E       assert 'INCONSISTENT' == 'CONSISTENT'
+E         
+E         - CONSISTENT
+E         + INCONSISTENT
+E         ? ++
+
+tests/test_source_evidence_audit.py:23: AssertionError
+___________ test_recorded_lifecycle_lab_matches_cycle_scope[healthy] ___________
+
+bundle = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-789/test_recorded_lifecycle_lab_ma0/bundle')
+identity = 'healthy'
+
+    @pytest.mark.parametrize("identity", ["healthy", "foreign", "null", "missing", "boolean"])
+    def test_recorded_lifecycle_lab_matches_cycle_scope(bundle, identity):
+        lifecycle = bundle / "server/lifecycle.json"
+        summary = bundle / "summary.json"
+        heartbeat = bundle / "heartbeat.json"
+    
+        def rebind(path, record):
+            body = (json.dumps(record, indent=2) + "\n").encode()
+            path.write_bytes(body)
+            return hashlib.sha256(body).hexdigest()
+    
+        record = json.loads(lifecycle.read_bytes())
+        if identity == "missing":
+            del record["lab_id"]
+        elif identity == "foreign":
+            foreign = "lab-" + "0" * 32
+            assert record["lab_id"] != foreign
+            record["lab_id"] = foreign
+        elif identity == "boolean":
+            record["lab_id"] = True
+        elif identity == "null":
+            record["lab_id"] = None
+        meta = json.loads(summary.read_bytes())
+        meta["lifecycle_sha256"] = rebind(lifecycle, record)
+        hb = json.loads(heartbeat.read_bytes())
+        hb["summary_sha256"] = rebind(summary, meta)
+        rebind(heartbeat, hb)
+        result = auditor.audit(bundle, COMMIT, TREE)
+        if identity == "healthy":
+>           assert result["state"] == "CONSISTENT"
+E           AssertionError: assert 'INCONSISTENT' == 'CONSISTENT'
+E             
+E             - CONSISTENT
+E             + INCONSISTENT
+E             ? ++
+
+tests/test_source_evidence_audit.py:300: AssertionError
+___________ test_recorded_lifecycle_lab_matches_cycle_scope[foreign] ___________
+
+bundle = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-789/test_recorded_lifecycle_lab_ma1/bundle')
+identity = 'foreign'
+
+    @pytest.mark.parametrize("identity", ["healthy", "foreign", "null", "missing", "boolean"])
+    def test_recorded_lifecycle_lab_matches_cycle_scope(bundle, identity):
+        lifecycle = bundle / "server/lifecycle.json"
+        summary = bundle / "summary.json"
+        heartbeat = bundle / "heartbeat.json"
+    
+        def rebind(path, record):
+            body = (json.dumps(record, indent=2) + "\n").encode()
+            path.write_bytes(body)
+            return hashlib.sha256(body).hexdigest()
+    
+        record = json.loads(lifecycle.read_bytes())
+        if identity == "missing":
+            del record["lab_id"]
+        elif identity == "foreign":
+            foreign = "lab-" + "0" * 32
+            assert record["lab_id"] != foreign
+            record["lab_id"] = foreign
+        elif identity == "boolean":
+            record["lab_id"] = True
+        elif identity == "null":
+            record["lab_id"] = None
+        meta = json.loads(summary.read_bytes())
+        meta["lifecycle_sha256"] = rebind(lifecycle, record)
+        hb = json.loads(heartbeat.read_bytes())
+        hb["summary_sha256"] = rebind(summary, meta)
+        rebind(heartbeat, hb)
+        result = auditor.audit(bundle, COMMIT, TREE)
+        if identity == "healthy":
+            assert result["state"] == "CONSISTENT"
+        else:
+            assert result["state"] == "INCONSISTENT"
+>           assert result["error"]["stage"] == ("cycle" if identity == "foreign" else "lifecycle")
+E           AssertionError: assert 'source' == 'cycle'
+E             
+E             - cycle
+E             + source
+
+tests/test_source_evidence_audit.py:303: AssertionError
+____________ test_recorded_lifecycle_lab_matches_cycle_scope[null] _____________
+
+bundle = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-789/test_recorded_lifecycle_lab_ma2/bundle')
+identity = 'null'
+
+    @pytest.mark.parametrize("identity", ["healthy", "foreign", "null", "missing", "boolean"])
+    def test_recorded_lifecycle_lab_matches_cycle_scope(bundle, identity):
+        lifecycle = bundle / "server/lifecycle.json"
+        summary = bundle / "summary.json"
+        heartbeat = bundle / "heartbeat.json"
+    
+        def rebind(path, record):
+            body = (json.dumps(record, indent=2) + "\n").encode()
+            path.write_bytes(body)
+            return hashlib.sha256(body).hexdigest()
+    
+        record = json.loads(lifecycle.read_bytes())
+        if identity == "missing":
+            del record["lab_id"]
+        elif identity == "foreign":
+            foreign = "lab-" + "0" * 32
+            assert record["lab_id"] != foreign
+            record["lab_id"] = foreign
+        elif identity == "boolean":
+            record["lab_id"] = True
+        elif identity == "null":
+            record["lab_id"] = None
+        meta = json.loads(summary.read_bytes())
+        meta["lifecycle_sha256"] = rebind(lifecycle, record)
+        hb = json.loads(heartbeat.read_bytes())
+        hb["summary_sha256"] = rebind(summary, meta)
+        rebind(heartbeat, hb)
+        result = auditor.audit(bundle, COMMIT, TREE)
+        if identity == "healthy":
+            assert result["state"] == "CONSISTENT"
+        else:
+            assert result["state"] == "INCONSISTENT"
+>           assert result["error"]["stage"] == ("cycle" if identity == "foreign" else "lifecycle")
+E           AssertionError: assert 'source' == 'lifecycle'
+E             
+E             - lifecycle
+E             + source
+
+tests/test_source_evidence_audit.py:303: AssertionError
+___________ test_recorded_lifecycle_lab_matches_cycle_scope[missing] ___________
+
+bundle = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-789/test_recorded_lifecycle_lab_ma3/bundle')
+identity = 'missing'
+
+    @pytest.mark.parametrize("identity", ["healthy", "foreign", "null", "missing", "boolean"])
+    def test_recorded_lifecycle_lab_matches_cycle_scope(bundle, identity):
+        lifecycle = bundle / "server/lifecycle.json"
+        summary = bundle / "summary.json"
+        heartbeat = bundle / "heartbeat.json"
+    
+        def rebind(path, record):
+            body = (json.dumps(record, indent=2) + "\n").encode()
+            path.write_bytes(body)
+            return hashlib.sha256(body).hexdigest()
+    
+        record = json.loads(lifecycle.read_bytes())
+        if identity == "missing":
+            del record["lab_id"]
+        elif identity == "foreign":
+            foreign = "lab-" + "0" * 32
+            assert record["lab_id"] != foreign
+            record["lab_id"] = foreign
+        elif identity == "boolean":
+            record["lab_id"] = True
+        elif identity == "null":
+            record["lab_id"] = None
+        meta = json.loads(summary.read_bytes())
+        meta["lifecycle_sha256"] = rebind(lifecycle, record)
+        hb = json.loads(heartbeat.read_bytes())
+        hb["summary_sha256"] = rebind(summary, meta)
+        rebind(heartbeat, hb)
+        result = auditor.audit(bundle, COMMIT, TREE)
+        if identity == "healthy":
+            assert result["state"] == "CONSISTENT"
+        else:
+            assert result["state"] == "INCONSISTENT"
+>           assert result["error"]["stage"] == ("cycle" if identity == "foreign" else "lifecycle")
+E           AssertionError: assert 'source' == 'lifecycle'
+E             
+E             - lifecycle
+E             + source
+
+tests/test_source_evidence_audit.py:303: AssertionError
+___________ test_recorded_lifecycle_lab_matches_cycle_scope[boolean] ___________
+
+bundle = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-789/test_recorded_lifecycle_lab_ma4/bundle')
+identity = 'boolean'
+
+    @pytest.mark.parametrize("identity", ["healthy", "foreign", "null", "missing", "boolean"])
+    def test_recorded_lifecycle_lab_matches_cycle_scope(bundle, identity):
+        lifecycle = bundle / "server/lifecycle.json"
+        summary = bundle / "summary.json"
+        heartbeat = bundle / "heartbeat.json"
+    
+        def rebind(path, record):
+            body = (json.dumps(record, indent=2) + "\n").encode()
+            path.write_bytes(body)
+            return hashlib.sha256(body).hexdigest()
+    
+        record = json.loads(lifecycle.read_bytes())
+        if identity == "missing":
+            del record["lab_id"]
+        elif identity == "foreign":
+            foreign = "lab-" + "0" * 32
+            assert record["lab_id"] != foreign
+            record["lab_id"] = foreign
+        elif identity == "boolean":
+            record["lab_id"] = True
+        elif identity == "null":
+            record["lab_id"] = None
+        meta = json.loads(summary.read_bytes())
+        meta["lifecycle_sha256"] = rebind(lifecycle, record)
+        hb = json.loads(heartbeat.read_bytes())
+        hb["summary_sha256"] = rebind(summary, meta)
+        rebind(heartbeat, hb)
+        result = auditor.audit(bundle, COMMIT, TREE)
+        if identity == "healthy":
+            assert result["state"] == "CONSISTENT"
+        else:
+            assert result["state"] == "INCONSISTENT"
+>           assert result["error"]["stage"] == ("cycle" if identity == "foreign" else "lifecycle")
+E           AssertionError: assert 'source' == 'lifecycle'
+E             
+E             - lifecycle
+E             + source
+
+tests/test_source_evidence_audit.py:303: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_source_evidence_audit.py::test_original_producer_version_is_admitted
+FAILED tests/test_source_evidence_audit.py::test_recorded_lifecycle_lab_matches_cycle_scope[healthy]
+FAILED tests/test_source_evidence_audit.py::test_recorded_lifecycle_lab_matches_cycle_scope[foreign]
+FAILED tests/test_source_evidence_audit.py::test_recorded_lifecycle_lab_matches_cycle_scope[null]
+FAILED tests/test_source_evidence_audit.py::test_recorded_lifecycle_lab_matches_cycle_scope[missing]
+FAILED tests/test_source_evidence_audit.py::test_recorded_lifecycle_lab_matches_cycle_scope[boolean]
+ERROR tests/test_source_evidence_audit.py::test_compact_projection[None] - au...
+ERROR tests/test_source_evidence_audit.py::test_compact_projection[unsampled_hash]
+ERROR tests/test_source_evidence_audit.py::test_compact_projection[unsampled_bytes]
+ERROR tests/test_source_evidence_audit.py::test_compact_projection[replay_hash]
+ERROR tests/test_source_evidence_audit.py::test_compact_projection[wrong_final_sample]
+ERROR tests/test_source_evidence_audit.py::test_compact_projection[case_deadline]
+ERROR tests/test_source_evidence_audit.py::test_compact_projection[source_scope]
+ERROR tests/test_source_evidence_audit.py::test_compact_projection[wrong_last]
+ERROR tests/test_source_evidence_audit.py::test_compact_projection[zero_label_rehashed]
+ERROR tests/test_source_evidence_audit.py::test_compact_projection[source_body_rehashed]
+ERROR tests/test_source_evidence_audit.py::test_compact_projection[wrong_reason]
+ERROR tests/test_source_evidence_audit.py::test_compact_projection[late_worker]
+ERROR tests/test_source_evidence_audit.py::test_compact_projection[wrong_startup_type]
+6 failed, 20 passed, 13 errors in 0.88s

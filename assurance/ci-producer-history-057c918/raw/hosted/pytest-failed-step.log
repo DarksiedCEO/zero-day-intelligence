@@ -1,0 +1,878 @@
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	﻿2026-11-29T22:25:58.0949130Z ##[group]Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:25:58.0949560Z [36;1muv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml[0m
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:25:58.0978110Z shell: /bin/bash -e {0}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:25:58.0978300Z env:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:25:58.0978500Z   UV_PYTHON_INSTALL_DIR: /Users/runner/work/_temp/uv-python-dir
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:25:58.0978740Z   UV_PYTHON: 3.12.14
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:25:58.0978870Z ##[endgroup]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:25:59.9184880Z ============================= test session starts ==============================
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:25:59.9185420Z platform darwin -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:25:59.9185770Z rootdir: /Users/runner/work/zero-day-intelligence/zero-day-intelligence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:25:59.9186070Z configfile: pyproject.toml
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:25:59.9186260Z testpaths: tests
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:25:59.9186420Z plugins: hypothesis-6.170.23
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:25:59.9186600Z collected 1193 items
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:25:59.9186700Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:26:00.0169550Z tests/test_aegis_mutation_gaps.py .....                                  [  0%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:26:00.1518490Z tests/test_cli.py ....                                                   [  0%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:26:00.2755500Z tests/test_contracts.py ..............................................   [  4%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:26:01.3590700Z tests/test_controller.py ...........                                     [  5%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:26:01.3852590Z tests/test_durable_source_gate.py ...................................    [  8%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:26:01.3972060Z tests/test_evaluation.py ............................................... [ 12%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:26:01.4932630Z .....                                                                    [ 12%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:26:01.5032800Z tests/test_evidence.py ...............................                   [ 15%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:26:03.0122310Z tests/test_final_fix_wave.py .....................................       [ 18%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:26:03.0643170Z tests/test_forecast_book_contracts.py .................                  [ 19%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:26:03.3793620Z tests/test_isolated_synthesis.py ......                                  [ 20%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:26:04.9874530Z tests/test_isolation.py ..........................                       [ 22%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:26:04.9974890Z tests/test_job_queue_contracts.py ......                                 [ 23%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:26:05.0075780Z tests/test_lab_schema_scope.py ..........................                [ 25%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:26:18.7214830Z tests/test_laboratory_evidence_audit.py ................................ [ 27%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:17.2917880Z ........................................................................ [ 34%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:27.2275830Z .................                                                        [ 35%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:27.2904660Z tests/test_laboratory_soak.py .......................................... [ 38%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:27.3326850Z ...............................                                          [ 41%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:28.1353710Z tests/test_ledger.py ..............................................      [ 45%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:28.1405040Z tests/test_lossless_timestamps.py ...............                        [ 46%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:34.6819550Z tests/test_mutation_runner.py ...................                        [ 48%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:39.2689040Z tests/test_native_source_inventory.py .....                              [ 48%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:39.2768010Z tests/test_observation_binding.py ......................                 [ 50%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:42.2525410Z tests/test_owned_sysv_shm.py ...............................             [ 53%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:42.2982520Z tests/test_persistence_ack.py ........                                   [ 53%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:42.3136460Z tests/test_phased_controller.py ...............................          [ 56%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:42.5019850Z tests/test_phased_laboratory_cli.py .................................... [ 59%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:42.6197950Z ................                                                         [ 60%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:42.7768780Z tests/test_phased_properties.py .                                        [ 60%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:42.8791150Z tests/test_phased_soak.py ...................................            [ 63%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:42.8869130Z tests/test_policy.py .............................                       [ 66%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:42.9115180Z tests/test_postgres_config.py ......................                     [ 68%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:42.9172680Z tests/test_postgres_evidence_contracts.py ......                         [ 68%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:42.9203080Z tests/test_postgres_forecast_book_contracts.py ..........                [ 69%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:42.9569740Z tests/test_postgres_harness.py ................                          [ 70%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:46.0794490Z tests/test_postgres_mutation_runner.py ................                  [ 72%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:46.0899290Z tests/test_primitives.py ............................                    [ 74%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:46.0973010Z tests/test_registry.py ................                                  [ 75%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:46.1340370Z tests/test_source_completion.py ........................................ [ 79%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:46.1343130Z                                                                          [ 79%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:46.1459570Z tests/test_source_controller.py .................                        [ 80%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:46.2211170Z tests/test_source_evaluation.py .................................        [ 83%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:46.8166070Z tests/test_source_evidence_audit.py F....................EEEEEEEEEEEEEFF [ 86%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:46.8829680Z FFF                                                                      [ 86%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:46.8888680Z tests/test_source_gate.py ...............                                [ 87%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:46.9037930Z tests/test_source_import.py ............................................ [ 91%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:46.9059580Z ......                                                                   [ 92%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:46.9540190Z tests/test_source_laboratory_cli.py ......................               [ 93%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.0247580Z tests/test_source_soak.py ..................................             [ 96%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2306030Z tests/test_verification_runner.py ...................................... [ 99%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2554310Z .                                                                        [100%]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2554570Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2554800Z ==================================== ERRORS ====================================
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2555350Z _______________ ERROR at setup of test_compact_projection[None] ________________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2555580Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2555660Z     @pytest.fixture(scope="module")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2555830Z     def compact_data():
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2556090Z         """Deterministic projection of two tracked finite rows for compact-format controls."""
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2556410Z         from datetime import timedelta
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2556570Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2556760Z         summary = json.loads((GOLD / "summary.json").read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2557540Z         records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2558500Z         # 5e added the compact producer. Build a test-only source map from real Git objects.
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2564770Z         commit, tree = (
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2565300Z             "5e6f4cc9df9d7d6957181432444d2388902d8987",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2565530Z             "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2565720Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2565850Z         git = auditor.GitReader(ROOT)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2566120Z         paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2566400Z         summary["source"].update(
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2566690Z >           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2567250Z                                                                ^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2567450Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2567520Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2567590Z tests/test_source_evidence_audit.py:150: 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2567820Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2568060Z tools/audit_laboratory_evidence.py:550: in blob
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2568320Z     size = self.git("cat-file", "-s", target).strip()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2568520Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2568710Z tools/audit_source_laboratory.py:113: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2569010Z     return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2569330Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2569570Z tools/audit_laboratory_evidence.py:536: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2569860Z     require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2570180Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2570340Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2570390Z condition = False
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2570470Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2570540Z     def require(condition: object) -> None:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2570720Z         if not condition:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2570930Z >           raise AuditError("inconsistent laboratory evidence")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2571240Z E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2571460Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2571550Z tools/audit_laboratory_evidence.py:51: AuditError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2571830Z __________ ERROR at setup of test_compact_projection[unsampled_hash] ___________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2572030Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2572090Z     @pytest.fixture(scope="module")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2572270Z     def compact_data():
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2572530Z         """Deterministic projection of two tracked finite rows for compact-format controls."""
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2572840Z         from datetime import timedelta
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2573000Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2573160Z         summary = json.loads((GOLD / "summary.json").read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2573510Z         records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2573920Z         # 5e added the compact producer. Build a test-only source map from real Git objects.
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2574210Z         commit, tree = (
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2574380Z             "5e6f4cc9df9d7d6957181432444d2388902d8987",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2574600Z             "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2574780Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2574900Z         git = auditor.GitReader(ROOT)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2575160Z         paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2575440Z         summary["source"].update(
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2575720Z >           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2576070Z                                                                ^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2576280Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2576340Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2576410Z tests/test_source_evidence_audit.py:150: 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2576630Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2576990Z tools/audit_laboratory_evidence.py:550: in blob
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2577220Z     size = self.git("cat-file", "-s", target).strip()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2577420Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2577620Z tools/audit_source_laboratory.py:113: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2577910Z     return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2578410Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2578660Z tools/audit_laboratory_evidence.py:536: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2578950Z     require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2579260Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2579430Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2579480Z condition = False
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2579550Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2579630Z     def require(condition: object) -> None:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2579810Z         if not condition:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2580000Z >           raise AuditError("inconsistent laboratory evidence")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2580370Z E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2580590Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2580670Z tools/audit_laboratory_evidence.py:51: AuditError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2580950Z __________ ERROR at setup of test_compact_projection[unsampled_bytes] __________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2581160Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2581220Z     @pytest.fixture(scope="module")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2581380Z     def compact_data():
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2581640Z         """Deterministic projection of two tracked finite rows for compact-format controls."""
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2581950Z         from datetime import timedelta
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2582120Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2582280Z         summary = json.loads((GOLD / "summary.json").read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2582640Z         records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2583050Z         # 5e added the compact producer. Build a test-only source map from real Git objects.
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2583330Z         commit, tree = (
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2583490Z             "5e6f4cc9df9d7d6957181432444d2388902d8987",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2583700Z             "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2583890Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2584010Z         git = auditor.GitReader(ROOT)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2584270Z         paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2584600Z         summary["source"].update(
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2588710Z >           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2589040Z                                                                ^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2589240Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2589300Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2589370Z tests/test_source_evidence_audit.py:150: 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2589580Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2589820Z tools/audit_laboratory_evidence.py:550: in blob
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2590040Z     size = self.git("cat-file", "-s", target).strip()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2590240Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2590420Z tools/audit_source_laboratory.py:113: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2590720Z     return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2591030Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2591270Z tools/audit_laboratory_evidence.py:536: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2591540Z     require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2591840Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2592170Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2592220Z condition = False
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2592300Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2592370Z     def require(condition: object) -> None:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2592580Z         if not condition:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2592830Z >           raise AuditError("inconsistent laboratory evidence")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2593230Z E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2593630Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2593730Z tools/audit_laboratory_evidence.py:51: AuditError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2594080Z ____________ ERROR at setup of test_compact_projection[replay_hash] ____________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2594420Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2594490Z     @pytest.fixture(scope="module")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2594690Z     def compact_data():
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2594990Z         """Deterministic projection of two tracked finite rows for compact-format controls."""
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2595300Z         from datetime import timedelta
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2595470Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2595680Z         summary = json.loads((GOLD / "summary.json").read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2596110Z         records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2596570Z         # 5e added the compact producer. Build a test-only source map from real Git objects.
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2596940Z         commit, tree = (
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2597100Z             "5e6f4cc9df9d7d6957181432444d2388902d8987",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2597320Z             "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2597500Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2597620Z         git = auditor.GitReader(ROOT)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2597870Z         paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2598210Z         summary["source"].update(
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2598550Z >           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2598890Z                                                                ^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2599090Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2599150Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2599220Z tests/test_source_evidence_audit.py:150: 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2599440Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2599680Z tools/audit_laboratory_evidence.py:550: in blob
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2599900Z     size = self.git("cat-file", "-s", target).strip()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2600110Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2600310Z tools/audit_source_laboratory.py:113: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2600610Z     return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2601370Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2601730Z tools/audit_laboratory_evidence.py:536: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2602030Z     require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2602370Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2602540Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2602590Z condition = False
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2602680Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2602750Z     def require(condition: object) -> None:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2602940Z         if not condition:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2603130Z >           raise AuditError("inconsistent laboratory evidence")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2603470Z E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2603690Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2603840Z tools/audit_laboratory_evidence.py:51: AuditError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2604130Z ________ ERROR at setup of test_compact_projection[wrong_final_sample] _________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2604350Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2604410Z     @pytest.fixture(scope="module")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2604580Z     def compact_data():
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2604880Z         """Deterministic projection of two tracked finite rows for compact-format controls."""
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2605560Z         from datetime import timedelta
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2605730Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2605920Z         summary = json.loads((GOLD / "summary.json").read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2606300Z         records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2606760Z         # 5e added the compact producer. Build a test-only source map from real Git objects.
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2607410Z         commit, tree = (
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2607590Z             "5e6f4cc9df9d7d6957181432444d2388902d8987",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2607820Z             "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2608020Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2608180Z         git = auditor.GitReader(ROOT)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2608520Z         paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2608800Z         summary["source"].update(
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2609100Z >           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2609450Z                                                                ^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2609660Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2609730Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2609800Z tests/test_source_evidence_audit.py:150: 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2610020Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2610270Z tools/audit_laboratory_evidence.py:550: in blob
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2610520Z     size = self.git("cat-file", "-s", target).strip()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2610730Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2610930Z tools/audit_source_laboratory.py:113: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2616630Z     return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2617030Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2617360Z tools/audit_laboratory_evidence.py:536: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2617730Z     require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2618040Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2618210Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2618270Z condition = False
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2618340Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2618410Z     def require(condition: object) -> None:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2618600Z         if not condition:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2618800Z >           raise AuditError("inconsistent laboratory evidence")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2619120Z E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2619340Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2619420Z tools/audit_laboratory_evidence.py:51: AuditError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2619710Z ___________ ERROR at setup of test_compact_projection[case_deadline] ___________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2619920Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2619980Z     @pytest.fixture(scope="module")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2620160Z     def compact_data():
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2620410Z         """Deterministic projection of two tracked finite rows for compact-format controls."""
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2620720Z         from datetime import timedelta
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2620890Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2621070Z         summary = json.loads((GOLD / "summary.json").read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2621470Z         records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2621990Z         # 5e added the compact producer. Build a test-only source map from real Git objects.
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2622280Z         commit, tree = (
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2622530Z             "5e6f4cc9df9d7d6957181432444d2388902d8987",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2622830Z             "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2623060Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2623200Z         git = auditor.GitReader(ROOT)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2623660Z         paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2623930Z         summary["source"].update(
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2624230Z >           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2624570Z                                                                ^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2624770Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2624840Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2625020Z tests/test_source_evidence_audit.py:150: 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2625250Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2625530Z tools/audit_laboratory_evidence.py:550: in blob
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2625760Z     size = self.git("cat-file", "-s", target).strip()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2625970Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2626160Z tools/audit_source_laboratory.py:113: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2626450Z     return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2626810Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2627050Z tools/audit_laboratory_evidence.py:536: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2627340Z     require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2627660Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2627860Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2627930Z condition = False
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2628010Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2628080Z     def require(condition: object) -> None:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2628260Z         if not condition:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2628440Z >           raise AuditError("inconsistent laboratory evidence")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2628820Z E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2629030Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2629110Z tools/audit_laboratory_evidence.py:51: AuditError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2629380Z ___________ ERROR at setup of test_compact_projection[source_scope] ____________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2629570Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2629630Z     @pytest.fixture(scope="module")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2629830Z     def compact_data():
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2630080Z         """Deterministic projection of two tracked finite rows for compact-format controls."""
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2630360Z         from datetime import timedelta
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2630520Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2630670Z         summary = json.loads((GOLD / "summary.json").read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2631000Z         records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2631390Z         # 5e added the compact producer. Build a test-only source map from real Git objects.
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2631660Z         commit, tree = (
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2631820Z             "5e6f4cc9df9d7d6957181432444d2388902d8987",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2632030Z             "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2632210Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2632330Z         git = auditor.GitReader(ROOT)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2632570Z         paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2632830Z         summary["source"].update(
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2633110Z >           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2633440Z                                                                ^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2633630Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2633690Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2633750Z tests/test_source_evidence_audit.py:150: 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2633960Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2634200Z tools/audit_laboratory_evidence.py:550: in blob
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2634530Z     size = self.git("cat-file", "-s", target).strip()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2634720Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2635010Z tools/audit_source_laboratory.py:113: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2635290Z     return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2635610Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2635840Z tools/audit_laboratory_evidence.py:536: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2636110Z     require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2636520Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2636680Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2636720Z condition = False
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2636790Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2636860Z     def require(condition: object) -> None:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2637030Z         if not condition:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2637210Z >           raise AuditError("inconsistent laboratory evidence")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2637500Z E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2643330Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2643430Z tools/audit_laboratory_evidence.py:51: AuditError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2643730Z ____________ ERROR at setup of test_compact_projection[wrong_last] _____________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2643940Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2644030Z     @pytest.fixture(scope="module")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2644200Z     def compact_data():
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2644460Z         """Deterministic projection of two tracked finite rows for compact-format controls."""
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2644820Z         from datetime import timedelta
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2645030Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2645230Z         summary = json.loads((GOLD / "summary.json").read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2645580Z         records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2645980Z         # 5e added the compact producer. Build a test-only source map from real Git objects.
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2646270Z         commit, tree = (
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2646440Z             "5e6f4cc9df9d7d6957181432444d2388902d8987",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2646660Z             "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2646850Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2646970Z         git = auditor.GitReader(ROOT)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2647230Z         paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2647500Z         summary["source"].update(
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2647790Z >           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2648140Z                                                                ^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2648340Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2648400Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2648470Z tests/test_source_evidence_audit.py:150: 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2648690Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2648940Z tools/audit_laboratory_evidence.py:550: in blob
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2649160Z     size = self.git("cat-file", "-s", target).strip()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2649370Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2649560Z tools/audit_source_laboratory.py:113: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2649860Z     return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2650180Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2650420Z tools/audit_laboratory_evidence.py:536: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2650700Z     require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2651020Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2651200Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2651240Z condition = False
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2651330Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2651400Z     def require(condition: object) -> None:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2651590Z         if not condition:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2651950Z >           raise AuditError("inconsistent laboratory evidence")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2652290Z E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2652530Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2652640Z tools/audit_laboratory_evidence.py:51: AuditError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2653000Z ________ ERROR at setup of test_compact_projection[zero_label_rehashed] ________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2653210Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2653270Z     @pytest.fixture(scope="module")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2653540Z     def compact_data():
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2653810Z         """Deterministic projection of two tracked finite rows for compact-format controls."""
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2654190Z         from datetime import timedelta
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2654350Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2654520Z         summary = json.loads((GOLD / "summary.json").read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2654930Z         records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2655440Z         # 5e added the compact producer. Build a test-only source map from real Git objects.
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2655810Z         commit, tree = (
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2656010Z             "5e6f4cc9df9d7d6957181432444d2388902d8987",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2656240Z             "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2656490Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2656660Z         git = auditor.GitReader(ROOT)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2656940Z         paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2657220Z         summary["source"].update(
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2657520Z >           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2657860Z                                                                ^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2658060Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2658120Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2658190Z tests/test_source_evidence_audit.py:150: 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2658410Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2658660Z tools/audit_laboratory_evidence.py:550: in blob
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2658880Z     size = self.git("cat-file", "-s", target).strip()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2659090Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2659280Z tools/audit_source_laboratory.py:113: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2659560Z     return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2659890Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2660120Z tools/audit_laboratory_evidence.py:536: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2660400Z     require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2660700Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2660870Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2660910Z condition = False
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2661000Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2661070Z     def require(condition: object) -> None:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2661250Z         if not condition:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2661440Z >           raise AuditError("inconsistent laboratory evidence")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2661750Z E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2661970Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2662050Z tools/audit_laboratory_evidence.py:51: AuditError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2662320Z _______ ERROR at setup of test_compact_projection[source_body_rehashed] ________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2662540Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2662600Z     @pytest.fixture(scope="module")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2662760Z     def compact_data():
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2663020Z         """Deterministic projection of two tracked finite rows for compact-format controls."""
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2663320Z         from datetime import timedelta
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2663480Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2663640Z         summary = json.loads((GOLD / "summary.json").read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2664100Z         records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2664590Z         # 5e added the compact producer. Build a test-only source map from real Git objects.
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2668960Z         commit, tree = (
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2669230Z             "5e6f4cc9df9d7d6957181432444d2388902d8987",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2669470Z             "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2669710Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2670180Z         git = auditor.GitReader(ROOT)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2670530Z         paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2670820Z         summary["source"].update(
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2671120Z >           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2671570Z                                                                ^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2671770Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2671850Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2671930Z tests/test_source_evidence_audit.py:150: 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2672220Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2672510Z tools/audit_laboratory_evidence.py:550: in blob
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2672740Z     size = self.git("cat-file", "-s", target).strip()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2672940Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2673130Z tools/audit_source_laboratory.py:113: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2673430Z     return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2673750Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2673980Z tools/audit_laboratory_evidence.py:536: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2674260Z     require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2674570Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2674740Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2674790Z condition = False
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2674870Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2674940Z     def require(condition: object) -> None:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2675120Z         if not condition:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2675310Z >           raise AuditError("inconsistent laboratory evidence")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2675630Z E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2675850Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2675930Z tools/audit_laboratory_evidence.py:51: AuditError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2676210Z ___________ ERROR at setup of test_compact_projection[wrong_reason] ____________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2676420Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2676480Z     @pytest.fixture(scope="module")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2676650Z     def compact_data():
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2676900Z         """Deterministic projection of two tracked finite rows for compact-format controls."""
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2677210Z         from datetime import timedelta
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2677370Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2677530Z         summary = json.loads((GOLD / "summary.json").read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2677860Z         records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2678250Z         # 5e added the compact producer. Build a test-only source map from real Git objects.
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2678540Z         commit, tree = (
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2678700Z             "5e6f4cc9df9d7d6957181432444d2388902d8987",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2678910Z             "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2679090Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2679210Z         git = auditor.GitReader(ROOT)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2679450Z         paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2679700Z         summary["source"].update(
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2679960Z >           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2680400Z                                                                ^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2680580Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2680640Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2680700Z tests/test_source_evidence_audit.py:150: 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2680910Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2681130Z tools/audit_laboratory_evidence.py:550: in blob
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2681340Z     size = self.git("cat-file", "-s", target).strip()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2681620Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2681800Z tools/audit_source_laboratory.py:113: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2682060Z     return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2682360Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2682580Z tools/audit_laboratory_evidence.py:536: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2682840Z     require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2683120Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2683280Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2683320Z condition = False
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2683400Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2683450Z     def require(condition: object) -> None:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2683690Z         if not condition:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2683870Z >           raise AuditError("inconsistent laboratory evidence")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2684160Z E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2684360Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2684440Z tools/audit_laboratory_evidence.py:51: AuditError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2684690Z ____________ ERROR at setup of test_compact_projection[late_worker] ____________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2684880Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2684940Z     @pytest.fixture(scope="module")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2685100Z     def compact_data():
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2685330Z         """Deterministic projection of two tracked finite rows for compact-format controls."""
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2685620Z         from datetime import timedelta
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2685770Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2685920Z         summary = json.loads((GOLD / "summary.json").read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2686240Z         records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2686610Z         # 5e added the compact producer. Build a test-only source map from real Git objects.
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2686880Z         commit, tree = (
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2687030Z             "5e6f4cc9df9d7d6957181432444d2388902d8987",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2687230Z             "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2687400Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2687510Z         git = auditor.GitReader(ROOT)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2687750Z         paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2688000Z         summary["source"].update(
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2688260Z >           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2688570Z                                                                ^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2691340Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2691420Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2691480Z tests/test_source_evidence_audit.py:150: 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2691690Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2691920Z tools/audit_laboratory_evidence.py:550: in blob
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2692120Z     size = self.git("cat-file", "-s", target).strip()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2692310Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2692480Z tools/audit_source_laboratory.py:113: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2692750Z     return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2693040Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2693370Z tools/audit_laboratory_evidence.py:536: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2693630Z     require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2693910Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2694070Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2694110Z condition = False
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2694180Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2694250Z     def require(condition: object) -> None:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2694510Z         if not condition:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2694690Z >           raise AuditError("inconsistent laboratory evidence")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2694970Z E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2695170Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2695250Z tools/audit_laboratory_evidence.py:51: AuditError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2695510Z ________ ERROR at setup of test_compact_projection[wrong_startup_type] _________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2695700Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2695760Z     @pytest.fixture(scope="module")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2695910Z     def compact_data():
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2964610Z         """Deterministic projection of two tracked finite rows for compact-format controls."""
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2965110Z         from datetime import timedelta
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2965330Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2965510Z         summary = json.loads((GOLD / "summary.json").read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2965860Z         records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2966300Z         # 5e added the compact producer. Build a test-only source map from real Git objects.
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2966600Z         commit, tree = (
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2966770Z             "5e6f4cc9df9d7d6957181432444d2388902d8987",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2966990Z             "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2967170Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2967300Z         git = auditor.GitReader(ROOT)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2967740Z         paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2968040Z         summary["source"].update(
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2968330Z >           commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2968720Z                                                                ^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2969000Z         )
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2969070Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2969140Z tests/test_source_evidence_audit.py:150: 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2969400Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2969730Z tools/audit_laboratory_evidence.py:550: in blob
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2969980Z     size = self.git("cat-file", "-s", target).strip()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2970190Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2970380Z tools/audit_source_laboratory.py:113: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2970680Z     return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2971010Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2971250Z tools/audit_laboratory_evidence.py:536: in git
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2971540Z     require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2971850Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2972020Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2972080Z condition = False
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2972160Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2972230Z     def require(condition: object) -> None:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2972420Z         if not condition:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2972610Z >           raise AuditError("inconsistent laboratory evidence")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2972940Z E           audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2973160Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2973240Z tools/audit_laboratory_evidence.py:51: AuditError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2973960Z =================================== FAILURES ===================================
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2974260Z __________________ test_original_producer_version_is_admitted __________________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2974470Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2974560Z     def test_original_producer_version_is_admitted():
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2974780Z         result = auditor.audit(GOLD, COMMIT, TREE)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2975000Z >       assert result["state"] == "CONSISTENT", result
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2975540Z E       AssertionError: {'state': 'INCONSISTENT', 'error': {'stage': 'source', 'cycle_ordinal': None}}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2975870Z E       assert 'INCONSISTENT' == 'CONSISTENT'
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2976050Z E         
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2976170Z E         - CONSISTENT
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2976310Z E         + INCONSISTENT
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2976440Z E         ? ++
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2976510Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2976610Z tests/test_source_evidence_audit.py:23: AssertionError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2976910Z ___________ test_recorded_lifecycle_lab_matches_cycle_scope[healthy] ___________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2977130Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2977480Z bundle = PosixPath('/private/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/pytest-of-runner/pytest-0/test_recorded_lifecycle_lab_ma0/bundle')
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2977940Z identity = 'healthy'
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2978030Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2978210Z     @pytest.mark.parametrize("identity", ["healthy", "foreign", "null", "missing", "boolean"])
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2978600Z     def test_recorded_lifecycle_lab_matches_cycle_scope(bundle, identity):
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2978890Z         lifecycle = bundle / "server/lifecycle.json"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2979100Z         summary = bundle / "summary.json"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2979290Z         heartbeat = bundle / "heartbeat.json"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2979460Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2979580Z         def rebind(path, record):
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2979780Z             body = (json.dumps(record, indent=2) + "\n").encode()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2980010Z             path.write_bytes(body)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2980210Z             return hashlib.sha256(body).hexdigest()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2985480Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2985640Z         record = json.loads(lifecycle.read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2985840Z         if identity == "missing":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2986000Z             del record["lab_id"]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2986170Z         elif identity == "foreign":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2986340Z             foreign = "lab-" + "0" * 32
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2986540Z             assert record["lab_id"] != foreign
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2986730Z             record["lab_id"] = foreign
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2986900Z         elif identity == "boolean":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2987070Z             record["lab_id"] = True
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2987230Z         elif identity == "null":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2987390Z             record["lab_id"] = None
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2987570Z         meta = json.loads(summary.read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2987800Z         meta["lifecycle_sha256"] = rebind(lifecycle, record)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2988040Z         hb = json.loads(heartbeat.read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2988260Z         hb["summary_sha256"] = rebind(summary, meta)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2988470Z         rebind(heartbeat, hb)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2988650Z         result = auditor.audit(bundle, COMMIT, TREE)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2988850Z         if identity == "healthy":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2989020Z >           assert result["state"] == "CONSISTENT"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2989260Z E           AssertionError: assert 'INCONSISTENT' == 'CONSISTENT'
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2989480Z E             
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2989610Z E             - CONSISTENT
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2989750Z E             + INCONSISTENT
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2989930Z E             ? ++
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2990010Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2990110Z tests/test_source_evidence_audit.py:300: AssertionError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2990400Z ___________ test_recorded_lifecycle_lab_matches_cycle_scope[foreign] ___________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2990750Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2991090Z bundle = PosixPath('/private/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/pytest-of-runner/pytest-0/test_recorded_lifecycle_lab_ma1/bundle')
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2991550Z identity = 'foreign'
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2991640Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2991810Z     @pytest.mark.parametrize("identity", ["healthy", "foreign", "null", "missing", "boolean"])
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2992200Z     def test_recorded_lifecycle_lab_matches_cycle_scope(bundle, identity):
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2992690Z         lifecycle = bundle / "server/lifecycle.json"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2992900Z         summary = bundle / "summary.json"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2993090Z         heartbeat = bundle / "heartbeat.json"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2993270Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2993380Z         def rebind(path, record):
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2993580Z             body = (json.dumps(record, indent=2) + "\n").encode()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2993800Z             path.write_bytes(body)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2993990Z             return hashlib.sha256(body).hexdigest()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2994170Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2994310Z         record = json.loads(lifecycle.read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2994510Z         if identity == "missing":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2994670Z             del record["lab_id"]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2994820Z         elif identity == "foreign":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2994990Z             foreign = "lab-" + "0" * 32
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2995170Z             assert record["lab_id"] != foreign
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2995360Z             record["lab_id"] = foreign
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2995540Z         elif identity == "boolean":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2995700Z             record["lab_id"] = True
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2995870Z         elif identity == "null":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2996020Z             record["lab_id"] = None
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2996200Z         meta = json.loads(summary.read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2996430Z         meta["lifecycle_sha256"] = rebind(lifecycle, record)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2996660Z         hb = json.loads(heartbeat.read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2996870Z         hb["summary_sha256"] = rebind(summary, meta)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2997060Z         rebind(heartbeat, hb)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2997240Z         result = auditor.audit(bundle, COMMIT, TREE)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2997440Z         if identity == "healthy":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2997620Z             assert result["state"] == "CONSISTENT"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2997790Z         else:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2997930Z             assert result["state"] == "INCONSISTENT"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2998230Z >           assert result["error"]["stage"] == ("cycle" if identity == "foreign" else "lifecycle")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2998650Z E           AssertionError: assert 'source' == 'cycle'
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2998840Z E             
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2998950Z E             - cycle
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2999080Z E             + source
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2999160Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2999260Z tests/test_source_evidence_audit.py:303: AssertionError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2999560Z ____________ test_recorded_lifecycle_lab_matches_cycle_scope[null] _____________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.2999780Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3000110Z bundle = PosixPath('/private/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/pytest-of-runner/pytest-0/test_recorded_lifecycle_lab_ma2/bundle')
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3000570Z identity = 'null'
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3000650Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3000830Z     @pytest.mark.parametrize("identity", ["healthy", "foreign", "null", "missing", "boolean"])
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3001210Z     def test_recorded_lifecycle_lab_matches_cycle_scope(bundle, identity):
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3001500Z         lifecycle = bundle / "server/lifecycle.json"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3001700Z         summary = bundle / "summary.json"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3001890Z         heartbeat = bundle / "heartbeat.json"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3002080Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3002230Z         def rebind(path, record):
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3002500Z             body = (json.dumps(record, indent=2) + "\n").encode()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3002810Z             path.write_bytes(body)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3002990Z             return hashlib.sha256(body).hexdigest()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3003160Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3003300Z         record = json.loads(lifecycle.read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3006460Z         if identity == "missing":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3006630Z             del record["lab_id"]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3006790Z         elif identity == "foreign":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3006960Z             foreign = "lab-" + "0" * 32
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3007300Z             assert record["lab_id"] != foreign
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3007490Z             record["lab_id"] = foreign
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3007660Z         elif identity == "boolean":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3007820Z             record["lab_id"] = True
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3008040Z         elif identity == "null":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3008240Z             record["lab_id"] = None
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3008440Z         meta = json.loads(summary.read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3008670Z         meta["lifecycle_sha256"] = rebind(lifecycle, record)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3008900Z         hb = json.loads(heartbeat.read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3009120Z         hb["summary_sha256"] = rebind(summary, meta)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3009330Z         rebind(heartbeat, hb)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3009570Z         result = auditor.audit(bundle, COMMIT, TREE)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3009810Z         if identity == "healthy":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3009980Z             assert result["state"] == "CONSISTENT"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3010170Z         else:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3010310Z             assert result["state"] == "INCONSISTENT"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3010680Z >           assert result["error"]["stage"] == ("cycle" if identity == "foreign" else "lifecycle")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3011050Z E           AssertionError: assert 'source' == 'lifecycle'
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3011250Z E             
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3011370Z E             - lifecycle
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3011500Z E             + source
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3011590Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3011680Z tests/test_source_evidence_audit.py:303: AssertionError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3011980Z ___________ test_recorded_lifecycle_lab_matches_cycle_scope[missing] ___________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3012190Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3012520Z bundle = PosixPath('/private/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/pytest-of-runner/pytest-0/test_recorded_lifecycle_lab_ma3/bundle')
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3012970Z identity = 'missing'
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3013050Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3013230Z     @pytest.mark.parametrize("identity", ["healthy", "foreign", "null", "missing", "boolean"])
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3013610Z     def test_recorded_lifecycle_lab_matches_cycle_scope(bundle, identity):
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3013890Z         lifecycle = bundle / "server/lifecycle.json"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3014090Z         summary = bundle / "summary.json"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3014280Z         heartbeat = bundle / "heartbeat.json"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3014450Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3014560Z         def rebind(path, record):
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3014770Z             body = (json.dumps(record, indent=2) + "\n").encode()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3014990Z             path.write_bytes(body)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3015170Z             return hashlib.sha256(body).hexdigest()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3015350Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3015490Z         record = json.loads(lifecycle.read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3015680Z         if identity == "missing":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3015840Z             del record["lab_id"]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3016000Z         elif identity == "foreign":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3016160Z             foreign = "lab-" + "0" * 32
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3016340Z             assert record["lab_id"] != foreign
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3016530Z             record["lab_id"] = foreign
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3016690Z         elif identity == "boolean":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3016860Z             record["lab_id"] = True
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3017020Z         elif identity == "null":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3017180Z             record["lab_id"] = None
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3017440Z         meta = json.loads(summary.read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3017670Z         meta["lifecycle_sha256"] = rebind(lifecycle, record)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3017890Z         hb = json.loads(heartbeat.read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3018100Z         hb["summary_sha256"] = rebind(summary, meta)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3018300Z         rebind(heartbeat, hb)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3018480Z         result = auditor.audit(bundle, COMMIT, TREE)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3018780Z         if identity == "healthy":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3018960Z             assert result["state"] == "CONSISTENT"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3019130Z         else:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3019270Z             assert result["state"] == "INCONSISTENT"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3019570Z >           assert result["error"]["stage"] == ("cycle" if identity == "foreign" else "lifecycle")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3019890Z E           AssertionError: assert 'source' == 'lifecycle'
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3020090Z E             
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3020210Z E             - lifecycle
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3020350Z E             + source
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3020430Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3020520Z tests/test_source_evidence_audit.py:303: AssertionError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3020820Z ___________ test_recorded_lifecycle_lab_matches_cycle_scope[boolean] ___________
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3021030Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3021360Z bundle = PosixPath('/private/var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/pytest-of-runner/pytest-0/test_recorded_lifecycle_lab_ma4/bundle')
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3021810Z identity = 'boolean'
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3021890Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3022070Z     @pytest.mark.parametrize("identity", ["healthy", "foreign", "null", "missing", "boolean"])
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3022440Z     def test_recorded_lifecycle_lab_matches_cycle_scope(bundle, identity):
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3022730Z         lifecycle = bundle / "server/lifecycle.json"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3022930Z         summary = bundle / "summary.json"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3023130Z         heartbeat = bundle / "heartbeat.json"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3023300Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3023410Z         def rebind(path, record):
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3023610Z             body = (json.dumps(record, indent=2) + "\n").encode()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3023830Z             path.write_bytes(body)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3024010Z             return hashlib.sha256(body).hexdigest()
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3024190Z     
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3024320Z         record = json.loads(lifecycle.read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3027350Z         if identity == "missing":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3027520Z             del record["lab_id"]
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3027680Z         elif identity == "foreign":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3027840Z             foreign = "lab-" + "0" * 32
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3028020Z             assert record["lab_id"] != foreign
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3028200Z             record["lab_id"] = foreign
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3028370Z         elif identity == "boolean":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3028540Z             record["lab_id"] = True
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3028740Z         elif identity == "null":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3028950Z             record["lab_id"] = None
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3029160Z         meta = json.loads(summary.read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3029380Z         meta["lifecycle_sha256"] = rebind(lifecycle, record)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3029640Z         hb = json.loads(heartbeat.read_bytes())
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3029920Z         hb["summary_sha256"] = rebind(summary, meta)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3030170Z         rebind(heartbeat, hb)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3030400Z         result = auditor.audit(bundle, COMMIT, TREE)
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3030630Z         if identity == "healthy":
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3030800Z             assert result["state"] == "CONSISTENT"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3030980Z         else:
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3031130Z             assert result["state"] == "INCONSISTENT"
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3031520Z >           assert result["error"]["stage"] == ("cycle" if identity == "foreign" else "lifecycle")
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3031860Z E           AssertionError: assert 'source' == 'lifecycle'
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3032230Z E             
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3032390Z E             - lifecycle
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3032560Z E             + source
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3032640Z 
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3032730Z tests/test_source_evidence_audit.py:303: AssertionError
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3033120Z - generated xml file: /Users/runner/work/zero-day-intelligence/zero-day-intelligence/artifacts/tests.xml -
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3033550Z =========================== short test summary info ============================
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3034300Z FAILED tests/test_source_evidence_audit.py::test_original_producer_version_is_admitted - AssertionError: {'state': 'INCONSISTENT', 'error': {'stage': 'source', 'cycle_ordinal': None}}
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3034950Z assert 'INCONSISTENT' == 'CONSISTENT'
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3035120Z   
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3035220Z   - CONSISTENT
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3035340Z   + INCONSISTENT
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3035450Z   ? ++
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3035860Z FAILED tests/test_source_evidence_audit.py::test_recorded_lifecycle_lab_matches_cycle_scope[healthy] - AssertionError: assert 'INCONSISTENT' == 'CONSISTENT'
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3036320Z   
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3036410Z   - CONSISTENT
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3036530Z   + INCONSISTENT
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3036650Z   ? ++
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3037140Z FAILED tests/test_source_evidence_audit.py::test_recorded_lifecycle_lab_matches_cycle_scope[foreign] - AssertionError: assert 'source' == 'cycle'
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3037570Z   
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3037670Z   - cycle
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3037770Z   + source
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3038150Z FAILED tests/test_source_evidence_audit.py::test_recorded_lifecycle_lab_matches_cycle_scope[null] - AssertionError: assert 'source' == 'lifecycle'
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3038570Z   
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3038660Z   - lifecycle
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3038770Z   + source
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3039160Z FAILED tests/test_source_evidence_audit.py::test_recorded_lifecycle_lab_matches_cycle_scope[missing] - AssertionError: assert 'source' == 'lifecycle'
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3039720Z   
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3039820Z   - lifecycle
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3039930Z   + source
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3040380Z FAILED tests/test_source_evidence_audit.py::test_recorded_lifecycle_lab_matches_cycle_scope[boolean] - AssertionError: assert 'source' == 'lifecycle'
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3040860Z   
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3040970Z   - lifecycle
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3041110Z   + source
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3041570Z ERROR tests/test_source_evidence_audit.py::test_compact_projection[None] - audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3042430Z ERROR tests/test_source_evidence_audit.py::test_compact_projection[unsampled_hash] - audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3043180Z ERROR tests/test_source_evidence_audit.py::test_compact_projection[unsampled_bytes] - audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3044130Z ERROR tests/test_source_evidence_audit.py::test_compact_projection[replay_hash] - audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3044900Z ERROR tests/test_source_evidence_audit.py::test_compact_projection[wrong_final_sample] - audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3045700Z ERROR tests/test_source_evidence_audit.py::test_compact_projection[case_deadline] - audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3046530Z ERROR tests/test_source_evidence_audit.py::test_compact_projection[source_scope] - audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3047260Z ERROR tests/test_source_evidence_audit.py::test_compact_projection[wrong_last] - audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3048140Z ERROR tests/test_source_evidence_audit.py::test_compact_projection[zero_label_rehashed] - audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3049120Z ERROR tests/test_source_evidence_audit.py::test_compact_projection[source_body_rehashed] - audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3050070Z ERROR tests/test_source_evidence_audit.py::test_compact_projection[wrong_reason] - audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3050880Z ERROR tests/test_source_evidence_audit.py::test_compact_projection[late_worker] - audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3051960Z ERROR tests/test_source_evidence_audit.py::test_compact_projection[wrong_startup_type] - audit_laboratory_evidence.AuditError: inconsistent laboratory evidence
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3052620Z ============ 6 failed, 1174 passed, 13 errors in 108.75s (0:01:48) =============
+laboratory	Run uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml	2026-11-29T22:27:47.3721330Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,27 @@
+{
+  "attempts": [
+    {
+      "session": 36569,
+      "exit_code": 2,
+      "lane": ".venv"
+    },
+    {
+      "session": 55214,
+      "exit_code": 2,
+      "lane": ".venv314"
+    }
+  ],
+  "reason": "root passed unsupported --lane; parser requires --interpreter; no tests executed",
+  "correction": "same pinned source and intended lanes, --interpreter",
+  "output_path_attempts": [
+    {
+      "chunk_id": "2efc64",
+      "exit_code": 1
+    },
+    {
+      "chunk_id": "39836a",
+      "exit_code": 1
+    }
+  ],
+  "output_path_reason": "relative outputs rejected before test admission; retry absolute checkout artifacts path"
+}

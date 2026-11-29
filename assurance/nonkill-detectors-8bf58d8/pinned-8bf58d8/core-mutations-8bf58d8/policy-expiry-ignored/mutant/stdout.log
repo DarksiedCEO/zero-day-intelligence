@@ -1,0 +1,28 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___________________ test_session_expiry_is_exclusive[delta0] ___________________
+
+delta = datetime.timedelta(0)
+
+    @pytest.mark.parametrize("delta", [timedelta(0), timedelta(seconds=-1)])
+    def test_session_expiry_is_exclusive(delta: timedelta) -> None:
+>       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_policy.py:46: Failed
+___________________ test_session_expiry_is_exclusive[delta1] ___________________
+
+delta = datetime.timedelta(days=-1, seconds=86399)
+
+    @pytest.mark.parametrize("delta", [timedelta(0), timedelta(seconds=-1)])
+    def test_session_expiry_is_exclusive(delta: timedelta) -> None:
+>       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_policy.py:46: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_ay5353n/subject::test_session_expiry_is_exclusive[delta0]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-_ay5353n/subject::test_session_expiry_is_exclusive[delta1]
+2 failed in 0.09s

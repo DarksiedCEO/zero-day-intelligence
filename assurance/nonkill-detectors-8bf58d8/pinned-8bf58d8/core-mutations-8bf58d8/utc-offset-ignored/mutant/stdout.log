@@ -1,0 +1,16 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________________ test_expiry_compares_fold_instants ______________________
+
+    def test_expiry_compares_fold_instants():
+        mission, _, _ = synthetic_fixture("positive")
+        principal = laboratory_principals(mission, now=EARLY)[Capability.OBSERVE]
+        principal = principal.model_copy(update={"expires_at": EARLY})
+>       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_final_fix_wave.py:57: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-qdhzhubr/subject::test_expiry_compares_fold_instants
+1 failed in 0.09s

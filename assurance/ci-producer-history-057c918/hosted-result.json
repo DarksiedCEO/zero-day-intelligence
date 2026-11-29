@@ -1,0 +1,64 @@
+{
+  "commit": "057c9183eef79c0104bc38d12b746721d5c5506c",
+  "hosted_job_log_bytes": 37026,
+  "hosted_job_log_sha256": "785284f4db273ad7a2382ddfdc7a96e442688e774d87efb5e7cbaec2e5a07c27",
+  "hosted_log_summary": {
+    "core_mutation_classifications": {
+      "arbiter-improvement-unheld": "KILLED",
+      "arbiter-negative-control-ignored": "KILLED",
+      "controller-unavailable-fake-result": "KILLED",
+      "durable-admission-canonical-receipt-check-omitted": "KILLED",
+      "durable-admission-capacity-reservation-omitted": "KILLED",
+      "evaluation-chronology-ignored": "KILLED",
+      "evaluation-empty-fake-success": "KILLED",
+      "event-persistence-confirmation-omitted": "KILLED",
+      "execution-reservation-omitted": "KILLED",
+      "explicit-process-info-deny-removed": "KILLED",
+      "intrinsic-current-admission-head-inconsistent-accepted": "KILLED",
+      "intrinsic-durable-admission-minimum-source-events-ignored": "KILLED",
+      "intrinsic-guarded-score-clipped-loss-bound-ignored": "KILLED",
+      "ledger-budget-ignored": "KILLED",
+      "ledger-digest-ignored": "KILLED",
+      "observation-binding-actual-ack-python-revalidation-omitted": "KILLED",
+      "observation-binding-complete-source-span-omitted": "KILLED",
+      "phase-cutoff-utc-canonicalization-omitted": "KILLED",
+      "policy-default-allow": "KILLED",
+      "policy-expiry-ignored": "KILLED",
+      "policy-scope-ignored": "KILLED",
+      "reservation-durable-confirmation-omitted": "KILLED",
+      "source-gate-binding-reference-database-omitted": "KILLED",
+      "source-gate-overlong-schema-admitted": "KILLED",
+      "source-import-duplicate-key-guard-omitted": "KILLED",
+      "source-import-expected-sha-ignored": "KILLED",
+      "source-import-flat-guard-omitted": "KILLED",
+      "source-import-probability-bounds-after-float": "KILLED",
+      "source-preparation-post-reservation-cutoff-ignored": "KILLED",
+      "startup-proof-ignored": "KILLED",
+      "utc-offset-ignored": "KILLED",
+      "worker-outcome-fields-accepted": "KILLED"
+    },
+    "negative_fixture": {
+      "certification": "HELD",
+      "outcome": "NO_DISCOVERY",
+      "packet": "/Users/runner/work/zero-day-intelligence/zero-day-intelligence/artifacts/negative.json",
+      "reason": "No candidate improves on the named baseline.",
+      "synthetic": true
+    },
+    "pytest_elapsed_seconds": 163.76,
+    "tests_passed": 1193
+  },
+  "job_id": 141520204929,
+  "parent_push_observation": {
+    "chunk": "80d535",
+    "exit_code": 0,
+    "observed_utc": "2026-11-29T22:31:59Z",
+    "session": 51646
+  },
+  "parent_runlist_observation": {
+    "chunk": "ce9762",
+    "exit_code": 0,
+    "minute_utc": "2026-11-29T22:42Z",
+    "run_conclusion": "success"
+  },
+  "run_id": 46318284503
+}

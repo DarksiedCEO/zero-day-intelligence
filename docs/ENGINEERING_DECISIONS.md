@@ -486,3 +486,36 @@ that joint decision. Pending worker attempts must remain charged and cannot be
 automatically redispatched after abandonment. Completion requires its own
 durably recoverable evaluation and mission-disposition boundary. The existing
 v2 controller and its ongoing soak retain their original, narrower semantics.
+
+## D054 — Recover source completion from its original joint transaction
+
+The v3 completion slice now commits source-bound outcome resolution, the full
+original guarded evaluation receipt and the four terminal mission events in one
+transaction. Reopening verifies the canonical seven-event packet and original
+preparation/build identities. It cannot adopt a matching standalone resolution.
+Historical recovery remains distinct from current source eligibility. This is
+restricted laboratory durability, without independent custody or certification.
+See the df8 completion and 91 CLI evidence packets.
+
+## D055 — Strengthen early-boundary detectors without removing fallback guards
+
+The three original mutation non-kills at fa3 are preserved. Later defenses
+rejected both the ledger and queue mutations; the evidence test also accepted a
+later denial. Their traces do not establish an unsafe committed production
+state. Revision 8bf strengthens the existing tests at real write, transaction
+state and new-operation admission boundaries. The original mutant tuples,
+classifier and all runtime guards remain unchanged. The full core catalog now
+records 32/32 killed at 8bf; the two PostgreSQL changes remain unexecuted until a
+serial native lane is available. Do not retroactively relabel fa3 or infer a
+native pass from a source review.
+
+## D056 — Supply producer Git history to retained-evidence checks
+
+The hosted 8bf job failed six source-auditor tests and thirteen fixture setups.
+An exact depth-one clone reproduced those same cases; restoring history with
+unchanged source, test and golden bytes passed all 39 focused cases. The auditor
+needs original 91fd and 5e6 producer Git objects. Revision 057c918 changes only the
+checkout history setting to fetch-depth 0; credentials remain unpersisted and the
+auditor still fails closed without the caller-pinned objects. The subsequent
+hosted run 46318284503 at 057c918 actually passed 1,193 tests and 32 core mutants;
+that builder workflow is not independent assurance.

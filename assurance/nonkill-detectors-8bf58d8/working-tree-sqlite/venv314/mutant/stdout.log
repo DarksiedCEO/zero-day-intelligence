@@ -1,0 +1,63 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_budget_atomic_under_concurrency _____________________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-771/test_budget_atomic_under_concu0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108ff0180>
+
+    def test_budget_atomic_under_concurrency(tmp_path, monkeypatch):
+        path = tmp_path / "run.sqlite"
+        ledger = Ledger(path)
+        register(ledger, limit=1)
+    
+        def append():
+            return Ledger(path).append("tenant", "mission", "start", Stage.STARTED, {})
+    
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = list(pool.map(lambda _: append(), range(8)))
+        assert len({event.sha256 for event in results}) == 1
+        assert len(ledger.history("tenant", "mission")) == 1
+        from contextlib import contextmanager
+        from types import SimpleNamespace
+    
+        original_db = ledger._db
+        write_attempts = []
+    
+        @contextmanager
+        def observe_exhausted_append():
+            with original_db() as db:
+                def execute(query, parameters=()):
+                    # Observe the real SQLite DML boundary, not a fallback exception class.
+                    if query.startswith("INSERT INTO events "):
+                        write_attempts.append(query)
+                        pytest.fail("exhausted mission attempted an event INSERT before denial")
+                    return db.execute(query, parameters)
+                yield SimpleNamespace(execute=execute)
+    
+        monkeypatch.setattr(ledger, "_db", observe_exhausted_append)
+        with pytest.raises(BudgetExhausted):
+>           ledger.append("tenant", "mission", "scout", Stage.SCOUTED, {})
+
+tests/test_ledger.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zero_day/ledger.py:528: in append
+    return self._append(db, tenant, mission, event_id, stage, encoded)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/ledger.py:567: in _append
+    db.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+query = 'INSERT INTO events VALUES (?,?,?,?,?,?,?,?)'
+parameters = ('tenant', 'mission', 2, 'scout', 'SCOUTED', '{}', ...)
+
+    def execute(query, parameters=()):
+        # Observe the real SQLite DML boundary, not a fallback exception class.
+        if query.startswith("INSERT INTO events "):
+            write_attempts.append(query)
+>           pytest.fail("exhausted mission attempted an event INSERT before denial")
+E           Failed: exhausted mission attempted an event INSERT before denial
+
+tests/test_ledger.py:71: Failed
+=========================== short test summary info ============================
+FAILED tests/test_ledger.py::test_budget_atomic_under_concurrency - Failed: e...
+1 failed in 0.09s

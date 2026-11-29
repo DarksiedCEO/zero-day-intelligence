@@ -1,0 +1,286 @@
+{
+  "phases": {
+    "hydrated": {
+      "actual_returncode": 0,
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_source_evidence_audit.py",
+        "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-auditor-8bf58d8-ci-review/hydrated.xml"
+      ],
+      "git": {
+        "ci": {
+          "argv": [
+            "cat-file",
+            "-t",
+            "8bf58d824b93e2dbef4185f9b6aedceaf178eb0f"
+          ],
+          "exit": 0,
+          "stderr": "",
+          "stdout": "commit"
+        },
+        "compact": {
+          "argv": [
+            "cat-file",
+            "-t",
+            "5e6f4cc9df9d7d6957181432444d2388902d8987"
+          ],
+          "exit": 0,
+          "stderr": "",
+          "stdout": "commit"
+        },
+        "compact_blob": {
+          "argv": [
+            "cat-file",
+            "-s",
+            "5e6f4cc9df9d7d6957181432444d2388902d8987:pyproject.toml"
+          ],
+          "exit": 0,
+          "stderr": "",
+          "stdout": "861"
+        },
+        "finite": {
+          "argv": [
+            "cat-file",
+            "-t",
+            "91fd9fabeb5334e9087f767c45d9d9c074c2f051"
+          ],
+          "exit": 0,
+          "stderr": "",
+          "stdout": "commit"
+        },
+        "finite_tree": {
+          "argv": [
+            "rev-parse",
+            "--verify",
+            "91fd9fabeb5334e9087f767c45d9d9c074c2f051^{tree}"
+          ],
+          "exit": 0,
+          "stderr": "",
+          "stdout": "2877d4d37296aba08e2f61ca57c2ae720a38fce5"
+        },
+        "shallow": {
+          "argv": [
+            "rev-parse",
+            "--is-shallow-repository"
+          ],
+          "exit": 0,
+          "stderr": "",
+          "stdout": "false"
+        }
+      },
+      "nodes": {
+        "error": [],
+        "failure": [],
+        "skipped": []
+      },
+      "pass": 39,
+      "tests": 39,
+      "working_file_sha256": {
+        "assurance/source-cli-91fd9fa/raw/cli/source-final314/cycles.jsonl": "2751713e7ff284179ec7279e27eed9e1adfb3417b0c13dd0a81ada4950e93836",
+        "assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json": "2de66c531b702a3db40c7a82a9872c88001f3598a5b722f237663998d9e7bf60",
+        "tests/test_source_evidence_audit.py": "70fee3d9cc6ce8c552098c3e50f9f187b92d2a21d13bf5f15b91f4619d56a4a6",
+        "tools/audit_laboratory_evidence.py": "8e9564bea83f1a68f2686eb656e425736024df71af1f71b067f13125634c0cd3",
+        "tools/audit_source_laboratory.py": "45fdb4b09f4c69bfa65581f492e16835e283caa439d582634905888422aaaec5"
+      }
+    },
+    "shallow": {
+      "actual_returncode": 1,
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_source_evidence_audit.py",
+        "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-auditor-8bf58d8-ci-review/shallow.xml"
+      ],
+      "git": {
+        "ci": {
+          "argv": [
+            "cat-file",
+            "-t",
+            "8bf58d824b93e2dbef4185f9b6aedceaf178eb0f"
+          ],
+          "exit": 0,
+          "stderr": "",
+          "stdout": "commit"
+        },
+        "compact": {
+          "argv": [
+            "cat-file",
+            "-t",
+            "5e6f4cc9df9d7d6957181432444d2388902d8987"
+          ],
+          "exit": 128,
+          "stderr": "fatal: git cat-file: could not get object info",
+          "stdout": ""
+        },
+        "compact_blob": {
+          "argv": [
+            "cat-file",
+            "-s",
+            "5e6f4cc9df9d7d6957181432444d2388902d8987:pyproject.toml"
+          ],
+          "exit": 128,
+          "stderr": "fatal: path 'pyproject.toml' exists on disk, but not in '5e6f4cc9df9d7d6957181432444d2388902d8987'",
+          "stdout": ""
+        },
+        "finite": {
+          "argv": [
+            "cat-file",
+            "-t",
+            "91fd9fabeb5334e9087f767c45d9d9c074c2f051"
+          ],
+          "exit": 128,
+          "stderr": "fatal: git cat-file: could not get object info",
+          "stdout": ""
+        },
+        "finite_tree": {
+          "argv": [
+            "rev-parse",
+            "--verify",
+            "91fd9fabeb5334e9087f767c45d9d9c074c2f051^{tree}"
+          ],
+          "exit": 128,
+          "stderr": "fatal: Needed a single revision",
+          "stdout": ""
+        },
+        "shallow": {
+          "argv": [
+            "rev-parse",
+            "--is-shallow-repository"
+          ],
+          "exit": 0,
+          "stderr": "",
+          "stdout": "true"
+        }
+      },
+      "nodes": {
+        "error": [
+          "test_compact_projection[None]",
+          "test_compact_projection[unsampled_hash]",
+          "test_compact_projection[unsampled_bytes]",
+          "test_compact_projection[replay_hash]",
+          "test_compact_projection[wrong_final_sample]",
+          "test_compact_projection[case_deadline]",
+          "test_compact_projection[source_scope]",
+          "test_compact_projection[wrong_last]",
+          "test_compact_projection[zero_label_rehashed]",
+          "test_compact_projection[source_body_rehashed]",
+          "test_compact_projection[wrong_reason]",
+          "test_compact_projection[late_worker]",
+          "test_compact_projection[wrong_startup_type]"
+        ],
+        "failure": [
+          "test_original_producer_version_is_admitted",
+          "test_recorded_lifecycle_lab_matches_cycle_scope[healthy]",
+          "test_recorded_lifecycle_lab_matches_cycle_scope[foreign]",
+          "test_recorded_lifecycle_lab_matches_cycle_scope[null]",
+          "test_recorded_lifecycle_lab_matches_cycle_scope[missing]",
+          "test_recorded_lifecycle_lab_matches_cycle_scope[boolean]"
+        ],
+        "skipped": []
+      },
+      "pass": 20,
+      "tests": 39,
+      "working_file_sha256": {
+        "assurance/source-cli-91fd9fa/raw/cli/source-final314/cycles.jsonl": "2751713e7ff284179ec7279e27eed9e1adfb3417b0c13dd0a81ada4950e93836",
+        "assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json": "2de66c531b702a3db40c7a82a9872c88001f3598a5b722f237663998d9e7bf60",
+        "tests/test_source_evidence_audit.py": "70fee3d9cc6ce8c552098c3e50f9f187b92d2a21d13bf5f15b91f4619d56a4a6",
+        "tools/audit_laboratory_evidence.py": "8e9564bea83f1a68f2686eb656e425736024df71af1f71b067f13125634c0cd3",
+        "tools/audit_source_laboratory.py": "45fdb4b09f4c69bfa65581f492e16835e283caa439d582634905888422aaaec5"
+      }
+    }
+  },
+  "setup": [
+    {
+      "argv": [
+        "/usr/bin/git",
+        "init",
+        "--quiet"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "sparse-checkout",
+        "init",
+        "--cone"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "sparse-checkout",
+        "set",
+        "src",
+        "tools",
+        "tests",
+        "assurance/source-cli-91fd9fa/raw/cli/source-final314"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "-c",
+        "protocol.file.allow=always",
+        "fetch",
+        "--no-tags",
+        "--depth=1",
+        "file:///Users/andrelove/Documents/ChatGPT/Z%20Best%20Media%20V2/zero-day-intelligence",
+        "8bf58d824b93e2dbef4185f9b6aedceaf178eb0f"
+      ],
+      "exit": 0,
+      "stderr": "From file:///Users/andrelove/Documents/ChatGPT/Z%20Best%20Media%20V2/zero-day-intelligence\n * branch            8bf58d824b93e2dbef4185f9b6aedceaf178eb0f -> FETCH_HEAD\n",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "checkout",
+        "--detach",
+        "--quiet",
+        "8bf58d824b93e2dbef4185f9b6aedceaf178eb0f"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "-c",
+        "protocol.file.allow=always",
+        "fetch",
+        "--no-tags",
+        "--unshallow",
+        "file:///Users/andrelove/Documents/ChatGPT/Z%20Best%20Media%20V2/zero-day-intelligence",
+        "8bf58d824b93e2dbef4185f9b6aedceaf178eb0f"
+      ],
+      "exit": 0,
+      "stderr": "From file:///Users/andrelove/Documents/ChatGPT/Z%20Best%20Media%20V2/zero-day-intelligence\n * branch            8bf58d824b93e2dbef4185f9b6aedceaf178eb0f -> FETCH_HEAD\n",
+      "stdout": ""
+    }
+  ],
+  "source_pin": "8bf58d824b93e2dbef4185f9b6aedceaf178eb0f",
+  "tree": "e890c2187f644647be345c388a80ea7732abd047"
+}

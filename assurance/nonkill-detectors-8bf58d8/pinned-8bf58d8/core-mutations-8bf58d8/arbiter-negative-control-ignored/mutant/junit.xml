@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.087" timestamp="2026-11-29T14:13:45.209049-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_negative_control_produces_no_discovery" time="0.000"><failure message="AssertionError: assert &lt;Outcome.HELD: 'HELD'&gt; == &lt;Outcome.NO_D...NO_DISCOVERY'&gt;&#10;  &#10;  - NO_DISCOVERY&#10;  + HELD">def test_negative_control_produces_no_discovery() -&gt; None:
+        results = experiment(synthesize([observation(value=0.5)], mission()), sample(), CUTOFF)
+        decision = arbitrate(results, adversary(results, synthetic=True))
+&gt;       assert decision.outcome == Outcome.NO_DISCOVERY
+E       AssertionError: assert &lt;Outcome.HELD: 'HELD'&gt; == &lt;Outcome.NO_D...NO_DISCOVERY'&gt;
+E         
+E         - NO_DISCOVERY
+E         + HELD
+
+tests/test_primitives.py:159: AssertionError</failure></testcase></testsuite></testsuites>
