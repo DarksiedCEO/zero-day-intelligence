@@ -1,0 +1,74 @@
+{
+  "repository_git_object_format": "sha1",
+  "commits": {
+    "original_review": {
+      "commit": "0a02c63b8d4d89901cfe2225af195de71e39deda",
+      "tree": "c50a38eaa14aa168736fc8b8bef40b540d1d4d66"
+    },
+    "original_probe_runtime": {
+      "commit": "fb81bbced7b66c024c4486f44dcb50b7a89dbd81",
+      "tree": "05e81823bcf96a60755fa15db6c02c337c95c135"
+    },
+    "regression_baseline": {
+      "commit": "59b7e5f4b55938b586f25b3421cf903544b06090",
+      "tree": "9f1afea5e2fdbddbd0464ceb765ef809a87b5034"
+    },
+    "remediation": {
+      "commit": "1849bb9c24e085515f751890e99f9bb49d244dfb",
+      "tree": "130cd8b491242f88cb62c5fdd4646d54725c9507"
+    }
+  },
+  "affected_paths": {
+    "docs/DURABLE_SOURCE_ADMISSION.md": {
+      "parent_git_blob": "2ae9af8a92be8b7aab93c8095ff26b05d682760f",
+      "fixed_git_blob": "ef126139f58f02a8e14304d50160994374b58691",
+      "sha256": "a3d06923051a5d90e328ffbb33204175ff1f27f4687d3ad41127443d3565bfa4",
+      "bytes": 5367
+    },
+    "docs/SOURCE_EVALUATION.md": {
+      "parent_git_blob": "8c6df17c922ad7333d32f045888878d9df35e593",
+      "fixed_git_blob": "7ec283472cd48e9b6548d1f8716a38fcd177df7b",
+      "sha256": "a48d98fd6c742ba8a2c53686c65f05884c7655b61ff6b4051740d63dd64fa4fc",
+      "bytes": 4247
+    },
+    "src/zero_day/durable_source_gate.py": {
+      "parent_git_blob": "9797e4a946acaa4b38e19583d1a27bdf2813860d",
+      "fixed_git_blob": "adad3fea15d7966395fce0065ed073e242e272a6",
+      "sha256": "e8847e0145a23470df19ccdf1c1dfcd02b1f5bb3c586efd2ba1c8d3ff408e5b0",
+      "bytes": 23668
+    },
+    "src/zero_day/source_evaluation.py": {
+      "parent_git_blob": "bf8e16465db255560ae2fb92c8d0a551bd286bd3",
+      "fixed_git_blob": "ec2a03e80a51813be7f626aa98a8986cef3ed559",
+      "sha256": "740c84ba7873fb88a2ea91bcc37c6093e9751eaba82d9720c907e0ecf053d6bc",
+      "bytes": 9361
+    },
+    "tests/test_durable_source_gate.py": {
+      "parent_git_blob": "413c23ceec467ac78006df8a97d2b482d11a0976",
+      "fixed_git_blob": "50f4071ce6d9db98b556e6a9204f0c6f3fb058e5",
+      "sha256": "0b1904b775b89ecfba37e07c4aa2b48688a175f1d2d022bf8a79ddff4ddbe614",
+      "bytes": 13027
+    },
+    "tests/test_source_evaluation.py": {
+      "parent_git_blob": "bdf4e9ae0cb42c4269393580c2b79d5d90ebde85",
+      "fixed_git_blob": "377318680b31a408474166c7950a1b0c43085273",
+      "sha256": "1a3cff2baf527f417c10e982e2a794bf6fa1220ae69cb20eab436fa791de4fad",
+      "bytes": 10528
+    }
+  },
+  "original_probe_runtime": {
+    "review_and_probe_src_tree": "fc716a530d7133bfff11a85aafe73ef60d33fe4f",
+    "review_execution": "Reviewer's original command and output retained under raw/.",
+    "curation_comparison": "All 26 installed .py files and both fixture test files in the retained fb81bbc execution checkout byte-match their named Git objects when curated.",
+    "installed_package_directory": "artifacts/evaluation-fb81bbc-execution/.venv/lib/python3.12/site-packages/zero_day",
+    "fixture_files": [
+      "tests/test_durable_source_gate.py",
+      "tests/test_source_evaluation.py"
+    ]
+  },
+  "execution_context": {
+    "red": "Root's shared working tree with 59b7e5f as the baseline runtime and newly written regression tests. The two red files represent separate attempts.",
+    "green": "Root's sequential run, shell session 30202. Ruff, mypy, Python 3.12 pytest and Python 3.14 pytest succeeded; root observed the shell exit 0. The green pytest commands used -I and explicit checkout src. No clean-tree or full-suite runtime identity is inferred from the logs.",
+    "historical_logs": "Eight unmodified files copied from artifacts/source-evaluation-boundary-review"
+  }
+}

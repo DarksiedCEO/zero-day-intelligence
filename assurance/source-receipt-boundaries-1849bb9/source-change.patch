@@ -1,0 +1,262 @@
+diff --git a/docs/DURABLE_SOURCE_ADMISSION.md b/docs/DURABLE_SOURCE_ADMISSION.md
+index 2ae9af8a92be8b7aab93c8095ff26b05d682760f..ef126139f58f02a8e14304d50160994374b58691 100644
+--- a/docs/DURABLE_SOURCE_ADMISSION.md
++++ b/docs/DURABLE_SOURCE_ADMISSION.md
+@@ -39,3 +39,5 @@ One owned transaction holds the evidence tenant lock and then the forecast book
+ Existing callers continue to use the ephemeral v2 gate or the idempotent public book. Opening a durable gate adds empty storage to existing owned labs. Older forecast rows carry no durable admission and receive no backfill. Reopen a mission profile using the compatible runtime already required by that profile's code digest.
+ 
+ This is a local historical record under a trusted controller, database owner and clock. Whole-database replacement or rollback remains within that trust boundary. A current read describes eligibility while the locks were held. Atomic mission preparation, scoring, terminal disposition, independent custody and external source authenticity require separate mechanisms.
++
++Exported envelopes reject intrinsic contradictions even without storage access: the original head must contain at least four journal events for every distinct bound source, a current head cannot precede the original anchor, and equal sequence numbers require equal hashes. A larger current sequence alone cannot establish ancestry; the live owner still verifies the retained anchor and chain. These checks validate consistency and do not authenticate a supplied artifact.
+diff --git a/docs/SOURCE_EVALUATION.md b/docs/SOURCE_EVALUATION.md
+index 8c6df17c922ad7333d32f045888878d9df35e593..7ec283472cd48e9b6548d1f8716a38fcd177df7b 100644
+--- a/docs/SOURCE_EVALUATION.md
++++ b/docs/SOURCE_EVALUATION.md
+@@ -24,3 +24,5 @@ The returned format-1 receipt contains the original admission, manifest, forecas
+ The outcome update is durable. The guarded evaluation receipt is ephemeral. After a lost reply the public book can recompute numerical scores from persisted forecast and outcome bytes. Those rows cannot identify which entry point resolved the outcome, establish source eligibility at the original decision or recover the original evaluation head and time. A retry checks current source eligibility before checking whether the forecast is resolved. An eligible, resolved forecast returns a conflict. A later retraction can instead produce an evidence denial even after a successful commit. A denial before the resolution check leaves the original commit outcome undetermined. A transport error produces no automatic retry. A pre-commit scoring or verification failure rolls the outcome update back.
+ 
+ This operation covers the selected admission, forecast, outcome and tenant evidence chain under the local controller and database owner's authority. Mission-ledger disposition, phased profile v3 integration, proof of external label authenticity, independent qualification and durable evaluation provenance remain separate work.
++
++Exported guarded receipts also enforce intrinsic sample bounds: distinct candidates, a common count within the frozen case cap, identical baseline metrics, and log losses within the canonical clipping range. The latter bound is derived from both floating-point epsilon endpoints with four upward ULPs for aggregation rounding. Direct scorer acknowledgments use the same check. This validation rejects impossible artifacts; it does not authenticate their origin. Canonical endpoint scores for samples of 1, 3 and 4,096 cases remain valid.
+diff --git a/src/zero_day/durable_source_gate.py b/src/zero_day/durable_source_gate.py
+index 9797e4a946acaa4b38e19583d1a27bdf2813860d..adad3fea15d7966395fce0065ed073e242e272a6 100644
+--- a/src/zero_day/durable_source_gate.py
++++ b/src/zero_day/durable_source_gate.py
+@@ -79,6 +79,16 @@ class CurrentAdmission(_DurableVersion):
+     current_head_seq: Annotated[int, Field(ge=1, le=MAX_EVENTS)]
+     current_head_sha256: Digest
+ 
++    @model_validator(mode="after")
++    def consistent_head(self) -> Self:
++        original = self.admission.receipt
++        if self.current_head_seq < original.evidence_head_seq or (
++            self.current_head_seq == original.evidence_head_seq
++            and self.current_head_sha256 != original.evidence_head_sha256
++        ):
++            raise ValueError("current evidence head contradicts its original admission anchor")
++        return self
++
+ 
+ def _encode(receipt: GuardedForecastReceipt) -> tuple[str, str]:
+     fields = receipt.model_dump(mode="json")
+@@ -99,6 +109,8 @@ def _validate_receipt(
+         or receipt.manifest.refs[0].tenant_id != tenant
+         or receipt.manifest.sha256() != receipt.manifest_sha256
+         or receipt.evidence_head_seq > MAX_EVENTS
++        # Each distinct bound record requires raw, provenance, source support and binding.
++        or receipt.evidence_head_seq < 4 * len(receipt.manifest.refs)
+         or receipt.admitted_at.utcoffset() != timedelta(0)
+     ):
+         raise SourceGateDenied("invalid durable admission receipt")
+diff --git a/src/zero_day/source_evaluation.py b/src/zero_day/source_evaluation.py
+index bf8e16465db255560ae2fb92c8d0a551bd286bd3..ec2a03e80a51813be7f626aa98a8986cef3ed559 100644
+--- a/src/zero_day/source_evaluation.py
++++ b/src/zero_day/source_evaluation.py
+@@ -1,5 +1,6 @@
+ """Atomic ephemeral evaluation of a durably admitted public synthetic forecast."""
+ 
++import math
+ from datetime import timedelta
+ from typing import Annotated, Literal, Self
+ 
+@@ -8,6 +9,7 @@ from pydantic import Field, field_validator, model_validator
+ 
+ from zero_day.contracts import Identifier
+ from zero_day.durable_source_gate import CurrentAdmission, DurableSourceGate
++from zero_day.evaluation import LOG_LOSS_EPSILON
+ from zero_day.evidence import Digest
+ from zero_day.forecast_book import (
+     MAX_CASES,
+@@ -24,6 +26,14 @@ from zero_day.postgres_evidence import MAX_EVENTS
+ from zero_day.source_gate import EvidenceScope, SourceGateDenied, _Contract
+ from zero_day.temporal import LosslessAwareDatetime
+ 
++# Include both floating-point clipping endpoints. Four upward ULPs conservatively
++# accommodate fsum and division rounding over the bounded canonical sample.
++_MAX_GUARDED_LOG_LOSS = math.nextafter(
++    max(-math.log(LOG_LOSS_EPSILON), -math.log1p(-(1.0 - LOG_LOSS_EPSILON))),
++    math.inf,
++    steps=4,
++)
++
+ 
+ def _validate_common_sample(score: LaboratoryScoreReceipt) -> None:
+     # The book receipt already bounds the number of candidates and requires positive counts.
+@@ -33,6 +43,12 @@ def _validate_common_sample(score: LaboratoryScoreReceipt) -> None:
+     baseline = candidates[0].summary
+     if baseline.count > MAX_CASES:
+         raise SourceGateDenied("guarded score exceeds frozen sample capacity")
++    if any(
++        item.summary.log_loss > _MAX_GUARDED_LOG_LOSS
++        or item.summary.baseline_log_loss > _MAX_GUARDED_LOG_LOSS
++        for item in candidates
++    ):
++        raise SourceGateDenied("guarded score exceeds canonical clipped log loss")
+     for candidate in candidates[1:]:
+         summary = candidate.summary
+         if (
+diff --git a/tests/test_durable_source_gate.py b/tests/test_durable_source_gate.py
+index 413c23ceec467ac78006df8a97d2b482d11a0976..50f4071ce6d9db98b556e6a9204f0c6f3fb058e5 100644
+--- a/tests/test_durable_source_gate.py
++++ b/tests/test_durable_source_gate.py
+@@ -179,9 +179,7 @@ def test_read_requires_retained_authority_before_io(method):
+         getattr(gate, method)("t", "m")
+ 
+ 
+-def test_exported_durable_envelope_checks_the_forecast_and_original_decision():
+-    from pydantic import ValidationError
+-
++def durable_decision(n=1):
+     from zero_day.durable_source_gate import DurableAdmission
+     from zero_day.forecast_book import (
+         CandidateForecast,
+@@ -190,7 +188,7 @@ def test_exported_durable_envelope_checks_the_forecast_and_original_decision():
+         forecast_digest,
+     )
+ 
+-    r = receipt()
++    r = receipt(n).model_copy(update={"evidence_head_seq": 4 * n})
+     sample = (CaseProbability(case_id="o", probability=0.5),)
+     frozen = FrozenForecastBundle(
+         tenant_id=r.tenant_id,
+@@ -204,6 +202,16 @@ def test_exported_durable_envelope_checks_the_forecast_and_original_decision():
+     )
+     r = r.model_copy(update={"forecast_sha256": forecast_digest(frozen)})
+     decision = DurableAdmission(forecast=frozen, receipt=r, admission_sha256=_encode(r)[1])
++    return decision
++
++
++def test_exported_durable_envelope_checks_the_forecast_and_original_decision():
++    from pydantic import ValidationError
++
++    from zero_day.durable_source_gate import DurableAdmission
++
++    decision = durable_decision()
++    frozen, r = decision.forecast, decision.receipt
+     assert DurableAdmission.model_validate_json(decision.model_dump_json()) == decision
+     for changes in (
+         {"format_version": True},
+@@ -216,6 +224,62 @@ def test_exported_durable_envelope_checks_the_forecast_and_original_decision():
+             DurableAdmission.model_validate(decision.model_dump() | changes)
+ 
+ 
++@pytest.mark.parametrize("fault", ["earlier", "same-sequence-different-hash"])
++def test_current_envelope_rejects_a_head_inconsistent_with_its_original_anchor(fault):
++    import json
++
++    from pydantic import ValidationError
++
++    from zero_day.durable_source_gate import CurrentAdmission
++
++    pair = durable_decision()
++    original = pair.receipt
++    fields = {
++        "admission": pair.model_dump(mode="json"),
++        "current_head_seq": original.evidence_head_seq - (fault == "earlier"),
++        "current_head_sha256": (
++            original.evidence_head_sha256 if fault == "earlier" else "0" * 64
++        ),
++    }
++    with pytest.raises(ValidationError):
++        CurrentAdmission.model_validate_json(json.dumps(fields))
++
++
++@pytest.mark.parametrize("advance", [0, 1])
++def test_current_envelope_allows_original_or_later_head(advance):
++    from zero_day.durable_source_gate import CurrentAdmission
++
++    pair = durable_decision()
++    value = CurrentAdmission(
++        admission=pair,
++        current_head_seq=pair.receipt.evidence_head_seq + advance,
++        current_head_sha256="0" * 64 if advance else pair.receipt.evidence_head_sha256,
++    )
++    assert CurrentAdmission.model_validate_json(value.model_dump_json()) == value
++
++
++@pytest.mark.parametrize("refs", [1, 64])
++def test_durable_envelope_denies_impossible_bound_source_event_count(refs):
++    from pydantic import ValidationError
++
++    from zero_day.durable_source_gate import DurableAdmission
++
++    pair = durable_decision(refs)
++    changed = pair.receipt.model_copy(update={"evidence_head_seq": 4 * refs - 1})
++    with pytest.raises(ValidationError):
++        DurableAdmission.model_validate(
++            pair.model_dump() | {"receipt": changed, "admission_sha256": _encode(changed)[1]}
++        )
++
++
++@pytest.mark.parametrize("refs", [1, 64])
++def test_durable_envelope_allows_minimum_bound_source_event_count(refs):
++    from zero_day.durable_source_gate import DurableAdmission
++
++    pair = durable_decision(refs)
++    assert DurableAdmission.model_validate_json(pair.model_dump_json()) == pair
++
++
+ @pytest.mark.parametrize("capacity", ["full_count", "full_bytes", "one_byte_short"])
+ def test_submit_reserves_exact_receipt_before_body_fetch_or_forecast_write(monkeypatch, capacity):
+     from contextlib import nullcontext
+diff --git a/tests/test_source_evaluation.py b/tests/test_source_evaluation.py
+index bdf4e9ae0cb42c4269393580c2b79d5d90ebde85..377318680b31a408474166c7950a1b0c43085273 100644
+--- a/tests/test_source_evaluation.py
++++ b/tests/test_source_evaluation.py
+@@ -217,3 +217,56 @@ def test_exported_shared_sample_at_candidate_and_case_limits():
+     score = original.score.model_copy(update={"scores": scores})
+     complete = GuardedEvaluationReceipt.model_validate(original.model_dump() | {"score": score})
+     assert GuardedEvaluationReceipt.model_validate_json(complete.model_dump_json()) == complete
++
++
++@pytest.mark.parametrize("field", ["log_loss", "baseline_log_loss"])
++def test_guarded_receipt_denies_loss_outside_canonical_clipping_range(field):
++    import json
++
++    wire = receipt().model_dump(mode="json")
++    wire["score"]["scores"][0]["summary"][field] = 1000.0
++    with pytest.raises(ValidationError):
++        GuardedEvaluationReceipt.model_validate_json(json.dumps(wire))
++
++
++@pytest.mark.parametrize("field", ["log_loss", "baseline_log_loss"])
++def test_guarded_scorer_ack_denies_loss_outside_canonical_clipping_range(field):
++    from types import SimpleNamespace
++
++    score = receipt().score
++    candidate = score.scores[0]
++    candidate = candidate.model_copy(
++        update={"summary": candidate.summary.model_copy(update={field: 1000.0})}
++    )
++    score = score.model_copy(update={"scores": (candidate,)})
++    frozen = SimpleNamespace(
++        tenant_id=score.tenant_id, mission_id=score.mission_id,
++        baseline_name=score.baseline_name, candidates=score.scores, baseline=("a", "b"),
++    )
++    current = SimpleNamespace(admission=SimpleNamespace(forecast=frozen, receipt=receipt()))
++    with pytest.raises(SourceGateDenied):
++        SourceEvaluator._validate_score(current, score, score.outcomes_sha256)
++
++
++@pytest.mark.parametrize("count", [1, 3, 4096])
++@pytest.mark.parametrize("outcome", [0, 1])
++def test_guarded_receipt_accepts_actual_canonical_clipped_endpoint_scores(count, outcome):
++    from zero_day.evaluation import EvaluationCase, evaluate
++
++    original = receipt()
++    summary = evaluate(
++        tuple(
++            EvaluationCase(
++                case_id=f"case-{i}", forecast_at=original.admitted_at,
++                resolved_at=original.evaluated_at, probability=float(1 - outcome),
++                baseline_probability=float(1 - outcome), outcome=outcome,
++            )
++            for i in range(count)
++        ),
++        cutoff=original.admitted_at,
++    )
++    score = original.score.model_copy(
++        update={"scores": (CandidateScore(candidate_id="h", summary=summary),)}
++    )
++    result = GuardedEvaluationReceipt.model_validate(original.model_dump() | {"score": score})
++    assert result.score.scores[0].summary == summary

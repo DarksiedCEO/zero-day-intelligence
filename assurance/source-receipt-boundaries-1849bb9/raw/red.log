@@ -1,0 +1,161 @@
+......................FF.F............................FFFF               [100%]
+=================================== FAILURES ===================================
+_ test_current_envelope_rejects_a_head_inconsistent_with_its_original_anchor[earlier] _
+
+fault = 'earlier'
+
+    @pytest.mark.parametrize("fault", ["earlier", "same-sequence-different-hash"])
+    def test_current_envelope_rejects_a_head_inconsistent_with_its_original_anchor(fault):
+        import json
+    
+        from pydantic import ValidationError
+    
+        from zero_day.durable_source_gate import CurrentAdmission
+    
+        pair = durable_decision()
+        original = pair.receipt
+        fields = {
+            "admission": pair.model_dump(mode="json"),
+            "current_head_seq": original.evidence_head_seq - (fault == "earlier"),
+            "current_head_sha256": (
+                original.evidence_head_sha256 if fault == "earlier" else "0" * 64
+            ),
+        }
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_durable_source_gate.py:244: Failed
+_ test_current_envelope_rejects_a_head_inconsistent_with_its_original_anchor[same-sequence-different-hash] _
+
+fault = 'same-sequence-different-hash'
+
+    @pytest.mark.parametrize("fault", ["earlier", "same-sequence-different-hash"])
+    def test_current_envelope_rejects_a_head_inconsistent_with_its_original_anchor(fault):
+        import json
+    
+        from pydantic import ValidationError
+    
+        from zero_day.durable_source_gate import CurrentAdmission
+    
+        pair = durable_decision()
+        original = pair.receipt
+        fields = {
+            "admission": pair.model_dump(mode="json"),
+            "current_head_seq": original.evidence_head_seq - (fault == "earlier"),
+            "current_head_sha256": (
+                original.evidence_head_sha256 if fault == "earlier" else "0" * 64
+            ),
+        }
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_durable_source_gate.py:244: Failed
+____________ test_current_envelope_allows_original_or_later_head[1] ____________
+
+advance = 1
+
+    @pytest.mark.parametrize("advance", [0, 1])
+    def test_current_envelope_allows_original_or_later_head(advance):
+        from zero_day.durable_source_gate import CurrentAdmission
+    
+        pair = durable_decision()
+>       value = CurrentAdmission(
+            admission=pair,
+            current_head_seq=pair.receipt.evidence_head_seq + advance,
+            current_head_sha256="0" * 64 if advance else pair.receipt.evidence_head_sha256,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for CurrentAdmission
+E       current_head_seq
+E         Input should be less than or equal to 1024 [type=less_than_equal, input_value=1025, input_type=int]
+E           For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal
+
+tests/test_durable_source_gate.py:253: ValidationError
+_ test_guarded_receipt_denies_loss_outside_canonical_clipping_range[log_loss] __
+
+field = 'log_loss'
+
+    @pytest.mark.parametrize("field", ["log_loss", "baseline_log_loss"])
+    def test_guarded_receipt_denies_loss_outside_canonical_clipping_range(field):
+        import json
+    
+        wire = receipt().model_dump(mode="json")
+        wire["score"]["scores"][0]["summary"][field] = 1000.0
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_source_evaluation.py:228: Failed
+_ test_guarded_receipt_denies_loss_outside_canonical_clipping_range[baseline_log_loss] _
+
+field = 'baseline_log_loss'
+
+    @pytest.mark.parametrize("field", ["log_loss", "baseline_log_loss"])
+    def test_guarded_receipt_denies_loss_outside_canonical_clipping_range(field):
+        import json
+    
+        wire = receipt().model_dump(mode="json")
+        wire["score"]["scores"][0]["summary"][field] = 1000.0
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_source_evaluation.py:228: Failed
+_ test_guarded_scorer_ack_denies_loss_outside_canonical_clipping_range[log_loss] _
+
+field = 'log_loss'
+
+    @pytest.mark.parametrize("field", ["log_loss", "baseline_log_loss"])
+    def test_guarded_scorer_ack_denies_loss_outside_canonical_clipping_range(field):
+        from types import SimpleNamespace
+    
+        score = receipt().score
+        candidate = score.scores[0]
+        candidate = candidate.model_copy(
+            update={"summary": candidate.summary.model_copy(update={field: 1000.0})}
+        )
+        score = score.model_copy(update={"scores": (candidate,)})
+        frozen = SimpleNamespace(
+            tenant_id=score.tenant_id, mission_id=score.mission_id,
+            baseline_name=score.baseline_name, candidates=score.scores, baseline=("a", "b"),
+        )
+        current = SimpleNamespace(admission=SimpleNamespace(forecast=frozen, receipt=receipt()))
+>       with pytest.raises(SourceGateDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceGateDenied
+
+tests/test_source_evaluation.py:247: Failed
+_ test_guarded_scorer_ack_denies_loss_outside_canonical_clipping_range[baseline_log_loss] _
+
+field = 'baseline_log_loss'
+
+    @pytest.mark.parametrize("field", ["log_loss", "baseline_log_loss"])
+    def test_guarded_scorer_ack_denies_loss_outside_canonical_clipping_range(field):
+        from types import SimpleNamespace
+    
+        score = receipt().score
+        candidate = score.scores[0]
+        candidate = candidate.model_copy(
+            update={"summary": candidate.summary.model_copy(update={field: 1000.0})}
+        )
+        score = score.model_copy(update={"scores": (candidate,)})
+        frozen = SimpleNamespace(
+            tenant_id=score.tenant_id, mission_id=score.mission_id,
+            baseline_name=score.baseline_name, candidates=score.scores, baseline=("a", "b"),
+        )
+        current = SimpleNamespace(admission=SimpleNamespace(forecast=frozen, receipt=receipt()))
+>       with pytest.raises(SourceGateDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceGateDenied
+
+tests/test_source_evaluation.py:247: Failed
+=========================== short test summary info ============================
+FAILED tests/test_durable_source_gate.py::test_current_envelope_rejects_a_head_inconsistent_with_its_original_anchor[earlier]
+FAILED tests/test_durable_source_gate.py::test_current_envelope_rejects_a_head_inconsistent_with_its_original_anchor[same-sequence-different-hash]
+FAILED tests/test_durable_source_gate.py::test_current_envelope_allows_original_or_later_head[1]
+FAILED tests/test_source_evaluation.py::test_guarded_receipt_denies_loss_outside_canonical_clipping_range[log_loss]
+FAILED tests/test_source_evaluation.py::test_guarded_receipt_denies_loss_outside_canonical_clipping_range[baseline_log_loss]
+FAILED tests/test_source_evaluation.py::test_guarded_scorer_ack_denies_loss_outside_canonical_clipping_range[log_loss]
+FAILED tests/test_source_evaluation.py::test_guarded_scorer_ack_denies_loss_outside_canonical_clipping_range[baseline_log_loss]
+7 failed, 51 passed in 0.19s
