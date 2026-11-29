@@ -1,11 +1,14 @@
 """Conservative controller-owned evidence lifecycle for the offline laboratory."""
 
 import hashlib
-from typing import Annotated
+from datetime import UTC, datetime
+from typing import Annotated, Literal
 
 from pydantic import Field, ValidationError, field_validator, model_validator
 
-from zero_day.contracts import EvidenceState, Identifier, StrictModel
+from zero_day.contracts import EvidenceState, Identifier, Observation, StrictModel
+from zero_day.ledger import canonical
+from zero_day.temporal import LosslessAwareDatetime
 
 Digest = Annotated[str, Field(min_length=64, max_length=64, pattern=r"^[a-f0-9]+$")]
 
@@ -33,6 +36,55 @@ class SourceSpan(StrictModel):
         if self.end <= self.start:
             raise ValueError("source span must have positive byte length")
         return self
+
+
+def observation_digest(observation: Observation) -> str:
+    return hashlib.sha256(canonical(observation.model_dump(mode="json")).encode()).hexdigest()
+
+
+class BindingIdentity(StrictModel):
+    tenant_id: Identifier
+    record_id: Identifier
+    record_version: Literal[3]
+    source_format: Literal[1]
+    source_sha256: Digest
+    observation_id: Identifier
+    imported_at: LosslessAwareDatetime
+
+    @field_validator(
+        "record_version",
+        "source_format",
+        "binding_format",
+        "importer_format",
+        mode="before",
+        check_fields=False,
+    )
+    @classmethod
+    def exact_version(cls, value: object) -> object:
+        if type(value) is not int:
+            raise ValueError("integer protocol version required")
+        return value
+
+    @field_validator("imported_at")
+    @classmethod
+    def utc_imported_at(cls, value: datetime) -> datetime:
+        return value.astimezone(UTC)
+
+
+class ObservationBinding(BindingIdentity):
+    """Immutable, replay-derived result of the binding event."""
+
+    binding_format: Literal[1]
+    observation_sha256: Digest
+
+
+class BoundObservationReceipt(ObservationBinding):
+    """Owner-recoverable laboratory receipt, subject to later source retraction."""
+
+    importer_format: Literal[2]
+    qualification: Literal["UNQUALIFIED_LABORATORY"]
+    observation: Observation
+    span: SourceSpan
 
 
 class EvidenceRecord(StrictModel):
@@ -63,6 +115,7 @@ class EvidenceLedger:
         if type(authority) is not EvidenceAuthority:
             raise EvidenceDenied("explicit controller authority required")
         self.__authority = authority
+        self.__bindings: dict[tuple[str, str], BoundObservationReceipt] = {}
         self.__records: dict[str, EvidenceRecord] = {}
         self.__sources: dict[tuple[str, str], bytes] = {}
 
@@ -196,6 +249,97 @@ class EvidenceLedger:
                 raise EvidenceDenied("source quote must be UTF-8") from exc
             if span.end > len(source) or source[span.start : span.end] != quoted:
                 raise EvidenceDenied("quote does not match exact source bytes")
+
+    def _bind_synthetic_observation(
+        self,
+        record_id: str,
+        tenant_id: str,
+        digest: str,
+        observation_id: str,
+        imported_at: datetime,
+        *,
+        authority: EvidenceAuthority,
+    ) -> ObservationBinding:
+        """Derive the fourth event from the registered bytes during owner replay."""
+        self._authorize(authority)
+        # The legacy parser is also used by SourceImporter, which imports the PostgreSQL owner.
+        from zero_day.source_import import parse_source
+
+        record = self.get(record_id, tenant_id)
+        key = (tenant_id, record_id)
+        if (
+            key in self.__bindings
+            or record.version != 3
+            or record.state is not EvidenceState.SOURCE_REPORTED
+            or record.source_sha256 != digest
+        ):
+            raise EvidenceDenied("fresh reported source version required")
+        fields = BindingIdentity(
+            tenant_id=tenant_id,
+            record_id=record_id,
+            record_version=3,
+            source_format=1,
+            source_sha256=digest,
+            observation_id=observation_id,
+            imported_at=imported_at,
+        )
+        raw = self._registered_source(record)
+        parsed = parse_source(raw, digest)
+        span = SourceSpan(source_sha256=digest, start=0, end=len(raw), quote=raw.decode("utf-8"))
+        if record.supporting_spans != (span,):
+            raise EvidenceDenied("exact complete source span required")
+        observation = parsed.observation(observation_id, digest, fields.imported_at)
+        binding = ObservationBinding(
+            **fields.model_dump(),
+            binding_format=1,
+            observation_sha256=observation_digest(observation),
+        )
+        self.__bindings[key] = BoundObservationReceipt(
+            **binding.model_dump(),
+            importer_format=2,
+            qualification="UNQUALIFIED_LABORATORY",
+            observation=observation,
+            span=span,
+        )
+        return binding
+
+    def historical_binding(
+        self,
+        record_id: str,
+        tenant_id: str,
+        *,
+        authority: EvidenceAuthority,
+    ) -> BoundObservationReceipt:
+        self._authorize(authority)
+        receipt = self.__bindings.get((tenant_id, record_id))
+        if receipt is None:
+            raise EvidenceDenied("binding unavailable in tenant scope")
+        return receipt
+
+    def verify_current_binding(
+        self,
+        tenant_id: str,
+        candidate: BoundObservationReceipt,
+        *,
+        authority: EvidenceAuthority,
+    ) -> BoundObservationReceipt:
+        self._authorize(authority)
+        if type(candidate) is not BoundObservationReceipt:
+            raise EvidenceDenied("bound receipt required")
+        try:
+            values = candidate.model_dump(warnings="error")
+            checked = BoundObservationReceipt.model_validate(values)
+            expected = self.historical_binding(checked.record_id, tenant_id, authority=authority)
+            record = self.get(checked.record_id, tenant_id)
+            if (
+                record.state is not EvidenceState.SOURCE_REPORTED
+                or record.version != expected.record_version
+                or checked.model_dump_json() != expected.model_dump_json()
+            ):
+                raise EvidenceDenied("stale or mismatched Observation binding")
+        except (ValueError, TypeError, OverflowError) as exc:
+            raise EvidenceDenied("current binding verification denied") from exc
+        return expected
 
     def _invalidate(self, record: EvidenceRecord, state: EvidenceState) -> EvidenceRecord:
         self.__records[record.record_id] = record.model_copy(

@@ -14,8 +14,14 @@ from typing import Annotated, Literal
 from pydantic import Field, ValidationError
 
 from zero_day.contracts import EvidenceState, Identifier, Observation, StrictModel
-from zero_day.evidence import Digest, EvidenceAuthority, EvidenceRecord, SourceSpan
-from zero_day.ledger import canonical
+from zero_day.evidence import (
+    BoundObservationReceipt,
+    Digest,
+    EvidenceAuthority,
+    EvidenceRecord,
+    SourceSpan,
+    observation_digest,
+)
 from zero_day.postgres_evidence import PostgresEvidenceLedger
 from zero_day.temporal import LosslessAwareDatetime
 
@@ -39,6 +45,16 @@ class SyntheticSource(StrictModel):
     statement: Annotated[str, Field(min_length=1, max_length=4096)]
     value: Annotated[float, Field(ge=0, le=1)]
     baseline_probability: Annotated[float, Field(ge=0, le=1)]
+
+    def observation(self, observation_id: str, digest: str, observed_at: datetime) -> Observation:
+        return Observation(
+            observation_id=observation_id,
+            source_sha256=digest,
+            observed_at=observed_at,
+            statement=self.statement,
+            value=self.value,
+            baseline_probability=self.baseline_probability,
+        )
 
 
 def _pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -175,7 +191,7 @@ class SourceImporter:
     """Trusted operator adapter; no file, network, provider or fallback API.
 
     The supplied clock is trusted operator authority. It cannot establish an
-    independently authenticated ingestion time, and is not journalled by the owner.
+    independently authenticated ingestion time. Bound imports journal its sampled instant.
     """
 
     def __init__(self, ledger: PostgresEvidenceLedger, *, clock: Callable[[], datetime]) -> None:
@@ -185,7 +201,7 @@ class SourceImporter:
         self._clock = clock
         self._last_time: datetime | None = None
 
-    def import_bytes(
+    def _prepare(
         self,
         record_id: str,
         tenant_id: str,
@@ -195,7 +211,6 @@ class SourceImporter:
         *,
         authority: EvidenceAuthority,
     ) -> ImportedObservationReceipt:
-        """Deny duplicates/ambiguous retries; never infer success from a prefix."""
         self._ledger.validate_authority(authority)
         parsed = parse_source(source, expected_sha256)
         try:
@@ -208,14 +223,7 @@ class SourceImporter:
             current = current.astimezone(UTC)
             if self._last_time is not None and current < self._last_time:
                 raise SourceImportDenied("trusted clock moved backwards")
-            observation = Observation(
-                observation_id=observation_id,
-                source_sha256=expected_sha256,
-                observed_at=current,
-                statement=parsed.statement,
-                value=parsed.value,
-                baseline_probability=parsed.baseline_probability,
-            )
+            observation = parsed.observation(observation_id, expected_sha256, current)
             span = SourceSpan(
                 source_sha256=expected_sha256,
                 start=0,
@@ -224,9 +232,7 @@ class SourceImporter:
             )
             receipt = ImportedObservationReceipt(
                 observation=observation,
-                observation_sha256=hashlib.sha256(
-                    canonical(observation.model_dump(mode="json")).encode()
-                ).hexdigest(),
+                observation_sha256=observation_digest(observation),
                 tenant_id=tenant_id,
                 record_id=record_id,
                 source_sha256=expected_sha256,
@@ -236,6 +242,23 @@ class SourceImporter:
         except (ValueError, TypeError, OverflowError, ValidationError) as exc:
             raise SourceImportDenied("invalid import contract or trusted clock") from exc
         self._last_time = current
+        return receipt
+
+    def import_bytes(
+        self,
+        record_id: str,
+        tenant_id: str,
+        observation_id: str,
+        source: bytes,
+        expected_sha256: str,
+        *,
+        authority: EvidenceAuthority,
+    ) -> ImportedObservationReceipt:
+        """Legacy three-commit import. Deny duplicate IDs and ambiguous retries."""
+        receipt = self._prepare(
+            record_id, tenant_id, observation_id, source, expected_sha256, authority=authority
+        )
+        span = receipt.span
         try:
             raw = self._ledger.add_raw(record_id, tenant_id, source, authority=authority)
             _validate_ack(raw, record_id, tenant_id, expected_sha256, EvidenceState.RAW, 1)
@@ -271,3 +294,45 @@ class SourceImporter:
                 "import failed or held; no receipt; inspect durable record before manual recovery"
             ) from exc
         return receipt
+
+    def import_bound_bytes(
+        self,
+        record_id: str,
+        tenant_id: str,
+        observation_id: str,
+        source: bytes,
+        expected_sha256: str,
+        *,
+        authority: EvidenceAuthority,
+    ) -> BoundObservationReceipt:
+        """Atomically register fresh bytes and their owner-recoverable Observation."""
+        prepared = self._prepare(
+            record_id, tenant_id, observation_id, source, expected_sha256, authority=authority
+        )
+        expected = BoundObservationReceipt(
+            **prepared.model_dump(exclude={"importer_format"}),
+            source_format=1,
+            binding_format=1,
+            importer_format=2,
+            observation_id=observation_id,
+        )
+        try:
+            result = self._ledger._import_bound_source(
+                record_id,
+                tenant_id,
+                source,
+                prepared.span,
+                observation_id,
+                prepared.imported_at,
+                authority=authority,
+            )
+            if (
+                type(result) is not BoundObservationReceipt
+                or result.model_dump_json() != expected.model_dump_json()
+            ):
+                raise SourceImportFailed("bound owner acknowledgment mismatch")
+            return result
+        except Exception as exc:
+            raise SourceImportFailed(
+                "bound import failed or uncertain; no receipt; inspect durable binding"
+            ) from exc

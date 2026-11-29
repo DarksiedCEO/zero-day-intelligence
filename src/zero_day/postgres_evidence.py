@@ -9,6 +9,8 @@ from __future__ import annotations
 import base64
 import binascii
 import hashlib
+from collections import deque
+from datetime import datetime
 from typing import Annotated, Any, Literal
 
 import psycopg
@@ -17,10 +19,13 @@ from pydantic import Field, TypeAdapter, ValidationError, field_validator
 
 from zero_day.contracts import EvidenceState, Identifier, StrictModel
 from zero_day.evidence import (
+    BindingIdentity,
+    BoundObservationReceipt,
     EvidenceAuthority,
     EvidenceDenied,
     EvidenceLedger,
     EvidenceRecord,
+    ObservationBinding,
     SourceSpan,
 )
 from zero_day.ledger import _identifier, canonical
@@ -78,11 +83,25 @@ class _Transition(_OperationBase):
     supporting_spans: Annotated[tuple[SourceSpan, ...], Field(max_length=64)]
 
 
-Operation = Annotated[_Raw | _Derived | _Transition, Field(discriminator="operation")]
+class _BindObservation(BindingIdentity):
+    version: Literal[2]
+    operation: Literal["bind_synthetic_observation"]
+
+    @field_validator("version", mode="before")
+    @classmethod
+    def exact_operation_version(cls, value: object) -> object:
+        if type(value) is not int:
+            raise ValueError("integer journal version required")
+        return value
+
+
+Operation = Annotated[
+    _Raw | _Derived | _Transition | _BindObservation, Field(discriminator="operation")
+]
 _OPERATION = TypeAdapter[Operation](Operation)
 
 
-def decode_operation(encoded: str) -> _Raw | _Derived | _Transition:
+def decode_operation(encoded: str) -> Operation:
     """Reject unknown versions, fields, duplicate keys and noncanonical journals."""
     try:
         if type(encoded) is not str or len(encoded.encode()) > MAX_EVENT_BYTES:
@@ -91,7 +110,7 @@ def decode_operation(encoded: str) -> _Raw | _Derived | _Transition:
         if canonical(operation.model_dump(mode="json")) != encoded:
             raise ValueError
         return operation
-    except (ValueError, TypeError, RecursionError, UnicodeError):
+    except (ValueError, TypeError, OverflowError, RecursionError, UnicodeError):
         raise EvidenceDenied("invalid evidence journal operation") from None
 
 
@@ -165,8 +184,17 @@ class PostgresEvidenceLedger:
         return sql.SQL(statement).format(self.table)
 
     def _apply(
-        self, ledger: EvidenceLedger, operation: _Raw | _Derived | _Transition
-    ) -> EvidenceRecord:
+        self, ledger: EvidenceLedger, operation: Operation
+    ) -> EvidenceRecord | ObservationBinding:
+        if isinstance(operation, _BindObservation):
+            return ledger._bind_synthetic_observation(
+                operation.record_id,
+                operation.tenant_id,
+                operation.source_sha256,
+                operation.observation_id,
+                operation.imported_at,
+                authority=self.__authority,
+            )
         if isinstance(operation, _Raw):
             return ledger.add_raw(
                 operation.record_id,
@@ -256,6 +284,7 @@ class PostgresEvidenceLedger:
             raise EvidenceDenied("evidence journal changed during validation")
         ledger = EvidenceLedger(self.__authority)
         previous = GENESIS_HASH
+        recent: deque[tuple[str, str]] = deque(maxlen=3)
         for expected_seq, row in enumerate(rows, 1):
             seq, encoded, result, predecessor, digest = row
             if (
@@ -271,6 +300,18 @@ class PostgresEvidenceLedger:
             operation = decode_operation(encoded)
             if operation.tenant_id != tenant:
                 raise EvidenceDenied("evidence journal tenant mismatch")
+            if isinstance(operation, _BindObservation) and tuple(recent) != (
+                (operation.record_id, "add_raw"),
+                (operation.record_id, EvidenceState.PROVENANCE_RESOLVED.value),
+                (operation.record_id, EvidenceState.SOURCE_REPORTED.value),
+            ):
+                raise EvidenceDenied("binding requires three adjacent fresh source events")
+            step = (
+                operation.target.value
+                if isinstance(operation, _Transition)
+                else operation.operation
+            )
+            recent.append((operation.record_id, step))
             try:
                 record = self._apply(ledger, operation)
                 if canonical(record.model_dump(mode="json")) != result:
@@ -300,28 +341,51 @@ class PostgresEvidenceLedger:
         self._authorize(authority)
         try:
             operation = _OPERATION.validate_python(value)
-            encoded = canonical(operation.model_dump(mode="json"))
-            if len(encoded.encode()) > MAX_EVENT_BYTES:
+        except ValidationError as exc:
+            raise EvidenceDenied("invalid evidence operation") from exc
+        if isinstance(operation, _BindObservation):
+            raise EvidenceDenied("binding requires a fresh atomic import")
+        record = self._commit((operation,), authority)
+        if not isinstance(record, EvidenceRecord):
+            raise EvidenceDenied("unexpected evidence result")
+        return record
+
+    def _commit(
+        self, operations: tuple[Operation, ...], authority: EvidenceAuthority
+    ) -> EvidenceRecord | BoundObservationReceipt:
+        self._authorize(authority)
+        first = operations[0]
+        try:
+            encoded_operations = tuple(canonical(op.model_dump(mode="json")) for op in operations)
+            if any(len(encoded.encode()) > MAX_EVENT_BYTES for encoded in encoded_operations):
                 raise EvidenceDenied("evidence operation capacity exceeded")
             with self.config.connect() as db:
-                ledger, seq, previous, total = self._load(db, operation.tenant_id)
-                if seq >= MAX_EVENTS:
-                    raise EvidenceDenied("evidence journal event capacity exceeded")
-                record = self._apply(ledger, operation)
-                result = canonical(record.model_dump(mode="json"))
-                size = len(encoded.encode()) + len(result.encode()) + EVENT_DIGEST_BYTES
-                if size > MAX_EVENT_BYTES or total + size > MAX_JOURNAL_BYTES:
-                    raise EvidenceDenied("evidence journal byte capacity exceeded")
-                digest = _event_digest(operation.tenant_id, seq + 1, encoded, result, previous)
-                written = db.execute(
-                    self._sql(
-                        "INSERT INTO {} (tenant,seq,operation,result,previous_hash,hash) "
-                        "VALUES (%s,%s,%s,%s,%s,%s)"
-                    ),
-                    (operation.tenant_id, seq + 1, encoded, result, previous, digest),
-                )
-                if written.rowcount != 1:
-                    raise EvidenceDenied("evidence journal write was not confirmed")
+                ledger, seq, previous, total = self._load(db, first.tenant_id)
+                for operation, encoded in zip(operations, encoded_operations, strict=True):
+                    if seq >= MAX_EVENTS:
+                        raise EvidenceDenied("evidence journal event capacity exceeded")
+                    record = self._apply(ledger, operation)
+                    if not isinstance(operation, _BindObservation) and record != ledger.get(
+                        operation.record_id, operation.tenant_id
+                    ):
+                        raise EvidenceDenied("evidence operation result mismatch")
+                    result = canonical(record.model_dump(mode="json"))
+                    size = len(encoded.encode()) + len(result.encode()) + EVENT_DIGEST_BYTES
+                    if size > MAX_EVENT_BYTES or total + size > MAX_JOURNAL_BYTES:
+                        raise EvidenceDenied("evidence journal byte capacity exceeded")
+                    seq += 1
+                    total += size
+                    digest = _event_digest(first.tenant_id, seq, encoded, result, previous)
+                    written = db.execute(
+                        self._sql(
+                            "INSERT INTO {} (tenant,seq,operation,result,previous_hash,hash) "
+                            "VALUES (%s,%s,%s,%s,%s,%s)"
+                        ),
+                        (first.tenant_id, seq, encoded, result, previous, digest),
+                    )
+                    if written.rowcount != 1:
+                        raise EvidenceDenied("evidence journal write was not confirmed")
+                    previous = digest
                 head_written = db.execute(
                     sql.SQL(
                         "INSERT INTO {} (tenant,last_seq,last_hash,total_bytes) "
@@ -329,27 +393,121 @@ class PostgresEvidenceLedger:
                         "ON CONFLICT(tenant) DO UPDATE SET last_seq=EXCLUDED.last_seq, "
                         "last_hash=EXCLUDED.last_hash,total_bytes=EXCLUDED.total_bytes"
                     ).format(self.head_table),
-                    (operation.tenant_id, seq + 1, digest, total + size),
+                    (first.tenant_id, seq, previous, total),
                 )
                 if head_written.rowcount != 1:
                     raise EvidenceDenied("evidence journal head was not confirmed")
                 db.execute("SET CONSTRAINTS ALL IMMEDIATE")
                 persisted, persisted_seq, persisted_hash, persisted_bytes = self._load(
-                    db, operation.tenant_id
+                    db, first.tenant_id
                 )
-                if (persisted_seq, persisted_hash, persisted_bytes) != (
-                    seq + 1,
-                    digest,
-                    total + size,
-                ) or persisted.get(operation.record_id, operation.tenant_id) != record:
+                if (persisted_seq, persisted_hash, persisted_bytes) != (seq, previous, total):
+                    raise EvidenceDenied("evidence journal head was not confirmed by replay")
+                expected = ledger.get(first.record_id, first.tenant_id)
+                if persisted.get(first.record_id, first.tenant_id) != expected:
                     raise EvidenceDenied("evidence journal state was not confirmed")
-                return record
+                if isinstance(record, ObservationBinding):
+                    bound = persisted.historical_binding(
+                        first.record_id, first.tenant_id, authority=authority
+                    )
+                    original = ledger.historical_binding(
+                        first.record_id, first.tenant_id, authority=authority
+                    )
+                    if bound.model_dump_json() != original.model_dump_json():
+                        raise EvidenceDenied("binding was not confirmed by replay")
+                    return bound
+                return expected
         except psycopg.Error:
             raise PostgresUnavailable("evidence journal transaction unavailable") from None
         except PostgresScopeError:
             raise
-        except (ValidationError, ValueError, TypeError, RecursionError, UnicodeError):
+        except (ValueError, TypeError, OverflowError, RecursionError, UnicodeError):
             raise EvidenceDenied("evidence journal write denied") from None
+
+    def _import_bound_source(
+        self,
+        record_id: str,
+        tenant_id: str,
+        source: bytes,
+        span: SourceSpan,
+        observation_id: str,
+        imported_at: datetime,
+        *,
+        authority: EvidenceAuthority,
+    ) -> BoundObservationReceipt:
+        """Private importer boundary; the operator clock was sampled before admission."""
+        self._authorize(authority)
+        raw = _Raw(
+            version=1,
+            operation="add_raw",
+            tenant_id=tenant_id,
+            record_id=record_id,
+            source_base64=base64.b64encode(source).decode(),
+        )
+        resolved = _Transition(
+            version=1,
+            operation="transition",
+            record_id=record_id,
+            tenant_id=tenant_id,
+            target=EvidenceState.PROVENANCE_RESOLVED,
+            supporting_spans=(),
+        )
+        reported = _Transition(
+            version=1,
+            operation="transition",
+            record_id=record_id,
+            tenant_id=tenant_id,
+            target=EvidenceState.SOURCE_REPORTED,
+            supporting_spans=(span,),
+        )
+        bind = _BindObservation(
+            version=2,
+            operation="bind_synthetic_observation",
+            record_id=record_id,
+            tenant_id=tenant_id,
+            record_version=3,
+            source_format=1,
+            source_sha256=span.source_sha256,
+            observation_id=observation_id,
+            imported_at=imported_at,
+        )
+        result = self._commit((raw, resolved, reported, bind), authority)
+        if type(result) is not BoundObservationReceipt:
+            raise EvidenceDenied("bound import was not confirmed")
+        return result
+
+    def historical_binding(
+        self, record_id: str, tenant_id: str, *, authority: EvidenceAuthority
+    ) -> BoundObservationReceipt:
+        self._authorize(authority)
+        try:
+            _identifier(record_id)
+            _identifier(tenant_id)
+            with self.config.connect() as db:
+                ledger, _, _, _ = self._load(db, tenant_id)
+                return ledger.historical_binding(record_id, tenant_id, authority=authority)
+        except psycopg.Error:
+            raise PostgresUnavailable("binding read unavailable") from None
+        except (EvidenceDenied, PostgresScopeError):
+            raise
+        except (ValueError, TypeError, OverflowError):
+            raise EvidenceDenied("binding read denied") from None
+
+    def verify_current_binding(
+        self, tenant_id: str, candidate: BoundObservationReceipt, *, authority: EvidenceAuthority
+    ) -> BoundObservationReceipt:
+        self._authorize(authority)
+        try:
+            _identifier(tenant_id)
+            with self.config.connect() as db:
+                ledger, _, _, _ = self._load(db, tenant_id)
+                return ledger.verify_current_binding(tenant_id, candidate, authority=authority)
+        except psycopg.Error:
+            raise PostgresUnavailable("binding read unavailable") from None
+        except (EvidenceDenied, PostgresScopeError):
+            raise
+        except (ValueError, TypeError, OverflowError):
+            raise EvidenceDenied("binding read denied") from None
 
     def add_raw(
         self, record_id: str, tenant_id: str, source: bytes, *, authority: EvidenceAuthority
