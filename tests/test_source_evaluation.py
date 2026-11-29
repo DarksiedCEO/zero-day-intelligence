@@ -147,3 +147,73 @@ def test_raw_and_unchecked_inputs_fail_before_connect(monkeypatch):
     ):
         with pytest.raises(ForecastBookDenied):
             evaluator.evaluate(value)
+
+
+def altered_score(change):
+    """Each candidate is valid on its own in the legacy book receipt."""
+    from zero_day.forecast_book import MAX_CASES
+
+    score = receipt().score
+    first = score.scores[0]
+    summary = first.summary.model_dump()
+    if change == "oversize":
+        summary["count"] = MAX_CASES + 1
+    elif change == "count":
+        summary["count"] += 1
+    elif change == "baseline_brier":
+        summary.update(baseline_brier=0.5, brier_improvement=0.25)
+    elif change == "baseline_log_loss":
+        summary["baseline_log_loss"] += 1
+    other = CandidateScore(
+        candidate_id="h" if change == "duplicate" else "other",
+        summary=EvaluationSummary.model_validate(summary),
+    )
+    return LaboratoryScoreReceipt.model_validate(
+        score.model_dump() | {"scores": (other,) if change == "oversize" else (first, other)}
+    )
+
+
+@pytest.mark.parametrize(
+    "change", ["oversize", "duplicate", "count", "baseline_brier", "baseline_log_loss"]
+)
+def test_exported_receipt_rejects_impossible_common_sample(change):
+    import json
+
+    wire = receipt().model_dump(mode="json") | {
+        "score": altered_score(change).model_dump(mode="json")
+    }
+    with pytest.raises(ValidationError):
+        GuardedEvaluationReceipt.model_validate_json(json.dumps(wire))
+
+
+@pytest.mark.parametrize("change", ["baseline_brier", "baseline_log_loss"])
+def test_typed_scorer_ack_rejects_disagreeing_baselines(change):
+    from types import SimpleNamespace
+
+    score = altered_score(change)
+    frozen = SimpleNamespace(
+        tenant_id=score.tenant_id,
+        mission_id=score.mission_id,
+        baseline_name=score.baseline_name,
+        candidates=score.scores,
+        baseline=("a", "b"),
+    )
+    current = SimpleNamespace(admission=SimpleNamespace(forecast=frozen, receipt=receipt()))
+    with pytest.raises(SourceGateDenied):
+        SourceEvaluator._validate_score(current, score, score.outcomes_sha256)
+
+
+def test_exported_shared_sample_at_candidate_and_case_limits():
+    from zero_day.forecast_book import MAX_CANDIDATES, MAX_CASES
+
+    original = receipt()
+    item = original.score.scores[0]
+    scores = tuple(
+        CandidateScore(
+            candidate_id=f"h{i}", summary=item.summary.model_copy(update={"count": MAX_CASES})
+        )
+        for i in range(MAX_CANDIDATES)
+    )
+    score = original.score.model_copy(update={"scores": scores})
+    complete = GuardedEvaluationReceipt.model_validate(original.model_dump() | {"score": score})
+    assert GuardedEvaluationReceipt.model_validate_json(complete.model_dump_json()) == complete

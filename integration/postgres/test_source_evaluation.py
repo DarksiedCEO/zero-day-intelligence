@@ -87,6 +87,7 @@ def lab(pg_config):
                     CaseProbability(case_id="b", probability=0.4),
                 ),
             ),
+            CandidateForecast(candidate_id="comparison", predictions=sample),
         ),
         dataset_sha256=manifest.sha256(),
     )
@@ -257,7 +258,16 @@ def test_existing_identical_plain_resolution_conflicts_even_at_final_lookup(lab,
 
 @pytest.mark.parametrize(
     "fault",
-    ["suppress", "source", "score", "wrong_metrics_binding", "wrong_count", "ack", "admission"],
+    [
+        "suppress",
+        "source",
+        "score",
+        "wrong_metrics_binding",
+        "wrong_count",
+        "wrong_baseline",
+        "ack",
+        "admission",
+    ],
 )
 def test_fault_after_resolution_decision_rolls_back_outcome(lab, monkeypatch, fault):
     if fault in ("suppress", "source"):
@@ -317,7 +327,15 @@ def test_fault_after_resolution_decision_rolls_back_outcome(lab, monkeypatch, fa
                 wrong = item.model_copy(
                     update={"summary": item.summary.model_copy(update={"count": 9})}
                 )
-                return result.model_copy(update={"scores": (wrong,)})
+                return result.model_copy(update={"scores": (wrong, *result.scores[1:])})
+            if fault == "wrong_baseline":
+                first, second = result.scores
+                summary = second.summary.model_copy(
+                    update={"baseline_log_loss": second.summary.baseline_log_loss + 1.0}
+                )
+                return result.model_copy(
+                    update={"scores": (first, second.model_copy(update={"summary": summary}))}
+                )
             return result.model_copy(update={"baseline_name": "different"})
 
         monkeypatch.setattr(lab.book, "_score", bad_score)

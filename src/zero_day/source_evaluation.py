@@ -10,6 +10,7 @@ from zero_day.contracts import Identifier
 from zero_day.durable_source_gate import CurrentAdmission, DurableSourceGate
 from zero_day.evidence import Digest
 from zero_day.forecast_book import (
+    MAX_CASES,
     ForecastBookConflict,
     LaboratoryScoreReceipt,
     OutcomeBundle,
@@ -22,6 +23,24 @@ from zero_day.postgres import PostgresUnavailable
 from zero_day.postgres_evidence import MAX_EVENTS
 from zero_day.source_gate import EvidenceScope, SourceGateDenied, _Contract
 from zero_day.temporal import LosslessAwareDatetime
+
+
+def _validate_common_sample(score: LaboratoryScoreReceipt) -> None:
+    # The book receipt already bounds the number of candidates and requires positive counts.
+    candidates = score.scores
+    if len({item.candidate_id for item in candidates}) != len(candidates):
+        raise SourceGateDenied("guarded score requires distinct candidate identities")
+    baseline = candidates[0].summary
+    if baseline.count > MAX_CASES:
+        raise SourceGateDenied("guarded score exceeds frozen sample capacity")
+    for candidate in candidates[1:]:
+        summary = candidate.summary
+        if (
+            summary.count != baseline.count
+            or summary.baseline_brier.hex() != baseline.baseline_brier.hex()
+            or summary.baseline_log_loss.hex() != baseline.baseline_log_loss.hex()
+        ):
+            raise SourceGateDenied("guarded scores require a common sample and identical baseline")
 
 
 class GuardedEvaluationReceipt(_Contract):
@@ -53,6 +72,7 @@ class GuardedEvaluationReceipt(_Contract):
     @model_validator(mode="after")
     def consistent(self) -> Self:
         score = self.score
+        _validate_common_sample(score)
         if (
             (score.tenant_id, score.mission_id, score.forecast_sha256, score.outcomes_sha256)
             != (self.tenant_id, self.mission_id, self.forecast_sha256, self.outcomes_sha256)
@@ -158,6 +178,7 @@ class SourceEvaluator:
         if type(score) is not LaboratoryScoreReceipt:
             raise SourceGateDenied("typed canonical laboratory score required")
         score = LaboratoryScoreReceipt.model_validate(score)
+        _validate_common_sample(score)
         admission = current.admission
         frozen = admission.forecast
         if (
