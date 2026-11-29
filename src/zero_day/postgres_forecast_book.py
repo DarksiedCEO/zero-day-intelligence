@@ -255,26 +255,7 @@ class PostgresForecastBook:
                 # Flush deferred constraint triggers before confirming persistence;
                 # success is not the mere absence of a driver exception.
                 db.execute("SET CONSTRAINTS ALL IMMEDIATE")
-                persisted = self._load(
-                    db, frozen.tenant_id, frozen.mission_id, include_outcomes=False
-                )
-                if (
-                    persisted is None
-                    or persisted[1] != digest
-                    or self._encoded(persisted[0]) != encoded
-                ):
-                    raise ForecastBookDenied("forecast submission was not confirmed")
-                # Inspect only an absence flag, never outcome bodies, when a
-                # trigger could have injected a resolution during the insert.
-                unresolved = db.execute(
-                    self._sql(
-                        "SELECT outcomes IS NULL AND outcomes_sha256 IS NULL FROM {} "
-                        "WHERE tenant=%s AND mission=%s"
-                    ),
-                    (frozen.tenant_id, frozen.mission_id),
-                ).fetchone()
-                if unresolved != (True,):
-                    raise ForecastBookDenied("forecast submission was not confirmed")
+                self._confirm_fresh(db, frozen, encoded, digest)
                 return digest
         except PostgresScopeError:
             raise
@@ -284,6 +265,25 @@ class PostgresForecastBook:
             raise PostgresUnavailable("forecast submission unavailable") from None
         except (ValueError, TypeError, AttributeError, UnicodeError, RecursionError):
             raise ForecastBookDenied("forecast submission denied") from None
+
+    def _confirm_fresh(
+        self, db: Any, frozen: FrozenForecastBundle, encoded: str, digest: str
+    ) -> FrozenForecastBundle:
+        persisted = self._load(db, frozen.tenant_id, frozen.mission_id, include_outcomes=False)
+        if persisted is None or persisted[1] != digest or self._encoded(persisted[0]) != encoded:
+            raise ForecastBookDenied("forecast submission was not confirmed")
+        # Inspect only an absence flag, never outcome bodies, when a
+        # trigger could have injected a resolution during the insert.
+        unresolved = db.execute(
+            self._sql(
+                "SELECT outcomes IS NULL AND outcomes_sha256 IS NULL FROM {} "
+                "WHERE tenant=%s AND mission=%s"
+            ),
+            (frozen.tenant_id, frozen.mission_id),
+        ).fetchone()
+        if unresolved != (True,):
+            raise ForecastBookDenied("forecast submission was not confirmed")
+        return persisted[0]
 
     def resolve(
         self, outcomes: OutcomeBundle, *, authority: ResolutionAuthority, now: datetime

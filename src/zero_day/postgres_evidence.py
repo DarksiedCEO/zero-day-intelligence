@@ -222,8 +222,14 @@ class PostgresEvidenceLedger:
             authority=self.__authority,
         )
 
-    def _load(self, db: Any, tenant: str) -> tuple[EvidenceLedger, int, str, int]:
+    def _lock_tenant(self, db: Any, tenant: str) -> None:
         db.execute("SELECT pg_advisory_xact_lock(%s)", (self._lock_key(tenant),))
+
+    def _verified_rows(
+        self, db: Any, tenant: str
+    ) -> tuple[list[tuple[int, str, str, str, str]], int]:
+        """Validate the bounded byte chain under the tenant lock, without replay."""
+        self._lock_tenant(db, tenant)
         head = db.execute(
             sql.SQL(
                 "SELECT last_seq,CASE WHEN octet_length(last_hash)=64 THEN last_hash "
@@ -275,16 +281,18 @@ class PostgresEvidenceLedger:
             raise EvidenceDenied("evidence journal head mismatch")
         rows = db.execute(
             self._sql(
-                "SELECT seq,operation,result,previous_hash,hash FROM {} "
+                "SELECT seq, "
+                "CASE WHEN octet_length(operation)=(%s::integer[])[seq] THEN operation END, "
+                "CASE WHEN octet_length(result)=(%s::integer[])[seq] THEN result END, "
+                "CASE WHEN octet_length(previous_hash)=64 THEN previous_hash END, "
+                "CASE WHEN octet_length(hash)=64 THEN hash END FROM {} "
                 "WHERE tenant=%s ORDER BY seq LIMIT %s"
             ),
-            (tenant, MAX_EVENTS + 1),
+            ([r[1] for r in sizes], [r[2] for r in sizes], tenant, MAX_EVENTS + 1),
         ).fetchall()
         if len(rows) != len(sizes):
             raise EvidenceDenied("evidence journal changed during validation")
-        ledger = EvidenceLedger(self.__authority)
         previous = GENESIS_HASH
-        recent: deque[tuple[str, str]] = deque(maxlen=3)
         for expected_seq, row in enumerate(rows, 1):
             seq, encoded, result, predecessor, digest = row
             if (
@@ -297,6 +305,15 @@ class PostgresEvidenceLedger:
                 or digest != _event_digest(tenant, seq, encoded, result, previous)
             ):
                 raise EvidenceDenied("evidence journal integrity unavailable")
+            previous = digest
+        if head is not None and head[1] != previous:
+            raise EvidenceDenied("evidence journal head mismatch")
+        return rows, total
+
+    def _replay(self, tenant: str, rows: list[tuple[int, str, str, str, str]]) -> EvidenceLedger:
+        ledger = EvidenceLedger(self.__authority)
+        recent: deque[tuple[str, str]] = deque(maxlen=3)
+        for _, encoded, result, _, _ in rows:
             operation = decode_operation(encoded)
             if operation.tenant_id != tenant:
                 raise EvidenceDenied("evidence journal tenant mismatch")
@@ -318,10 +335,11 @@ class PostgresEvidenceLedger:
                     raise EvidenceDenied("evidence journal result mismatch")
             except (ValueError, TypeError, UnicodeError):
                 raise EvidenceDenied("evidence journal replay denied") from None
-            previous = digest
-        if head is not None and head[1] != previous:
-            raise EvidenceDenied("evidence journal head mismatch")
-        return ledger, len(rows), previous, total
+        return ledger
+
+    def _load(self, db: Any, tenant: str) -> tuple[EvidenceLedger, int, str, int]:
+        rows, total = self._verified_rows(db, tenant)
+        return self._replay(tenant, rows), len(rows), rows[-1][4] if rows else GENESIS_HASH, total
 
     def get(self, record_id: str, tenant_id: str) -> EvidenceRecord:
         try:

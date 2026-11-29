@@ -3,7 +3,7 @@
 import hashlib
 from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import Annotated, Literal, Self
+from typing import Annotated, Any, Literal, Self
 
 import psycopg
 from pydantic import ConfigDict, Field, field_validator, model_validator
@@ -202,12 +202,14 @@ class SourceGate:
         except Exception as exc:
             raise SourceGateDenied("trusted gate clock unavailable or unrepresentable") from exc
 
-    def submit(
-        self, bundle: FrozenForecastBundle, manifest: SourceManifest
-    ) -> GuardedForecastReceipt:
-        """Admit a new immutable forecast under one tenant evidence snapshot."""
+    def _authorize(self) -> None:
         self._evidence.validate_authority(self._evidence_authority)
         self._book._submission(self._submission)
+
+    def _request(
+        self, bundle: FrozenForecastBundle, manifest: SourceManifest
+    ) -> tuple[FrozenForecastBundle, SourceManifest]:
+        self._authorize()
         if type(manifest) is not SourceManifest or type(bundle) is not FrozenForecastBundle:
             raise SourceGateDenied("exact typed forecast and source manifest required")
         manifest = SourceManifest.model_validate(manifest)
@@ -219,37 +221,54 @@ class SourceGate:
             or manifest_sha != frozen.dataset_sha256
         ):
             raise SourceGateDenied("forecast differs from the scoped source manifest")
+        return frozen, manifest
+
+    def _check_fresh(
+        self,
+        db: Any,
+        frozen: FrozenForecastBundle,
+        manifest: SourceManifest,
+        owner: EvidenceLedger,
+    ) -> None:
+        observations = self._observations(owner, manifest, frozen.tenant_id)
+        if any(o.observed_at > frozen.forecast_at for o in observations):
+            raise SourceGateDenied("bound Observation was unavailable at forecast time")
+        existing = self._book._load(db, frozen.tenant_id, frozen.mission_id, include_outcomes=False)
+        if existing is not None:
+            raise ForecastBookConflict("guarded submission requires a fresh forecast identity")
+
+    def _freeze_locked(
+        self, db: Any, frozen: FrozenForecastBundle, manifest: SourceManifest, seq: int, head: str
+    ) -> GuardedForecastReceipt:
         expected = forecast_digest(frozen)
+        now = self._now()
+        digest = self._book._submit(
+            frozen, authority=self._submission, now=now, connection=db, require_fresh=True
+        )
+        if digest != expected:
+            raise SourceGateDenied("forecast owner did not acknowledge the exact bundle")
+        return GuardedForecastReceipt(
+            tenant_id=frozen.tenant_id,
+            mission_id=frozen.mission_id,
+            scope=self.scope,
+            manifest=manifest,
+            manifest_sha256=frozen.dataset_sha256,
+            forecast_sha256=digest,
+            evidence_head_seq=seq,
+            evidence_head_sha256=head,
+            admitted_at=now,
+        )
+
+    def submit(
+        self, bundle: FrozenForecastBundle, manifest: SourceManifest
+    ) -> GuardedForecastReceipt:
+        """Admit a new immutable forecast under one tenant evidence snapshot."""
+        frozen, manifest = self._request(bundle, manifest)
         try:
             with self._evidence.config.connect() as db:
                 owner, seq, head, _ = self._evidence._load(db, frozen.tenant_id)
-                observations = self._observations(owner, manifest, frozen.tenant_id)
-                if any(o.observed_at > frozen.forecast_at for o in observations):
-                    raise SourceGateDenied("bound Observation was unavailable at forecast time")
-                existing = self._book._load(
-                    db, frozen.tenant_id, frozen.mission_id, include_outcomes=False
-                )
-                if existing is not None:
-                    raise ForecastBookConflict(
-                        "guarded submission requires a fresh forecast identity"
-                    )
-                now = self._now()
-                digest = self._book._submit(
-                    frozen, authority=self._submission, now=now, connection=db, require_fresh=True
-                )
-                if digest != expected:
-                    raise SourceGateDenied("forecast owner did not acknowledge the exact bundle")
-                receipt = GuardedForecastReceipt(
-                    tenant_id=frozen.tenant_id,
-                    mission_id=frozen.mission_id,
-                    scope=self.scope,
-                    manifest=manifest,
-                    manifest_sha256=manifest_sha,
-                    forecast_sha256=digest,
-                    evidence_head_seq=seq,
-                    evidence_head_sha256=head,
-                    admitted_at=now,
-                )
+                self._check_fresh(db, frozen, manifest, owner)
+                receipt = self._freeze_locked(db, frozen, manifest, seq, head)
             return receipt
         except psycopg.Error as exc:
             raise PostgresUnavailable(
