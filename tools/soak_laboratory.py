@@ -225,6 +225,10 @@ class ReportSink:
         # Exclusive creation makes a prior run or link a refusal, never a truncation.
         self.events = output / "cycles.jsonl"
         fd = os.open(self.events, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        info = os.fstat(fd)
+        self._events_identity = (info.st_dev, info.st_ino)
+        self._events_hash = hashlib.sha256()
+        self._events_count = 0
         os.close(fd)
         require(not (output / "summary.json").exists(), "existing summary")
 
@@ -272,47 +276,106 @@ class ReportSink:
             <= MAX_OUTPUT_BYTES,
             "output capacity exceeded",
         )
-        fd = os.open(self.events, os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW)
+        fd = os.open(self.events, os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW | os.O_NONBLOCK)
         try:
-            require(os.fstat(fd).st_nlink == 1, "linked output refused")
+            info = os.fstat(fd)
+            require(
+                stat.S_ISREG(info.st_mode)
+                and info.st_nlink == 1
+                and (info.st_dev, info.st_ino) == self._events_identity
+                and info.st_size == self.used,
+                "cycle stream route or size changed",
+            )
             with os.fdopen(fd, "ab", closefd=False) as stream:
-                stream.write(encoded)
+                require(stream.write(encoded) == len(encoded), "incomplete cycle write")
                 stream.flush()
                 os.fsync(fd)
         finally:
             os.close(fd)
         self.used += len(encoded)
+        self._events_hash.update(encoded)
+        self._events_count += 1
         self.heartbeat.emit(progress)
 
+    def _verify_events(self) -> dict[str, Any]:
+        """Bounded readback of the exact regular inode created by this sink."""
+        fd = os.open(self.events, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        try:
+            before = os.fstat(fd)
+            require(
+                stat.S_ISREG(before.st_mode)
+                and before.st_nlink == 1
+                and (before.st_dev, before.st_ino) == self._events_identity
+                and before.st_size == self.used <= MAX_OUTPUT_BYTES,
+                "cycle stream route or size differs from accepted events",
+            )
+            digest, total, records = hashlib.sha256(), 0, 0
+            while True:
+                block = os.read(fd, min(65536, self.used - total + 1))
+                if not block:
+                    break
+                total += len(block)
+                require(total <= self.used, "cycle stream grew during readback")
+                digest.update(block)
+                records += block.count(b"\n")
+            after = os.fstat(fd)
+            route = self.events.lstat()
+            require(
+                stat.S_ISREG(route.st_mode)
+                and route.st_nlink == 1
+                and (route.st_dev, route.st_ino) == self._events_identity
+                and (after.st_dev, after.st_ino, after.st_size)
+                == (before.st_dev, before.st_ino, self.used)
+                and route.st_size == self.used
+                and total == self.used
+                and records == self._events_count
+                and digest.digest() == self._events_hash.digest(),
+                "cycle stream differs from accepted bytes/count",
+            )
+            return {"sha256": digest.hexdigest(), "bytes": total, "records": records}
+        finally:
+            os.close(fd)
+
     def finish(self, value: dict[str, Any]) -> None:
-        value = dict(
-            value,
-            heartbeat_before_final=self.heartbeat.snapshot(),
-            heartbeat_final_metadata="heartbeat.json",
-        )
-        encoded = (canonical(value) + "\n").encode()
-        require(
-            len(encoded) <= REPORT_RESERVE_BYTES
-            and self._diagnostic_bytes()
-            + self.heartbeat.bytes_written
-            + len(encoded)
-            + MAX_HEARTBEAT_BYTES
-            + HEARTBEAT_METADATA_BYTES
-            <= MAX_OUTPUT_BYTES,
-            "final output capacity exceeded",
-        )
         final = self.output / "summary.json"
         staged = self.output / ".summary.pending"
         if os.path.lexists(final):
             raise FileExistsError(final)
-        # The fixed, exclusive staging file admits one publisher in this
-        # private run directory. A failed attempt may retain incomplete files.
+        # Exclusive staging admits one finisher before it inspects or publishes evidence.
         fd = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         with os.fdopen(fd, "wb") as stream:
+            receipt = self._verify_events()
+            if "cycles" in value:
+                require(
+                    type(value["cycles"]) is int and value["cycles"] == receipt["records"],
+                    "reported cycles differ from accepted cycle stream",
+                )
+            require(
+                value.get("state") != "COMPLETED" or receipt["records"] > 0,
+                "completed cycle stream is empty",
+            )
+            value = dict(
+                value,
+                cycle_stream=receipt,
+                heartbeat_before_final=self.heartbeat.snapshot(),
+                heartbeat_final_metadata="heartbeat.json",
+            )
+            encoded = (canonical(value) + "\n").encode()
+            require(
+                len(encoded) <= REPORT_RESERVE_BYTES
+                and self._diagnostic_bytes()
+                + self.heartbeat.bytes_written
+                + len(encoded)
+                + MAX_HEARTBEAT_BYTES
+                + HEARTBEAT_METADATA_BYTES
+                <= MAX_OUTPUT_BYTES,
+                "final output capacity exceeded",
+            )
             require(stream.write(encoded) == len(encoded), "incomplete summary write")
             stream.flush()
             os.fsync(stream.fileno())
         self.finish_heartbeat(encoded)
+        require(self._verify_events() == receipt, "cycle stream changed before publication")
         publish_exclusively(staged, final)
 
     def finish_heartbeat(self, summary: bytes) -> None:

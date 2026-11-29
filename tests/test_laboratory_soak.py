@@ -196,11 +196,12 @@ def test_unconfirmed_lifecycle_cannot_report_success_and_retains_failure_summary
         yield SimpleNamespace(owned_root=owned)
 
     monkeypatch.setattr(tool, "owned_postgres", fake_owned)
-    monkeypatch.setattr(
-        tool,
-        "run_loop",
-        lambda *args, **kwargs: {"state": "COMPLETED", "reason": "cycle_limit", "cycles": 1},
-    )
+
+    def completed_loop(*args, **kwargs):
+        args[3]({"index": 0, "fixture": "positive"})
+        return {"state": "COMPLETED", "reason": "cycle_limit", "cycles": 1}
+
+    monkeypatch.setattr(tool, "run_loop", completed_loop)
     assert (
         tool.main(
             [
@@ -218,7 +219,7 @@ def test_unconfirmed_lifecycle_cannot_report_success_and_retains_failure_summary
         )
         == 1
     )
-    assert json.loads(capsys.readouterr().out)["state"] == "FAILED"
+    assert json.loads(capsys.readouterr().out.splitlines()[-1])["state"] == "FAILED"
     report = json.loads((output / "summary.json").read_text())
     assert report["reason"] == "lifecycle_unconfirmed" and report["cycles"] == 1
     assert report["certification"] == "HELD"
@@ -304,6 +305,7 @@ def test_broken_pipe_is_optional_and_descriptor_flags_are_restored():
 def test_mandatory_metadata_failure_cannot_publish_success(tmp_path, monkeypatch):
     tool = load()
     sink = tool.ReportSink(tmp_path)
+    sink.event({"index": 0, "fixture": "positive"})
 
     def unavailable(*args, **kwargs):
         raise OSError("synthetic metadata disk fault")
@@ -322,6 +324,7 @@ def test_publication_io_failure_keeps_final_summary_absent(tmp_path, monkeypatch
 
     tool = load()
     sink = tool.ReportSink(tmp_path)
+    sink.event({"index": 0, "fixture": "positive"})
     final = tmp_path / "summary.json"
     opened = {}
     seen = []
@@ -370,6 +373,7 @@ def test_concurrent_and_repeated_finish_preserve_first_publication(tmp_path, mon
 
     tool = load()
     sink = tool.ReportSink(tmp_path)
+    sink.event({"index": 0, "fixture": "positive"})
     started = threading.Event()
     release = threading.Event()
     errors = []
@@ -412,6 +416,7 @@ def test_concurrent_and_repeated_finish_preserve_first_publication(tmp_path, mon
 def test_existing_summary_is_preserved_during_publication(tmp_path, monkeypatch):
     tool = load()
     sink = tool.ReportSink(tmp_path)
+    sink.event({"index": 0, "fixture": "positive"})
     final = tmp_path / "summary.json"
     original = b'{"state":"FAILED"}\n'
     finish_heartbeat = sink.finish_heartbeat
@@ -431,6 +436,7 @@ def test_publication_preserves_existing_summary_with_stale_absence_observations(
 ):
     tool = load()
     sink = tool.ReportSink(tmp_path)
+    sink.event({"index": 0, "fixture": "positive"})
     final = tmp_path / "summary.json"
     original = b'{"state":"FAILED","cycles":0}\n'
     final.write_bytes(original)
@@ -463,6 +469,7 @@ def test_publication_backend_unavailable_preserves_staged_summary(
 
     tool = load()
     sink = tool.ReportSink(tmp_path)
+    sink.event({"index": 0, "fixture": "positive"})
     if unavailable == "platform":
         monkeypatch.setattr(tool.sys, "platform", "unsupported")
     else:
@@ -607,10 +614,22 @@ def test_expired_cli_deadline_never_starts_source_inspection_or_server(
     monkeypatch.setattr(tool, "validate_artifact_root", lambda _: tmp_path / "run")
     monkeypatch.setattr(tool, "fingerprint", lambda **_: pytest.fail("inspection began"))
     monkeypatch.setattr(tool, "owned_postgres", lambda *_a, **_kw: pytest.fail("server began"))
-    code = tool.main([
-        "--duration-seconds", "30", "--max-cycles", "1", "--seed", "7",
-        "--deadline-utc", now.isoformat(), "--output", "unused", "--pg-bin", "unused",
-    ])
+    code = tool.main(
+        [
+            "--duration-seconds",
+            "30",
+            "--max-cycles",
+            "1",
+            "--seed",
+            "7",
+            "--deadline-utc",
+            now.isoformat(),
+            "--output",
+            "unused",
+            "--pg-bin",
+            "unused",
+        ]
+    )
     assert code == 1
     assert json.loads(capsys.readouterr().out)["state"] == "FAILED"
 
@@ -640,11 +659,22 @@ def test_absolute_deadline_after_source_inspection_prevents_server_start(
         finish(sink, report)
 
     monkeypatch.setattr(tool.ReportSink, "finish", slow_publication)
-    code = tool.main([
-        "--duration-seconds", "300", "--max-cycles", "1", "--seed", "7",
-        "--deadline-utc", (start + timedelta(minutes=1)).isoformat(),
-        "--output", "unused", "--pg-bin", "unused",
-    ])
+    code = tool.main(
+        [
+            "--duration-seconds",
+            "300",
+            "--max-cycles",
+            "1",
+            "--seed",
+            "7",
+            "--deadline-utc",
+            (start + timedelta(minutes=1)).isoformat(),
+            "--output",
+            "unused",
+            "--pg-bin",
+            "unused",
+        ]
+    )
     assert code == 1
     terminal = json.loads(capsys.readouterr().out)
     assert terminal["state"] == "FAILED"
@@ -712,3 +742,70 @@ def test_expired_source_inspection_never_spawns_git(monkeypatch):
     monkeypatch.setattr(tool.subprocess, "Popen", lambda *_a, **_kw: pytest.fail("Git began"))
     with pytest.raises(tool.SoakFailure, match="absolute UTC deadline"):
         tool.fingerprint(deadline_utc=start)
+
+
+@pytest.mark.parametrize("fault", ["empty", "missing", "same-length", "replace-inode", "symlink"])
+def test_sink_verifies_accepted_cycle_stream_before_publication(tmp_path, fault):
+    tool = load()
+    sink = tool.ReportSink(tmp_path)
+    sink.event({"index": 0, "fixture": "positive"})
+    path = tmp_path / "cycles.jsonl"
+    raw = path.read_bytes()
+    if fault == "empty":
+        path.write_bytes(b"")
+    elif fault == "missing":
+        path.unlink()
+    elif fault == "same-length":
+        path.write_bytes(raw.replace(b"positive", b"negative"))
+    else:
+        path.unlink()
+        other = tmp_path / "other"
+        other.write_bytes(raw)
+        if fault == "symlink":
+            path.symlink_to(other)
+        else:
+            other.rename(path)
+    with pytest.raises((tool.SoakFailure, OSError)):
+        sink.finish({"state": "COMPLETED", "cycles": 1})
+    assert not (tmp_path / "summary.json").exists()
+
+
+def test_sink_receipt_binds_actual_stream_bytes_count_and_hash(tmp_path):
+    import hashlib
+
+    tool = load()
+    sink = tool.ReportSink(tmp_path)
+    sink.event({"index": 0, "fixture": "positive"})
+    sink.finish({"state": "COMPLETED", "cycles": 1})
+    value = json.loads((tmp_path / "summary.json").read_text())
+    raw = (tmp_path / "cycles.jsonl").read_bytes()
+    assert value["cycle_stream"] == {
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "bytes": len(raw),
+        "records": 1,
+    }
+
+
+def test_sink_denies_late_stream_mutation_before_exclusive_publish(tmp_path, monkeypatch):
+    tool = load()
+    sink = tool.ReportSink(tmp_path)
+    sink.event({"index": 0, "fixture": "positive"})
+    original = sink.finish_heartbeat
+
+    def late(summary):
+        original(summary)
+        path = tmp_path / "cycles.jsonl"
+        path.write_bytes(path.read_bytes().replace(b"positive", b"negative"))
+
+    monkeypatch.setattr(sink, "finish_heartbeat", late)
+    with pytest.raises(tool.SoakFailure):
+        sink.finish({"state": "COMPLETED", "cycles": 1})
+    assert not (tmp_path / "summary.json").exists()
+
+
+def test_sink_count_must_match_provided_cycle_total(tmp_path):
+    tool = load()
+    sink = tool.ReportSink(tmp_path)
+    sink.event({"index": 0, "fixture": "positive"})
+    with pytest.raises(tool.SoakFailure):
+        sink.finish({"state": "COMPLETED", "cycles": 2})

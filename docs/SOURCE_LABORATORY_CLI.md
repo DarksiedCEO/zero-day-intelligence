@@ -59,7 +59,9 @@ instance-method observation. All calls delegate to the real SandboxRunner method
 no subclass or fake worker is used by the CLI. Hypotheses/observations are parsed
 through their typed JSON contracts and checked against the manifest, frozen
 candidates and expected source-sensitive probability vector (absolute tolerance
-1e-15). These parent-side captures are not independent signed execution receipts.
+1e-15). After the ledger read, full ordered worker hypotheses, including statements
+and observation-ID tuples, must equal the canonical SYNTHESIZED _Checkpoint
+hypotheses. These parent-side captures are not independent signed execution receipts.
 
 Each actual worker must pass the macOS Seatbelt startup controls for authorized
 execution, parent environment denial, public fixture/synthetic credential/synthetic
@@ -82,10 +84,24 @@ latency does not consume the promised future prediction window.
 Success is emitted only after both controls, normal unforced owned-server reaping,
 unchanged source and mandatory ReportSink finalization. The canonical sink checks
 its byte/entry capacities, writes the heartbeat metadata, and publishes the terminal
-summary with exclusive no-replacement semantics. Any execution, shutdown, source
-or publication failure returns nonzero; partial records never establish completion.
+summary with exclusive no-replacement semantics. The sink retains the regular
+inode identity, expected serialized bytes/hash and accepted record count. Bounded
+cycles.jsonl readback must match, including an immediate recheck after mandatory
+heartbeat metadata and before exclusive publication. Summary cycle_stream binds
+the verified SHA256, byte length and record count; a supplied cycles total must
+match. Missing, empty-after-writes, changed or unsafe streams fail closed. A
+FAILED zero-cycle receipt may legitimately bind an empty stream.
+
+Successful mandatory exclusive publication is the commit point. Any execution,
+shutdown, source or mandatory publication failure before it returns nonzero;
+partial records never establish completion. After commit, UTC/monotonic timing
+and stdout are optional diagnostics: failed observations may be null with an error
+field, and cannot reverse the committed summary or successful exit.
 Timing fields named before_publication exclude their own future writes. Terminal
-stdout carries publication-finished UTC only after finalization returns. Raw DB
+stdout carries publication-finished UTC only after finalization returns, when
+that optional clock observation is available. Stream verification detects the
+observed injected file faults; it does not provide atomic immutability against a
+malicious same-UID writer between the last readback and publication or thereafter. Raw DB
 logs/server data remain in the local artifact directory; curate proof separately
 before sharing.
 

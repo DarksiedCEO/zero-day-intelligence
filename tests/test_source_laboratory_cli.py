@@ -362,3 +362,68 @@ def test_model_export_revalidates_copied_completion_packet():
     packet = fixture.packet().model_copy(update={"ledger_head_sha256": "0" * 64})
     with pytest.raises(ValueError):
         load().export_models({"packet": packet})
+
+
+def test_optional_clock_failure_after_publication_keeps_committed_success(
+    tmp_path, monkeypatch, capsys
+):
+    t, out, _ = setup(tmp_path, monkeypatch)
+    clock = t.utc_now
+
+    def failed_clock():
+        if (out / "summary.json").exists():
+            raise OSError("post-publication clock failed")
+        return clock()
+
+    monkeypatch.setattr(t, "utc_now", failed_clock)
+    assert t.main(["--output", str(out), "--pg-bin", str(tmp_path), "--window-seconds", "2"]) == 0
+    assert json.loads((out / "summary.json").read_text())["state"] == "COMPLETED"
+    terminal = json.loads(capsys.readouterr().out.splitlines()[-1])
+    assert terminal["state"] == "COMPLETED" and terminal["publication_finished_at"] is None
+    assert terminal["publication_clock_error"] == "OSError"
+
+
+@pytest.mark.parametrize("changed", ["statement", "observation_ids"])
+def test_raw_worker_claims_must_equal_canonical_synthesis_checkpoint(changed):
+    t = load()
+    prep, frozen, capture = worker_fixture(t)
+    from zero_day.ledger import Event, Stage
+    from zero_day.phased_controller import _SavedSynthesis
+    from zero_day.source_controller import _Checkpoint
+
+    response = json.loads(capture["workers"][0]["result"]["stdout"])
+    hs = tuple(t.Hypothesis.model_validate_json(json.dumps(h)) for h in response["hypotheses"])
+    checkpoint = _Checkpoint(
+        format_version=3,
+        definition_sha256="a" * 64,
+        manifest_sha256=prep.manifest.sha256(),
+        forecast_sha256=t.forecast_digest(frozen),
+        admission_sha256="b" * 64,
+        synthesis=_SavedSynthesis(hypotheses=hs, forecast_at=frozen.forecast_at),
+    )
+    events = [
+        Event(i + 1, str(i), stage, "{}", "0" * 64, "a" * 64)
+        for i, stage in enumerate([Stage.STARTED, Stage.SCOUTED])
+    ]
+    events.append(
+        Event(3, "synthesized", Stage.SYNTHESIZED, checkpoint.model_dump_json(), "a" * 64, "b" * 64)
+    )
+    t.validate_checkpoint_worker(capture, events)
+    response["hypotheses"][0][changed] = "different claim" if changed == "statement" else ["obs-00"]
+    capture["workers"][0]["result"]["stdout"] = json.dumps(response)
+    with pytest.raises(ValueError):
+        t.validate_checkpoint_worker(capture, events)
+
+
+def test_optional_monotonic_failure_cannot_reverse_publication(tmp_path, monkeypatch):
+    t, out, _ = setup(tmp_path, monkeypatch)
+    original = t.time.monotonic
+
+    def failed_clock():
+        if (out / "summary.json").exists():
+            raise OSError("post-publication monotonic unavailable")
+        return original()
+
+    monkeypatch.setattr(t.time, "monotonic", failed_clock)
+    assert t.main(["--output", str(out), "--pg-bin", str(tmp_path), "--window-seconds", "2"]) == 0
+    assert json.loads((out / "summary.json").read_text())["state"] == "COMPLETED"

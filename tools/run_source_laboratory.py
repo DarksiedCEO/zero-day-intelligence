@@ -77,6 +77,7 @@ from zero_day.source_controller import (  # noqa: E402
     SourceController,
     SourcePreparationReceipt,
     SourcePreparationRequest,
+    _Checkpoint,
     source_preparation_digest,
 )  # noqa: E402
 from zero_day.source_evaluation import SourceEvaluator  # noqa: E402
@@ -294,6 +295,22 @@ def validate_worker(
     )
 
 
+def validate_checkpoint_worker(capture: dict[str, Any], events: list[Any]) -> None:
+    require(
+        len(events) >= 3 and events[2].stage is Stage.SYNTHESIZED,
+        "canonical synthesis checkpoint missing",
+    )
+    checkpoint = _Checkpoint.model_validate_json(events[2].payload_json)
+    response = json.loads(capture["workers"][0]["result"]["stdout"])
+    hypotheses = tuple(
+        Hypothesis.model_validate_json(json.dumps(h)) for h in response["hypotheses"]
+    )
+    require(
+        hypotheses == checkpoint.synthesis.hypotheses,
+        "raw worker claims differ from canonical synthesis checkpoint",
+    )
+
+
 def export_models(models: Mapping[str, BaseModel]) -> dict[str, Any]:
     """Revalidate the finite export contracts; consistency does not authenticate origin."""
     allowed = (
@@ -403,6 +420,7 @@ def run_case(
         completion, principals=laboratory_principals(mission, now=now())
     )
     events = owners.ledger.history(mission.tenant_id, mission.mission_id)
+    validate_checkpoint_worker(capture, events)
     now()
     expected = Outcome.HELD if kind == "positive" else Outcome.NO_DISCOVERY
     require(
@@ -532,23 +550,40 @@ def main(argv: list[str] | None = None) -> int:
         qualification="UNQUALIFIED_LABORATORY",
     )
     published = None
+    publication_committed = False
+    publication_clock_error = None
     if sink is not None:
         try:
             sink.finish(report)
-            published = utc_now().isoformat()
         except Exception as exc:
             report.update(
                 state="FAILED", reason="evidence_finalization_failed", error_type=type(exc).__name__
             )
-    heartbeat.emit(
-        {
-            "state": report["state"],
-            "reason": report["reason"],
-            "cycles": report["cycles"],
-            "publication_finished_at": published,
-            "elapsed_before_terminal_stdout_seconds": time.monotonic() - started,
-        }
-    )
+        else:
+            publication_committed = True
+            try:
+                published = utc_now().isoformat()
+            except Exception as exc:
+                publication_clock_error = type(exc).__name__
+    terminal_elapsed = None
+    terminal_timing_error = None
+    try:
+        terminal_elapsed = time.monotonic() - started
+    except Exception as exc:
+        terminal_timing_error = type(exc).__name__
+    terminal = {
+        "state": report["state"],
+        "reason": report["reason"],
+        "cycles": report["cycles"],
+        "publication_finished_at": published,
+        "publication_clock_error": publication_clock_error,
+        "elapsed_before_terminal_stdout_seconds": terminal_elapsed,
+        "terminal_timing_error": terminal_timing_error,
+    }
+    try:
+        heartbeat.emit(terminal)
+    except Exception:  # noqa: S110 -- best-effort output after the commit point
+        pass
     return (
         0
         if (
@@ -556,7 +591,7 @@ def main(argv: list[str] | None = None) -> int:
             and report["cycles"] == 2
             and report["source_unchanged"]
             and report["server_stopped"]
-            and published is not None
+            and publication_committed
         )
         else 1
     )
