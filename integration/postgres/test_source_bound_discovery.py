@@ -216,6 +216,10 @@ def test_source_bound_discovery(pg_config, monkeypatch, control, expected):
     hypotheses = real_synthesis(
         mission, selected, ledger, grants[Capability.SYNTHESIZE], clock, monkeypatch
     )
+    # Outcome disposition alone cannot detect a fixed source-independent candidate set.
+    # Check the real worker's ordered, deduplicated signal-derived predictions directly.
+    expected_probabilities = (0.8, 1.0 - 0.8, 0.5) if control == "positive" else (0.5,)
+    assert tuple(item.probability for item in hypotheses) == expected_probabilities
     tick[0] += timedelta(seconds=1)
     request = PreparationRequest(
         mission=mission,
