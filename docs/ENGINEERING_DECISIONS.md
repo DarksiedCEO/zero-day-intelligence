@@ -194,3 +194,13 @@ must succeed, while oversized collections still fail before database access.
 The unknown-operation regression keeps encoded width unchanged and updates the
 stored head/hash consistently, isolating decoder enforcement rather than relying
 on an earlier stale-head rejection.
+
+## D025 — Freeze predictions before admitting resolved outcomes
+
+Use a standalone bounded PostgreSQL forecast book, with separate opaque submit,
+resolve and score capabilities, immutable candidate/baseline bundles and exact
+scope/digest/sample matching. Reuse the existing evaluator as the scoring owner.
+Submission reads select forecast columns only; independent holdout ownership and
+trusted timestamp provenance remain unestablished. Clock values come from trusted
+controller code, never generating workers. No live data or provider authority is
+inferred from this laboratory implementation.

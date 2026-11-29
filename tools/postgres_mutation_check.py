@@ -77,6 +77,41 @@ MUTATIONS = (
         "if False:",
         "../integration/postgres/test_evidence.py::test_replay_and_append_enforce_event_and_byte_limits",
     ),
+    Mutation(
+        "forecast-submission-authority-ignored",
+        "postgres_forecast_book.py",
+        "if type(authority) is not SubmissionAuthority or authority is not self.__submission:",
+        "if False:",
+        "../integration/postgres/test_forecast_book.py::test_wrong_capabilities_and_scope_leave_book_unchanged",
+    ),
+    Mutation(
+        "forecast-immutable-submission-ignored",
+        "postgres_forecast_book.py",
+        "if existing[1] != digest or self._encoded(existing[0]) != encoded:",
+        "if False:",
+        "../integration/postgres/test_forecast_book.py::test_concurrent_contradictory_freeze_has_one_winner",
+    ),
+    Mutation(
+        "forecast-immutable-resolution-ignored",
+        "postgres_forecast_book.py",
+        "if current_digest != digest or self._encoded(current) != encoded:",
+        "if False:",
+        "../integration/postgres/test_forecast_book.py::test_identical_retry_is_idempotent_but_changes_conflict",
+    ),
+    Mutation(
+        "forecast-submission-cutoff-ignored",
+        "forecast_book.py",
+        "<= instant_microseconds(frozen.cutoff)\n",
+        "<= _instant(now)\n",
+        "../integration/postgres/test_forecast_book.py::test_temporal_gates_apply_even_to_idempotent_retries",
+    ),
+    Mutation(
+        "forecast-resolution-binding-ignored",
+        "forecast_book.py",
+        "or resolved.forecast_sha256 != forecast_digest(forecast)",
+        "or False",
+        "../integration/postgres/test_forecast_book.py::test_resolution_requires_exact_complete_chronological_sample",
+    ),
 )
 
 
