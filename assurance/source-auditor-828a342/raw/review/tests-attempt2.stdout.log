@@ -1,0 +1,1561 @@
+FEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE                                       [100%]
+==================================== ERRORS ====================================
+__________ ERROR at setup of test_inconsistent_reports[expected_tree] __________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_expe0')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_expe0/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+_________ ERROR at setup of test_inconsistent_reports[expected_commit] _________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_expe1')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_expe1/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+___________ ERROR at setup of test_inconsistent_reports[source_hash] ___________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_sour0')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_sour0/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+_________ ERROR at setup of test_inconsistent_reports[missing_source] __________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_miss0')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_miss0/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+_________ ERROR at setup of test_inconsistent_reports[installed_hash] __________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_inst0')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_inst0/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+__________ ERROR at setup of test_inconsistent_reports[wrong_pg_bin] ___________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_wron0')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_wron0/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+__________ ERROR at setup of test_inconsistent_reports[wrong_output] ___________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_wron1')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_wron1/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+____________ ERROR at setup of test_inconsistent_reports[late_utc] _____________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_late0')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_late0/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+___________ ERROR at setup of test_inconsistent_reports[disposition] ___________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_disp0')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_disp0/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+___________ ERROR at setup of test_inconsistent_reports[wrong_build] ___________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_wron2')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_wron2/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+___________ ERROR at setup of test_inconsistent_reports[model_hash] ____________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_mode0')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_mode0/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+______________ ERROR at setup of test_inconsistent_reports[reply] ______________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_repl0')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_repl0/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+____________ ERROR at setup of test_inconsistent_reports[manifest] _____________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_mani0')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_mani0/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+_____________ ERROR at setup of test_inconsistent_reports[replay] ______________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_repl1')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_repl1/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+______________ ERROR at setup of test_inconsistent_reports[zero] _______________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_zero0')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_zero0/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+_____________ ERROR at setup of test_inconsistent_reports[stream] ______________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_stre0')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_stre0/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+____________ ERROR at setup of test_inconsistent_reports[heartbeat] ____________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_hear0')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_hear0/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+____________ ERROR at setup of test_inconsistent_reports[lifecycle] ____________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_life0')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_life0/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+____________ ERROR at setup of test_inconsistent_reports[hardlink] _____________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_hard0')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_hard0/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+_____________ ERROR at setup of test_inconsistent_reports[symlink] _____________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_syml0')
+
+    @pytest.fixture
+    def bundle(tmp_path):
+        output = tmp_path / "bundle"
+        output.mkdir()
+        for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+            (output / name).parent.mkdir(exist_ok=True)
+>           shutil.copyfile(GOLD / name, output / name)
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+src = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+dst = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-766/test_inconsistent_reports_syml0/bundle/summary.json')
+follow_symlinks = True
+
+    def copyfile(src, dst, *, follow_symlinks=True):
+        """Copy data from src to dst in the most efficient way possible.
+    
+        If follow_symlinks is not set and src is a symbolic link, a new
+        symlink will be created instead of copying the file it points to.
+    
+        """
+        sys.audit("shutil.copyfile", src, dst)
+    
+        if _samefile(src, dst):
+            raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+    
+        file_size = 0
+        for i, fn in enumerate([src, dst]):
+            try:
+                st = _stat(fn)
+            except OSError:
+                # File most likely does not exist
+                pass
+            else:
+                # XXX What about other special files? (sockets, devices...)
+                if stat.S_ISFIFO(st.st_mode):
+                    fn = fn.path if isinstance(fn, os.DirEntry) else fn
+                    raise SpecialFileError("`%s` is a named pipe" % fn)
+                if _WINDOWS and i == 0:
+                    file_size = st.st_size
+    
+        if not follow_symlinks and _islink(src):
+            os.symlink(os.readlink(src), dst)
+        else:
+>           with open(src, 'rb') as fsrc:
+                 ^^^^^^^^^^^^^^^
+E           FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/shutil.py:260: FileNotFoundError
+_______________ ERROR at setup of test_compact_projection[None] ________________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+>       summary = json.loads((GOLD / "summary.json").read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+__________ ERROR at setup of test_compact_projection[unsampled_hash] ___________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+>       summary = json.loads((GOLD / "summary.json").read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+__________ ERROR at setup of test_compact_projection[unsampled_bytes] __________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+>       summary = json.loads((GOLD / "summary.json").read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+____________ ERROR at setup of test_compact_projection[replay_hash] ____________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+>       summary = json.loads((GOLD / "summary.json").read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+________ ERROR at setup of test_compact_projection[wrong_final_sample] _________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+>       summary = json.loads((GOLD / "summary.json").read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+___________ ERROR at setup of test_compact_projection[case_deadline] ___________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+>       summary = json.loads((GOLD / "summary.json").read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+___________ ERROR at setup of test_compact_projection[source_scope] ____________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+>       summary = json.loads((GOLD / "summary.json").read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+____________ ERROR at setup of test_compact_projection[wrong_last] _____________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+>       summary = json.loads((GOLD / "summary.json").read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+________ ERROR at setup of test_compact_projection[zero_label_rehashed] ________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+>       summary = json.loads((GOLD / "summary.json").read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+_______ ERROR at setup of test_compact_projection[source_body_rehashed] ________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+>       summary = json.loads((GOLD / "summary.json").read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+___________ ERROR at setup of test_compact_projection[wrong_reason] ____________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+>       summary = json.loads((GOLD / "summary.json").read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+____________ ERROR at setup of test_compact_projection[late_worker] ____________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+>       summary = json.loads((GOLD / "summary.json").read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+________ ERROR at setup of test_compact_projection[wrong_startup_type] _________
+
+    @pytest.fixture(scope="module")
+    def compact_data():
+        """Deterministic projection of two tracked finite rows for compact-format controls."""
+        from datetime import timedelta
+    
+>       summary = json.loads((GOLD / "summary.json").read_bytes())
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/assurance/source-cli-91fd9fa/raw/cli/source-final314/summary.json'
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+=================================== FAILURES ===================================
+__________________ test_original_producer_version_is_admitted __________________
+
+    def test_original_producer_version_is_admitted():
+        result = auditor.audit(GOLD, COMMIT, TREE)
+>       assert result["state"] == "CONSISTENT", result
+E       AssertionError: {'state': 'INCONSISTENT', 'error': {'stage': 'metadata', 'cycle_ordinal': None}}
+E       assert 'INCONSISTENT' == 'CONSISTENT'
+E         
+E         - CONSISTENT
+E         + INCONSISTENT
+E         ? ++
+
+artifacts/source-auditor-602d534-review/test_source_evidence_audit.py:23: AssertionError
+=========================== short test summary info ============================
+FAILED artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_original_producer_version_is_admitted
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[expected_tree]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[expected_commit]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[source_hash]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[missing_source]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[installed_hash]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[wrong_pg_bin]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[wrong_output]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[late_utc]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[disposition]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[wrong_build]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[model_hash]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[reply]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[manifest]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[replay]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[zero]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[stream]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[heartbeat]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[lifecycle]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[hardlink]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_inconsistent_reports[symlink]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_compact_projection[None]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_compact_projection[unsampled_hash]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_compact_projection[unsampled_bytes]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_compact_projection[replay_hash]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_compact_projection[wrong_final_sample]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_compact_projection[case_deadline]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_compact_projection[source_scope]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_compact_projection[wrong_last]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_compact_projection[zero_label_rehashed]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_compact_projection[source_body_rehashed]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_compact_projection[wrong_reason]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_compact_projection[late_worker]
+ERROR artifacts/source-auditor-602d534-review/test_source_evidence_audit.py::test_compact_projection[wrong_startup_type]
+1 failed, 33 errors in 0.54s

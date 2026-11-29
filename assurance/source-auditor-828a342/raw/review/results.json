@@ -1,0 +1,203 @@
+{
+  "auditor_pin": "602d5340adc91046ecabd689a57df7c9ea052abd",
+  "auditor_tree": "189ead039ab320c8ba015badbb029c91ddda121b",
+  "auditor_sha256": "f55e36dc170513c051d1a0df5f990930bb8c2b0ebf8a2b18d0b2eeee7ecd6039",
+  "producer_pin": "91fd9fabeb5334e9087f767c45d9d9c074c2f051",
+  "producer_tree": "2877d4d37296aba08e2f61ca57c2ae720a38fce5",
+  "results": [
+    {
+      "fault": "healthy",
+      "result": {
+        "state": "CONSISTENT",
+        "profile": "finite",
+        "commit": "91fd9fabeb5334e9087f767c45d9d9c074c2f051",
+        "tree": "2877d4d37296aba08e2f61ca57c2ae720a38fce5",
+        "cycles": 2,
+        "resolved_cases": 48,
+        "cycle_stream": {
+          "bytes": 284629,
+          "records": 2,
+          "sha256": "2751713e7ff284179ec7279e27eed9e1adfb3417b0c13dd0a81ada4950e93836"
+        },
+        "scope": "Offline consistency of unsigned laboratory records only"
+      }
+    },
+    {
+      "fault": "lifecycle_labid_foreign",
+      "result": {
+        "state": "CONSISTENT",
+        "profile": "finite",
+        "commit": "91fd9fabeb5334e9087f767c45d9d9c074c2f051",
+        "tree": "2877d4d37296aba08e2f61ca57c2ae720a38fce5",
+        "cycles": 2,
+        "resolved_cases": 48,
+        "cycle_stream": {
+          "bytes": 284629,
+          "records": 2,
+          "sha256": "2751713e7ff284179ec7279e27eed9e1adfb3417b0c13dd0a81ada4950e93836"
+        },
+        "scope": "Offline consistency of unsigned laboratory records only"
+      },
+      "original_lab_id": "lab-dd7eabb9c4d647b7bef9a7dafea6b707",
+      "mutated_lab_id": "lab-ffffffffffffffffffffffffffffffff",
+      "cycle_scope_lab_ids": [
+        "lab-dd7eabb9c4d647b7bef9a7dafea6b707",
+        "lab-dd7eabb9c4d647b7bef9a7dafea6b707"
+      ]
+    },
+    {
+      "fault": "lifecycle_labid_null",
+      "result": {
+        "state": "CONSISTENT",
+        "profile": "finite",
+        "commit": "91fd9fabeb5334e9087f767c45d9d9c074c2f051",
+        "tree": "2877d4d37296aba08e2f61ca57c2ae720a38fce5",
+        "cycles": 2,
+        "resolved_cases": 48,
+        "cycle_stream": {
+          "bytes": 284629,
+          "records": 2,
+          "sha256": "2751713e7ff284179ec7279e27eed9e1adfb3417b0c13dd0a81ada4950e93836"
+        },
+        "scope": "Offline consistency of unsigned laboratory records only"
+      },
+      "original_lab_id": "lab-dd7eabb9c4d647b7bef9a7dafea6b707",
+      "mutated_lab_id": null,
+      "cycle_scope_lab_ids": [
+        "lab-dd7eabb9c4d647b7bef9a7dafea6b707",
+        "lab-dd7eabb9c4d647b7bef9a7dafea6b707"
+      ]
+    },
+    {
+      "fault": "omitted_source",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "source",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "foreign_expected_pin",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "source",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "zero",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "metadata",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "duplicate_summary_key",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "metadata",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "boolean_cycles",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "metadata",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "same_length_stream",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "cycle",
+          "cycle_ordinal": 1
+        }
+      }
+    },
+    {
+      "fault": "fifo_summary",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "metadata",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "symlink_summary",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "metadata",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "hardlink_summary",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "metadata",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "oversize_summary",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "metadata",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "source_build",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "cycle",
+          "cycle_ordinal": 1
+        }
+      }
+    },
+    {
+      "fault": "worker_claim",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "cycle",
+          "cycle_ordinal": 1
+        }
+      }
+    },
+    {
+      "fault": "event_head",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "cycle",
+          "cycle_ordinal": 1
+        }
+      }
+    }
+  ],
+  "native_or_subject_execution": false
+}

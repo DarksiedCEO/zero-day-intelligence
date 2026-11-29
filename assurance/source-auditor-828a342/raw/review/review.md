@@ -1,0 +1,23 @@
+# Source evidence reader: scoped hostile review and closure
+
+Baseline reader: `602d5340adc91046ecabd689a57df7c9ea052abd`, tree `189ead039ab320c8ba015badbb029c91ddda121b`. Closure reader: `828a3421b8b09f503260afa3fd34e6ee749ee648`, tree `c7c4dad95793d77b0dab49fdd99ff65559553e32`. Both reader modules were extracted from exact Git blobs. They ran using the current trusted runtime and local Git object store; no recorded command, producer interpreter or artifact-supplied code was executed.
+
+## P2: declared lifecycle laboratory identity was not bound to source scope — closed at828
+
+The baseline reader returned CONSISTENT for a bundle whose lifecycle lab_id contradicted every exported source EvidenceScope.lab_id. It also accepted lifecycle lab_id=null. This was a concrete internal-consistency failure, not a claim that unsigned evidence must authenticate who ran a process.
+
+The healthy producer bundle is the completed Python3.14 finite export at91fd9fabeb5334e9087f767c45d9d9c074c2f051/tree2877d4d37296aba08e2f61ca57c2ae720a38fce5. Its lifecycle and both source scopes identify `lab-dd7eabb9c4d647b7bef9a7dafea6b707`. In separate private copies, the probe changed only lifecycle.lab_id to `lab-ffffffffffffffffffffffffffffffff` or null, updated summary.lifecycle_sha256, and rebound the summary's heartbeat hash. The cycle stream, source hashes, caller-supplied expected pin, packets, commands, database/schema and48 cases were unchanged. Actual602 audit returned CONSISTENT in both cases.
+
+Mechanism: lifecycle() validated command/process shapes and returned only the declared database name. verify_cycle() compared scope.database to that value and scope equality between cycles, without comparing scope.lab_id to lifecycle.lab_id. Re-enveloping changed metadata therefore concealed a contradictory declared run identity.
+
+The parent fixed the reader at828 to require a valid laboratory identity and equality with every cycle scope. Closure loaded that exact828 Git module and re-audited the same16 original input directories without rewriting them. The healthy control remained CONSISTENT; all15 adversarial controls were INCONSISTENT, including the two previously accepted foreign/null lifecycle identities. Actual closure process exit0. This demonstrates closure of the reproduced predicate gap; it is not certification.
+
+## Other exercised boundaries
+
+At602,16 artifact controls produced one healthy CONSISTENT, two false-consistency counterexamples above, and13 expected INCONSISTENT results: omitted fingerprint source path, caller-known wrong commit, zero cycles, duplicate JSON key, Boolean cycle count, unchanged-length changed stream, FIFO/symlink/hardlink summary routes, oversized summary, foreign producer-build field, changed raw worker claim with recomputed stdout hash, and changed terminal event head. At828 all15 negatives were rejected. Filesystem-route probes used only private local copies. The FIFO was opened by the reader's bounded/nonblocking route check; no database or IPC mechanism was used.
+
+The exact34 baseline test assertions also completed34/34, zero failures/errors/skips. The current working test file was already being remediated by the parent, so the reviewer extracted the original test blob and bound only its fixture ROOT/GOLD lookup variables to the trusted repository at collection time. Assertion bodies and reader code were unchanged. Two unsuccessful replay setup attempts are retained: a byte-identity assertion refused the concurrently edited live file, then pytest assertion-rewrite loaded a module under a different name and reset the fixture path, causing one failure/33 fixture errors. The final collection-hook path correction yielded34 passes. These setup failures are not product defects and are not hidden.
+
+Source inspection found caller-supplied commit/tree binding independent of subject declarations, exact enumerated source-map membership, strict duplicate/nonfinite JSON handling, preparse regular-file limits, no-follow descriptor routes, typed case counts, complete seven-event/worker/checkpoint/score verification and producer-version-aware build checks. The preexisting suite covers reconstruction of omitted compact source arrays, replay/head/source-label changes and source/worker temporal relationships. It constructs compact fixtures from finite records; that is not execution of a soak driver. The review does not expand documented unsigned-host/origin claims.
+
+No new native process, database, provider call, protected answer, active warmup or ongoing old soak was read as a completed run. No source edits or commits were made by this reviewer. Same-host advisory/builder evidence only; no independent E4/E5 or production certification.

@@ -1,0 +1,192 @@
+{
+  "reader_pin": "828a3421b8b09f503260afa3fd34e6ee749ee648",
+  "reader_tree": "c7c4dad95793d77b0dab49fdd99ff65559553e32",
+  "reader_sha256": "45fdb4b09f4c69bfa65581f492e16835e283caa439d582634905888422aaaec5",
+  "same_original_bundle_inputs": true,
+  "results": [
+    {
+      "fault": "healthy",
+      "expected": "CONSISTENT",
+      "result": {
+        "state": "CONSISTENT",
+        "profile": "finite",
+        "commit": "91fd9fabeb5334e9087f767c45d9d9c074c2f051",
+        "tree": "2877d4d37296aba08e2f61ca57c2ae720a38fce5",
+        "cycles": 2,
+        "resolved_cases": 48,
+        "cycle_stream": {
+          "bytes": 284629,
+          "records": 2,
+          "sha256": "2751713e7ff284179ec7279e27eed9e1adfb3417b0c13dd0a81ada4950e93836"
+        },
+        "scope": "Offline consistency of unsigned laboratory records only"
+      }
+    },
+    {
+      "fault": "lifecycle_labid_foreign",
+      "expected": "INCONSISTENT",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "cycle",
+          "cycle_ordinal": 1
+        }
+      }
+    },
+    {
+      "fault": "lifecycle_labid_null",
+      "expected": "INCONSISTENT",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "lifecycle",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "omitted_source",
+      "expected": "INCONSISTENT",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "source",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "foreign_expected_pin",
+      "expected": "INCONSISTENT",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "source",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "zero",
+      "expected": "INCONSISTENT",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "metadata",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "duplicate_summary_key",
+      "expected": "INCONSISTENT",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "metadata",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "boolean_cycles",
+      "expected": "INCONSISTENT",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "metadata",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "same_length_stream",
+      "expected": "INCONSISTENT",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "cycle",
+          "cycle_ordinal": 1
+        }
+      }
+    },
+    {
+      "fault": "fifo_summary",
+      "expected": "INCONSISTENT",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "metadata",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "symlink_summary",
+      "expected": "INCONSISTENT",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "metadata",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "hardlink_summary",
+      "expected": "INCONSISTENT",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "metadata",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "oversize_summary",
+      "expected": "INCONSISTENT",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "metadata",
+          "cycle_ordinal": null
+        }
+      }
+    },
+    {
+      "fault": "source_build",
+      "expected": "INCONSISTENT",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "cycle",
+          "cycle_ordinal": 1
+        }
+      }
+    },
+    {
+      "fault": "worker_claim",
+      "expected": "INCONSISTENT",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "cycle",
+          "cycle_ordinal": 1
+        }
+      }
+    },
+    {
+      "fault": "event_head",
+      "expected": "INCONSISTENT",
+      "result": {
+        "state": "INCONSISTENT",
+        "error": {
+          "stage": "cycle",
+          "cycle_ordinal": 1
+        }
+      }
+    }
+  ],
+  "native_or_recorded_subject_execution": false
+}

@@ -1,0 +1,101 @@
+{
+  "builder_conversation_observations": {
+    "initial_focused_implementation": {
+      "reported_tests_per_interpreter": 34,
+      "sessions": [
+        15258,
+        61416
+      ]
+    },
+    "post_fix_focused_suite": {
+      "reported_tests_per_interpreter": 39,
+      "sessions": [
+        55780,
+        7996
+      ]
+    },
+    "post_fix_four_healthy_cli_reads": {
+      "original_disk_stdout": null,
+      "reported_consistent": [
+        "finite312",
+        "finite314",
+        "compact312",
+        "compact314"
+      ],
+      "session": 77862
+    },
+    "pre_fix_focused_lifecycle": {
+      "reported_failures": [
+        "foreign",
+        "null",
+        "missing",
+        "boolean"
+      ],
+      "reported_pass": [
+        "healthy"
+      ],
+      "session": 79550
+    },
+    "pre_fix_four_healthy_cli_reads": {
+      "original_disk_stdout": null,
+      "reported_consistent": [
+        "finite312",
+        "finite314",
+        "compact312",
+        "compact314"
+      ],
+      "session": 41331
+    },
+    "provenance": "The following observations are transcribed from tool results in the implementation conversation. Separate raw focused-run files were not retained for these sessions. The fixed full-suite JUnits contain the five lifecycle control node results and all other 34 auditor tests."
+  },
+  "parent_original_waits": [
+    {
+      "completion_chunk": "d53043",
+      "exit": 0,
+      "job": "fixed unit Python 3.12",
+      "raw": "raw/unit/312/summary.json",
+      "reader": "828a342",
+      "session": 84264
+    },
+    {
+      "completion_chunk": "1193e6",
+      "exit": 0,
+      "job": "fixed unit Python 3.14",
+      "raw": "raw/unit/314/summary.json",
+      "reader": "828a342",
+      "session": 64528
+    },
+    {
+      "completion_chunk": "baaa7a",
+      "exit": 0,
+      "job": "fixed environment + runtime strict mypy + scoped auditor strict mypy + Ruff",
+      "raw": "raw/verification/",
+      "reader": "828a342",
+      "session": 99934
+    },
+    {
+      "completion_chunk": "6243cf",
+      "exit": 0,
+      "job": "healthy finite producer 91fd9fa Python 3.14",
+      "raw": "raw/parent/audit-source-final314.json",
+      "reader": "602d534",
+      "session": 28097
+    },
+    {
+      "completion_chunk": "6c9916",
+      "exit": 0,
+      "job": "healthy compact producer 5e6f4cc Python 3.12",
+      "raw": "raw/parent/audit-source-smoke312.json",
+      "reader": "602d534",
+      "session": 42797
+    },
+    {
+      "completion_chunk": "2dc092",
+      "exit": 0,
+      "job": "116-cycle warmup producer 5e6f4cc",
+      "raw_in_sibling_packet": "assurance/source-warmup-5e6f4cc/raw/operations/root-audit828.json",
+      "reader": "828a342",
+      "session": 85084
+    }
+  ]
+}

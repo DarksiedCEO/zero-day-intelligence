@@ -1,0 +1,233 @@
+{
+  "auditor_commit": "828a3421b8b09f503260afa3fd34e6ee749ee648",
+  "auditor_tree": "c7c4dad95793d77b0dab49fdd99ff65559553e32",
+  "cross_pin_runtime_blobs": {
+    "identical_sources_for": [
+      "91fd9fabeb5334e9087f767c45d9d9c074c2f051",
+      "5e6f4cc9df9d7d6957181432444d2388902d8987",
+      "602d5340adc91046ecabd689a57df7c9ea052abd",
+      "828a3421b8b09f503260afa3fd34e6ee749ee648"
+    ],
+    "sha256_by_module": {
+      "__init__.py": "c0a145053ed183fca6ec940413d046facd6aeca5eb60056e390a9f633438971d",
+      "__main__.py": "fa420f3f9b7aa9569e37966652bedf5bcb24dcbdb7428f7d98414d479f76778d",
+      "cli.py": "3351d6614edbc3c64a62783f3a87b753885ae2dc93148d55435e46d7ee5737f1",
+      "cognitive_worker.py": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428",
+      "contracts.py": "eee5414edf6b40eb09bfea44e0ec3e4c7a7ca1e40589a18417f5d06d89b29b30",
+      "controller.py": "9832359dedabc7687508c2359d8f9329135b154f3a9ef639583b1ac951e9e986",
+      "durable_source_gate.py": "e8847e0145a23470df19ccdf1c1dfcd02b1f5bb3c586efd2ba1c8d3ff408e5b0",
+      "evaluation.py": "982a103f2de34aa61554d1c4d1afb62f834a4d1bdda0f3aba33cf914f8b5c033",
+      "evidence.py": "8f29540db7a71a3eb48fc462ee78c974a5a91f377cc98aad6cc5b1084ccff465",
+      "fixtures.py": "7b0a64e9dbcc41371107568adc0563bdf1e6f7c254e1f810ab9c1abb95d07b1f",
+      "forecast_book.py": "71cf6a488a240c52069d195d885ab698cac82a45728e62a48389c6f4f4c15c26",
+      "isolated_synthesis.py": "a1572d0485c3325650ad9119b0cf0ad1bafa936e85cd618d339d7e954ef320f4",
+      "isolation.py": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc",
+      "job_queue.py": "b05b9fc1d8adff5617b52ed11132d286c2817492e53494b98d381088acb659ff",
+      "ledger.py": "0a7393c3b8f02805fef4a8f1a0df56817f09910b805605882b22d259083ad16c",
+      "phased_controller.py": "3b41534bb4814cf90dc2e17fd46f0f48965af310238f4884bd56bd4f112e5d17",
+      "policy.py": "b0dd2a3d39438309a0c3795d3d94c131c5255c9d40b3ef3629ee6a8feed5d659",
+      "postgres.py": "aedb997dec4f71b23052fb472852fa5fcdf1ca4b2e0fcc401ed89c5152bd9802",
+      "postgres_evidence.py": "37d9b6e01503bdda3f9db3dee8840116ec7a16456346f2e22d2fb53538a368fb",
+      "postgres_forecast_book.py": "66a6fcc0d78cd27a7a62091a2d592837a3e57db38658090380e91e02f01faef5",
+      "primitives.py": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+      "registry.py": "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb",
+      "source_completion.py": "b5f2d786be62282e71f6b50aacf77159336ac9ba274373354a5292485ba8bfea",
+      "source_controller.py": "b3dd62f6c64bcb334966d7d30cb62f125ceb1412a55b731191c1b9e08528a934",
+      "source_evaluation.py": "1f4c1be764f0411624e3a7e9c2800b801da60a1e1ad8348eeef1a7785588a030",
+      "source_gate.py": "2210cc21e814f1d85258af3b64d42d62229a2d932b41a69d8051415a68d5bd40",
+      "source_import.py": "132ba75693792ed116a49258f98866062e71a292f5fbc3e402abbaa3ea7c31d5",
+      "temporal.py": "7e038f392da8153d28dc4eaf74d590812495277f256b5c3caab50a9d2fbe344f"
+    }
+  },
+  "environment_manifests_verified": {
+    "environment312.json": 106,
+    "environment314.json": 106
+  },
+  "healthy_inputs": {
+    "compact312": {
+      "corpus": "assurance/source-soak-5e6f4cc/raw/smokes/source-soak-smoke312",
+      "cycle_stream": {
+        "bytes": 218609,
+        "records": 2,
+        "sha256": "f9746223fb733743a4f0502880f1791f3ed87f70ecd4e374800d45a1071edcac"
+      },
+      "producer_commit": "5e6f4cc9df9d7d6957181432444d2388902d8987",
+      "producer_tree": "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec"
+    },
+    "compact314": {
+      "corpus": "assurance/source-soak-5e6f4cc/raw/smokes/source-soak-smoke314",
+      "cycle_stream": {
+        "bytes": 222043,
+        "records": 2,
+        "sha256": "a8a2bc247747808b893b573920589bd1c664acca3981e79fbcf6ae8acb890145"
+      },
+      "producer_commit": "5e6f4cc9df9d7d6957181432444d2388902d8987",
+      "producer_tree": "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec"
+    },
+    "finite312": {
+      "corpus": "assurance/source-cli-91fd9fa/raw/cli/source-final312",
+      "cycle_stream": {
+        "bytes": 281201,
+        "records": 2,
+        "sha256": "7b03c7bd03dcda9751d204752056501563ab6fb50356b2f7c5caf91123a8ac82"
+      },
+      "producer_commit": "91fd9fabeb5334e9087f767c45d9d9c074c2f051",
+      "producer_tree": "2877d4d37296aba08e2f61ca57c2ae720a38fce5"
+    },
+    "finite314": {
+      "corpus": "assurance/source-cli-91fd9fa/raw/cli/source-final314",
+      "cycle_stream": {
+        "bytes": 284629,
+        "records": 2,
+        "sha256": "2751713e7ff284179ec7279e27eed9e1adfb3417b0c13dd0a81ada4950e93836"
+      },
+      "producer_commit": "91fd9fabeb5334e9087f767c45d9d9c074c2f051",
+      "producer_tree": "2877d4d37296aba08e2f61ca57c2ae720a38fce5"
+    }
+  },
+  "original_warmup_audit_packet": "assurance/source-warmup-5e6f4cc/raw/operations/root-audit828.json",
+  "reader_file_hashes": {
+    "602d5340adc91046ecabd689a57df7c9ea052abd": {
+      "docs/SOURCE_EVIDENCE_AUDIT.md": "bb8a6a4350f9ca6cc65996befa9d002c26206f8f32a41e8e374df4a53fa10624",
+      "tests/test_source_evidence_audit.py": "6a732dedf6895404df44dd178228f72506908245d8950ff96738863594a8c868",
+      "tools/audit_source_laboratory.py": "f55e36dc170513c051d1a0df5f990930bb8c2b0ebf8a2b18d0b2eeee7ecd6039"
+    },
+    "828a3421b8b09f503260afa3fd34e6ee749ee648": {
+      "docs/SOURCE_EVIDENCE_AUDIT.md": "93a317d8b3a87a5d03a5888f481a4a1e7d10b4caf1f4ac47e45dbced25697e1d",
+      "tests/test_source_evidence_audit.py": "70fee3d9cc6ce8c552098c3e50f9f187b92d2a21d13bf5f15b91f4619d56a4a6",
+      "tools/audit_source_laboratory.py": "45fdb4b09f4c69bfa65581f492e16835e283caa439d582634905888422aaaec5"
+    }
+  },
+  "review_positive_and_accepted": {
+    "602d5340adc91046ecabd689a57df7c9ea052abd": [
+      "healthy",
+      "lifecycle_labid_foreign",
+      "lifecycle_labid_null"
+    ],
+    "828a3421b8b09f503260afa3fd34e6ee749ee648": [
+      "healthy"
+    ]
+  },
+  "review_regular_inventory_verified": 88,
+  "review_special_routes_lstat_only": 2,
+  "unit": {
+    "312": {
+      "auditor_cases": [
+        "test_compact_projection[None]",
+        "test_compact_projection[case_deadline]",
+        "test_compact_projection[late_worker]",
+        "test_compact_projection[replay_hash]",
+        "test_compact_projection[source_body_rehashed]",
+        "test_compact_projection[source_scope]",
+        "test_compact_projection[unsampled_bytes]",
+        "test_compact_projection[unsampled_hash]",
+        "test_compact_projection[wrong_final_sample]",
+        "test_compact_projection[wrong_last]",
+        "test_compact_projection[wrong_reason]",
+        "test_compact_projection[wrong_startup_type]",
+        "test_compact_projection[zero_label_rehashed]",
+        "test_inconsistent_reports[disposition]",
+        "test_inconsistent_reports[expected_commit]",
+        "test_inconsistent_reports[expected_tree]",
+        "test_inconsistent_reports[hardlink]",
+        "test_inconsistent_reports[heartbeat]",
+        "test_inconsistent_reports[installed_hash]",
+        "test_inconsistent_reports[late_utc]",
+        "test_inconsistent_reports[lifecycle]",
+        "test_inconsistent_reports[manifest]",
+        "test_inconsistent_reports[missing_source]",
+        "test_inconsistent_reports[model_hash]",
+        "test_inconsistent_reports[replay]",
+        "test_inconsistent_reports[reply]",
+        "test_inconsistent_reports[source_hash]",
+        "test_inconsistent_reports[stream]",
+        "test_inconsistent_reports[symlink]",
+        "test_inconsistent_reports[wrong_build]",
+        "test_inconsistent_reports[wrong_output]",
+        "test_inconsistent_reports[wrong_pg_bin]",
+        "test_inconsistent_reports[zero]",
+        "test_original_producer_version_is_admitted",
+        "test_recorded_lifecycle_lab_matches_cycle_scope[boolean]",
+        "test_recorded_lifecycle_lab_matches_cycle_scope[foreign]",
+        "test_recorded_lifecycle_lab_matches_cycle_scope[healthy]",
+        "test_recorded_lifecycle_lab_matches_cycle_scope[missing]",
+        "test_recorded_lifecycle_lab_matches_cycle_scope[null]"
+      ],
+      "child_exit": 0,
+      "elapsed_through_child_wait_seconds": 198.38884179200977,
+      "hashes_verified": {
+        "captured_output_and_junit": 3,
+        "installed_runtime": 28,
+        "source_files": 108
+      },
+      "junit": {
+        "errors": 0,
+        "failures": 0,
+        "skips": 0,
+        "tests": 1193
+      },
+      "original_completion_chunk": "d53043",
+      "parent_observed_exit": 0,
+      "session": 84264
+    },
+    "314": {
+      "auditor_cases": [
+        "test_compact_projection[None]",
+        "test_compact_projection[case_deadline]",
+        "test_compact_projection[late_worker]",
+        "test_compact_projection[replay_hash]",
+        "test_compact_projection[source_body_rehashed]",
+        "test_compact_projection[source_scope]",
+        "test_compact_projection[unsampled_bytes]",
+        "test_compact_projection[unsampled_hash]",
+        "test_compact_projection[wrong_final_sample]",
+        "test_compact_projection[wrong_last]",
+        "test_compact_projection[wrong_reason]",
+        "test_compact_projection[wrong_startup_type]",
+        "test_compact_projection[zero_label_rehashed]",
+        "test_inconsistent_reports[disposition]",
+        "test_inconsistent_reports[expected_commit]",
+        "test_inconsistent_reports[expected_tree]",
+        "test_inconsistent_reports[hardlink]",
+        "test_inconsistent_reports[heartbeat]",
+        "test_inconsistent_reports[installed_hash]",
+        "test_inconsistent_reports[late_utc]",
+        "test_inconsistent_reports[lifecycle]",
+        "test_inconsistent_reports[manifest]",
+        "test_inconsistent_reports[missing_source]",
+        "test_inconsistent_reports[model_hash]",
+        "test_inconsistent_reports[replay]",
+        "test_inconsistent_reports[reply]",
+        "test_inconsistent_reports[source_hash]",
+        "test_inconsistent_reports[stream]",
+        "test_inconsistent_reports[symlink]",
+        "test_inconsistent_reports[wrong_build]",
+        "test_inconsistent_reports[wrong_output]",
+        "test_inconsistent_reports[wrong_pg_bin]",
+        "test_inconsistent_reports[zero]",
+        "test_original_producer_version_is_admitted",
+        "test_recorded_lifecycle_lab_matches_cycle_scope[boolean]",
+        "test_recorded_lifecycle_lab_matches_cycle_scope[foreign]",
+        "test_recorded_lifecycle_lab_matches_cycle_scope[healthy]",
+        "test_recorded_lifecycle_lab_matches_cycle_scope[missing]",
+        "test_recorded_lifecycle_lab_matches_cycle_scope[null]"
+      ],
+      "child_exit": 0,
+      "elapsed_through_child_wait_seconds": 201.35960920799698,
+      "hashes_verified": {
+        "captured_output_and_junit": 3,
+        "installed_runtime": 28,
+        "source_files": 108
+      },
+      "junit": {
+        "errors": 0,
+        "failures": 0,
+        "skips": 0,
+        "tests": 1193
+      },
+      "original_completion_chunk": "1193e6",
+      "parent_observed_exit": 0,
+      "session": 64528
+    }
+  }
+}
