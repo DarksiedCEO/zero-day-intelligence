@@ -224,3 +224,30 @@ Submission also confirms resolution absence using a boolean without transferring
 labels. Silent suppression, deletion, rewrite or inconsistent confirmation rolls
 back. Mutants omit the whole confirmation phase; removing just rowcount checking
 is redundant because independent readback also catches the suppressed write.
+
+## D028 — Preserve legacy range without lossy timezone serialization
+
+The forecast offset defect applies to other datetime JSON fields too. Legacy
+mission, observation, principal and evaluation models reject non-minute offsets
+rather than silently truncating them. Keep minute offsets unchanged so existing
+full-aware-range and DST semantics remain supported; exact ordering stays integer
+based. Forecast format2 uses UTC normalization with controlled overflow denial.
+These are representation controls, not source timestamp authentication.
+
+## D029 — Revalidate policy entry values and share isolated synthesis
+
+Direct authorization revalidates actual declared model fields, closing unchecked
+copy/construct contract bypasses without a lossy JSON round-trip. Controller
+boundary validation remains in place. IsolatedSynthesizer now owns the existing
+mandatory proof/staging/worker envelope/provenance checks; the legacy wrapper
+retains diagnostics and its durable reservation owner. The original startup-proof
+mutation follows that implementation to its new file, with its identity retained.
+
+## D030 — Make saved-proof consistency reproducible without executing it
+
+A bounded read-only audit compares committed inventories, Git subjects, source
+manifests, interpreter records, JUnit identities and mutation assertion evidence.
+Recorded command strings are inert. Obvious runner/profile/output/selector
+contradictions reject. CONSISTENT means internal artifact consistency only; a
+mutable host or untrusted producer can forge all inputs, so no independent
+identity, execution truth, signing authority or certification is established.

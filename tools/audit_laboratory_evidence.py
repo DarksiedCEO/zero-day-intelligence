@@ -1,0 +1,631 @@
+"""Read-only laboratory artifact consistency checks; never executes recorded commands.
+
+An untrusted producer or mutable host owner can forge all inputs. CONSISTENT is
+not execution truth, independent reproduction, a signature, or certification.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import posixpath
+import re
+import selectors
+import stat
+import subprocess
+import time
+import unicodedata
+from pathlib import Path, PurePosixPath
+from typing import Any
+from xml.etree import ElementTree as ET
+
+MAX_FILE_BYTES = 8 * 1024 * 1024
+MAX_TOTAL_BYTES = 64 * 1024 * 1024
+MAX_FILES = 4096
+MAX_AUDIT_SECONDS = 60
+MAX_XML_ELEMENTS = 100000
+PYTEST_BOOTSTRAP = (
+    "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; "
+    "raise SystemExit(pytest.main(sys.argv[1:]))"
+)
+HEX40 = re.compile(r"[0-9a-f]{40}\Z", re.ASCII)
+HEX64 = re.compile(r"[0-9a-f]{64}\Z", re.ASCII)
+LIMITATIONS = [
+    "Artifact consistency does not prove recorded commands ran.",
+    "An untrusted producer or mutable host owner can forge the entire bundle.",
+    "No signatures, independent identities, production approval or AEGIS verdict are established.",
+    "Local Git configuration/executable are trusted; original AEGIS counts are separate.",
+]
+
+
+class AuditError(ValueError):
+    """A bounded consistency check failed, without exposing file contents."""
+
+
+def require(condition: object) -> None:
+    if not condition:
+        raise AuditError("inconsistent laboratory evidence")
+
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def safe_path(value: object) -> str:
+    require(type(value) is str and 0 < len(value) <= 2048)
+    require("\\" not in value and "\x00" not in value)
+    require(unicodedata.normalize("NFC", value) == value)
+    path = PurePosixPath(value)
+    require(not path.is_absolute() and str(path) == value)
+    require(all(part not in (".", "..") and len(part) <= 255 for part in path.parts))
+    return value
+
+
+def object_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        require(key not in result)
+        result[key] = value
+    return result
+
+
+def finite_number(value: str) -> float:
+    result = float(value)
+    require(math.isfinite(result))
+    return result
+
+
+def invalid_constant(_value: str) -> None:
+    raise AuditError("nonfinite JSON value")
+
+
+def parse_json(data: bytes) -> Any:
+    try:
+        require(b"\x00" not in data)
+        return json.loads(
+            data.decode("utf-8"),
+            object_pairs_hook=object_pairs,
+            parse_constant=invalid_constant,
+            parse_float=finite_number,
+        )
+    except (ValueError, UnicodeError, RecursionError):
+        raise AuditError("invalid structured evidence") from None
+
+
+def hexadecimal(value: object, pattern: re.Pattern[str] = HEX64) -> str:
+    require(type(value) is str and pattern.fullmatch(value) is not None)
+    return value
+
+
+def integer(value: object, minimum: int = 0) -> int:
+    require(type(value) is int and value >= minimum)
+    return value
+
+
+def command(value: object) -> None:
+    require(type(value) is list and 1 <= len(value) <= 256)
+    require(
+        all(type(part) is str and 0 < len(part) <= 32768 and "\x00" not in part for part in value)
+    )
+
+
+def junit_argument(arguments: list[str]) -> tuple[str, list[str]]:
+    """Extract one explicit output; command strings remain inert data."""
+    outputs: list[str] = []
+    remaining: list[str] = []
+    index = 0
+    while index < len(arguments):
+        item = arguments[index]
+        if item == "--junitxml":
+            index += 1
+            require(index < len(arguments))
+            outputs.append(arguments[index])
+        elif item.startswith("--junitxml="):
+            outputs.append(item.split("=", 1)[1])
+        else:
+            remaining.append(item)
+        index += 1
+    require(len(outputs) == 1 and outputs[0] and "\\" not in outputs[0])
+    return posixpath.normpath(outputs[0]), remaining
+
+
+def python_tests(arguments: list[str], name: str) -> None:
+    command(arguments)
+    require(PurePosixPath(arguments[0]).name in {"python", "python3", "python3.12", "python3.14"})
+    require(arguments[1:3] == ["-m", "pytest"])
+    output, remainder = junit_argument(arguments[3:])
+    require(PurePosixPath(output).name == name + ".xml")
+    require([item for item in remainder if item != "-q"] == ["tests", "integration/postgres"])
+    require(remainder.count("-q") <= 1)
+
+
+def mutation_command(
+    arguments: list[str],
+    lane: str,
+    name: str,
+    phase: str,
+    expected_path: str,
+    selection: str,
+) -> None:
+    command(arguments)
+    require(PurePosixPath(arguments[0]).name in {"python", "python3", "python3.12", "python3.14"})
+    if arguments[1:3] == ["-m", "pytest"]:
+        pytest_args = arguments[3:]
+    else:
+        require(
+            arguments[1:3] == ["-I", "-c"]
+            and len(arguments) >= 5
+            and arguments[3] == PYTEST_BOOTSTRAP
+        )
+        pytest_args = arguments[5:]
+    output, remainder = junit_argument(pytest_args)
+    require(PurePosixPath(output).parts[-4:] == (lane, name, phase, "junit.xml"))
+    selectors = [item for item in remainder if "::" in item]
+    require(len(selectors) == 1)
+    recorded = selectors[0].split("::")
+    require(recorded[1:] == selection.split("::")[1:] and "\\" not in recorded[0])
+    filename = posixpath.normpath(recorded[0])
+    require(
+        filename == expected_path
+        or filename.startswith("/")
+        and filename.endswith("/" + expected_path)
+    )
+
+
+class Reader:
+    """Descriptor-relative no-follow reads; metadata, blobs and output stay bounded."""
+
+    def __init__(self, root: Path):
+        self.root = root
+        self.total = 0
+        self.deadline = time.monotonic() + MAX_AUDIT_SECONDS
+        self.cache: dict[str, bytes] = {}
+        self.blobs: dict[tuple[str, str], bytes] = {}
+
+    def count(self, data: bytes) -> bytes:
+        require(len(data) <= MAX_FILE_BYTES)
+        self.total += len(data)
+        require(self.total <= MAX_TOTAL_BYTES)
+        return data
+
+    def file(self, relative: str) -> bytes:
+        require(time.monotonic() < self.deadline)
+        name = safe_path(relative)
+        if name in self.cache:
+            return self.cache[name]
+        parts = PurePosixPath(name).parts
+        fd = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            for part in parts[:-1]:
+                child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+                os.close(fd)
+                fd = child
+            leaf = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+            try:
+                before = os.fstat(leaf)
+                require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1)
+                require(0 <= before.st_size <= MAX_FILE_BYTES)
+                with os.fdopen(leaf, "rb", closefd=False) as stream:
+                    data = stream.read(MAX_FILE_BYTES + 1)
+                after = os.fstat(leaf)
+                require(
+                    (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
+                    == (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
+                )
+                require(len(data) == before.st_size)
+            finally:
+                os.close(leaf)
+        finally:
+            os.close(fd)
+        self.cache[name] = self.count(data)
+        return data
+
+    def git(self, *arguments: str) -> bytes:
+        # No argument comes from a recorded command. Object IDs/paths are separately
+        # validated and all commands are fixed read-only Git operations.
+        require(time.monotonic() < self.deadline)
+        process = subprocess.Popen(  # noqa: S603 -- fixed executable/argv; no subject execution
+            [
+                "/usr/bin/git",
+                "--no-optional-locks",
+                "-c",
+                "core.fsmonitor=false",
+                "-c",
+                "core.pager=cat",
+                *arguments,
+            ],
+            cwd=self.root,
+            env={
+                "PATH": "/usr/bin:/bin",
+                "GIT_CONFIG_NOSYSTEM": "1",
+                "GIT_CONFIG_GLOBAL": "/dev/null",
+                "GIT_OPTIONAL_LOCKS": "0",
+                "GIT_NO_LAZY_FETCH": "1",
+            },
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        deadline = min(self.deadline, time.monotonic() + 10)
+        streams = (process.stdout, process.stderr)
+        collected = [bytearray(), bytearray()]
+        try:
+            with selectors.DefaultSelector() as selector:
+                for index, stream in enumerate(streams):
+                    require(stream is not None)
+                    os.set_blocking(stream.fileno(), False)
+                    selector.register(stream, selectors.EVENT_READ, index)
+                while selector.get_map():
+                    remaining = deadline - time.monotonic()
+                    require(remaining > 0)
+                    for key, _events in selector.select(min(remaining, 0.1)):
+                        chunk = os.read(key.fileobj.fileno(), 65536)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        collected[key.data].extend(chunk)
+                        require(len(collected[key.data]) <= MAX_FILE_BYTES)
+            require(process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0)
+            return bytes(collected[0])
+        finally:
+            if process.poll() is None:
+                process.kill()
+            process.wait()
+            for stream in streams:
+                if stream is not None:
+                    stream.close()
+
+    def blob(self, revision: str, name: str) -> bytes:
+        key = (hexadecimal(revision, HEX40), safe_path(name))
+        if key not in self.blobs:
+            target = f"{key[0]}:{key[1]}"
+            size = self.git("cat-file", "-s", target).strip()
+            require(size.isdigit() and int(size) <= MAX_FILE_BYTES)
+            body = self.git("cat-file", "blob", target)
+            require(len(body) == int(size))
+            self.blobs[key] = self.count(body)
+        return self.blobs[key]
+
+
+def source_hashes(
+    reader: Reader, revision: str, values: object, *, include_config: bool = False
+) -> None:
+    require(type(values) is dict and 1 <= len(values) <= MAX_FILES)
+    listed = reader.git(
+        "ls-tree",
+        "-r",
+        "--name-only",
+        "-z",
+        revision,
+        "--",
+        "src",
+        "tests",
+        "tools",
+        "integration",
+        "pyproject.toml",
+        "uv.lock",
+    )
+    expected = {
+        safe_path(name.decode())
+        for name in listed.split(b"\x00")
+        if name
+        and (name.endswith(b".py") or include_config and name in {b"pyproject.toml", b"uv.lock"})
+    }
+    require(set(values) == expected)
+    for name, expected in values.items():
+        name = safe_path(name)
+        require(
+            PurePosixPath(name).parts[0] in {"src", "tests", "tools", "integration"}
+            or name in {"pyproject.toml", "uv.lock"}
+        )
+        require(digest(reader.blob(revision, name)) == hexadecimal(expected))
+
+
+def junit(data: bytes) -> tuple[dict[str, int], list[tuple[str, str]], int]:
+    require(b"\x00" not in data)
+    text = data.decode("utf-8")
+    require("<!doctype" not in text.lower() and "<!entity" not in text.lower())
+    require(text.count("<") <= MAX_XML_ELEMENTS)
+    document = ET.fromstring(text)  # noqa: S314 -- bounded UTF8; DTD/entities forbidden above
+    require(document.tag in {"testsuites", "testsuite"})
+    stack = [(document, 0)]
+    while stack:
+        element, depth = stack.pop()
+        require(depth <= 64)
+        stack.extend((child, depth + 1) for child in element)
+    cases = list(document.iter("testcase"))
+    require(1 <= len(cases) <= 100000)
+    counts = {
+        "total": len(cases),
+        "failures": len(list(document.iter("failure"))),
+        "errors": len(list(document.iter("error"))),
+        "skips": len(list(document.iter("skipped"))),
+    }
+    identities = [(c.attrib.get("classname", ""), c.attrib.get("name", "")) for c in cases]
+    require(all(name for _, name in identities) and len(set(identities)) == len(identities))
+    for case in cases:
+        require(sum(len(case.findall(tag)) for tag in ("failure", "error", "skipped")) <= 1)
+    for field, tag in (("failures", "failure"), ("errors", "error"), ("skips", "skipped")):
+        require(sum(len(case.findall(tag)) for case in cases) == counts[field])
+    for suite in document.iter():
+        if suite.tag not in {"testsuites", "testsuite"}:
+            continue
+        subtree = list(suite.iter("testcase"))
+        for attribute, tag in (
+            ("tests", "testcase"),
+            ("failures", "failure"),
+            ("errors", "error"),
+            ("skipped", "skipped"),
+        ):
+            if attribute in suite.attrib:
+                declared = suite.attrib[attribute]
+                require(re.fullmatch(r"[0-9]+", declared, re.ASCII) is not None)
+                observed = len(subtree) if tag == "testcase" else len(list(suite.iter(tag)))
+                require(int(declared) == observed)
+    return counts, sorted(identities), counts["failures"]
+
+
+def audit(repository: Path, bundle: Path) -> dict[str, Any]:
+    """Check an already committed bundle, never the truthfulness of its producer."""
+    report: dict[str, Any] = {
+        "state": "INCONSISTENT",
+        "code_commit": None,
+        "code_tree": None,
+        "checks": [],
+        "limitations": LIMITATIONS.copy(),
+    }
+    stage = "repository"
+    try:
+        root = repository.absolute()
+        require(root == root.resolve(strict=True) and root == Path.cwd().resolve())
+        for parent in (root, *root.parents):
+            require(not parent.is_symlink())
+        prefix = safe_path(str(bundle))
+        require(
+            PurePosixPath(prefix).parts[0] == "assurance" and len(PurePosixPath(prefix).parts) >= 2
+        )
+        reader = Reader(root)
+        require(reader.git("rev-parse", "--show-toplevel").decode().strip() == str(root))
+        head = hexadecimal(reader.git("rev-parse", "HEAD").decode().strip(), HEX40)
+        tracked = reader.git("ls-tree", "-r", "--name-only", "-z", head, "--", prefix)
+        tracked_paths = {safe_path(v.decode()) for v in tracked.split(b"\x00") if v}
+        require(1 < len(tracked_paths) <= MAX_FILES + 1)
+        stage = "inventory"
+        inventory_name = prefix + "/SHA256.json"
+        inventory_body = reader.file(inventory_name)
+        require(reader.blob(head, inventory_name) == inventory_body)
+        inventory = parse_json(inventory_body)
+        require(type(inventory) is dict and 1 <= len(inventory) <= MAX_FILES)
+        aliases: set[str] = set()
+        expected_paths = {inventory_name}
+        for relative, expected in inventory.items():
+            relative = safe_path(relative)
+            alias = unicodedata.normalize("NFC", relative).casefold()
+            require(alias not in aliases and relative != "SHA256.json")
+            aliases.add(alias)
+            full = prefix + "/" + relative
+            require(full in tracked_paths)
+            body = reader.file(full)
+            require(digest(body) == hexadecimal(expected) and reader.blob(head, full) == body)
+            expected_paths.add(full)
+        require(expected_paths == tracked_paths)
+        report["checks"].append({"name": stage, "files": len(inventory)})
+
+        def read(name: str) -> bytes:
+            require(name in inventory)
+            return reader.file(prefix + "/" + name)
+
+        def structured(name: str) -> Any:
+            return parse_json(read(name))
+
+        stage = "subject"
+        verification = structured("verification.json")
+        revision = hexadecimal(verification["code_commit"], HEX40)
+        tree = hexadecimal(verification["code_tree"], HEX40)
+        require(reader.git("cat-file", "-t", revision).strip() == b"commit")
+        require(reader.git("rev-parse", revision + "^{tree}").decode().strip() == tree)
+        require(verification["git_clean_after"] is True)
+        report.update(code_commit=revision, code_tree=tree)
+        commands = verification["commands"]
+        require(type(commands) is dict and 1 <= len(commands) <= 128)
+        for value in commands.values():
+            command(value["argv"])
+            require(type(value["exit_code"]) is int and value["exit_code"] == 0)
+        report["checks"].append({"name": stage, "commands": len(commands)})
+        stage = "test_results"
+        identities = []
+        for name in ("python312", "python314"):
+            python_tests(commands[name]["argv"], name)
+            counts, cases, _ = junit(read(name + ".xml"))
+            require(counts == commands[name]["tests"])
+            require(all(type(v) is int for v in commands[name]["tests"].values()))
+            require(counts["failures"] == counts["errors"] == counts["skips"] == 0)
+            identities.append(cases)
+        require(identities[0] == identities[1])
+        report["checks"].append({"name": stage, "cases_per_python": len(identities[0])})
+        stage = "environments"
+        executables = {}
+        for filename, version in (("environment.json", "3.12."), ("environment314.json", "3.14.")):
+            environment = structured(filename)
+            require(environment["git_head"] == revision and environment["git_tree"] == tree)
+            require(environment["working_tree_status"] == "")
+            require(
+                type(environment["python"]) is str
+                and re.match(re.escape(version) + r"[0-9]+(?:\s|$)", environment["python"])
+                is not None
+            )
+            executables[filename] = hexadecimal(environment["executable_sha256"])
+            source_hashes(reader, revision, environment["files"])
+            require(
+                digest(reader.blob(revision, "uv.lock")) == hexadecimal(environment["lock_sha256"])
+            )
+        report["checks"].append({"name": stage, "environments": 2})
+        for lane in ("core-mutations", "postgres-mutations"):
+            stage = lane
+            mutation_report = structured(lane + "/report.json")
+            identity = mutation_report.get("git_identity")
+            if identity is None:
+                value = mutation_report["git_base_identity"]
+                identity = [value["commit"], value["tree"]]
+            require(identity == [revision, tree])
+            require(
+                hexadecimal(mutation_report["interpreter_binary_sha256"])
+                == executables["environment.json"]
+            )
+            require(mutation_report["interpreter"] == commands["python312"]["argv"][0])
+            require(
+                mutation_report["source_binding"] == "PINNED_CLEAN"
+                and mutation_report["source_unchanged"] is True
+            )
+            source_hashes(reader, revision, mutation_report["source_hashes"], include_config=True)
+            results = mutation_report["results"]
+            require(type(results) is list and 1 <= len(results) <= 256)
+            require(
+                integer(mutation_report["total"], 1) == len(results)
+                and integer(mutation_report["killed"], 1) == len(results)
+            )
+            names: set[str] = set()
+            for result in results:
+                require(result["state"] == "KILLED")
+                mutation = result["mutation"]
+                name = safe_path(mutation["name"])
+                require(len(PurePosixPath(name).parts) == 1 and name not in names)
+                names.add(name)
+                require(
+                    digest(json.dumps(mutation, sort_keys=True).encode())
+                    == hexadecimal(result["patch_sha256"])
+                )
+                source_name = "src/zero_day/" + safe_path(mutation["path"])
+                before = reader.blob(revision, source_name)
+                old, new = mutation["old"], mutation["new"]
+                require(type(old) is str and type(new) is str and old != new)
+                require(before.decode().count(old) == 1)
+                after = before.decode().replace(old, new, 1).encode()
+                require(
+                    digest(before) == hexadecimal(result["source_before_sha256"])
+                    and digest(after) == hexadecimal(result["source_after_sha256"])
+                )
+                selection = mutation["test"]
+                require(type(selection) is str and "::" in selection and "\\" not in selection)
+                test_name = safe_path(posixpath.normpath("tests/" + selection.split("::")[0]))
+                require(PurePosixPath(test_name).parts[0] in {"tests", "integration"})
+                require(
+                    digest(reader.blob(revision, test_name)) == hexadecimal(result["test_sha256"])
+                )
+                phase_cases = []
+                for phase, code, classification in (
+                    ("baseline", 0, "SURVIVED"),
+                    ("mutant", 1, "KILLED"),
+                ):
+                    execution = result[phase]
+                    command(execution["command"])
+                    mutation_command(execution["command"], lane, name, phase, test_name, selection)
+                    require(execution["command"][0] == mutation_report["interpreter"])
+                    require(
+                        type(execution["returncode"]) is int
+                        and execution["returncode"] == code
+                        and execution["classification"] == classification
+                    )
+                    folder = lane + "/" + name + "/" + phase + "/"
+                    for field, filename in (
+                        ("junit", "junit.xml"),
+                        ("stdout", "stdout.log"),
+                        ("stderr", "stderr.log"),
+                        ("exception_plugin", "mutation_exception_plugin.py"),
+                        ("exception_classes", "junit.classes.json"),
+                    ):
+                        require(
+                            digest(read(folder + filename))
+                            == hexadecimal(execution[field + "_sha256"])
+                        )
+                    counts, cases, failures = junit(read(folder + "junit.xml"))
+                    require(counts["errors"] == counts["skips"] == 0)
+                    classes = structured(folder + "junit.classes.json")
+                    require(type(classes) is list and len(classes) == failures)
+                    if phase == "baseline":
+                        require(failures == 0 and classes == [])
+                    else:
+                        require(
+                            failures > 0
+                            and all(
+                                c in {"builtins.AssertionError", "pytest.fail"} for c in classes
+                            )
+                        )
+                    selector = selection.split("::")[-1]
+                    require(
+                        all(
+                            case == selector or case.startswith(selector + "[") for _, case in cases
+                        )
+                    )
+                    phase_cases.append(cases)
+                require(phase_cases[0] == phase_cases[1])
+            if lane == "postgres-mutations":
+                require(mutation_report["lifecycle"]["stopped"] is True)
+            report["checks"].append({"name": stage, "detected": len(results)})
+        report["state"] = "CONSISTENT"
+    except (
+        AuditError,
+        OSError,
+        ValueError,
+        TypeError,
+        KeyError,
+        AttributeError,
+        UnicodeError,
+        RecursionError,
+        ET.ParseError,
+        subprocess.SubprocessError,
+    ):
+        report["checks"].append({"name": stage, "error": "bounded consistency check failed"})
+    return report
+
+
+def write_output(root: Path, output: Path, body: bytes) -> None:
+    """Create a new artifacts-only output using no-follow directory descriptors."""
+    absolute = output.absolute()
+    relative = absolute.relative_to(root)
+    name = safe_path(relative.as_posix())
+    parts = PurePosixPath(name).parts
+    require(len(parts) >= 2 and parts[0] == "artifacts")
+    fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        for part in parts[:-1]:
+            try:
+                os.mkdir(part, mode=0o700, dir_fd=fd)
+            except FileExistsError:
+                pass
+            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+            os.close(fd)
+            fd = child
+        leaf = os.open(
+            parts[-1], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=fd
+        )
+        with os.fdopen(leaf, "wb") as stream:
+            stream.write(body)
+    finally:
+        os.close(fd)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repository", required=True, type=Path)
+    parser.add_argument("--bundle", required=True, type=Path)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args(argv)
+    report = audit(args.repository, args.bundle)
+    body = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()
+    try:
+        if args.output is not None:
+            require(args.repository.absolute() == Path.cwd().resolve())
+            write_output(Path.cwd().resolve(), args.output, body)
+        else:
+            print(body.decode(), end="")
+    except (OSError, ValueError):
+        print(json.dumps({"state": "INCONSISTENT", "error": "output scope rejected"}))
+        return 1
+    return 0 if report["state"] == "CONSISTENT" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

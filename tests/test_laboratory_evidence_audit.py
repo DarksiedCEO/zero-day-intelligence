@@ -1,0 +1,435 @@
+"""Artifact consistency is not execution truth: all fixture records are synthetic."""
+
+import hashlib
+import importlib.util
+import json
+import os
+import subprocess
+from pathlib import Path
+
+import pytest
+
+
+def load():
+    path = Path(__file__).resolve().parents[1] / "tools/audit_laboratory_evidence.py"
+    spec = importlib.util.spec_from_file_location("laboratory_audit", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def js(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, sort_keys=True) + "\n")
+
+
+def git(root, *args):
+    return subprocess.check_output(  # noqa: S603 -- fixture-only argument vectors
+        ["/usr/bin/git", *args], cwd=root, text=True
+    ).strip()
+
+
+def commit(root):
+    git(root, "add", ".")
+    git(
+        root,
+        "-c",
+        "user.name=Fixture",
+        "-c",
+        "user.email=fixture@example.invalid",
+        "commit",
+        "-qm",
+        "fixture",
+    )
+
+
+def inventory(root, bundle):
+    js(
+        bundle / "SHA256.json",
+        {
+            str(p.relative_to(bundle)): sha(p.read_bytes())
+            for p in bundle.rglob("*")
+            if p.is_file() and p.name != "SHA256.json"
+        },
+    )
+    commit(root)
+
+
+@pytest.fixture
+def subject(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    git(tmp_path, "init", "-q")
+    for name, value in {
+        "src/zero_day/example.py": "value = 1\n",
+        "tests/test_example.py": "def test_case(): assert True\n",
+        "uv.lock": "# fixture lock\n",
+    }.items():
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(value)
+    commit(tmp_path)
+    revision = git(tmp_path, "rev-parse", "HEAD")
+    tree = git(tmp_path, "rev-parse", "HEAD^{tree}")
+    source = {
+        str(p.relative_to(tmp_path)): sha(p.read_bytes())
+        for p in (tmp_path / "src/zero_day/example.py", tmp_path / "tests/test_example.py")
+    }
+    bundle = tmp_path / "assurance/example"
+    bundle.mkdir(parents=True)
+    clean = (
+        '<testsuites><testsuite tests="1"><testcase classname="test_example" '
+        'name="test_case"/></testsuite></testsuites>'
+    )
+    killed = clean.replace("/></testsuite>", "><failure>assertion</failure></testcase></testsuite>")
+    commands = {}
+    for name in ("python312", "python314"):
+        (bundle / f"{name}.xml").write_text(clean)
+        commands[name] = {
+            "argv": [
+                "/unused/python",
+                "-m",
+                "pytest",
+                "tests",
+                "integration/postgres",
+                "-q",
+                f"--junitxml=/discarded/{name}.xml",
+            ],
+            "exit_code": 0,
+            "tests": {"total": 1, "failures": 0, "errors": 0, "skips": 0},
+        }
+    js(
+        bundle / "verification.json",
+        {"code_commit": revision, "code_tree": tree, "git_clean_after": True, "commands": commands},
+    )
+    for filename, version in (("environment.json", "3.12.14"), ("environment314.json", "3.14.4")):
+        js(
+            bundle / filename,
+            {
+                "git_head": revision,
+                "git_tree": tree,
+                "working_tree_status": "",
+                "python": version + " fixture",
+                "executable_sha256": "a" * 64,
+                "lock_sha256": sha((tmp_path / "uv.lock").read_bytes()),
+                "files": source,
+            },
+        )
+    for lane in ("core-mutations", "postgres-mutations"):
+        mutation = {
+            "name": "example-defect",
+            "path": "example.py",
+            "old": "value = 1",
+            "new": "value = 2",
+            "test": "test_example.py::test_case",
+        }
+        record = {
+            "mutation": mutation,
+            "state": "KILLED",
+            "patch_sha256": sha(json.dumps(mutation, sort_keys=True).encode()),
+            "source_before_sha256": source["src/zero_day/example.py"],
+            "source_after_sha256": sha(b"value = 2\n"),
+            "test_sha256": source["tests/test_example.py"],
+        }
+        for phase, xml, classes in (
+            ("baseline", clean, []),
+            ("mutant", killed, ["builtins.AssertionError"]),
+        ):
+            folder = bundle / lane / mutation["name"] / phase
+            folder.mkdir(parents=True)
+            for filename, contents in (
+                ("junit.xml", xml),
+                ("stdout.log", "fixture"),
+                ("stderr.log", ""),
+                ("mutation_exception_plugin.py", "# fixture"),
+            ):
+                (folder / filename).write_text(contents)
+            js(folder / "junit.classes.json", classes)
+            record[phase] = {
+                "command": [
+                    "/unused/python",
+                    "-m",
+                    "pytest",
+                    "tests/test_example.py::test_case",
+                    f"--junitxml=/discarded/{lane}/example-defect/{phase}/junit.xml",
+                ],
+                "returncode": 0 if phase == "baseline" else 1,
+                "classification": "SURVIVED" if phase == "baseline" else "KILLED",
+            }
+            for field, filename in (
+                ("junit", "junit.xml"),
+                ("stdout", "stdout.log"),
+                ("stderr", "stderr.log"),
+                ("exception_plugin", "mutation_exception_plugin.py"),
+                ("exception_classes", "junit.classes.json"),
+            ):
+                record[phase][field + "_sha256"] = sha((folder / filename).read_bytes())
+        report = {
+            "source_binding": "PINNED_CLEAN",
+            "source_unchanged": True,
+            "source_hashes": {**source, "uv.lock": sha((tmp_path / "uv.lock").read_bytes())},
+            "results": [record],
+            "killed": 1,
+            "total": 1,
+            "interpreter_binary_sha256": "a" * 64,
+            "interpreter": "/unused/python",
+        }
+        if lane == "core-mutations":
+            report["git_base_identity"] = {"commit": revision, "tree": tree}
+        else:
+            report["git_identity"] = [revision, tree]
+            report["lifecycle"] = {"stopped": True}
+        js(bundle / lane / "report.json", report)
+    inventory(tmp_path, bundle)
+    return tmp_path, bundle
+
+
+def test_minimal_internally_consistent_bundle_is_not_certification(subject):
+    repo, bundle = subject
+    result = load().audit(repo, bundle.relative_to(repo))
+    assert result["state"] == "CONSISTENT"
+    assert result["limitations"]
+    assert "certified" not in json.dumps(result).lower().replace("certification", "")
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "bool_exit",
+        "empty_cases",
+        "wrong_tree",
+        "source_drift",
+        "omitted_source",
+        "fake_class",
+        "wrong_total",
+        "wrong_baseline",
+        "xml_entity",
+    ],
+)
+def test_fully_reinventoried_lies_do_not_pass(subject, fault):
+    repo, bundle = subject
+    if fault in ("bool_exit", "wrong_tree"):
+        path = bundle / "verification.json"
+        data = json.loads(path.read_text())
+        if fault == "bool_exit":
+            data["commands"]["python312"]["exit_code"] = False
+        else:
+            data["code_tree"] = "f" * 40
+        js(path, data)
+    elif fault in ("empty_cases", "xml_entity"):
+        (bundle / "python312.xml").write_text(
+            "<testsuites/>"
+            if fault == "empty_cases"
+            else '<!DOCTYPE x [<!ENTITY a "payload">]><testsuites>&a;</testsuites>'
+        )
+    elif fault in ("source_drift", "omitted_source"):
+        path = bundle / "environment.json"
+        data = json.loads(path.read_text())
+        if fault == "source_drift":
+            data["files"]["src/zero_day/example.py"] = "b" * 64
+        else:
+            del data["files"]["tests/test_example.py"]
+        js(path, data)
+    else:
+        path = bundle / "core-mutations/report.json"
+        data = json.loads(path.read_text())
+        if fault == "wrong_total":
+            data["total"] = 2
+        elif fault == "wrong_baseline":
+            data["results"][0]["baseline"]["returncode"] = 1
+        else:
+            classes = bundle / "core-mutations/example-defect/mutant/junit.classes.json"
+            js(classes, ["builtins.RuntimeError"])
+            data["results"][0]["mutant"]["exception_classes_sha256"] = sha(classes.read_bytes())
+        js(path, data)
+    inventory(repo, bundle)
+    assert load().audit(repo, bundle.relative_to(repo))["state"] == "INCONSISTENT"
+
+
+@pytest.mark.parametrize("entry", ["../outside", "/etc/passwd", "a/../b", "a\\b", "./a"])
+def test_hostile_inventory_paths_are_rejected(subject, entry):
+    repo, bundle = subject
+    data = json.loads((bundle / "SHA256.json").read_text())
+    data[entry] = "a" * 64
+    js(bundle / "SHA256.json", data)
+    commit(repo)
+    assert load().audit(repo, bundle.relative_to(repo))["state"] == "INCONSISTENT"
+
+
+@pytest.mark.parametrize("kind", ["symlink", "hardlink", "duplicate_json", "alias", "unlisted"])
+def test_inventory_route_and_ambiguity_fail_closed(subject, kind):
+    repo, bundle = subject
+    if kind in ("symlink", "hardlink"):
+        original = bundle / "python312.xml"
+        target = bundle / "target.xml"
+        original.rename(target)
+        if kind == "symlink":
+            original.symlink_to(target)
+        else:
+            os.link(target, original)
+        inventory(repo, bundle)
+    elif kind == "duplicate_json":
+        path = bundle / "verification.json"
+        path.write_text('{"code_commit":"a","code_commit":"b"}')
+        inventory(repo, bundle)
+    elif kind == "alias":
+        data = json.loads((bundle / "SHA256.json").read_text())
+        data["Python312.xml"] = data["python312.xml"]
+        js(bundle / "SHA256.json", data)
+        commit(repo)
+    else:
+        (bundle / "not-in-inventory.txt").write_text("extra")
+        commit(repo)
+    assert load().audit(repo, bundle.relative_to(repo))["state"] == "INCONSISTENT"
+
+
+def test_command_payload_is_never_executed(subject):
+    repo, bundle = subject
+    path = bundle / "verification.json"
+    data = json.loads(path.read_text())
+    data["commands"]["inert-hostile-record"] = {
+        "argv": ["touch", str(repo / "must-not-exist")],
+        "exit_code": 0,
+    }
+    js(path, data)
+    inventory(repo, bundle)
+    assert load().audit(repo, bundle.relative_to(repo))["state"] == "CONSISTENT"
+    assert not (repo / "must-not-exist").exists()
+
+
+@pytest.mark.parametrize(
+    "xml",
+    [
+        b'<testsuite tests="2"><testcase name="one"/></testsuite>',
+        b'<testsuite><testcase name="one"/><failure>outside case</failure></testsuite>',
+        b'<testsuite><testcase name="one"><skipped/></testcase><error/></testsuite>',
+        b'\x00<testsuite><testcase name="one"/></testsuite>',
+        b'<testsuite><testcase name="one"/></testsuite>\xff',
+        (
+            "<testsuite>" + "<a>" * 65 + '<testcase name="one"/>' + "</a>" * 65 + "</testsuite>"
+        ).encode(),
+    ],
+)
+def test_xml_structure_is_bounded_and_case_attributed(xml):
+    with pytest.raises((ValueError, UnicodeError)):
+        load().junit(xml)
+
+
+def test_reader_rejects_oversized_file_before_read(tmp_path, monkeypatch):
+    module = load()
+    monkeypatch.setattr(module, "MAX_FILE_BYTES", 8)
+    path = tmp_path / "oversized"
+    path.write_bytes(b"x" * 9)
+    with pytest.raises(ValueError):
+        module.Reader(tmp_path).file("oversized")
+
+
+def test_reader_total_budget_is_not_per_file_only(tmp_path, monkeypatch):
+    module = load()
+    monkeypatch.setattr(module, "MAX_TOTAL_BYTES", 8)
+    for name in ("a", "b"):
+        (tmp_path / name).write_bytes(b"12345")
+    reader = module.Reader(tmp_path)
+    assert reader.file("a") == b"12345"
+    with pytest.raises(ValueError):
+        reader.file("b")
+
+
+def test_output_cannot_escape_or_replace_existing_files(tmp_path):
+    module = load()
+    for path in (tmp_path / "outside.json", tmp_path / "artifacts/../outside.json"):
+        with pytest.raises(ValueError):
+            module.write_output(tmp_path, path, b"{}")
+    module.write_output(tmp_path, tmp_path / "artifacts/report.json", b"{}")
+    with pytest.raises(OSError):
+        module.write_output(tmp_path, tmp_path / "artifacts/report.json", b"changed")
+    assert (tmp_path / "artifacts/report.json").read_bytes() == b"{}"
+
+
+def test_cli_rejects_repository_and_output_aliases(subject, tmp_path):
+    repo, bundle = subject
+    module = load()
+    alias = repo / "alias"
+    alias.symlink_to(repo, target_is_directory=True)
+    assert module.audit(alias, bundle.relative_to(repo))["state"] == "INCONSISTENT"
+    outside = repo / "elsewhere"
+    outside.mkdir()
+    (repo / "artifacts").symlink_to(outside, target_is_directory=True)
+    assert (
+        module.main(
+            [
+                "--repository",
+                str(repo),
+                "--bundle",
+                str(bundle.relative_to(repo)),
+                "--output",
+                str(repo / "artifacts/report.json"),
+            ]
+        )
+        == 1
+    )
+    assert not (outside / "report.json").exists()
+
+
+@pytest.mark.parametrize(
+    "value", [b'{"x":NaN}', b'{"x":Infinity}', b'{"x":1e999}', b'{"x":1,"x":2}']
+)
+def test_json_rejects_nonfinite_and_duplicate_values(value):
+    with pytest.raises(ValueError):
+        load().parse_json(value)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "not_pytest",
+        "wrong_python_output",
+        "partial_profile",
+        "wrong_mutation_test",
+        "wrong_mutation_phase",
+        "wrong_mutation_output",
+    ],
+)
+def test_command_attribution_contradictions_are_rejected(subject, fault):
+    repo, bundle = subject
+    if fault in {"not_pytest", "wrong_python_output", "partial_profile"}:
+        path = bundle / "verification.json"
+        data = json.loads(path.read_text())
+        argv = data["commands"]["python312"]["argv"]
+        if fault == "not_pytest":
+            data["commands"]["python312"]["argv"] = ["echo", "noop"]
+        elif fault == "wrong_python_output":
+            argv[-1] = "--junitxml=/discarded/other.xml"
+        else:
+            argv.remove("integration/postgres")
+    else:
+        path = bundle / "core-mutations/report.json"
+        data = json.loads(path.read_text())
+        argv = data["results"][0]["mutant"]["command"]
+        if fault == "wrong_mutation_test":
+            argv[3] = "tests/wrong.py::test_case"
+        elif fault == "wrong_mutation_phase":
+            argv[-1] = "--junitxml=/discarded/core-mutations/example-defect/baseline/junit.xml"
+        else:
+            argv[-1] = "--junitxml=/discarded/core-mutations/example-defect/mutant/old.xml"
+    js(path, data)
+    inventory(repo, bundle)
+    assert load().audit(repo, bundle.relative_to(repo))["state"] == "INCONSISTENT"
+
+
+def test_lazy_git_fetch_is_disabled_in_read_only_child(tmp_path, monkeypatch):
+    module = load()
+    calls = []
+    original = module.subprocess.Popen
+    git(tmp_path, "init", "-q")
+
+    def capture(*args, **kwargs):
+        calls.append(kwargs["env"])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(module.subprocess, "Popen", capture)
+    assert module.Reader(tmp_path).git("rev-parse", "--is-inside-work-tree").strip() == b"true"
+    assert calls[-1]["GIT_NO_LAZY_FETCH"] == "1"

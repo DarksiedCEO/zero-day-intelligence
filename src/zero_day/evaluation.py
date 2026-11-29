@@ -9,9 +9,9 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Self
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from zero_day.temporal import instant_microseconds
+from zero_day.temporal import LosslessAwareDatetime, instant_microseconds
 
 LOG_LOSS_EPSILON = 1e-15
 
@@ -34,8 +34,8 @@ class EvaluationCase(_StrictFrozenModel):
     """One frozen prediction and its subsequently resolved binary outcome."""
 
     case_id: str = Field(min_length=1, max_length=128)
-    forecast_at: AwareDatetime
-    resolved_at: AwareDatetime
+    forecast_at: LosslessAwareDatetime
+    resolved_at: LosslessAwareDatetime
     probability: float = Field(ge=0.0, le=1.0)
     baseline_probability: float = Field(ge=0.0, le=1.0)
     outcome: int = Field(ge=0, le=1)

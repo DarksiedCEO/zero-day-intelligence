@@ -98,7 +98,7 @@ MUTATIONS = (
     ),
     Mutation(
         "startup-proof-ignored",
-        "controller.py",
+        "isolated_synthesis.py",
         "if not report.passed:",
         "if False:",
         "test_controller.py::test_failed_startup_proof_blocks_cognitive_dispatch",

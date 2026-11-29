@@ -3,7 +3,9 @@
 from enum import StrEnum
 from typing import Annotated
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from zero_day.temporal import LosslessAwareDatetime
 
 Identifier = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")]
 Statement = Annotated[str, Field(min_length=1, max_length=4096)]
@@ -19,7 +21,7 @@ class StrictModel(BaseModel):
 class Mission(StrictModel):
     mission_id: Identifier
     tenant_id: Identifier
-    cutoff: AwareDatetime
+    cutoff: LosslessAwareDatetime
     max_steps: Annotated[int, Field(ge=1, le=32)] = 16
     max_candidates: Annotated[int, Field(ge=1, le=8)] = 8
     max_generations: Annotated[int, Field(ge=1, le=3)] = 3
@@ -29,7 +31,7 @@ class Mission(StrictModel):
 class Observation(StrictModel):
     observation_id: Identifier
     source_sha256: Annotated[str, Field(min_length=64, max_length=64, pattern=r"^[0-9a-fA-F]+$")]
-    observed_at: AwareDatetime
+    observed_at: LosslessAwareDatetime
     statement: Statement
     value: float
     baseline_probability: Probability

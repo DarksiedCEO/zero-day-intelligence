@@ -91,3 +91,24 @@ def test_principal_cannot_mutate_its_own_grants() -> None:
     p = principal()
     with pytest.raises(ValidationError):
         p.capabilities = frozenset({Capability.ARBITRATE})
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"capabilities": frozenset({"OBSERVE"})},
+        {"expires_at": NOW.replace(tzinfo=None)},
+        {"expires_at": NOW.isoformat()},
+    ],
+)
+def test_authorization_revalidates_unchecked_principal_copies(changes) -> None:
+    poisoned = principal().model_copy(update=changes)
+    with pytest.raises(PolicyDenied):
+        authorize(poisoned, mission(), Capability.OBSERVE, NOW)
+
+
+def test_matching_unchecked_scope_cannot_bypass_identifier_contract() -> None:
+    poisoned_principal = principal().model_copy(update={"mission_id": "../invalid"})
+    poisoned_mission = mission().model_copy(update={"mission_id": "../invalid"})
+    with pytest.raises(PolicyDenied):
+        authorize(poisoned_principal, poisoned_mission, Capability.OBSERVE, NOW)

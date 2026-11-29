@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import socket
 import sys
 from pathlib import Path
@@ -334,3 +335,31 @@ def test_startup_proof_includes_parent_environment_denial(runner: SandboxRunner)
     assert "deny-parent-process-environment" in checks
     assert checks["deny-parent-process-environment"].passed, checks
     assert checks["authorized-execution"].passed, checks
+
+
+def test_readable_source_cannot_be_hardlinked_into_writable_scope(
+    runner: SandboxRunner, tmp_path: Path
+) -> None:
+    visible = tmp_path / "visible"
+    visible.mkdir()
+    source = visible / "source.txt"
+    source.write_text("synthetic-sentinel")
+    work = tmp_path / "work"
+    work.mkdir()
+    code = f"""import os,json
+from pathlib import Path
+source=Path({str(source)!r})
+result={{'positive_read':source.read_text()=='synthetic-sentinel'}}
+try:
+ os.link(source,Path({str(work / 'alias')!r}))
+ result['linked']=True
+except OSError as error:
+ result['link_errno']=error.errno
+print(json.dumps(result))
+"""
+    result = runner.run([sys.executable, "-I", "-c", code], read_roots=[visible], write_root=work)
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload == {"positive_read": True, "link_errno": 1}
+    assert not (work / "alias").exists()
+    assert source.read_text() == "synthetic-sentinel"
