@@ -164,7 +164,7 @@ def test_unknown_operation_is_rejected_even_with_recomputed_hash(evidence):
     ledger.add_raw("source", "tenant", b"registered", authority=authority)
     tenant, seq, encoded, result, previous, _digest = journal_rows(ledger)[0]
     operation = json.loads(encoded)
-    operation["operation"] = "declare_certified"
+    operation["operation"] = "certify"  # Same width as add_raw: no byte-count mismatch.
     encoded = json.dumps(operation, sort_keys=True, separators=(",", ":"))
     digest = _event_digest(tenant, seq, encoded, result, previous)
     with ledger.config.connect() as db:
@@ -173,6 +173,11 @@ def test_unknown_operation_is_rejected_even_with_recomputed_hash(evidence):
                 sql.Identifier(ledger.schema, "evidence_journal")
             ),
             (encoded, digest, tenant),
+        )
+        db.execute(
+            sql.SQL("UPDATE {} SET last_hash=%s WHERE tenant=%s")
+            .format(sql.Identifier(ledger.schema, "evidence_heads")),
+            (digest, tenant),
         )
     with pytest.raises(EvidenceDenied):
         ledger.get("source", "tenant")
@@ -448,3 +453,32 @@ def test_oversized_aggregate_span_payload_leaves_journal_and_head_unchanged(evid
             == heads_before
         )
     assert ledger.get("maximum", "tenant") == resolved
+
+
+def test_valid_event_just_below_byte_cap_is_admitted(evidence):
+    from zero_day.evidence import EvidenceLedger
+    from zero_day.ledger import canonical
+    from zero_day.postgres_evidence import EVENT_DIGEST_BYTES, MAX_EVENT_BYTES
+
+    ledger, authority = evidence
+    source = b"a" * 1048300
+    raw = ledger.add_raw("r", "t", source, authority=authority)
+    ledger.transition("r", "t", EvidenceState.PROVENANCE_RESOLVED, authority=authority)
+    spans = tuple(
+        SourceSpan(source_sha256=raw.source_sha256, start=i, end=len(source),
+                   quote=source[i:].decode()) for i in (0, 1)
+    )
+    memory = EvidenceLedger(authority)
+    memory.add_raw("r", "t", source, authority=authority)
+    memory.transition("r", "t", EvidenceState.PROVENANCE_RESOLVED, authority=authority)
+    expected = memory.transition("r", "t", EvidenceState.SOURCE_REPORTED,
+                                 authority=authority, supporting_spans=spans)
+    envelope = dict(version=1, operation="transition", record_id="r", tenant_id="t",
+                    target=EvidenceState.SOURCE_REPORTED.value,
+                    supporting_spans=[span.model_dump(mode="json") for span in spans])
+    size = (len(canonical(envelope).encode())
+            + len(canonical(expected.model_dump(mode="json")).encode()) + EVENT_DIGEST_BYTES)
+    assert size == 4194112 < MAX_EVENT_BYTES
+    assert ledger.transition("r", "t", EvidenceState.SOURCE_REPORTED,
+                             authority=authority, supporting_spans=spans) == expected
+    assert ledger.get("r", "t") == expected

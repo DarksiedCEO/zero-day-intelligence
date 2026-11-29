@@ -5,6 +5,7 @@ import pytest
 from zero_day.contracts import EvidenceState
 from zero_day.evidence import EvidenceAuthority, EvidenceDenied, SourceSpan
 from zero_day.ledger import canonical
+from zero_day.postgres import PostgresScopeError
 from zero_day.postgres_evidence import PostgresEvidenceLedger, decode_operation
 
 
@@ -45,6 +46,21 @@ def test_wrong_authority_is_rejected_before_connection():
 def test_constructor_requires_opaque_authority_before_database():
     with pytest.raises(EvidenceDenied):
         PostgresEvidenceLedger(Path("not-a-config"), schema="genesis_test", authority=object())
+
+
+def test_invalid_lab_scope_stays_distinct_from_evidence_denial():
+    class RejectedScope:
+        def connect(self):
+            raise PostgresScopeError("invalid owned PostgreSQL laboratory scope")
+
+    authority = EvidenceAuthority()
+    store = PostgresEvidenceLedger.__new__(PostgresEvidenceLedger)
+    store._PostgresEvidenceLedger__authority = authority
+    store.config = RejectedScope()
+    with pytest.raises(PostgresScopeError):
+        store.get("r", "t")
+    with pytest.raises(PostgresScopeError):
+        store.add_raw("r", "t", b"source", authority=authority)
 
 
 def test_oversized_span_collection_rejected_before_database():

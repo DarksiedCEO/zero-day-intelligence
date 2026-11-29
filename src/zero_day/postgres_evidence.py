@@ -24,7 +24,12 @@ from zero_day.evidence import (
     SourceSpan,
 )
 from zero_day.ledger import _identifier, canonical
-from zero_day.postgres import PostgresConfig, PostgresUnavailable, ensure_lab_schema
+from zero_day.postgres import (
+    PostgresConfig,
+    PostgresScopeError,
+    PostgresUnavailable,
+    ensure_lab_schema,
+)
 
 MAX_EVENTS = 1024
 MAX_JOURNAL_BYTES = 16 * 1024 * 1024
@@ -267,6 +272,8 @@ class PostgresEvidenceLedger:
                 return ledger.get(record_id, tenant_id)
         except psycopg.Error:
             raise PostgresUnavailable("evidence journal read unavailable") from None
+        except PostgresScopeError:
+            raise
         except (ValueError, TypeError, UnicodeError):
             raise EvidenceDenied("evidence journal read denied") from None
 
@@ -306,6 +313,8 @@ class PostgresEvidenceLedger:
                 return record
         except psycopg.Error:
             raise PostgresUnavailable("evidence journal transaction unavailable") from None
+        except PostgresScopeError:
+            raise
         except (ValidationError, ValueError, TypeError, RecursionError, UnicodeError):
             raise EvidenceDenied("evidence journal write denied") from None
 
@@ -350,7 +359,9 @@ class PostgresEvidenceLedger:
             raise EvidenceDenied("invalid evidence transition contract")
         # Budget each bounded span before serializing the full operation/result.
         # Its quote appears in both; reject incrementally, never encode 64 MiB first.
-        span_bytes = 1024 + EVENT_DIGEST_BYTES
+        # Count known bytes only here. _write enforces the exact complete size;
+        # estimated fixed overhead must not reject valid near-cap operations.
+        span_bytes = EVENT_DIGEST_BYTES
         try:
             for span in supporting_spans:
                 if not isinstance(span, SourceSpan):

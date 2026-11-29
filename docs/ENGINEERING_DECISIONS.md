@@ -182,3 +182,15 @@ standalone PostgreSQL API does not silently change discovery classifications.
 Semantic promotions, malicious-owner resistance and signed audit authority remain
 held. Explicit count/byte bounds favor fail-closed capacity over automatic history
 truncation or unbounded replay.
+
+## D024 — Preserve configuration failures and exact capacity admission
+
+A fresh advisory review reproduced scope errors being flattened into ordinary
+evidence denial. Preserve PostgresScopeError explicitly so invalid laboratory
+configuration remains distinguishable from rejected evidence operations. Span
+preflight now counts only known lower-bound bytes; the transactional writer owns
+the exact complete admission calculation. A real event 192 bytes below the cap
+must succeed, while oversized collections still fail before database access.
+The unknown-operation regression keeps encoded width unchanged and updates the
+stored head/hash consistently, isolating decoder enforcement rather than relying
+on an earlier stale-head rejection.
