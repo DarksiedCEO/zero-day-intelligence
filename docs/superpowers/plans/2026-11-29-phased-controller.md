@@ -39,7 +39,7 @@ timestamps, following forecast format2; reject nonrepresentable UTC instants.
 
 ```python
 class PreparationRequest(StrictModel):
-    format_version: Literal[1] = 1  # version of this NEW request type, not legacy
+    format_version: Literal[2] = 2  # new phased request, not legacy packet/book
     mission: Mission
     observations: tuple[Observation, ...]  # 1..64, unique IDs
     dataset_sha256: Digest
@@ -48,7 +48,7 @@ class PreparationRequest(StrictModel):
     synthetic: Literal[True] = True
 
 class CompletionRequest(StrictModel):
-    format_version: Literal[1] = 1
+    format_version: Literal[2] = 2
     preparation: PreparationRequest
     outcomes: OutcomeBundle
 
@@ -109,7 +109,7 @@ and metadata only in SYNTHESIZED so its1MiB event cap remains practical.
 Compute SHA-256 of canonical JSON containing:
 
 ```text
-profile = "zero-day-phased-public-synthetic-v1"
+profile = "zero-day-phased-public-synthetic-v2"
 runtime_id
 code_digest()              # existing full runtime owner
 registry_digest()          # existing primitive inventory owner
@@ -389,3 +389,55 @@ certification. Those remain separate gates with distinct owner/authority needs.
   FAILED/budget_exhausted packet with the actual retained tail; no stage budget
   is silently widened and no new resolution is accepted when experimentation
   itself has no remaining slot.
+
+## Pinned bc3650b review remediation rulings
+
+The earlier phased profile1 admitted equivalent instants with different request
+digests. Both new request types now require exact integer format_version2 and
+the definition/STARTED profile is public-synthetic-v2. Version1 requests reject;
+existing profile1 mission histories are not silently migrated or reinterpreted.
+Callers must retain their old evidence or use new mission IDs. Legacy Mission,
+Observation, Controller and packet contracts remain unchanged; the forecast book
+retains its independent format2 contract.
+
+The new request boundary reads/revalidates actual legacy model fields, normalizes
+admitted cutoff/observation timestamps to UTC in fresh nested objects and rejects
+nonrepresentable UTC instants before authorization or mission mutation. It also
+rejects observations later than the mission cutoff. The controller checks actual
+observation availability against its freshly sampled trusted clock before any
+new work; recovered synthesis must not predate any input observation.
+
+Saved STARTED/SCOUTED prefix validation now checks definition, source identities
+and counts without running Scout. Only prepare with an absent SCOUTED event can
+invoke Scout, after budget admission and immediately fresh OBSERVE authorization.
+Complete and all replays never invoke preparation's Scout. An empty late prepare
+returns HELD/freeze_deadline_missed with no stage events or cognitive work, even
+for a one-step budget; registration alone may exist. Legitimate existing freezes
+remain readable after cutoff.
+
+Before any resolution write, a surviving EXPERIMENTED event must decode as a
+bounded typed payload and match the exact supplied forecast/outcome digests,
+baseline identity, ordered candidate IDs and sample counts. A partially restored
+forecast-only book may be repaired only with the exact previously bound original
+outcome content. That deliberate repair still uses the canonical book's fresh
+chronology/authority checks and exact immutable-resolution admission; scoring and
+all saved stage payloads are rechecked before successful replay. Different or
+malformed checkpoint intent cannot write a replacement resolution. This is local
+recovery from an inconsistent restore, not proof against a malicious same-UID
+owner forging all stores and hashes.
+
+SYNTHESIZE is reauthorized after its durable reservation and immediately before
+worker dispatch. A denial finalizes the already charged attempt as FAILED and
+cannot redispatch with fresh grants. Initial denied requests still cause no
+mission mutation. EXPERIMENT is reauthorized after resolution commits and before
+scoring; a later denial preserves the exact resolution and uncompleted ledger
+prefix, which may resume under fresh grants through the same immutable admission.
+
+Late preparation admission also covers interrupted STARTED-only or SCOUTED
+prefixes without a durable synthesis. Pending ambiguous attempts are finalized
+first, and recorded failures replay before the deadline hold. Once cutoff passes
+without saved SYNTHESIZED, no new Scout or reservation occurs; an existing prefix
+may receive only its conservative failure tail if capacity permits. Empty late
+requests still create no stage events. The fresh pre-Scout clock also detects a
+cutoff crossed while STARTED commits, rather than doing newly impossible work.
+Existing durable synthesis/freeze recovery remains eligible after cutoff.

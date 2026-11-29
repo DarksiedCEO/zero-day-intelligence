@@ -11,10 +11,11 @@ import threading
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
+from psycopg import sql
 
 from zero_day.contracts import Mission, Observation, Outcome
 from zero_day.controller import laboratory_principals
@@ -29,7 +30,7 @@ from zero_day.forecast_book import (
 )
 from zero_day.isolated_synthesis import IsolatedSynthesizer
 from zero_day.isolation import SandboxRunner
-from zero_day.ledger import LedgerConflict, MissionBusy, Stage
+from zero_day.ledger import Event, LedgerConflict, MissionBusy, Stage, _digest, canonical
 from zero_day.policy import Capability, PolicyDenied
 from zero_day.postgres import PostgresConfig, PostgresLedger
 from zero_day.postgres_forecast_book import PostgresForecastBook
@@ -519,6 +520,370 @@ def test_synthesis_has_durable_charge_before_dispatch(pg_config, monkeypatch):
     assert prepared.status == "FROZEN"
     assert controller.prepare(request, principals=grants) == prepared
     assert charged == [1] and len(calls) == 1
+
+
+def test_future_observations_reject_before_any_new_work(pg_config, monkeypatch):
+    api, request, grants, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    request = request.model_copy(
+        update={
+            "observations": tuple(
+                item.model_copy(update={"observed_at": clock[0] + timedelta(seconds=30)})
+                for item in request.observations
+            )
+        }
+    )
+    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("future observations scouted"))
+    monkeypatch.setattr(
+        IsolatedSynthesizer,
+        "synthesize",
+        lambda *a, **k: pytest.fail("future observations dispatched"),
+    )
+    with pytest.raises(api.PhaseDenied):
+        controller.prepare(request, principals=grants)
+    with pytest.raises(LedgerConflict):
+        ledger.history(request.mission.tenant_id, request.mission.mission_id)
+    assert not calls
+
+
+def test_prepare_and_complete_replays_never_run_scout(pg_config, monkeypatch):
+    api, request, grants, _, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    prepared = controller.prepare(request, principals=grants)
+    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("saved Scout stage reran"))
+    assert controller.prepare(request, principals=grants) == prepared
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    resolved = completion(api, request, prepared)
+    complete_grants = {
+        key: grants[key]
+        for key in (Capability.EXPERIMENT, Capability.CHALLENGE, Capability.ARBITRATE)
+    }
+    packet = controller.complete(resolved, principals=complete_grants)
+    assert controller.complete(resolved, principals=complete_grants) == packet
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("steps", [1, 16])
+def test_empty_late_prepare_has_no_stages_or_scout(pg_config, monkeypatch, steps):
+    api, request, _, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    request = request.model_copy(
+        update={"mission": request.mission.model_copy(update={"max_steps": steps})}
+    )
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    grants = laboratory_principals(request.mission, now=clock[0])
+    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("late initial Scout"))
+    prepared = controller.prepare(request, principals=grants)
+    assert prepared.status == "HELD" and prepared.reason == "freeze_deadline_missed"
+    assert prepared.stage_history == () and not calls
+    assert ledger.history(request.mission.tenant_id, request.mission.mission_id) == []
+
+
+@pytest.mark.parametrize("prefix", [Stage.STARTED, Stage.SCOUTED])
+def test_late_partial_prefix_never_runs_new_preparation_work(pg_config, monkeypatch, prefix):
+    api, request, grants, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    original_append = ledger.append
+
+    def interrupt(*args, **kwargs):
+        result = original_append(*args, **kwargs)
+        if args[3] == prefix:
+            raise Crash()
+        return result
+
+    monkeypatch.setattr(ledger, "append", interrupt)
+    with pytest.raises(Crash):
+        controller.prepare(request, principals=grants)
+    monkeypatch.setattr(ledger, "append", original_append)
+    before = ledger.history(request.mission.tenant_id, request.mission.mission_id)
+    assert before[-1].stage == prefix and not calls
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("late partial prefix scouted"))
+    monkeypatch.setattr(
+        IsolatedSynthesizer,
+        "synthesize",
+        lambda *a, **k: pytest.fail("late partial prefix synthesized"),
+    )
+    monkeypatch.setattr(
+        ledger,
+        "reserve_execution",
+        lambda *a, **k: pytest.fail("late partial prefix reserved new work"),
+    )
+    prepared = controller.prepare(request, principals=grants)
+    assert prepared.status == "HELD" and prepared.reason == "freeze_deadline_missed"
+    after = ledger.history(request.mission.tenant_id, request.mission.mission_id)
+    assert after[: len(before)] == before
+    assert all(event.stage == Stage.FAILED for event in after[len(before) :])
+    assert controller.prepare(request, principals=grants) == prepared
+
+
+def test_late_pending_attempt_replays_abandoned_failure_before_deadline_hold(
+    pg_config, monkeypatch
+):
+    _, request, grants, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    original_reserve = ledger.reserve_execution
+
+    def interrupt(*args, **kwargs):
+        original_reserve(*args, **kwargs)
+        raise Crash()
+
+    monkeypatch.setattr(ledger, "reserve_execution", interrupt)
+    with pytest.raises(Crash):
+        controller.prepare(request, principals=grants)
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    prepared = controller.prepare(request, principals=grants)
+    assert prepared.status == "FAILED" and prepared.reason == "abandoned_execution"
+    assert prepared.stage_history == ("STARTED", "SCOUTED", "FAILED")
+    assert not calls and not ledger.has_pending(
+        request.mission.tenant_id, request.mission.mission_id
+    )
+
+
+def test_cutoff_crossing_during_start_commit_does_not_run_scout(pg_config, monkeypatch):
+    api, request, grants, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    original_append = ledger.append
+
+    def advance(*args, **kwargs):
+        result = original_append(*args, **kwargs)
+        if args[3] == Stage.STARTED:
+            clock[0] = request.mission.cutoff + timedelta(seconds=2)
+        return result
+
+    monkeypatch.setattr(ledger, "append", advance)
+    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("post-cutoff Scout"))
+    monkeypatch.setattr(
+        IsolatedSynthesizer, "synthesize", lambda *a, **k: pytest.fail("post-cutoff synthesis")
+    )
+    prepared = controller.prepare(request, principals=grants)
+    assert prepared.status == "HELD" and prepared.reason == "freeze_deadline_missed"
+    assert prepared.stage_history == ("STARTED", "FAILED") and not calls
+
+
+def test_restored_book_cannot_commit_outcomes_that_conflict_with_saved_experiment(
+    pg_config,
+    monkeypatch,
+):
+    api, request, grants, ledger, book, controller, clock, _, submission = make(
+        pg_config, monkeypatch
+    )
+    prepared = controller.prepare(request, principals=grants)
+    original_forecast = book.frozen(
+        request.mission.tenant_id, request.mission.mission_id, authority=submission
+    )
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    resolved = completion(api, request, prepared)
+    packet = controller.complete(resolved, principals=grants)
+    with pg_config.connect() as db:
+        db.execute(
+            sql.SQL(
+                "UPDATE {} SET outcomes=NULL,outcomes_sha256=NULL WHERE tenant=%s AND mission=%s"
+            ).format(book.table),
+            (request.mission.tenant_id, request.mission.mission_id),
+        )
+    value = resolved.outcomes.model_dump()
+    value["outcomes"][0]["outcome"] = 0
+    mismatch = api.CompletionRequest(
+        preparation=request, outcomes=OutcomeBundle.model_validate(value)
+    )
+    writes = []
+    original_resolve = book.resolve
+
+    def tracked(*args, **kwargs):
+        writes.append(1)
+        return original_resolve(*args, **kwargs)
+
+    monkeypatch.setattr(book, "resolve", tracked)
+    with pytest.raises(api.PhaseDenied):
+        controller.complete(mismatch, principals=grants)
+    assert not writes, "incompatible restored resolution was written before ledger validation"
+    with pg_config.connect() as db:
+        row = db.execute(
+            sql.SQL(
+                "SELECT outcomes IS NULL,outcomes_sha256 IS NULL FROM {} "
+                "WHERE tenant=%s AND mission=%s"
+            ).format(book.table),
+            (request.mission.tenant_id, request.mission.mission_id),
+        ).fetchone()
+    assert row == (True, True)
+    assert (
+        book.frozen(request.mission.tenant_id, request.mission.mission_id, authority=submission)
+        == original_forecast
+    )
+    # Explicitly supported repair is exact previously bound content, never a
+    # different outcome inferred from a stale or partially restored checkpoint.
+    assert controller.complete(resolved, principals=grants) == packet
+    assert len(ledger.history(request.mission.tenant_id, request.mission.mission_id)) == 7
+
+
+def test_synthesize_reauthorizes_after_reservation_before_dispatch(pg_config, monkeypatch):
+    _, request, grants, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    grants[Capability.SYNTHESIZE] = grants[Capability.SYNTHESIZE].model_copy(
+        update={"expires_at": clock[0] + timedelta(seconds=1)}
+    )
+    original_reserve = ledger.reserve_execution
+
+    def advance(*args, **kwargs):
+        result = original_reserve(*args, **kwargs)
+        clock[0] += timedelta(seconds=2)
+        return result
+
+    monkeypatch.setattr(ledger, "reserve_execution", advance)
+    monkeypatch.setattr(
+        IsolatedSynthesizer,
+        "synthesize",
+        lambda *a, **k: pytest.fail("expired post-reservation dispatch"),
+    )
+    with pytest.raises(PolicyDenied):
+        controller.prepare(request, principals=grants)
+    history = ledger.history(request.mission.tenant_id, request.mission.mission_id)
+    assert tuple(e.stage for e in history) == (Stage.STARTED, Stage.SCOUTED, Stage.FAILED)
+    assert not ledger.has_pending(request.mission.tenant_id, request.mission.mission_id)
+    fresh = laboratory_principals(request.mission, now=clock[0])
+    assert controller.prepare(request, principals=fresh).status == "FAILED" and not calls
+
+
+def test_experiment_reauthorizes_after_resolution_before_scoring(pg_config, monkeypatch):
+    api, request, _, ledger, book, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    prepared = controller.prepare(
+        request, principals=laboratory_principals(request.mission, now=clock[0])
+    )
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    grants = laboratory_principals(request.mission, now=clock[0])
+    grants[Capability.EXPERIMENT] = grants[Capability.EXPERIMENT].model_copy(
+        update={"expires_at": clock[0] + timedelta(seconds=1)}
+    )
+    resolved = completion(api, request, prepared)
+    original_resolve, original_score = book.resolve, book.score
+
+    def advance(*args, **kwargs):
+        result = original_resolve(*args, **kwargs)
+        clock[0] += timedelta(seconds=2)
+        return result
+
+    monkeypatch.setattr(book, "resolve", advance)
+    monkeypatch.setattr(book, "score", lambda *a, **k: pytest.fail("expired post-resolution score"))
+    with pytest.raises(PolicyDenied):
+        controller.complete(resolved, principals=grants)
+    assert len(ledger.history(request.mission.tenant_id, request.mission.mission_id)) == 3
+    monkeypatch.setattr(book, "score", original_score)
+    fresh = laboratory_principals(request.mission, now=clock[0])
+    assert controller.complete(resolved, principals=fresh).outcome is Outcome.HELD
+    assert len(calls) == 1
+
+
+def rewrite_checkpoint_event(ledger, request, target_stage, change):
+    """Forge only this test's owned chain, so application validation is reached.
+
+    This does not claim authentication against a malicious database owner.
+    """
+    tenant, identity = request.mission.tenant_id, request.mission.mission_id
+    events = ledger.history(tenant, identity)
+    with ledger._db() as db:
+        definition = db.execute(
+            "SELECT definition FROM missions WHERE tenant=? AND mission=?", (tenant, identity)
+        ).fetchone()[0]
+        previous = "0" * 64
+        for event in events:
+            payload = json.loads(event.payload_json)
+            if event.stage == target_stage:
+                change(payload)
+            rewritten = Event(
+                event.sequence, event.event_id, event.stage, canonical(payload), previous, ""
+            )
+            digest = _digest(tenant, identity, definition, rewritten)
+            db.execute(
+                "UPDATE events SET payload=?,previous_hash=?,hash=? "
+                "WHERE tenant=? AND mission=? AND seq=?",
+                (rewritten.payload_json, previous, digest, tenant, identity, event.sequence),
+            )
+            previous = digest
+        db.execute(
+            "UPDATE missions SET last_hash=? WHERE tenant=? AND mission=?",
+            (previous, tenant, identity),
+        )
+    assert len(ledger.history(tenant, identity)) == len(events)
+
+
+def test_saved_forecast_before_observations_rejects_before_book_access(pg_config, monkeypatch):
+    api, request, grants, ledger, book, controller, clock, _, _ = make(pg_config, monkeypatch)
+    prepared = controller.prepare(request, principals=grants)
+
+    def earlier(payload):
+        payload["forecast_at"] = (
+            request.observations[0].observed_at - timedelta(seconds=1)
+        ).isoformat()
+
+    rewrite_checkpoint_event(ledger, request, Stage.SYNTHESIZED, earlier)
+    monkeypatch.setattr(
+        book, "frozen", lambda *a, **k: pytest.fail("invalid saved chronology read book")
+    )
+    with pytest.raises(api.PhaseDenied):
+        controller.prepare(request, principals=grants)
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    with pytest.raises(api.PhaseDenied):
+        controller.complete(completion(api, request, prepared), principals=grants)
+
+
+def test_malformed_saved_experiment_rejects_before_restored_book_write(pg_config, monkeypatch):
+    api, request, grants, ledger, book, controller, clock, _, _ = make(pg_config, monkeypatch)
+    prepared = controller.prepare(request, principals=grants)
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    resolved = completion(api, request, prepared)
+    controller.complete(resolved, principals=grants)
+
+    def malformed(payload):
+        payload["results"][0]["summary"]["count"] = "24"
+
+    rewrite_checkpoint_event(ledger, request, Stage.EXPERIMENTED, malformed)
+    with pg_config.connect() as db:
+        db.execute(
+            sql.SQL(
+                "UPDATE {} SET outcomes=NULL,outcomes_sha256=NULL WHERE tenant=%s AND mission=%s"
+            ).format(book.table),
+            (request.mission.tenant_id, request.mission.mission_id),
+        )
+    monkeypatch.setattr(
+        book, "resolve", lambda *a, **k: pytest.fail("malformed ledger rewrote book")
+    )
+    with pytest.raises(api.PhaseDenied):
+        controller.complete(resolved, principals=grants)
+
+
+@pytest.mark.parametrize("operation", ["prepare", "complete"])
+def test_initial_denial_does_not_register_or_dispatch(pg_config, monkeypatch, operation):
+    api, request, grants, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    capability = Capability.SYNTHESIZE if operation == "prepare" else Capability.EXPERIMENT
+    grants[capability] = grants[capability].model_copy(update={"expires_at": clock[0]})
+    monkeypatch.setattr(
+        ledger, "register", lambda *a, **k: pytest.fail("denied mission registered")
+    )
+    if operation == "prepare":
+        with pytest.raises(PolicyDenied):
+            controller.prepare(request, principals=grants)
+    else:
+        from types import SimpleNamespace
+
+        resolved = completion(api, request, SimpleNamespace(forecast_sha256="a" * 64))
+        with pytest.raises(PolicyDenied):
+            controller.complete(resolved, principals=grants)
+    assert not calls
+
+
+def test_equivalent_timestamp_roundtrip_completes_same_frozen_mission(pg_config, monkeypatch):
+    api, request, grants, _, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    prepared = controller.prepare(request, principals=grants)
+    zone = timezone(timedelta(hours=2))
+    equivalent = request.model_copy(
+        update={
+            "mission": request.mission.model_copy(
+                update={"cutoff": request.mission.cutoff.astimezone(zone)}
+            ),
+            "observations": tuple(
+                item.model_copy(update={"observed_at": item.observed_at.astimezone(zone)})
+                for item in request.observations
+            ),
+        }
+    )
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    packet = controller.complete(completion(api, equivalent, prepared), principals=grants)
+    assert packet.outcome is Outcome.HELD and len(calls) == 1
+    assert controller.complete(completion(api, request, prepared), principals=grants) == packet
 
 
 def test_concurrent_conflicting_completions_have_one_resolution(pg_config, monkeypatch):

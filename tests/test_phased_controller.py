@@ -2,7 +2,7 @@
 
 import importlib
 import importlib.util
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 from pydantic import ValidationError
@@ -46,7 +46,7 @@ def test_prepare_envelope_rejects_labels_and_authority(extra):
         api().PreparationRequest.model_validate(value)
 
 
-@pytest.mark.parametrize("version", [True, 1.0, "1", 2])
+@pytest.mark.parametrize("version", [True, 1.0, "1", 2.0, "2", 1, 3])
 def test_phase_version_is_an_exact_integer(version):
     value = request().model_dump()
     value["format_version"] = version
@@ -145,3 +145,63 @@ def test_complete_revalidates_unsafe_models_hidden_in_plain_dicts(fault):
     controller = object.__new__(module.PhasedController)
     with pytest.raises(module.PhaseDenied):
         controller.complete(value, principals={})
+
+
+def test_new_request_normalizes_equivalent_instants_without_changing_legacy_models():
+    module = api()
+    original = request()
+    zone = timezone(timedelta(hours=2))
+    mission = original.mission.model_copy(
+        update={"cutoff": original.mission.cutoff.astimezone(zone)}
+    )
+    observations = tuple(
+        item.model_copy(update={"observed_at": item.observed_at.astimezone(zone)})
+        for item in original.observations
+    )
+    changed = module.PreparationRequest(
+        mission=mission,
+        observations=observations,
+        dataset_sha256=original.dataset_sha256,
+        baseline_name=original.baseline_name,
+        baseline=original.baseline,
+    )
+    assert module.preparation_digest(original) == module.preparation_digest(changed)
+    assert changed.format_version == 2
+    assert (
+        changed.mission.cutoff.utcoffset()
+        == changed.observations[0].observed_at.utcoffset()
+        == (timedelta(0))
+    )
+    assert (
+        mission.cutoff.utcoffset() == observations[0].observed_at.utcoffset() == timedelta(hours=2)
+    )
+
+
+@pytest.mark.parametrize("field", ["cutoff", "observed_at"])
+def test_unrepresentable_instants_reject_before_any_controller_access(field):
+    module = api()
+    original = request()
+    outside = datetime.min.replace(tzinfo=timezone(timedelta(hours=14)))
+    if field == "cutoff":
+        changed = original.model_copy(
+            update={"mission": original.mission.model_copy(update={"cutoff": outside})}
+        )
+    else:
+        changed = original.model_copy(
+            update={
+                "observations": (
+                    original.observations[0].model_copy(update={"observed_at": outside}),
+                )
+            }
+        )
+    controller = object.__new__(module.PhasedController)
+    with pytest.raises(module.PhaseDenied):
+        controller.prepare(changed, principals={})
+
+
+def test_observation_after_cutoff_is_invalid_at_request_boundary():
+    original = request()
+    value = original.model_dump()
+    value["observations"][0]["observed_at"] = original.mission.cutoff + timedelta(seconds=1)
+    with pytest.raises(ValidationError):
+        api().PreparationRequest.model_validate(value)

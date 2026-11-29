@@ -1,0 +1,259 @@
+FFFFFFFFFFFFFFFFFF                                                       [100%]
+=================================== FAILURES ===================================
+_________ test_prepare_envelope_rejects_labels_and_authority[outcomes] _________
+tests/test_phased_controller.py:36: in test_prepare_envelope_rejects_labels_and_authority
+    value = request().model_dump()
+            ^^^^^^^^^
+tests/test_phased_controller.py:23: in request
+    return api().PreparationRequest(
+           ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+_________ test_prepare_envelope_rejects_labels_and_authority[outcome] __________
+tests/test_phased_controller.py:36: in test_prepare_envelope_rejects_labels_and_authority
+    value = request().model_dump()
+            ^^^^^^^^^
+tests/test_phased_controller.py:23: in request
+    return api().PreparationRequest(
+           ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+_______ test_prepare_envelope_rejects_labels_and_authority[resolved_at] ________
+tests/test_phased_controller.py:36: in test_prepare_envelope_rejects_labels_and_authority
+    value = request().model_dump()
+            ^^^^^^^^^
+tests/test_phased_controller.py:23: in request
+    return api().PreparationRequest(
+           ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+________ test_prepare_envelope_rejects_labels_and_authority[authority] _________
+tests/test_phased_controller.py:36: in test_prepare_envelope_rejects_labels_and_authority
+    value = request().model_dump()
+            ^^^^^^^^^
+tests/test_phased_controller.py:23: in request
+    return api().PreparationRequest(
+           ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+__________ test_prepare_envelope_rejects_labels_and_authority[score] ___________
+tests/test_phased_controller.py:36: in test_prepare_envelope_rejects_labels_and_authority
+    value = request().model_dump()
+            ^^^^^^^^^
+tests/test_phased_controller.py:23: in request
+    return api().PreparationRequest(
+           ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+_________________ test_phase_version_is_an_exact_integer[True] _________________
+tests/test_phased_controller.py:44: in test_phase_version_is_an_exact_integer
+    value = request().model_dump()
+            ^^^^^^^^^
+tests/test_phased_controller.py:23: in request
+    return api().PreparationRequest(
+           ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+_________________ test_phase_version_is_an_exact_integer[1.0] __________________
+tests/test_phased_controller.py:44: in test_phase_version_is_an_exact_integer
+    value = request().model_dump()
+            ^^^^^^^^^
+tests/test_phased_controller.py:23: in request
+    return api().PreparationRequest(
+           ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+__________________ test_phase_version_is_an_exact_integer[1] ___________________
+tests/test_phased_controller.py:44: in test_phase_version_is_an_exact_integer
+    value = request().model_dump()
+            ^^^^^^^^^
+tests/test_phased_controller.py:23: in request
+    return api().PreparationRequest(
+           ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+__________________ test_phase_version_is_an_exact_integer[2] ___________________
+tests/test_phased_controller.py:44: in test_phase_version_is_an_exact_integer
+    value = request().model_dump()
+            ^^^^^^^^^
+tests/test_phased_controller.py:23: in request
+    return api().PreparationRequest(
+           ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+______ test_definition_is_label_free_and_changes_with_preparation_content ______
+tests/test_phased_controller.py:51: in test_definition_is_label_free_and_changes_with_preparation_content
+    module = api()
+             ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+____________ test_unchecked_nested_changes_are_revalidated[mission] ____________
+tests/test_phased_controller.py:62: in test_unchecked_nested_changes_are_revalidated
+    module = api()
+             ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+__________ test_unchecked_nested_changes_are_revalidated[observation] __________
+tests/test_phased_controller.py:62: in test_unchecked_nested_changes_are_revalidated
+    module = api()
+             ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+___________ test_unchecked_nested_changes_are_revalidated[baseline] ____________
+tests/test_phased_controller.py:62: in test_unchecked_nested_changes_are_revalidated
+    module = api()
+             ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+_____________ test_unchecked_nested_changes_are_revalidated[extra] _____________
+tests/test_phased_controller.py:62: in test_unchecked_nested_changes_are_revalidated
+    module = api()
+             ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+______________ test_baseline_is_bounded_sorted_and_unique[empty] _______________
+tests/test_phased_controller.py:81: in test_baseline_is_bounded_sorted_and_unique
+    value = request().model_dump()
+            ^^^^^^^^^
+tests/test_phased_controller.py:23: in request
+    return api().PreparationRequest(
+           ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+____________ test_baseline_is_bounded_sorted_and_unique[duplicate] _____________
+tests/test_phased_controller.py:81: in test_baseline_is_bounded_sorted_and_unique
+    value = request().model_dump()
+            ^^^^^^^^^
+tests/test_phased_controller.py:23: in request
+    return api().PreparationRequest(
+           ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+_____________ test_baseline_is_bounded_sorted_and_unique[unsorted] _____________
+tests/test_phased_controller.py:81: in test_baseline_is_bounded_sorted_and_unique
+    value = request().model_dump()
+            ^^^^^^^^^
+tests/test_phased_controller.py:23: in request
+    return api().PreparationRequest(
+           ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+____________ test_baseline_is_bounded_sorted_and_unique[oversized] _____________
+tests/test_phased_controller.py:81: in test_baseline_is_bounded_sorted_and_unique
+    value = request().model_dump()
+            ^^^^^^^^^
+tests/test_phased_controller.py:23: in request
+    return api().PreparationRequest(
+           ^^^^^
+tests/test_phased_controller.py:15: in api
+    assert importlib.util.find_spec("zero_day.phased_controller") is not None, (
+E   AssertionError: the label-free phased controller is not implemented
+E   assert None is not None
+E    +  where None = <function find_spec at 0x10a5740e0>('zero_day.phased_controller')
+E    +    where <function find_spec at 0x10a5740e0> = <module 'importlib.util' (frozen)>.find_spec
+E    +      where <module 'importlib.util' (frozen)> = importlib.util
+=========================== short test summary info ============================
+FAILED tests/test_phased_controller.py::test_prepare_envelope_rejects_labels_and_authority[outcomes]
+FAILED tests/test_phased_controller.py::test_prepare_envelope_rejects_labels_and_authority[outcome]
+FAILED tests/test_phased_controller.py::test_prepare_envelope_rejects_labels_and_authority[resolved_at]
+FAILED tests/test_phased_controller.py::test_prepare_envelope_rejects_labels_and_authority[authority]
+FAILED tests/test_phased_controller.py::test_prepare_envelope_rejects_labels_and_authority[score]
+FAILED tests/test_phased_controller.py::test_phase_version_is_an_exact_integer[True]
+FAILED tests/test_phased_controller.py::test_phase_version_is_an_exact_integer[1.0]
+FAILED tests/test_phased_controller.py::test_phase_version_is_an_exact_integer[1]
+FAILED tests/test_phased_controller.py::test_phase_version_is_an_exact_integer[2]
+FAILED tests/test_phased_controller.py::test_definition_is_label_free_and_changes_with_preparation_content
+FAILED tests/test_phased_controller.py::test_unchecked_nested_changes_are_revalidated[mission]
+FAILED tests/test_phased_controller.py::test_unchecked_nested_changes_are_revalidated[observation]
+FAILED tests/test_phased_controller.py::test_unchecked_nested_changes_are_revalidated[baseline]
+FAILED tests/test_phased_controller.py::test_unchecked_nested_changes_are_revalidated[extra]
+FAILED tests/test_phased_controller.py::test_baseline_is_bounded_sorted_and_unique[empty]
+FAILED tests/test_phased_controller.py::test_baseline_is_bounded_sorted_and_unique[duplicate]
+FAILED tests/test_phased_controller.py::test_baseline_is_bounded_sorted_and_unique[unsorted]
+FAILED tests/test_phased_controller.py::test_baseline_is_bounded_sorted_and_unique[oversized]
+18 failed in 0.14s

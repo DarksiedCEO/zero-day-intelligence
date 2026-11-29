@@ -1,0 +1,44 @@
+{
+  "observed_at": "2026-11-29T16:27:17.749716+00:00",
+  "head_at_handoff": "8fa110abfeac411d6d6b779faf5e8b943544671f",
+  "implementation_base": "58b972aaed24347be37d6c13b2a81ef717e4d705",
+  "subject_state": "UNCOMMITTED_WORKING_CONTENT",
+  "files": {
+    "src/zero_day/phased_controller.py": "40451974352a7298e44c06af7a6edd3087e842e9c73f9b6ca72f43e07e43b0a4",
+    "src/zero_day/forecast_book.py": "71cf6a488a240c52069d195d885ab698cac82a45728e62a48389c6f4f4c15c26",
+    "src/zero_day/postgres_forecast_book.py": "2079f2a7be5e99801b3b7d074a872d8bdb0489bf8ead19b2107717d36481010a",
+    "tests/test_phased_controller.py": "952efedcb8d1e47b5dcef09a6fa62e8a3dc701cc2f27df9b01c408169028975d",
+    "integration/postgres/test_phased_controller.py": "54abfd1fe0fec3855e1517aba1ce21c326f3d65907b399216cf4d23a11d32aa0",
+    "docs/superpowers/plans/2026-11-29-phased-controller.md": "dd3732e487ff2c644f2ecfb3ceddb80f8fec2b42868effb4c69438a9d3abd801"
+  },
+  "tests": {
+    "all312": {
+      "cases": 765,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "sha256": "a7508e3137913b3bc7ab9436bc4bf16468edf8e29d41f5d2cacf81370950a8f4"
+    },
+    "phased-handoff": {
+      "cases": 64,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "sha256": "ef3624b228fd1b3ffb134b74b2f140a8c70a45aa375e433c97f04764a019a880"
+    },
+    "charged-dispatch": {
+      "cases": 1,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "sha256": "14d2878e66d3619aa5f3a3733a427d4ceb84d64eeffc70b8e6b85c412254ac92"
+    },
+    "concurrency": {
+      "cases": 2,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "sha256": "632176943b5ac8fc047e1576e1050f05c1ec9bb2c4e31c2f30420b6307879de9"
+    }
+  }
+}

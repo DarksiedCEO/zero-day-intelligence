@@ -30,6 +30,16 @@ def report(path: Path, body: str) -> Path:
     return path
 
 
+def test_core_roster_targets_are_unique_and_present() -> None:
+    root = Path(__file__).resolve().parents[1]
+    assert len(checker.MUTATIONS) >= 18
+    assert len({item.name for item in checker.MUTATIONS}) == len(checker.MUTATIONS)
+    for item in checker.MUTATIONS:
+        assert (root / "src/zero_day" / item.path).read_text().count(item.old) == 1
+        assert item.old != item.new
+        assert (root / "tests" / item.test.split("::")[0]).is_file()
+
+
 def test_genuine_assertion_failure_kills_mutant(tmp_path: Path) -> None:
     junit = report(
         tmp_path / "result.xml",

@@ -1,0 +1,18 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_scout_budget_admits_before_pure_computation _______________
+integration/postgres/test_phased_controller.py:398: in test_scout_budget_admits_before_pure_computation
+    ready = controller.prepare(request, principals=grants)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:495: in prepare
+    self._prefix(request, definition)
+src/zero_day/phased_controller.py:351: in _prefix
+    selected = scout(request.observations, request.mission)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:397: in <lambda>
+    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("unbudgeted scout"))
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: unbudgeted scout
+=========================== short test summary info ============================
+FAILED integration/postgres/test_phased_controller.py::test_scout_budget_admits_before_pure_computation
+1 failed in 0.73s

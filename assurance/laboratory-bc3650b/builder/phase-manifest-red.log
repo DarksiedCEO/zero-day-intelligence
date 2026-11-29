@@ -1,0 +1,11 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_mutations_are_unique_exact_single_defects ________________
+tests/test_postgres_mutation_runner.py:27: in test_mutations_are_unique_exact_single_defects
+    assert len(module.MUTATIONS) >= 26
+E   assert 20 >= 26
+E    +  where 20 = len((Mutation(name='pg-marker-lab-id-ignored', path='postgres.py', old='or value.get("lab_id") != self.lab_id', new='or Fa...", test='../integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected'), ...))
+E    +    where (Mutation(name='pg-marker-lab-id-ignored', path='postgres.py', old='or value.get("lab_id") != self.lab_id', new='or Fa...", test='../integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected'), ...) = <module 'postgres_mutation_check' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/postgres_mutation_check.py'>.MUTATIONS
+=========================== short test summary info ============================
+FAILED tests/test_postgres_mutation_runner.py::test_mutations_are_unique_exact_single_defects
+1 failed in 1.52s

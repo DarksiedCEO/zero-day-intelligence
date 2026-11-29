@@ -1,0 +1,254 @@
+FFFFFFFFFFFFFFFFFFFF                                                     [100%]
+=================================== FAILURES ===================================
+_______ test_prepare_and_complete_replay_retain_all_gates[positive-HELD] _______
+integration/postgres/test_phased_controller.py:94: in test_prepare_and_complete_replay_retain_all_gates
+    api, request, grants, ledger, book, controller, clock, calls, _ = make(
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+___ test_prepare_and_complete_replay_retain_all_gates[negative-NO_DISCOVERY] ___
+integration/postgres/test_phased_controller.py:94: in test_prepare_and_complete_replay_retain_all_gates
+    api, request, grants, ledger, book, controller, clock, calls, _ = make(
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+______ test_terminal_replay_validates_supplied_resolution_first[outcome] _______
+integration/postgres/test_phased_controller.py:115: in test_terminal_replay_validates_supplied_resolution_first
+    api, request, grants, ledger, _, controller, clock, _, _ = make(pg_config, monkeypatch)
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+_____ test_terminal_replay_validates_supplied_resolution_first[timestamp] ______
+integration/postgres/test_phased_controller.py:115: in test_terminal_replay_validates_supplied_resolution_first
+    api, request, grants, ledger, _, controller, clock, _, _ = make(pg_config, monkeypatch)
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+______ test_terminal_replay_validates_supplied_resolution_first[forecast] ______
+integration/postgres/test_phased_controller.py:115: in test_terminal_replay_validates_supplied_resolution_first
+    api, request, grants, ledger, _, controller, clock, _, _ = make(pg_config, monkeypatch)
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+_______ test_terminal_replay_validates_supplied_resolution_first[scope] ________
+integration/postgres/test_phased_controller.py:115: in test_terminal_replay_validates_supplied_resolution_first
+    api, request, grants, ledger, _, controller, clock, _, _ = make(pg_config, monkeypatch)
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+______ test_terminal_replay_validates_supplied_resolution_first[partial] _______
+integration/postgres/test_phased_controller.py:115: in test_terminal_replay_validates_supplied_resolution_first
+    api, request, grants, ledger, _, controller, clock, _, _ = make(pg_config, monkeypatch)
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+_____________ test_interruption_resumes_only_safe_suffix[reserved] _____________
+integration/postgres/test_phased_controller.py:141: in test_interruption_resumes_only_safe_suffix
+    api, request, grants, ledger, book, controller, clock, calls, _ = make(pg_config, monkeypatch)
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+___________ test_interruption_resumes_only_safe_suffix[synthesized] ____________
+integration/postgres/test_phased_controller.py:141: in test_interruption_resumes_only_safe_suffix
+    api, request, grants, ledger, book, controller, clock, calls, _ = make(pg_config, monkeypatch)
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+______________ test_interruption_resumes_only_safe_suffix[frozen] ______________
+integration/postgres/test_phased_controller.py:141: in test_interruption_resumes_only_safe_suffix
+    api, request, grants, ledger, book, controller, clock, calls, _ = make(pg_config, monkeypatch)
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+_____________ test_interruption_resumes_only_safe_suffix[resolved] _____________
+integration/postgres/test_phased_controller.py:141: in test_interruption_resumes_only_safe_suffix
+    api, request, grants, ledger, book, controller, clock, calls, _ = make(pg_config, monkeypatch)
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+___________ test_interruption_resumes_only_safe_suffix[experimented] ___________
+integration/postgres/test_phased_controller.py:141: in test_interruption_resumes_only_safe_suffix
+    api, request, grants, ledger, book, controller, clock, calls, _ = make(pg_config, monkeypatch)
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+____________ test_interruption_resumes_only_safe_suffix[challenged] ____________
+integration/postgres/test_phased_controller.py:141: in test_interruption_resumes_only_safe_suffix
+    api, request, grants, ledger, book, controller, clock, calls, _ = make(pg_config, monkeypatch)
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+____________ test_interruption_resumes_only_safe_suffix[arbitrated] ____________
+integration/postgres/test_phased_controller.py:141: in test_interruption_resumes_only_safe_suffix
+    api, request, grants, ledger, book, controller, clock, calls, _ = make(pg_config, monkeypatch)
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+________ test_absent_freeze_after_deadline_is_held_without_resubmission ________
+integration/postgres/test_phased_controller.py:185: in test_absent_freeze_after_deadline_is_held_without_resubmission
+    _, request, grants, _, book, controller, clock, calls, _ = make(pg_config, monkeypatch)
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+________________ test_corrupt_freeze_is_not_treated_as_missing _________________
+integration/postgres/test_phased_controller.py:203: in test_corrupt_freeze_is_not_treated_as_missing
+    _, request, grants, _, book, controller, _, _, _ = make(pg_config, monkeypatch)
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+_______ test_expired_grants_cannot_replay_and_definitions_cannot_change ________
+integration/postgres/test_phased_controller.py:216: in test_expired_grants_cannot_replay_and_definitions_cannot_change
+    _, request, grants, _, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+____________________ test_book_absence_has_a_distinct_error ____________________
+integration/postgres/test_phased_controller.py:229: in test_book_absence_has_a_distinct_error
+    assert hasattr(api, "ForecastBookMissing"), "missing and corrupt freezes must differ"
+E   AssertionError: missing and corrupt freezes must differ
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.forecast_book' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/forecast_book.py'>, 'ForecastBookMissing')
+____________________ test_actual_clock_phase_loop[positive] ____________________
+integration/postgres/test_phased_controller.py:240: in test_actual_clock_phase_loop
+    api, request, grants, _, _, controller, _, calls, _ = make(
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+____________________ test_actual_clock_phase_loop[negative] ____________________
+integration/postgres/test_phased_controller.py:240: in test_actual_clock_phase_loop
+    api, request, grants, _, _, controller, _, calls, _ = make(
+integration/postgres/test_phased_controller.py:41: in make
+    api = module()
+          ^^^^^^^^
+integration/postgres/test_phased_controller.py:36: in module
+    assert hasattr(value, "PhasedController"), "phased engine not implemented"
+E   AssertionError: phased engine not implemented
+E   assert False
+E    +  where False = hasattr(<module 'zero_day.phased_controller' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/src/zero_day/phased_controller.py'>, 'PhasedController')
+=========================== short test summary info ============================
+FAILED integration/postgres/test_phased_controller.py::test_prepare_and_complete_replay_retain_all_gates[positive-HELD]
+FAILED integration/postgres/test_phased_controller.py::test_prepare_and_complete_replay_retain_all_gates[negative-NO_DISCOVERY]
+FAILED integration/postgres/test_phased_controller.py::test_terminal_replay_validates_supplied_resolution_first[outcome]
+FAILED integration/postgres/test_phased_controller.py::test_terminal_replay_validates_supplied_resolution_first[timestamp]
+FAILED integration/postgres/test_phased_controller.py::test_terminal_replay_validates_supplied_resolution_first[forecast]
+FAILED integration/postgres/test_phased_controller.py::test_terminal_replay_validates_supplied_resolution_first[scope]
+FAILED integration/postgres/test_phased_controller.py::test_terminal_replay_validates_supplied_resolution_first[partial]
+FAILED integration/postgres/test_phased_controller.py::test_interruption_resumes_only_safe_suffix[reserved]
+FAILED integration/postgres/test_phased_controller.py::test_interruption_resumes_only_safe_suffix[synthesized]
+FAILED integration/postgres/test_phased_controller.py::test_interruption_resumes_only_safe_suffix[frozen]
+FAILED integration/postgres/test_phased_controller.py::test_interruption_resumes_only_safe_suffix[resolved]
+FAILED integration/postgres/test_phased_controller.py::test_interruption_resumes_only_safe_suffix[experimented]
+FAILED integration/postgres/test_phased_controller.py::test_interruption_resumes_only_safe_suffix[challenged]
+FAILED integration/postgres/test_phased_controller.py::test_interruption_resumes_only_safe_suffix[arbitrated]
+FAILED integration/postgres/test_phased_controller.py::test_absent_freeze_after_deadline_is_held_without_resubmission
+FAILED integration/postgres/test_phased_controller.py::test_corrupt_freeze_is_not_treated_as_missing
+FAILED integration/postgres/test_phased_controller.py::test_expired_grants_cannot_replay_and_definitions_cannot_change
+FAILED integration/postgres/test_phased_controller.py::test_book_absence_has_a_distinct_error
+FAILED integration/postgres/test_phased_controller.py::test_actual_clock_phase_loop[positive]
+FAILED integration/postgres/test_phased_controller.py::test_actual_clock_phase_loop[negative]
+20 failed in 0.80s

@@ -1,0 +1,215 @@
+..................FFFFFFF.FFFFFFFFF.FF                                   [100%]
+=================================== FAILURES ===================================
+_______ test_prepare_and_complete_replay_retain_all_gates[positive-HELD] _______
+integration/postgres/test_phased_controller.py:95: in test_prepare_and_complete_replay_retain_all_gates
+    ready = controller.prepare(request, principals=grants)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+___ test_prepare_and_complete_replay_retain_all_gates[negative-NO_DISCOVERY] ___
+integration/postgres/test_phased_controller.py:95: in test_prepare_and_complete_replay_retain_all_gates
+    ready = controller.prepare(request, principals=grants)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+______ test_terminal_replay_validates_supplied_resolution_first[outcome] _______
+integration/postgres/test_phased_controller.py:115: in test_terminal_replay_validates_supplied_resolution_first
+    ready = controller.prepare(request, principals=grants)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+_____ test_terminal_replay_validates_supplied_resolution_first[timestamp] ______
+integration/postgres/test_phased_controller.py:115: in test_terminal_replay_validates_supplied_resolution_first
+    ready = controller.prepare(request, principals=grants)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+______ test_terminal_replay_validates_supplied_resolution_first[forecast] ______
+integration/postgres/test_phased_controller.py:115: in test_terminal_replay_validates_supplied_resolution_first
+    ready = controller.prepare(request, principals=grants)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+_______ test_terminal_replay_validates_supplied_resolution_first[scope] ________
+integration/postgres/test_phased_controller.py:115: in test_terminal_replay_validates_supplied_resolution_first
+    ready = controller.prepare(request, principals=grants)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+______ test_terminal_replay_validates_supplied_resolution_first[partial] _______
+integration/postgres/test_phased_controller.py:115: in test_terminal_replay_validates_supplied_resolution_first
+    ready = controller.prepare(request, principals=grants)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+___________ test_interruption_resumes_only_safe_suffix[synthesized] ____________
+integration/postgres/test_phased_controller.py:159: in test_interruption_resumes_only_safe_suffix
+    controller.prepare(request, principals=grants)
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+______________ test_interruption_resumes_only_safe_suffix[frozen] ______________
+integration/postgres/test_phased_controller.py:159: in test_interruption_resumes_only_safe_suffix
+    controller.prepare(request, principals=grants)
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+_____________ test_interruption_resumes_only_safe_suffix[resolved] _____________
+integration/postgres/test_phased_controller.py:170: in test_interruption_resumes_only_safe_suffix
+    ready = controller.prepare(request, principals=grants)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+___________ test_interruption_resumes_only_safe_suffix[experimented] ___________
+integration/postgres/test_phased_controller.py:170: in test_interruption_resumes_only_safe_suffix
+    ready = controller.prepare(request, principals=grants)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+____________ test_interruption_resumes_only_safe_suffix[challenged] ____________
+integration/postgres/test_phased_controller.py:170: in test_interruption_resumes_only_safe_suffix
+    ready = controller.prepare(request, principals=grants)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+____________ test_interruption_resumes_only_safe_suffix[arbitrated] ____________
+integration/postgres/test_phased_controller.py:170: in test_interruption_resumes_only_safe_suffix
+    ready = controller.prepare(request, principals=grants)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+________ test_absent_freeze_after_deadline_is_held_without_resubmission ________
+integration/postgres/test_phased_controller.py:192: in test_absent_freeze_after_deadline_is_held_without_resubmission
+    controller.prepare(request, principals=grants)
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+________________ test_corrupt_freeze_is_not_treated_as_missing _________________
+integration/postgres/test_phased_controller.py:203: in test_corrupt_freeze_is_not_treated_as_missing
+    controller.prepare(request, principals=grants)
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+_______ test_expired_grants_cannot_replay_and_definitions_cannot_change ________
+integration/postgres/test_phased_controller.py:216: in test_expired_grants_cannot_replay_and_definitions_cannot_change
+    controller.prepare(request, principals=grants)
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+____________________ test_actual_clock_phase_loop[positive] ____________________
+integration/postgres/test_phased_controller.py:241: in test_actual_clock_phase_loop
+    ready = controller.prepare(request, principals=grants)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+____________________ test_actual_clock_phase_loop[negative] ____________________
+integration/postgres/test_phased_controller.py:241: in test_actual_clock_phase_loop
+    ready = controller.prepare(request, principals=grants)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:440: in prepare
+    self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
+src/zero_day/phased_controller.py:306: in _stage
+    self.ledger.ensure_capacity(request.mission.tenant_id, request.mission.mission_id,
+src/zero_day/ledger.py:315: in ensure_capacity
+    raise LedgerConflict("pending execution requires completion, not retry")
+E   zero_day.ledger.LedgerConflict: pending execution requires completion, not retry
+=========================== short test summary info ============================
+FAILED integration/postgres/test_phased_controller.py::test_prepare_and_complete_replay_retain_all_gates[positive-HELD]
+FAILED integration/postgres/test_phased_controller.py::test_prepare_and_complete_replay_retain_all_gates[negative-NO_DISCOVERY]
+FAILED integration/postgres/test_phased_controller.py::test_terminal_replay_validates_supplied_resolution_first[outcome]
+FAILED integration/postgres/test_phased_controller.py::test_terminal_replay_validates_supplied_resolution_first[timestamp]
+FAILED integration/postgres/test_phased_controller.py::test_terminal_replay_validates_supplied_resolution_first[forecast]
+FAILED integration/postgres/test_phased_controller.py::test_terminal_replay_validates_supplied_resolution_first[scope]
+FAILED integration/postgres/test_phased_controller.py::test_terminal_replay_validates_supplied_resolution_first[partial]
+FAILED integration/postgres/test_phased_controller.py::test_interruption_resumes_only_safe_suffix[synthesized]
+FAILED integration/postgres/test_phased_controller.py::test_interruption_resumes_only_safe_suffix[frozen]
+FAILED integration/postgres/test_phased_controller.py::test_interruption_resumes_only_safe_suffix[resolved]
+FAILED integration/postgres/test_phased_controller.py::test_interruption_resumes_only_safe_suffix[experimented]
+FAILED integration/postgres/test_phased_controller.py::test_interruption_resumes_only_safe_suffix[challenged]
+FAILED integration/postgres/test_phased_controller.py::test_interruption_resumes_only_safe_suffix[arbitrated]
+FAILED integration/postgres/test_phased_controller.py::test_absent_freeze_after_deadline_is_held_without_resubmission
+FAILED integration/postgres/test_phased_controller.py::test_corrupt_freeze_is_not_treated_as_missing
+FAILED integration/postgres/test_phased_controller.py::test_expired_grants_cannot_replay_and_definitions_cannot_change
+FAILED integration/postgres/test_phased_controller.py::test_actual_clock_phase_loop[positive]
+FAILED integration/postgres/test_phased_controller.py::test_actual_clock_phase_loop[negative]
+18 failed, 20 passed in 7.21s

@@ -1,0 +1,15 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_invalid_worker_result_is_failed_once_not_left_retryable _________
+integration/postgres/test_phased_controller.py:358: in test_invalid_worker_result_is_failed_once_not_left_retryable
+    first = controller.prepare(request, principals=grants)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:500: in prepare
+    hypotheses = service.synthesize(request.mission, request.observations)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:355: in invalid
+    raise ValueError("deliberately malformed cognitive envelope")
+E   ValueError: deliberately malformed cognitive envelope
+=========================== short test summary info ============================
+FAILED integration/postgres/test_phased_controller.py::test_invalid_worker_result_is_failed_once_not_left_retryable
+1 failed in 0.75s

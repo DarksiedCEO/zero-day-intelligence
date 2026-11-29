@@ -222,6 +222,79 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "phase-future-observation-entry-admission-omitted",
+        "phased_controller.py",
+        "        self._available(request, clock.now())\n",
+        "",
+        "../integration/postgres/test_phased_controller.py::test_future_observations_reject_before_any_new_work",
+    ),
+    Mutation(
+        "phase-completion-reruns-scout",
+        "phased_controller.py",
+        "        self._validate_prefix(preparation, definition)\n",
+        "        self._validate_prefix(preparation, definition)\n"
+        "        scout(preparation.observations, preparation.mission)\n",
+        "../integration/postgres/test_phased_controller.py::test_prepare_and_complete_replays_never_run_scout",
+    ),
+    Mutation(
+        "phase-empty-late-admission-omitted",
+        "phased_controller.py",
+        "            if saved is None and clock.now() > request.mission.cutoff:\n",
+        "            if False:\n",
+        "../integration/postgres/test_phased_controller.py::test_empty_late_prepare_has_no_stages_or_scout[16]",
+    ),
+    Mutation(
+        "phase-restored-experiment-binding-omitted",
+        "phased_controller.py",
+        "        self._validate_saved_experiment(request, expected)\n",
+        "",
+        "../integration/postgres/test_phased_controller.py::test_restored_book_cannot_commit_outcomes_that_conflict_with_saved_experiment",
+    ),
+    Mutation(
+        "phase-post-reservation-authority-omitted",
+        "phased_controller.py",
+        "                    try:\n"
+        "                        now = self._authorize("
+        "grants, request, Capability.SYNTHESIZE, clock)\n"
+        "                        self._available(request, now)\n",
+        "                    try:\n"
+        "                        now = clock.now()\n"
+        "                        self._available(request, now)\n",
+        "../integration/postgres/test_phased_controller.py::test_synthesize_reauthorizes_after_reservation_before_dispatch",
+    ),
+    Mutation(
+        "phase-post-resolution-authority-omitted",
+        "phased_controller.py",
+        "        self._authorize(grants, preparation, Capability.EXPERIMENT, clock)\n",
+        "",
+        "../integration/postgres/test_phased_controller.py::test_experiment_reauthorizes_after_resolution_before_scoring",
+    ),
+    Mutation(
+        "phase-early-terminal-return-bypasses-request-binding",
+        "phased_controller.py",
+        "        saved = self._saved_synthesis(preparation)\n",
+        "        cached = self._history(preparation)\n"
+        "        if cached and cached[-1].stage in {Stage.HELD, Stage.NO_DISCOVERY}:\n"
+        "            cached_receipt = self.book.score(tenant, identity, authority=self.scoring)\n"
+        "            cached_results = tuple(\n"
+        "                CandidateResult(hypothesis_id=s.candidate_id, summary=s.summary)\n"
+        "                for s in cached_receipt.scores\n"
+        "            )\n"
+        "            cached_challenges = adversary(cached_results, synthetic=True)\n"
+        "            cached_disposition = arbitrate(cached_results, cached_challenges)\n"
+        "            return self._packet(\n"
+        "                preparation, definition, cached_disposition.outcome,\n"
+        "                cached_disposition.reason, receipt=cached_receipt,\n"
+        "                results=cached_results, concerns=cached_challenges.concerns,\n"
+        "            )\n"
+        "        saved = self._saved_synthesis(preparation)\n",
+        "../integration/postgres/test_phased_controller.py::test_terminal_replay_validates_supplied_resolution_first[outcome]",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):

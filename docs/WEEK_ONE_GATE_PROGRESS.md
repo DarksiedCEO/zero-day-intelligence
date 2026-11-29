@@ -95,3 +95,28 @@ requires its own source pin and evidence.
 
 The source-inspection acceptance map is preserved in the curated evidence. It is
 an advisory map, not a certificate and not evidence that every listed control ran.
+
+## Phased-engine review and remediation
+
+Pinnedbc3650b/tree16209b07c62e5aa5bb96e8516ab202f75e51eed2 executed769 tests on
+each Python version, with zero failures/errors/skips; PostgreSQL mutations measured
+24/26, including six new kills, and exited1. Fresh advisory execution nevertheless
+exposed temporal leakage and replay/late-admission inconsistencies; source review
+also identified cross-store recovery and operation-time grant windows. The raw
+runs and advisory are preserved in `assurance/laboratory-bc3650b`.
+
+Builder remediation now uses phasedrequest/profilev2 with canonical UTC and explicit
+v1 rejection. It checks observation availability before work, validates recovered
+chronology and prior outcome bindings, prevents Scout replay, and holds late
+unsynthesized work before new Scout or worker execution. Pending attempts retain
+their charged failure priority. Grants refresh at actual dispatch and scoring.
+
+The final focused phase suite executes88 cases; root additionally executed132
+combined phase/CLI/property tests on Python3.14. Pure contracts and mutation-fidelity
+checks execute100 cases. These counts cover this working-source checkpoint, not
+an independently reviewed or finally pinned production release.
+
+The next pinned run must verify the full source, expanded core18/PostgreSQL33
+mutation catalogs, and actual two-control phased CLI. Their final results are not
+inferred from catalog definitions or focused tests. The separate earlier58b972a
+two-hour component soak is still running; it cannot cover the new orchestration.

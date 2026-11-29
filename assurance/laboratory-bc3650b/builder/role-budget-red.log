@@ -1,0 +1,52 @@
+.FFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+________ test_stage_budget_admits_before_pure_computation[4-adversary] _________
+integration/postgres/test_phased_controller.py:362: in test_stage_budget_admits_before_pure_computation
+    result = controller.complete(completion(api, request, ready), principals=grants)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:589: in complete
+    return self._complete_locked(request, preparation, definition, grants, clock)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:656: in _complete_locked
+    challenges = adversary(results, synthetic=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:361: in <lambda>
+    monkeypatch.setattr(api, forbidden, lambda *a, **k: pytest.fail("unbudgeted primitive"))
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: unbudgeted primitive
+________ test_stage_budget_admits_before_pure_computation[5-arbitrate] _________
+integration/postgres/test_phased_controller.py:362: in test_stage_budget_admits_before_pure_computation
+    result = controller.complete(completion(api, request, ready), principals=grants)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:589: in complete
+    return self._complete_locked(request, preparation, definition, grants, clock)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:659: in _complete_locked
+    disposition = arbitrate(results, challenges)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:361: in <lambda>
+    monkeypatch.setattr(api, forbidden, lambda *a, **k: pytest.fail("unbudgeted primitive"))
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: unbudgeted primitive
+______ test_constructor_rejects_wrong_book_role_before_any_io[submission] ______
+integration/postgres/test_phased_controller.py:379: in test_constructor_rejects_wrong_book_role_before_any_io
+    with pytest.raises(ForecastBookDenied):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ForecastBookDenied
+______ test_constructor_rejects_wrong_book_role_before_any_io[resolution] ______
+integration/postgres/test_phased_controller.py:379: in test_constructor_rejects_wrong_book_role_before_any_io
+    with pytest.raises(ForecastBookDenied):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ForecastBookDenied
+_______ test_constructor_rejects_wrong_book_role_before_any_io[scoring] ________
+integration/postgres/test_phased_controller.py:379: in test_constructor_rejects_wrong_book_role_before_any_io
+    with pytest.raises(ForecastBookDenied):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ForecastBookDenied
+=========================== short test summary info ============================
+FAILED integration/postgres/test_phased_controller.py::test_stage_budget_admits_before_pure_computation[4-adversary]
+FAILED integration/postgres/test_phased_controller.py::test_stage_budget_admits_before_pure_computation[5-arbitrate]
+FAILED integration/postgres/test_phased_controller.py::test_constructor_rejects_wrong_book_role_before_any_io[submission]
+FAILED integration/postgres/test_phased_controller.py::test_constructor_rejects_wrong_book_role_before_any_io[resolution]
+FAILED integration/postgres/test_phased_controller.py::test_constructor_rejects_wrong_book_role_before_any_io[scoring]
+5 failed, 1 passed in 1.95s

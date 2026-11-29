@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/phased-bc3650b-review/review_cases.py", line 58, in <module>
+    main()
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/phased-bc3650b-review/review_cases.py", line 28, in main
+    with harness.owned_postgres_session(pg_bin, artifact_root=PIN / "artifacts/postgres-integration") as session:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/phased-bc3650b-review/source/tools/postgres_lab.py", line 180, in owned_postgres_session
+    with _owned_postgres(pg_bin, artifact_root=artifact_root) as session:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/phased-bc3650b-review/source/tools/postgres_lab.py", line 372, in _owned_postgres
+    with config.connect() as connection:
+         ^^^^^^^^^^^^^^^^
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/phased-bc3650b-review/source/src/zero_day/postgres.py", line 151, in connect
+    self._validate()
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/phased-bc3650b-review/source/src/zero_day/postgres.py", line 148, in _validate
+    raise PostgresScopeError("invalid owned PostgreSQL laboratory scope") from None
+zero_day.postgres.PostgresScopeError: invalid owned PostgreSQL laboratory scope

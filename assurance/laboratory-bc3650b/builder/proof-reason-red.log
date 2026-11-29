@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_sandbox_failure_stays_held_on_replay_without_dispatch[proof] _______
+integration/postgres/test_phased_controller.py:331: in test_sandbox_failure_stays_held_on_replay_without_dispatch
+    assert first.reason == ("sandbox_unavailable" if failure == "unavailable"
+E   AssertionError: assert 'sandbox_unavailable' == 'startup_proof_failed'
+E     
+E     - startup_proof_failed
+E     + sandbox_unavailable
+=========================== short test summary info ============================
+FAILED integration/postgres/test_phased_controller.py::test_sandbox_failure_stays_held_on_replay_without_dispatch[proof]
+1 failed in 0.74s

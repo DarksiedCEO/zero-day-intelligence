@@ -269,3 +269,57 @@ original-fault and deliberately weakened counterfactual copies discriminate thei
 fixture-specific effects. Keep INCONCLUSIVE/SURVIVED and nonzero original exits;
 never weaken production confirmation or mislabel controls as mutation kills.
 Same-family review of saved probes is not independent production assurance.
+
+## D033 — Extend the authorized restricted window, preserving separate gates
+
+The founder authorized November29 daytime work through6PM Pacific, with tested
+implementation-branch commits and pushes. Paid providers, main merges, deployments
+and self-certification remain outside authority. Continue permitted week-two
+laboratory work while independent evaluator, Crew and signer gates remain held.
+Requested duration is not evidence of elapsed execution or platform continuity.
+
+## D034 — Install the exact CI interpreter through verified uv action identity
+
+Observed GitHub setup-python failures could not supply3.12.14 on macOS15arm64.
+Use already selected uv0.12.19 and the dereferenced official setup-uv v7 commit.
+Remote interpreter setup,598 unit tests and the negative fixture then executed.
+The16/17 core mutation gate remains nonzero. Retain raw artifacts even on failure;
+do not weaken or suppress that gate to obtain a green workflow.
+
+## D035 — Integrate phased preparation using the existing owners
+
+Keep the ledger, book, isolated synthesis, evaluator and disposition primitives
+as their sole capability owners. Add no global stage or duplicate SQL. The book
+alone distinguishes absence and validates retained role identities. Legacy APIs
+and persisted histories remain untouched; different phased definitions conflict
+instead of silently migrating existing missions.
+
+## D036 — Version the chronology and recovery remediation explicitly
+
+Advisory native probes exposed forecasts preceding their evidence despite769
+passing tests atbc3650b. Request/profilev2 normalizes timestamps, rejects unavailable
+observations, validates saved forecast chronology and stored experiment bindings,
+and rejectsv1 rather than reinterpreting it. Replays validate prior Scout metadata
+without executing Scout. Late unsynthesized work is held before new stages;
+pending attempts retain their charged failure priority. Refresh grants at actual
+dispatch/scoring boundaries. Exact-original outcome recovery may restore a valid
+forecast-only checkpoint only after surviving ledger bindings agree; a different
+resolution cannot be committed. A malformed book is never treated as absence.
+
+## D037 — State the phased demo deadline honestly
+
+Use a small in-process caller of the phased API, with real per-instance clocks,
+bounded requested work and explicit in-flight phase/shutdown/finalization grace.
+Do not claim a hard120-second wall-time supervisor. Check deadline admission again
+after database startup, and export the actual frozen envelope for independent
+arithmetic reproduction. Native execution still requires its own clean source pin.
+
+## D038 — Test review fixes without hiding older measurement limits
+
+Preserve all old mutation descriptors/results and add targeted phase admission,
+checkpoint and grant-window omissions. The new early-cache counterfactual returns
+a complete legitimate cached packet so its changed-resolution failure measures
+request admission, rather than missing packet fields. The earlier minimal-cache
+case also changes returned fields; its kill alone cannot isolate that property.
+No production defense is weakened to force kills. New catalog executions remain
+source-bound measurements, not independent certification.

@@ -88,12 +88,12 @@ class _Contract(StrictModel):
 
 
 class _Versioned(_Contract):
-    format_version: Literal[1] = 1
+    format_version: Literal[2] = 2
 
     @field_validator("format_version", mode="before")
     @classmethod
     def exact_version(cls, value: object) -> object:
-        if type(value) is not int or value != 1:
+        if type(value) is not int or value != 2:
             raise ValueError("unsupported phased request version")
         return value
 
@@ -105,6 +105,25 @@ class PreparationRequest(_Versioned):
     baseline_name: Identifier
     baseline: Annotated[tuple[CaseProbability, ...], Field(min_length=1, max_length=4096)]
     synthetic: Literal[True] = True
+
+    @field_validator("mission")
+    @classmethod
+    def normalized_mission(cls, value: Mission) -> Mission:
+        mission = _validated(Mission, value)
+        fields = {name: getattr(mission, name) for name in Mission.model_fields}
+        fields["cutoff"] = _utc(mission.cutoff)
+        return Mission.model_validate(fields)
+
+    @field_validator("observations")
+    @classmethod
+    def normalized_observations(cls, values: tuple[Observation, ...]) -> tuple[Observation, ...]:
+        normalized = []
+        for value in values:
+            observation = _validated(Observation, value)
+            fields = {name: getattr(observation, name) for name in Observation.model_fields}
+            fields["observed_at"] = _utc(observation.observed_at)
+            normalized.append(Observation.model_validate(fields))
+        return tuple(normalized)
 
     @field_validator("synthetic", mode="before")
     @classmethod
@@ -120,6 +139,8 @@ class PreparationRequest(_Versioned):
             raise ValueError("baseline identifiers must be unique and sorted")
         if len({item.observation_id for item in self.observations}) != len(self.observations):
             raise ValueError("observation identifiers must be unique")
+        if any(item.observed_at > self.mission.cutoff for item in self.observations):
+            raise ValueError("observations must precede mission cutoff")
         return self
 
 
@@ -143,7 +164,7 @@ def preparation_digest(request: PreparationRequest) -> str:
     """Bind all label-free preparation inputs and actual laboratory implementation."""
     value = _preparation(request)
     content = {
-        "profile": "zero-day-phased-public-synthetic-v1",
+        "profile": "zero-day-phased-public-synthetic-v2",
         "runtime_id": _runtime(),
         "code_sha256": code_digest(),
         "primitive_registry_sha256": registry_digest(),
@@ -211,6 +232,13 @@ class _SavedSynthesis(_Contract):
     @classmethod
     def canonical_time(cls, value: datetime) -> datetime:
         return _utc(value)
+
+
+class _SavedExperiment(_Contract):
+    forecast_sha256: Digest
+    outcomes_sha256: Digest
+    baseline_name: Identifier
+    results: Annotated[tuple[CandidateResult, ...], Field(min_length=1, max_length=8)]
 
 
 class _PhaseClock:
@@ -338,28 +366,66 @@ class PhasedController:
     def _sources(request: PreparationRequest) -> tuple[str, ...]:
         return tuple(sorted({item.source_sha256.lower() for item in request.observations}))
 
-    def _prefix(self, request: PreparationRequest, definition: str) -> None:
+    @staticmethod
+    def _start_payload(definition: str) -> dict[str, object]:
+        return {
+            "profile": "zero-day-phased-public-synthetic-v2",
+            "definition_sha256": definition,
+            "adapter_id": "deterministic-local-v1",
+        }
+
+    def _scouted_payload(self, request: PreparationRequest) -> dict[str, object]:
+        return {"count": len(request.observations), "sources": list(self._sources(request))}
+
+    def _validate_prefix(self, request: PreparationRequest, definition: str) -> None:
+        """Validate recorded preparation metadata without invoking Scout."""
+        history = self._history(request)
+        stages = {event.stage: event for event in history}
+        if history and Stage.STARTED not in stages:
+            raise PhaseDenied("stored mission prefix is missing")
+        for stage, payload in (
+            (Stage.STARTED, self._start_payload(definition)),
+            (Stage.SCOUTED, self._scouted_payload(request)),
+        ):
+            if stage in stages and stages[stage].payload_json != canonical(payload):
+                raise PhaseDenied("stored preparation prefix differs from current definition")
+
+    @staticmethod
+    def _available(request: PreparationRequest, now: datetime) -> None:
+        if any(item.observed_at > now for item in request.observations):
+            raise PhaseDenied("observations are not available at the trusted controller clock")
+
+    def _prepare_prefix(
+        self,
+        request: PreparationRequest,
+        definition: str,
+        grants: Mapping[Capability, Principal],
+        clock: _PhaseClock,
+    ) -> bool:
+        self._validate_prefix(request, definition)
         self._stage(
             request,
             Stage.STARTED,
-            {
-                "profile": "zero-day-phased-public-synthetic-v1",
-                "definition_sha256": definition,
-                "adapter_id": "deterministic-local-v1",
-            },
+            self._start_payload(definition),
         )
+        if any(event.stage == Stage.SCOUTED for event in self._history(request)):
+            return True
         self.ledger.ensure_capacity(
             request.mission.tenant_id, request.mission.mission_id, "scouted"
         )
+        now = self._authorize(grants, request, Capability.OBSERVE, clock)
+        self._available(request, now)
+        if now > request.mission.cutoff:
+            return False
         selected = scout(request.observations, request.mission)
+        if len(selected) != len(request.observations):
+            raise PhaseDenied("Scout result does not cover the declared observation sample")
         self._stage(
             request,
             Stage.SCOUTED,
-            {
-                "count": len(selected),
-                "sources": list(self._sources(request)),
-            },
+            self._scouted_payload(request),
         )
+        return True
 
     def _saved_synthesis(self, request: PreparationRequest) -> _SavedSynthesis | None:
         for event in self._history(request):
@@ -370,10 +436,34 @@ class PhasedController:
                     len(saved.hypotheses) > request.mission.max_candidates
                     or len({h.hypothesis_id for h in saved.hypotheses}) != len(saved.hypotheses)
                     or any(not set(h.observation_ids) <= identifiers for h in saved.hypotheses)
+                    or any(item.observed_at > saved.forecast_at for item in request.observations)
                 ):
                     raise PhaseDenied("stored synthesis violates mission contract")
                 return saved
         return None
+
+    def _validate_saved_experiment(
+        self,
+        request: CompletionRequest,
+        expected: FrozenForecastBundle,
+    ) -> None:
+        """Bind surviving checkpoint intent before any possible book repair write."""
+        for event in self._history(request.preparation):
+            if event.stage != Stage.EXPERIMENTED:
+                continue
+            try:
+                saved = _SavedExperiment.model_validate_json(event.payload_json)
+            except (ValueError, TypeError):
+                raise PhaseDenied("invalid stored experiment payload") from None
+            if (
+                saved.forecast_sha256 != forecast_digest(expected)
+                or saved.outcomes_sha256 != outcome_digest(request.outcomes)
+                or saved.baseline_name != expected.baseline_name
+                or tuple(item.hypothesis_id for item in saved.results)
+                != tuple(candidate.candidate_id for candidate in expected.candidates)
+                or any(item.summary.count != len(expected.baseline) for item in saved.results)
+            ):
+                raise PhaseDenied("stored experiment differs from the supplied resolution")
 
     @staticmethod
     def _bundle(request: PreparationRequest, saved: _SavedSynthesis) -> FrozenForecastBundle:
@@ -440,7 +530,7 @@ class PhasedController:
         reason = payload.get("reason")
         default_outcome = (
             "HELD"
-            if reason in {"sandbox_unavailable", "startup_proof_failed"}
+            if reason in {"sandbox_unavailable", "startup_proof_failed", "freeze_deadline_missed"}
             else history[-1].stage.value
         )
         outcome = payload.get("outcome", default_outcome)
@@ -479,10 +569,12 @@ class PhasedController:
         grants, clock = self._grants(principals), _PhaseClock(self.clock)
         for capability in (Capability.OBSERVE, Capability.SYNTHESIZE, Capability.EXPERIMENT):
             self._authorize(grants, request, capability, clock)
+        self._available(request, clock.now())
         definition = preparation_digest(request)
         tenant, identity = request.mission.tenant_id, request.mission.mission_id
         with self.ledger.exclusive(tenant, identity):
             self._register(request, definition)
+            self._validate_prefix(request, definition)
             if self.ledger.has_pending(tenant, identity):
                 self._failure(request, "abandoned_execution", Outcome.FAILED)
             failure = self._recorded_failure(request)
@@ -493,10 +585,19 @@ class PhasedController:
                     "HELD" if failure[0] == Outcome.HELD else "FAILED",
                     failure[1],
                 )
+            saved = self._saved_synthesis(request)
+            if saved is None and clock.now() > request.mission.cutoff:
+                if self._history(request):
+                    self._failure(request, "freeze_deadline_missed", Outcome.HELD)
+                return self._preparation_receipt(
+                    request, definition, "HELD", "freeze_deadline_missed"
+                )
             try:
-                self._authorize(grants, request, Capability.OBSERVE, clock)
-                self._prefix(request, definition)
-                saved = self._saved_synthesis(request)
+                if not self._prepare_prefix(request, definition, grants, clock):
+                    self._failure(request, "freeze_deadline_missed", Outcome.HELD)
+                    return self._preparation_receipt(
+                        request, definition, "HELD", "freeze_deadline_missed"
+                    )
                 if saved is None:
                     now = self._authorize(grants, request, Capability.SYNTHESIZE, clock)
                     if now > _utc(request.mission.cutoff):
@@ -507,6 +608,17 @@ class PhasedController:
                     self.ledger.reserve_execution(
                         tenant, identity, "synthesized", Stage.SYNTHESIZED
                     )
+                    try:
+                        now = self._authorize(grants, request, Capability.SYNTHESIZE, clock)
+                        self._available(request, now)
+                    except (PolicyDenied, PhaseDenied):
+                        self._failure(request, "dispatch_authority_denied", Outcome.FAILED)
+                        raise
+                    if now > request.mission.cutoff:
+                        self._failure(request, "freeze_deadline_missed", Outcome.HELD)
+                        return self._preparation_receipt(
+                            request, definition, "HELD", "freeze_deadline_missed"
+                        )
                     service = IsolatedSynthesizer(self.sandbox)
                     try:
                         hypotheses = service.synthesize(request.mission, request.observations)
@@ -617,6 +729,7 @@ class PhasedController:
     ) -> PhasedIntelligencePacket:
         tenant, identity = preparation.mission.tenant_id, preparation.mission.mission_id
         self._register(preparation, definition)
+        self._validate_prefix(preparation, definition)
         if self.ledger.has_pending(tenant, identity):
             self._failure(preparation, "abandoned_execution", Outcome.FAILED)
         failure = self._recorded_failure(preparation)
@@ -625,7 +738,6 @@ class PhasedController:
         saved = self._saved_synthesis(preparation)
         if saved is None:
             return self._packet(preparation, definition, Outcome.HELD, "not_prepared")
-        self._prefix(preparation, definition)
         if saved.forecast_at > _utc(preparation.mission.cutoff):
             return self._packet(preparation, definition, Outcome.HELD, "freeze_deadline_missed")
         expected = self._bundle(preparation, saved)
@@ -641,11 +753,13 @@ class PhasedController:
             # different mission's otherwise valid resolution before a later
             # receipt check notices the mismatch.
             raise PhaseDenied("resolution scope differs from the prepared mission")
+        self._validate_saved_experiment(request, expected)
         # This admission MUST precede cached terminal replay: a changed
         # resolution cannot borrow a prior result's successful disposition.
         self.ledger.ensure_capacity(tenant, identity, "experimented")
         now = self._authorize(grants, preparation, Capability.EXPERIMENT, clock)
         resolved_digest = self.book.resolve(request.outcomes, authority=self.resolution, now=now)
+        self._authorize(grants, preparation, Capability.EXPERIMENT, clock)
         receipt = self.book.score(tenant, identity, authority=self.scoring)
         if (
             receipt.forecast_sha256 != digest

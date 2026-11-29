@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.119" timestamp="2026-11-29T08:32:50.310828-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_queue" name="test_concurrent_duplicate_enqueue_and_ack_identity" time="0.049"><failure message="Failed: DID NOT RAISE QueueConflict">queue = &lt;zero_day.job_queue.JobQueue object at 0x10c508fe0&gt;
+
+    def test_concurrent_duplicate_enqueue_and_ack_identity(queue):
+        def enqueue(_):
+            return queue.enqueue("tenant", "mission", "same", {"fixed": "input"}, 3)
+    
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            jobs = list(pool.map(enqueue, range(16)))
+        assert all(job == jobs[0] for job in jobs)
+        lease = queue.claim("tenant", "mission", "worker", now=NOW)
+        for wrong in (replace(lease, worker_id="other"), replace(lease, token="wrong")):  # noqa: S106
+&gt;           with pytest.raises(QueueConflict):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE QueueConflict
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-kv2d03i4/subject/integration/postgres/test_queue.py:112: Failed</failure></testcase></testsuite></testsuites>

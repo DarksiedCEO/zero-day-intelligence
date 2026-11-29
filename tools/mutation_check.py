@@ -181,6 +181,17 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "phase-cutoff-utc-canonicalization-omitted",
+        "phased_controller.py",
+        '        fields["cutoff"] = _utc(mission.cutoff)\n',
+        '        fields["cutoff"] = mission.cutoff\n',
+        "test_phased_controller.py::test_new_request_normalizes_equivalent_instants_without_changing_legacy_models",
+    ),
+)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

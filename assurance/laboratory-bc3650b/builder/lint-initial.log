@@ -1,0 +1,67 @@
+E501 Line too long (102 > 100)
+  --> integration/postgres/test_phased_controller.py:58:101
+   |
+56 |     principals = laboratory_principals(mission, now=clock[0])
+57 |     ledger = PostgresLedger(pg_config, schema=schema)
+58 |     submission, resolution, scoring = SubmissionAuthority(), ResolutionAuthority(), ScoringAuthority()
+   |                                                                                                     ^^
+59 |     book = PostgresForecastBook(pg_config, schema=schema, submission_authority=submission,
+60 |                                 resolution_authority=resolution, scoring_authority=scoring)
+   |
+
+E501 Line too long (102 > 100)
+   --> integration/postgres/test_phased_controller.py:130:101
+    |
+128 |     else:
+129 |         value["outcomes"] = value["outcomes"][:-1]
+130 |     changed = api.CompletionRequest(preparation=request, outcomes=OutcomeBundle.model_validate(value))
+    |                                                                                                     ^^
+131 |     with pytest.raises((ForecastBookDenied, api.PhaseDenied)):
+132 |         controller.complete(changed, principals=grants)
+    |
+
+E501 Line too long (102 > 100)
+   --> integration/postgres/test_phased_controller.py:229:101
+    |
+227 |     api = importlib.import_module("zero_day.forecast_book")
+228 |     assert hasattr(api, "ForecastBookMissing"), "missing and corrupt freezes must differ"
+229 |     submission, resolution, scoring = SubmissionAuthority(), ResolutionAuthority(), ScoringAuthority()
+    |                                                                                                     ^^
+230 |     book = PostgresForecastBook(pg_config, schema="genesis_" + uuid.uuid4().hex,
+231 |                                 submission_authority=submission, resolution_authority=resolution,
+    |
+
+E501 Line too long (101 > 100)
+   --> src/zero_day/phased_controller.py:433:101
+    |
+431 |                         return self._preparation_receipt(request, definition, "HELD",
+432 |                                                           "freeze_deadline_missed")
+433 |                     self.ledger.reserve_execution(tenant, identity, "synthesized", Stage.SYNTHESIZED)
+    |                                                                                                     ^
+434 |                     service = IsolatedSynthesizer(self.sandbox)
+435 |                     try:
+    |
+
+E501 Line too long (101 > 100)
+   --> src/zero_day/phased_controller.py:463:101
+    |
+461 |             except SandboxViolation:
+462 |                 self._failure(request, "execution_rejected", Outcome.FAILED)
+463 |                 return self._preparation_receipt(request, definition, "FAILED", "execution_rejected")
+    |                                                                                                     ^
+464 |             except BudgetExhausted:
+465 |                 return self._preparation_receipt(request, definition, "FAILED", "budget_exhausted")
+    |
+
+E501 Line too long (101 > 100)
+   --> src/zero_day/phased_controller.py:520:101
+    |
+518 |             # resolution cannot borrow a prior result's successful disposition.
+519 |             now = self._authorize(grants, preparation, Capability.EXPERIMENT, clock)
+520 |             resolved_digest = self.book.resolve(request.outcomes, authority=self.resolution, now=now)
+    |                                                                                                     ^
+521 |             receipt = self.book.score(tenant, identity, authority=self.scoring)
+522 |             if (
+    |
+
+Found 8 errors (2 fixed, 6 remaining).

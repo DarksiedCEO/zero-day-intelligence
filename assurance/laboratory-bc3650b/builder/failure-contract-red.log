@@ -1,0 +1,18 @@
+F..F                                                                     [100%]
+=================================== FAILURES ===================================
+_________________ test_synthetic_scope_requires_exact_true[1] __________________
+tests/test_phased_controller.py:115: in test_synthetic_scope_requires_exact_true
+    with pytest.raises(ValidationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+__________ test_sandbox_failure_stays_held_on_replay_without_dispatch __________
+integration/postgres/test_phased_controller.py:319: in test_sandbox_failure_stays_held_on_replay_without_dispatch
+    assert first.status == replay.status == "HELD"
+E   AssertionError: assert 'HELD' == 'FAILED'
+E     
+E     - FAILED
+E     + HELD
+=========================== short test summary info ============================
+FAILED tests/test_phased_controller.py::test_synthetic_scope_requires_exact_true[1]
+FAILED integration/postgres/test_phased_controller.py::test_sandbox_failure_stays_held_on_replay_without_dispatch
+2 failed, 2 passed in 0.80s

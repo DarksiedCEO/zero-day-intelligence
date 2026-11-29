@@ -1,0 +1,10 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_other_mission_outcomes_cannot_be_committed_by_current_scope _______
+integration/postgres/test_phased_controller.py:290: in test_other_mission_outcomes_cannot_be_committed_by_current_scope
+    with pytest.raises(ForecastBookDenied):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ForecastBookDenied
+=========================== short test summary info ============================
+FAILED integration/postgres/test_phased_controller.py::test_other_mission_outcomes_cannot_be_committed_by_current_scope
+1 failed in 1.45s
