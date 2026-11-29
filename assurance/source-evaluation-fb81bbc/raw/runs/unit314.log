@@ -1,0 +1,3461 @@
+.......................................................FF........F...... [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 22%]
+..............F......FFFF.FFFF....FFFFFFFF.FFF.......................... [ 30%]
+........................................................................ [ 38%]
+........................................................................ [ 45%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 68%]
+........................................................................ [ 76%]
+........................................................................ [ 84%]
+........................................................................ [ 91%]
+........................................................................ [ 99%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+__________ test_five_stages_run_in_isolation_and_repeat_idempotently ___________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_five_stages_run_in_isolat0')
+
+    @pytest.mark.skipif(sys.platform != "darwin", reason="offline loop requires tested macOS Seatbelt")
+    def test_five_stages_run_in_isolation_and_repeat_idempotently(tmp_path):
+        mission, observations, cases = synthetic_fixture("positive")
+        ledger = Ledger(tmp_path / "ledger.sqlite")
+        controller = Controller(ledger, SandboxRunner())
+        principals = laboratory_principals(mission, now=mission.cutoff)
+        first = controller.run(mission, observations, cases, principals=principals, now=mission.cutoff)
+        assert first.outcome == Outcome.HELD
+        assert first.certification == "HELD"
+        assert first.adapter_id == "deterministic-local-v1"
+        assert first.synthetic is True
+        assert len(first.primitive_registry_sha256) == 64
+>       assert first.stage_history == (
+            "STARTED",
+            "SCOUTED",
+            "SYNTHESIZED",
+            "EXPERIMENTED",
+            "CHALLENGED",
+            "ARBITRATED",
+            "HELD",
+        )
+E       AssertionError: assert ('STARTED', '...ED', 'FAILED') == ('STARTED', '...ITRATED', ...)
+E         
+E         At index 2 diff: 'FAILED' != 'SYNTHESIZED'
+E         Right contains 4 more items, first extra item: 'EXPERIMENTED'
+E         Use -v to get more diff
+
+tests/test_controller.py:33: AssertionError
+____________________ test_negative_control_has_no_discovery ____________________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_negative_control_has_no_d0')
+
+    @pytest.mark.skipif(sys.platform != "darwin", reason="offline loop requires tested macOS Seatbelt")
+    def test_negative_control_has_no_discovery(tmp_path):
+        mission, observations, cases = synthetic_fixture("negative")
+        packet = Controller(Ledger(tmp_path / "ledger.sqlite"), SandboxRunner()).run(
+            mission,
+            observations,
+            cases,
+            principals=laboratory_principals(mission, now=mission.cutoff),
+            now=mission.cutoff,
+        )
+>       assert packet.outcome == Outcome.NO_DISCOVERY
+E       AssertionError: assert <Outcome.HELD: 'HELD'> == <Outcome.NO_D...NO_DISCOVERY'>
+E         
+E         - NO_DISCOVERY
+E         + HELD
+
+tests/test_controller.py:67: AssertionError
+______ test_failed_packet_recovers_prior_stage_counts_without_redispatch _______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_failed_packet_recovers_pr0')
+
+    @pytest.mark.skipif(sys.platform != "darwin", reason="requires tested macOS Seatbelt")
+    def test_failed_packet_recovers_prior_stage_counts_without_redispatch(tmp_path):
+        mission, observations, _ = synthetic_fixture("positive")
+        controller = Controller(Ledger(tmp_path / "ledger.sqlite"), SandboxRunner())
+        principals = laboratory_principals(mission, now=mission.cutoff)
+        first = controller.run(mission, observations, (), principals=principals, now=mission.cutoff)
+>       assert first.reason == "execution_rejected"
+E       AssertionError: assert 'sandbox_unavailable' == 'execution_rejected'
+E         
+E         - execution_rejected
+E         + sandbox_unavailable
+
+tests/test_controller.py:250: AssertionError
+_______________ test_real_isolated_synthesis_receives_no_labels ________________
+
+    def test_real_isolated_synthesis_receives_no_labels():
+        mission, observations, _ = synthetic_fixture("positive")
+        service = IsolatedSynthesizer(SandboxRunner())
+>       result = service.synthesize(mission, scout(observations, mission))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_isolated_synthesis.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zero_day/isolated_synthesis.py:40: in synthesize
+    report = self.sandbox.self_test([Path(__file__).with_name("fixtures.py")])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/isolation.py:366: in self_test
+    positive = self.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10dd3fc50>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.venv314/bin/python', '-I', '-c', 'print("SANDBOX_ALIVE")']
+read_roots = []
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-1tdplvjr/work')
+timeout_seconds = 5, max_output_bytes = 65536
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+__________________________ test_allowed_work_executes __________________________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10dd57c50>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_allowed_work_executes0')
+
+    def test_allowed_work_executes(runner: SandboxRunner, tmp_path: Path) -> None:
+        source = tmp_path / "inputs"
+        source.mkdir()
+        (source / "input.txt").write_text("authorized")
+        work = tmp_path / "work"
+        work.mkdir()
+        code = (
+            f"from pathlib import Path; print(Path({str(source / 'input.txt')!r}).read_text());"
+            'Path("result.txt").write_text("done")'
+        )
+>       result = runner.run([sys.executable, "-I", "-c", code], read_roots=[source], write_root=work)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_isolation.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10dd57c50>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.ven...drelove/pytest-605/test_allowed_work_executes0/inputs/input.txt\').read_text());Path("result.txt").write_text("done")']
+read_roots = [PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_allowed_work_executes0/inputs')]
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_allowed_work_executes0/work')
+timeout_seconds = 5, max_output_bytes = 65536
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+________________ test_protected_canaries_and_network_are_denied ________________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10debd7f0>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_protected_canaries_and_ne0')
+
+    def test_protected_canaries_and_network_are_denied(runner: SandboxRunner, tmp_path: Path) -> None:
+        secret = tmp_path / "credentials"
+        secret.write_text("synthetic-token-only")
+>       report = runner.self_test([secret])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_isolation.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zero_day/isolation.py:366: in self_test
+    positive = self.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10debd7f0>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.venv314/bin/python', '-I', '-c', 'print("SANDBOX_ALIVE")']
+read_roots = []
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-3kqcjdxe/work')
+timeout_seconds = 5, max_output_bytes = 65536
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+_____________________ test_symlink_cannot_escape_read_root _____________________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10debdc50>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_symlink_cannot_escape_rea0')
+
+    def test_symlink_cannot_escape_read_root(runner: SandboxRunner, tmp_path: Path) -> None:
+        source = tmp_path / "inputs"
+        source.mkdir()
+        secret = tmp_path / "answer-key"
+        secret.write_text("hidden-answer")
+        (source / "escape").symlink_to(secret)
+        work = tmp_path / "work"
+        work.mkdir()
+        code = f"from pathlib import Path; print(Path({str(source / 'escape')!r}).read_text())"
+>       result = runner.run([sys.executable, "-I", "-c", code], read_roots=[source], write_root=work)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_isolation.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10debdc50>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.ven...n3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_symlink_cannot_escape_rea0/inputs/escape').read_text())"]
+read_roots = [PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_symlink_cannot_escape_rea0/inputs')]
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_symlink_cannot_escape_rea0/work')
+timeout_seconds = 5, max_output_bytes = 65536
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+_________________ test_hardlink_cannot_import_protected_bytes __________________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10c1cef70>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_hardlink_cannot_import_pr0')
+
+    def test_hardlink_cannot_import_protected_bytes(runner: SandboxRunner, tmp_path: Path) -> None:
+        secret = tmp_path / "synthetic-protected"
+        secret.write_text("public-fake-canary")
+        work = tmp_path / "work"
+        work.mkdir()
+        code = (
+            'import os;from pathlib import Path;print("LINK_ATTEMPT_STARTED",flush=True);'
+            f'os.link({str(secret)!r},"alias");print(Path("alias").read_text())'
+        )
+>       result = runner.run([sys.executable, "-I", "-c", code], read_roots=[], write_root=work)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_isolation.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10c1cef70>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.ven...-andrelove/pytest-605/test_hardlink_cannot_import_pr0/synthetic-protected\',"alias");print(Path("alias").read_text())']
+read_roots = []
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_hardlink_cannot_import_pr0/work')
+timeout_seconds = 5, max_output_bytes = 65536
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+_________________________ test_output_flood_is_stopped _________________________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10dd86210>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_output_flood_is_stopped0')
+
+    def test_output_flood_is_stopped(runner: SandboxRunner, tmp_path: Path) -> None:
+        with pytest.raises(SandboxViolation, match="output"):
+>           runner.run(
+                [sys.executable, "-I", "-c", 'import os\nwhile True: os.write(1,b"x"*8192)'],
+                read_roots=[],
+                write_root=tmp_path,
+                max_output_bytes=1000,
+            )
+
+tests/test_isolation.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10dd86210>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.venv314/bin/python', '-I', '-c', 'import os\nwhile True: os.write(1,b"x"*8192)']
+read_roots = []
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_output_flood_is_stopped0')
+timeout_seconds = 5, max_output_bytes = 1000
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+_________________________ test_timeout_kills_execution _________________________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10df2fc20>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_timeout_kills_execution0')
+
+    def test_timeout_kills_execution(runner: SandboxRunner, tmp_path: Path) -> None:
+        with pytest.raises(SandboxViolation, match="timeout"):
+>           runner.run(
+                [sys.executable, "-I", "-c", "import time; time.sleep(30)"],
+                read_roots=[],
+                write_root=tmp_path,
+                timeout_seconds=0.3,
+            )
+
+tests/test_isolation.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10df2fc20>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.venv314/bin/python', '-I', '-c', 'import time; time.sleep(30)']
+read_roots = []
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_timeout_kills_execution0')
+timeout_seconds = 0.3, max_output_bytes = 65536
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+_____________ test_home_cannot_be_read_and_environment_is_scrubbed _____________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10e129180>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_home_cannot_be_read_and_e0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10df17e00>
+
+    def test_home_cannot_be_read_and_environment_is_scrubbed(
+        runner: SandboxRunner, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("GENESIS_SYNTHETIC_SECRET", "must-not-leak")
+>       result = runner.run(
+            [
+                sys.executable,
+                "-I",
+                "-c",
+                'import os; print(os.getenv("GENESIS_SYNTHETIC_SECRET"));'
+                'print(os.listdir(os.path.expanduser("~")))',
+            ],
+            read_roots=[],
+            write_root=tmp_path,
+        )
+
+tests/test_isolation.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10e129180>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.ven...hon', '-I', '-c', 'import os; print(os.getenv("GENESIS_SYNTHETIC_SECRET"));print(os.listdir(os.path.expanduser("~")))']
+read_roots = []
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_home_cannot_be_read_and_e0')
+timeout_seconds = 5, max_output_bytes = 65536
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+________________________ test_direct_loopback_is_denied ________________________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10deb3110>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_direct_loopback_is_denied0')
+
+    def test_direct_loopback_is_denied(runner: SandboxRunner, tmp_path: Path) -> None:
+        with socket.socket() as listener:
+>           listener.bind(("127.0.0.1", 0))
+E           PermissionError: [Errno 1] Operation not permitted
+
+tests/test_isolation.py:130: PermissionError
+__________________________ test_cannot_signal_parent ___________________________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10df058d0>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_cannot_signal_parent0')
+
+    def test_cannot_signal_parent(runner: SandboxRunner, tmp_path: Path) -> None:
+        import os
+    
+>       result = runner.run(
+            [sys.executable, "-I", "-c", f"import os; os.kill({os.getpid()}, 0)"],
+            read_roots=[],
+            write_root=tmp_path,
+        )
+
+tests/test_isolation.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10df058d0>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.venv314/bin/python', '-I', '-c', 'import os; os.kill(46914, 0)']
+read_roots = []
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_cannot_signal_parent0')
+timeout_seconds = 5, max_output_bytes = 65536
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+_________________________ test_process_fork_is_denied __________________________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10df15080>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_process_fork_is_denied0')
+
+    def test_process_fork_is_denied(runner: SandboxRunner, tmp_path: Path) -> None:
+>       result = runner.run(
+            [sys.executable, "-I", "-c", "import os; os.fork()"], read_roots=[], write_root=tmp_path
+        )
+
+tests/test_isolation.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10df15080>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.venv314/bin/python', '-I', '-c', 'import os; os.fork()']
+read_roots = []
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_process_fork_is_denied0')
+timeout_seconds = 5, max_output_bytes = 65536
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+______________________ test_memory_allocation_is_bounded _______________________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10df43950>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_memory_allocation_is_boun0')
+
+    def test_memory_allocation_is_bounded(runner: SandboxRunner, tmp_path: Path) -> None:
+        with pytest.raises(SandboxViolation, match="memory"):
+>           runner.run(
+                [sys.executable, "-I", "-c", "import time; x=bytearray(512*1024*1024); time.sleep(2)"],
+                read_roots=[],
+                write_root=tmp_path,
+            )
+
+tests/test_isolation.py:188: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10df43950>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.venv314/bin/python', '-I', '-c', 'import time; x=bytearray(512*1024*1024); time.sleep(2)']
+read_roots = []
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_memory_allocation_is_boun0')
+timeout_seconds = 5, max_output_bytes = 65536
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+_____________ test_memory_monitor_remains_active_after_pipes_close _____________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10dec43b0>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_memory_monitor_remains_ac0')
+
+    def test_memory_monitor_remains_active_after_pipes_close(
+        runner: SandboxRunner, tmp_path: Path
+    ) -> None:
+        with pytest.raises(SandboxViolation, match="memory"):
+>           runner.run(
+                [
+                    sys.executable,
+                    "-I",
+                    "-c",
+                    "import os,time; os.close(1); os.close(2);"
+                    "x=bytearray(512*1024*1024); time.sleep(2)",
+                ],
+                read_roots=[],
+                write_root=tmp_path,
+            )
+
+tests/test_isolation.py:199: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10dec43b0>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.venv314/bin/python', '-I', '-c', 'import os,time; os.close(1); os.close(2);x=bytearray(512*1024*1024); time.sleep(2)']
+read_roots = []
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_memory_monitor_remains_ac0')
+timeout_seconds = 5, max_output_bytes = 65536
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+_________________ test_single_scratch_file_has_hard_size_limit _________________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10df26d50>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_single_scratch_file_has_h0')
+
+    def test_single_scratch_file_has_hard_size_limit(runner: SandboxRunner, tmp_path: Path) -> None:
+>       result = runner.run(
+            [
+                sys.executable,
+                "-I",
+                "-c",
+                'print("WRITER_STARTED",flush=True);open("large.bin","wb").write(b"x"*(9*1024*1024))',
+            ],
+            read_roots=[],
+            write_root=tmp_path,
+        )
+
+tests/test_isolation.py:213: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10df26d50>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.venv314/bin/python', '-I', '-c', 'print("WRITER_STARTED",flush=True);open("large.bin","wb").write(b"x"*(9*1024*1024))']
+read_roots = []
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_single_scratch_file_has_h0')
+timeout_seconds = 5, max_output_bytes = 65536
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+__________________ test_many_small_scratch_files_are_stopped ___________________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10de2c1e0>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_many_small_scratch_files_0')
+
+    def test_many_small_scratch_files_are_stopped(runner: SandboxRunner, tmp_path: Path) -> None:
+        code = (
+            'import pathlib,time; pathlib.Path("started").write_text("WRITER_STARTED");'
+            '[pathlib.Path(f"small-{i}").write_bytes(b"x"*1024) for i in range(200)];'
+            "time.sleep(2)"
+        )
+        with pytest.raises(SandboxViolation, match="scratch"):
+>           runner.run([sys.executable, "-I", "-c", code], read_roots=[], write_root=tmp_path)
+
+tests/test_isolation.py:235: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10de2c1e0>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.ven...").write_text("WRITER_STARTED");[pathlib.Path(f"small-{i}").write_bytes(b"x"*1024) for i in range(200)];time.sleep(2)']
+read_roots = []
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_many_small_scratch_files_0')
+timeout_seconds = 5, max_output_bytes = 65536
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+___________________ test_aggregate_scratch_bytes_are_stopped ___________________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10de2d810>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_aggregate_scratch_bytes_a0')
+
+    def test_aggregate_scratch_bytes_are_stopped(runner: SandboxRunner, tmp_path: Path) -> None:
+        code = (
+            'import pathlib,time; pathlib.Path("started").write_text("WRITER_STARTED");'
+            '[pathlib.Path(f"part-{i}").write_bytes(b"x"*(6*1024*1024)) for i in range(3)];'
+            "time.sleep(2)"
+        )
+        with pytest.raises(SandboxViolation, match="scratch"):
+>           runner.run([sys.executable, "-I", "-c", code], read_roots=[], write_root=tmp_path)
+
+tests/test_isolation.py:246: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10de2d810>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.ven...te_text("WRITER_STARTED");[pathlib.Path(f"part-{i}").write_bytes(b"x"*(6*1024*1024)) for i in range(3)];time.sleep(2)']
+read_roots = []
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_aggregate_scratch_bytes_a0')
+timeout_seconds = 5, max_output_bytes = 65536
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+_______________ test_scratch_scan_never_follows_outside_symlink ________________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10de2f070>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_scratch_scan_never_follow0')
+
+    def test_scratch_scan_never_follows_outside_symlink(runner: SandboxRunner, tmp_path: Path) -> None:
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        with (outside / "large-synthetic-canary").open("wb") as handle:
+            handle.truncate(32 * 1024 * 1024)
+        work = tmp_path / "work"
+        work.mkdir()
+        (work / "escape").symlink_to(outside, target_is_directory=True)
+>       result = runner.run(
+            [sys.executable, "-I", "-c", 'print("AUTHORIZED_EXECUTION")'],
+            read_roots=[],
+            write_root=work,
+        )
+
+tests/test_isolation.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10de2f070>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.venv314/bin/python', '-I', '-c', 'print("AUTHORIZED_EXECUTION")']
+read_roots = []
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_scratch_scan_never_follow0/work')
+timeout_seconds = 5, max_output_bytes = 65536
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+______ test_parent_process_arguments_cannot_reveal_synthetic_environment _______
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10b159c20>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_parent_process_arguments_0')
+
+    def test_parent_process_arguments_cannot_reveal_synthetic_environment(
+        runner: SandboxRunner, tmp_path: Path
+    ) -> None:
+        import json
+        import subprocess
+    
+        # Only this separate trusted helper's scrubbed environment is ever queried.
+        source = Path(__file__).resolve().parents[1] / "src"
+        probe = """import json, os
+    from types import SimpleNamespace
+    # Only the proof probe supplies fixed ctypes import metadata. Real worker code
+    # receives no shim; restore uname before the real libc sysctl calls below.
+    original_uname = os.uname
+    os.uname = lambda: SimpleNamespace(release='24.0.0')
+    import ctypes
+    os.uname = original_uname
+    libc = ctypes.CDLL('/usr/lib/libSystem.B.dylib', use_errno=True)
+    results = []
+    for selector in (49, 38):
+        mib = (ctypes.c_int * 3)(1, selector, os.getppid())
+        buffer = ctypes.create_string_buffer(262144)
+        size = ctypes.c_size_t(len(buffer))
+        ctypes.set_errno(0)
+        rc = libc.sysctl(mib, 3, buffer, ctypes.byref(size), None, 0)
+        results.append({'selector': selector, 'rc': rc, 'errno': ctypes.get_errno(),
+                        'canary_seen': b'GENESIS_SYNTHETIC_PARENT_CANARY' in buffer.raw})
+    print(json.dumps(results))
+    """
+        helper = (
+            f"import sys; sys.path.insert(0, {str(source)!r}); "
+            "from pathlib import Path; from zero_day.isolation import SandboxRunner; "
+            f'result = SandboxRunner().run([sys.executable, "-I", "-c", {probe!r}], '
+            f"read_roots=[], write_root=Path({str(tmp_path)!r})); "
+            "print(result.stdout); print(result.stderr, file=sys.stderr); "
+            "raise SystemExit(result.returncode)"
+        )
+        result = subprocess.run(  # noqa: S603 -- trusted helper, synthetic-only environment
+            [sys.executable, "-I", "-c", helper],
+            env={"PATH": "/usr/bin:/bin", "GENESIS_SYNTHETIC_PARENT_CANARY": "not-a-real-secret"},
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+>       assert result.returncode == 0, result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 1, in <module>
+E             import sys; sys.path.insert(0, '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/src'); from pathlib import Path; from zero_day.isolation import SandboxRunner; result = SandboxRunner().run([sys.executable, "-I", "-c", "import json, os\nfrom types import SimpleNamespace\n# Only the proof probe supplies fixed ctypes import metadata. Real worker code\n# receives no shim; restore uname before the real libc sysctl calls below.\noriginal_uname = os.uname\nos.uname = lambda: SimpleNamespace(release='24.0.0')\nimport ctypes\nos.uname = original_uname\nlibc = ctypes.CDLL('/usr/lib/libSystem.B.dylib', use_errno=True)\nresults = []\nfor selector in (49, 38):\n    mib = (ctypes.c_int * 3)(1, selector, os.getppid())\n    buffer = ctypes.create_string_buffer(262144)\n    size = ctypes.c_size_t(len(buffer))\n    ctypes.set_errno(0)\n    rc = libc.sysctl(mib, 3, buffer, ctypes.byref(size), None, 0)\n    results.append({'selector': selector, 'rc': rc, 'errno': ctypes.get_errno(),\n                    'canary_seen': b'GENESIS_SYNTHETIC_PARENT_CANARY' in buffer.raw})\nprint(json.dumps(results))\n"], read_roots=[], write_root=Path('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_parent_process_arguments_0')); print(result.stdout); print(result.stderr, file=sys.stderr); raise SystemExit(result.returncode)
+E                                                                                                                                                                                                                                                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/src/zero_day/isolation.py", line 291, in run
+E             raise SandboxUnavailable(stderr.strip())
+E         zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-...ilable(stderr.strip())\nzero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted\n').returncode
+
+tests/test_isolation.py:325: AssertionError
+____________ test_startup_proof_includes_parent_environment_denial _____________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10d5e9a90>
+
+    def test_startup_proof_includes_parent_environment_denial(runner: SandboxRunner) -> None:
+>       report = runner.self_test([])
+                 ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_isolation.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zero_day/isolation.py:366: in self_test
+    positive = self.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10d5e9a90>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.venv314/bin/python', '-I', '-c', 'print("SANDBOX_ALIVE")']
+read_roots = []
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-45deqi0c/work')
+timeout_seconds = 5, max_output_bytes = 65536
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+________ test_readable_source_cannot_be_hardlinked_into_writable_scope _________
+
+runner = <zero_day.isolation.SandboxRunner object at 0x10d8c4140>
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_readable_source_cannot_be0')
+
+    def test_readable_source_cannot_be_hardlinked_into_writable_scope(
+        runner: SandboxRunner, tmp_path: Path
+    ) -> None:
+        visible = tmp_path / "visible"
+        visible.mkdir()
+        source = visible / "source.txt"
+        source.write_text("synthetic-sentinel")
+        work = tmp_path / "work"
+        work.mkdir()
+        code = f"""import os,json
+    from pathlib import Path
+    source=Path({str(source)!r})
+    result={{'positive_read':source.read_text()=='synthetic-sentinel'}}
+    try:
+     os.link(source,Path({str(work / 'alias')!r}))
+     result['linked']=True
+    except OSError as error:
+     result['link_errno']=error.errno
+    print(json.dumps(result))
+    """
+>       result = runner.run([sys.executable, "-I", "-c", code], read_roots=[visible], write_root=work)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_isolation.py:360: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.isolation.SandboxRunner object at 0x10d8c4140>
+argv = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-fb81bbc-execution/.ven...'))\n result['linked']=True\nexcept OSError as error:\n result['link_errno']=error.errno\nprint(json.dumps(result))\n"]
+read_roots = [PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_readable_source_cannot_be0/visible')]
+write_root = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-605/test_readable_source_cannot_be0/work')
+timeout_seconds = 5, max_output_bytes = 65536
+
+    def run(
+        self,
+        argv: Sequence[str],
+        *,
+        read_roots: Sequence[Path],
+        write_root: Path,
+        timeout_seconds: float = 5,
+        max_output_bytes: int = 65536,
+    ) -> SandboxResult:
+        if sys.platform != "darwin" or not self.backend_executable.is_file():
+            raise SandboxUnavailable("macOS sandbox-exec is required; no fallback")
+        if not argv or not Path(argv[0]).is_absolute():
+            raise SandboxViolation("executable must be an absolute path")
+        if not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 120:
+            raise SandboxViolation("timeout must be finite and within 120 seconds")
+        if type(max_output_bytes) is not int or not 0 < max_output_bytes <= 1048576:
+            raise SandboxViolation("output limit must be within 1 MiB")
+        executable = Path(argv[0]).resolve(strict=True)
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise SandboxViolation("executable is not an executable regular file")
+        work = self._path(write_root)
+        roots = [self._path(root) for root in read_roots]
+        if not work.is_dir():
+            raise SandboxViolation("write root must be an existing directory")
+        forbidden = {Path("/"), Path.home().resolve(), Path("/Users"), Path("/private")}
+        if work in forbidden or any(root in forbidden for root in roots):
+            raise SandboxViolation("broad filesystem scope is forbidden")
+        # Runtime assets are explicitly authorized; no general home-directory grant.
+        runtime = Path(sys.base_prefix).resolve()
+        allowed = [
+            Path("/System"),
+            Path("/usr/lib"),
+            Path("/usr/share"),
+            runtime,
+            executable.parent,
+            Path("/private/preboot/Cryptexes/OS"),
+            work,
+            *roots,
+        ]
+    
+        def quote(path: Path) -> str:
+            return json.dumps(str(path))
+    
+        reads = " ".join(f"(subpath {quote(path)})" for path in allowed)
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(deny default)",
+                "(deny process-info*)",
+                "(deny sysctl-read)",
+                "(allow process-exec)",
+                "(allow file-read-metadata)",
+                '(allow file-read-data (literal "/"))',
+                f"(allow file-read* file-map-executable {reads})",
+                f"(allow file-write* (subpath {quote(work)}))",
+                '(allow file-read* file-write* (literal "/dev/null"))',
+                '(allow file-read* (literal "/dev/urandom") (literal "/dev/random"))',
+                "(deny network*)",
+            ]
+        )
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(work),
+            "LANG": "C.UTF-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        self._check_scratch(work)
+        bootstrap = (
+            "import os,resource,sys;"
+            f"resource.setrlimit(resource.RLIMIT_CPU,({math.ceil(timeout_seconds)},{math.ceil(timeout_seconds)}));"
+            "resource.setrlimit(resource.RLIMIT_NOFILE,(64,64));"
+            "resource.setrlimit(resource.RLIMIT_CORE,(0,0));"
+            f"resource.setrlimit(resource.RLIMIT_FSIZE,({self.max_scratch_file_bytes},"
+            f"{self.max_scratch_file_bytes}));"
+            "os.execv(sys.argv[1],sys.argv[1:])"
+        )
+        command = [
+            str(self.backend_executable),
+            "-p",
+            profile,
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-c",
+            bootstrap,
+            str(executable),
+            *argv[1:],
+        ]
+        try:
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            rusage = libproc.proc_pid_rusage
+            rusage.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+            rusage.restype = ctypes.c_int
+        except (OSError, AttributeError) as exc:
+            raise SandboxUnavailable("resident-memory measurement backend unavailable") from exc
+        try:
+            proc = subprocess.Popen(  # noqa: S603 -- absolute backend, no shell
+                command,
+                cwd=work,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError as exc:
+            raise SandboxUnavailable(f"cannot launch isolation backend: {exc}") from exc
+        output = {name: bytearray() for name in ("stdout", "stderr")}
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            with selectors.DefaultSelector() as selector:
+                assert proc.stdout is not None and proc.stderr is not None
+                selector.register(proc.stdout, selectors.EVENT_READ, "stdout")
+                selector.register(proc.stderr, selectors.EVENT_READ, "stderr")
+                while selector.get_map() or proc.poll() is None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise SandboxViolation("sandbox execution timeout")
+                    self._check_scratch(work)
+                    usage = (ctypes.c_uint64 * 12)()
+                    if proc.poll() is None:
+                        if rusage(proc.pid, 0, ctypes.byref(usage)) != 0:
+                            if proc.poll() is None:
+                                raise SandboxUnavailable("cannot measure child resident memory")
+                        elif usage[8] > self.max_resident_bytes:
+                            raise SandboxViolation("sandbox memory limit exceeded")
+                    for key, _ in selector.select(min(remaining, 0.01)):
+                        chunk = os.read(key.fd, 8192)
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                            continue
+                        if sum(map(len, output.values())) + len(chunk) > max_output_bytes:
+                            raise SandboxViolation("sandbox output limit exceeded")
+                        output[key.data].extend(chunk)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise SandboxViolation("sandbox execution timeout")
+                try:
+                    code = proc.wait(timeout=remaining)
+                except subprocess.TimeoutExpired as exc:
+                    raise SandboxViolation("sandbox execution timeout") from exc
+        finally:
+            # Kill descendants even after their parent exits or closes its pipes.
+            self._kill(proc)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
+        self._check_scratch(work)
+        stdout = output["stdout"].decode("utf-8", errors="replace")
+        stderr = output["stderr"].decode("utf-8", errors="replace")
+        if "sandbox-exec:" in stderr:
+>           raise SandboxUnavailable(stderr.strip())
+E           zero_day.isolation.SandboxUnavailable: sandbox-exec: sandbox_apply: Operation not permitted
+
+src/zero_day/isolation.py:291: SandboxUnavailable
+=========================== short test summary info ============================
+FAILED tests/test_controller.py::test_five_stages_run_in_isolation_and_repeat_idempotently
+FAILED tests/test_controller.py::test_negative_control_has_no_discovery - Ass...
+FAILED tests/test_controller.py::test_failed_packet_recovers_prior_stage_counts_without_redispatch
+FAILED tests/test_isolated_synthesis.py::test_real_isolated_synthesis_receives_no_labels
+FAILED tests/test_isolation.py::test_allowed_work_executes - zero_day.isolati...
+FAILED tests/test_isolation.py::test_protected_canaries_and_network_are_denied
+FAILED tests/test_isolation.py::test_symlink_cannot_escape_read_root - zero_d...
+FAILED tests/test_isolation.py::test_hardlink_cannot_import_protected_bytes
+FAILED tests/test_isolation.py::test_output_flood_is_stopped - zero_day.isola...
+FAILED tests/test_isolation.py::test_timeout_kills_execution - zero_day.isola...
+FAILED tests/test_isolation.py::test_home_cannot_be_read_and_environment_is_scrubbed
+FAILED tests/test_isolation.py::test_direct_loopback_is_denied - PermissionEr...
+FAILED tests/test_isolation.py::test_cannot_signal_parent - zero_day.isolatio...
+FAILED tests/test_isolation.py::test_process_fork_is_denied - zero_day.isolat...
+FAILED tests/test_isolation.py::test_memory_allocation_is_bounded - zero_day....
+FAILED tests/test_isolation.py::test_memory_monitor_remains_active_after_pipes_close
+FAILED tests/test_isolation.py::test_single_scratch_file_has_hard_size_limit
+FAILED tests/test_isolation.py::test_many_small_scratch_files_are_stopped - z...
+FAILED tests/test_isolation.py::test_aggregate_scratch_bytes_are_stopped - ze...
+FAILED tests/test_isolation.py::test_scratch_scan_never_follows_outside_symlink
+FAILED tests/test_isolation.py::test_parent_process_arguments_cannot_reveal_synthetic_environment
+FAILED tests/test_isolation.py::test_startup_proof_includes_parent_environment_denial
+FAILED tests/test_isolation.py::test_readable_source_cannot_be_hardlinked_into_writable_scope
+23 failed, 918 passed in 162.41s (0:02:42)

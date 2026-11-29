@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="25" time="0.211" timestamp="2026-11-29T11:27:44.816054-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[ddl-genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax]" time="0.000"><failure message="Failed: invalid schema reached a connection">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10a9a5c70&gt;
+schema = 'genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax'
+owner = 'ddl'
+
+    @pytest.mark.parametrize(
+        "schema", [PREFIX63 + "x", PREFIX63 + "y", "genesis_é", "genesis_A", "genesis_"]
+    )
+    @pytest.mark.parametrize("owner", ["ddl", "ledger", "queue", "evidence", "forecast"])
+    def test_invalid_schema_precedes_all_owner_io(monkeypatch, schema, owner):
+        config = object.__new__(PostgresConfig)
+    
+        def unexpected(self):
+            pytest.fail("invalid schema reached a connection")
+    
+        monkeypatch.setattr(PostgresConfig, "connect", unexpected)
+        with pytest.raises(PostgresScopeError):
+            if owner == "ddl":
+&gt;               ensure_lab_schema(config, schema)
+
+tests/test_lab_schema_scope.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/postgres.py:321: in ensure_lab_schema
+    with config.connect() as db:
+         ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;[AttributeError("'PostgresConfig' object has no attribute 'socket_dir'") raised in repr()] PostgresConfig object at 0x10a9a5cd0&gt;
+
+    def unexpected(self):
+&gt;       pytest.fail("invalid schema reached a connection")
+E       Failed: invalid schema reached a connection
+
+tests/test_lab_schema_scope.py:23: Failed</failure></testcase><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[ddl-genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaay]" time="0.000"><failure message="Failed: invalid schema reached a connection">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10c3ff020&gt;
+schema = 'genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaay'
+owner = 'ddl'
+
+    @pytest.mark.parametrize(
+        "schema", [PREFIX63 + "x", PREFIX63 + "y", "genesis_é", "genesis_A", "genesis_"]
+    )
+    @pytest.mark.parametrize("owner", ["ddl", "ledger", "queue", "evidence", "forecast"])
+    def test_invalid_schema_precedes_all_owner_io(monkeypatch, schema, owner):
+        config = object.__new__(PostgresConfig)
+    
+        def unexpected(self):
+            pytest.fail("invalid schema reached a connection")
+    
+        monkeypatch.setattr(PostgresConfig, "connect", unexpected)
+        with pytest.raises(PostgresScopeError):
+            if owner == "ddl":
+&gt;               ensure_lab_schema(config, schema)
+
+tests/test_lab_schema_scope.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/postgres.py:321: in ensure_lab_schema
+    with config.connect() as db:
+         ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;[AttributeError("'PostgresConfig' object has no attribute 'socket_dir'") raised in repr()] PostgresConfig object at 0x10c3febd0&gt;
+
+    def unexpected(self):
+&gt;       pytest.fail("invalid schema reached a connection")
+E       Failed: invalid schema reached a connection
+
+tests/test_lab_schema_scope.py:23: Failed</failure></testcase><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[ddl-genesis_\xe9]" time="0.000" /><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[ddl-genesis_A]" time="0.000" /><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[ddl-genesis_]" time="0.000" /><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[ledger-genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax]" time="0.000"><failure message="Failed: invalid schema reached a connection">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10c3fff80&gt;
+schema = 'genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax'
+owner = 'ledger'
+
+    @pytest.mark.parametrize(
+        "schema", [PREFIX63 + "x", PREFIX63 + "y", "genesis_é", "genesis_A", "genesis_"]
+    )
+    @pytest.mark.parametrize("owner", ["ddl", "ledger", "queue", "evidence", "forecast"])
+    def test_invalid_schema_precedes_all_owner_io(monkeypatch, schema, owner):
+        config = object.__new__(PostgresConfig)
+    
+        def unexpected(self):
+            pytest.fail("invalid schema reached a connection")
+    
+        monkeypatch.setattr(PostgresConfig, "connect", unexpected)
+        with pytest.raises(PostgresScopeError):
+            if owner == "ddl":
+                ensure_lab_schema(config, schema)
+            elif owner == "ledger":
+&gt;               PostgresLedger(config, schema=schema)
+
+tests/test_lab_schema_scope.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/postgres.py:238: in __init__
+    ensure_lab_schema(config, schema)
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/postgres.py:321: in ensure_lab_schema
+    with config.connect() as db:
+         ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;[AttributeError("'PostgresConfig' object has no attribute 'socket_dir'") raised in repr()] PostgresConfig object at 0x10c3ff2f0&gt;
+
+    def unexpected(self):
+&gt;       pytest.fail("invalid schema reached a connection")
+E       Failed: invalid schema reached a connection
+
+tests/test_lab_schema_scope.py:23: Failed</failure></testcase><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[ledger-genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaay]" time="0.000"><failure message="Failed: invalid schema reached a connection">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10c3ffd40&gt;
+schema = 'genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaay'
+owner = 'ledger'
+
+    @pytest.mark.parametrize(
+        "schema", [PREFIX63 + "x", PREFIX63 + "y", "genesis_é", "genesis_A", "genesis_"]
+    )
+    @pytest.mark.parametrize("owner", ["ddl", "ledger", "queue", "evidence", "forecast"])
+    def test_invalid_schema_precedes_all_owner_io(monkeypatch, schema, owner):
+        config = object.__new__(PostgresConfig)
+    
+        def unexpected(self):
+            pytest.fail("invalid schema reached a connection")
+    
+        monkeypatch.setattr(PostgresConfig, "connect", unexpected)
+        with pytest.raises(PostgresScopeError):
+            if owner == "ddl":
+                ensure_lab_schema(config, schema)
+            elif owner == "ledger":
+&gt;               PostgresLedger(config, schema=schema)
+
+tests/test_lab_schema_scope.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/postgres.py:238: in __init__
+    ensure_lab_schema(config, schema)
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/postgres.py:321: in ensure_lab_schema
+    with config.connect() as db:
+         ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;[AttributeError("'PostgresConfig' object has no attribute 'socket_dir'") raised in repr()] PostgresConfig object at 0x10c403230&gt;
+
+    def unexpected(self):
+&gt;       pytest.fail("invalid schema reached a connection")
+E       Failed: invalid schema reached a connection
+
+tests/test_lab_schema_scope.py:23: Failed</failure></testcase><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[ledger-genesis_\xe9]" time="0.000" /><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[ledger-genesis_A]" time="0.000" /><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[ledger-genesis_]" time="0.000" /><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[queue-genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax]" time="0.000"><failure message="Failed: invalid schema reached a connection">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10c400800&gt;
+schema = 'genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax'
+owner = 'queue'
+
+    @pytest.mark.parametrize(
+        "schema", [PREFIX63 + "x", PREFIX63 + "y", "genesis_é", "genesis_A", "genesis_"]
+    )
+    @pytest.mark.parametrize("owner", ["ddl", "ledger", "queue", "evidence", "forecast"])
+    def test_invalid_schema_precedes_all_owner_io(monkeypatch, schema, owner):
+        config = object.__new__(PostgresConfig)
+    
+        def unexpected(self):
+            pytest.fail("invalid schema reached a connection")
+    
+        monkeypatch.setattr(PostgresConfig, "connect", unexpected)
+        with pytest.raises(PostgresScopeError):
+            if owner == "ddl":
+                ensure_lab_schema(config, schema)
+            elif owner == "ledger":
+                PostgresLedger(config, schema=schema)
+            elif owner == "queue":
+&gt;               JobQueue(config, schema=schema)
+
+tests/test_lab_schema_scope.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/job_queue.py:147: in __init__
+    ensure_lab_schema(config, schema)
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/postgres.py:321: in ensure_lab_schema
+    with config.connect() as db:
+         ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;[AttributeError("'PostgresConfig' object has no attribute 'socket_dir'") raised in repr()] PostgresConfig object at 0x10c400920&gt;
+
+    def unexpected(self):
+&gt;       pytest.fail("invalid schema reached a connection")
+E       Failed: invalid schema reached a connection
+
+tests/test_lab_schema_scope.py:23: Failed</failure></testcase><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[queue-genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaay]" time="0.000"><failure message="Failed: invalid schema reached a connection">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10c403950&gt;
+schema = 'genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaay'
+owner = 'queue'
+
+    @pytest.mark.parametrize(
+        "schema", [PREFIX63 + "x", PREFIX63 + "y", "genesis_é", "genesis_A", "genesis_"]
+    )
+    @pytest.mark.parametrize("owner", ["ddl", "ledger", "queue", "evidence", "forecast"])
+    def test_invalid_schema_precedes_all_owner_io(monkeypatch, schema, owner):
+        config = object.__new__(PostgresConfig)
+    
+        def unexpected(self):
+            pytest.fail("invalid schema reached a connection")
+    
+        monkeypatch.setattr(PostgresConfig, "connect", unexpected)
+        with pytest.raises(PostgresScopeError):
+            if owner == "ddl":
+                ensure_lab_schema(config, schema)
+            elif owner == "ledger":
+                PostgresLedger(config, schema=schema)
+            elif owner == "queue":
+&gt;               JobQueue(config, schema=schema)
+
+tests/test_lab_schema_scope.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/job_queue.py:147: in __init__
+    ensure_lab_schema(config, schema)
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/postgres.py:321: in ensure_lab_schema
+    with config.connect() as db:
+         ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;[AttributeError("'PostgresConfig' object has no attribute 'socket_dir'") raised in repr()] PostgresConfig object at 0x10c403290&gt;
+
+    def unexpected(self):
+&gt;       pytest.fail("invalid schema reached a connection")
+E       Failed: invalid schema reached a connection
+
+tests/test_lab_schema_scope.py:23: Failed</failure></testcase><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[queue-genesis_\xe9]" time="0.000" /><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[queue-genesis_A]" time="0.000" /><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[queue-genesis_]" time="0.000" /><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[evidence-genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax]" time="0.000"><failure message="Failed: invalid schema reached a connection">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10c3ffbf0&gt;
+schema = 'genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax'
+owner = 'evidence'
+
+    @pytest.mark.parametrize(
+        "schema", [PREFIX63 + "x", PREFIX63 + "y", "genesis_é", "genesis_A", "genesis_"]
+    )
+    @pytest.mark.parametrize("owner", ["ddl", "ledger", "queue", "evidence", "forecast"])
+    def test_invalid_schema_precedes_all_owner_io(monkeypatch, schema, owner):
+        config = object.__new__(PostgresConfig)
+    
+        def unexpected(self):
+            pytest.fail("invalid schema reached a connection")
+    
+        monkeypatch.setattr(PostgresConfig, "connect", unexpected)
+        with pytest.raises(PostgresScopeError):
+            if owner == "ddl":
+                ensure_lab_schema(config, schema)
+            elif owner == "ledger":
+                PostgresLedger(config, schema=schema)
+            elif owner == "queue":
+                JobQueue(config, schema=schema)
+            elif owner == "evidence":
+&gt;               PostgresEvidenceLedger(config, schema=schema, authority=EvidenceAuthority())
+
+tests/test_lab_schema_scope.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/postgres_evidence.py:139: in __init__
+    ensure_lab_schema(config, schema)
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/postgres.py:321: in ensure_lab_schema
+    with config.connect() as db:
+         ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;[AttributeError("'PostgresConfig' object has no attribute 'socket_dir'") raised in repr()] PostgresConfig object at 0x10c3ff6b0&gt;
+
+    def unexpected(self):
+&gt;       pytest.fail("invalid schema reached a connection")
+E       Failed: invalid schema reached a connection
+
+tests/test_lab_schema_scope.py:23: Failed</failure></testcase><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[evidence-genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaay]" time="0.000"><failure message="Failed: invalid schema reached a connection">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10c3fe4b0&gt;
+schema = 'genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaay'
+owner = 'evidence'
+
+    @pytest.mark.parametrize(
+        "schema", [PREFIX63 + "x", PREFIX63 + "y", "genesis_é", "genesis_A", "genesis_"]
+    )
+    @pytest.mark.parametrize("owner", ["ddl", "ledger", "queue", "evidence", "forecast"])
+    def test_invalid_schema_precedes_all_owner_io(monkeypatch, schema, owner):
+        config = object.__new__(PostgresConfig)
+    
+        def unexpected(self):
+            pytest.fail("invalid schema reached a connection")
+    
+        monkeypatch.setattr(PostgresConfig, "connect", unexpected)
+        with pytest.raises(PostgresScopeError):
+            if owner == "ddl":
+                ensure_lab_schema(config, schema)
+            elif owner == "ledger":
+                PostgresLedger(config, schema=schema)
+            elif owner == "queue":
+                JobQueue(config, schema=schema)
+            elif owner == "evidence":
+&gt;               PostgresEvidenceLedger(config, schema=schema, authority=EvidenceAuthority())
+
+tests/test_lab_schema_scope.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/postgres_evidence.py:139: in __init__
+    ensure_lab_schema(config, schema)
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/postgres.py:321: in ensure_lab_schema
+    with config.connect() as db:
+         ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;[AttributeError("'PostgresConfig' object has no attribute 'socket_dir'") raised in repr()] PostgresConfig object at 0x10c3fe330&gt;
+
+    def unexpected(self):
+&gt;       pytest.fail("invalid schema reached a connection")
+E       Failed: invalid schema reached a connection
+
+tests/test_lab_schema_scope.py:23: Failed</failure></testcase><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[evidence-genesis_\xe9]" time="0.000" /><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[evidence-genesis_A]" time="0.000" /><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[evidence-genesis_]" time="0.000" /><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[forecast-genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax]" time="0.000"><failure message="Failed: invalid schema reached a connection">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10c403350&gt;
+schema = 'genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax'
+owner = 'forecast'
+
+    @pytest.mark.parametrize(
+        "schema", [PREFIX63 + "x", PREFIX63 + "y", "genesis_é", "genesis_A", "genesis_"]
+    )
+    @pytest.mark.parametrize("owner", ["ddl", "ledger", "queue", "evidence", "forecast"])
+    def test_invalid_schema_precedes_all_owner_io(monkeypatch, schema, owner):
+        config = object.__new__(PostgresConfig)
+    
+        def unexpected(self):
+            pytest.fail("invalid schema reached a connection")
+    
+        monkeypatch.setattr(PostgresConfig, "connect", unexpected)
+        with pytest.raises(PostgresScopeError):
+            if owner == "ddl":
+                ensure_lab_schema(config, schema)
+            elif owner == "ledger":
+                PostgresLedger(config, schema=schema)
+            elif owner == "queue":
+                JobQueue(config, schema=schema)
+            elif owner == "evidence":
+                PostgresEvidenceLedger(config, schema=schema, authority=EvidenceAuthority())
+            else:
+&gt;               PostgresForecastBook(
+                    config,
+                    schema=schema,
+                    submission_authority=SubmissionAuthority(),
+                    resolution_authority=ResolutionAuthority(),
+                    scoring_authority=ScoringAuthority(),
+                )
+
+tests/test_lab_schema_scope.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/postgres_forecast_book.py:71: in __init__
+    ensure_lab_schema(config, schema)
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/postgres.py:321: in ensure_lab_schema
+    with config.connect() as db:
+         ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;[AttributeError("'PostgresConfig' object has no attribute 'socket_dir'") raised in repr()] PostgresConfig object at 0x10c400cb0&gt;
+
+    def unexpected(self):
+&gt;       pytest.fail("invalid schema reached a connection")
+E       Failed: invalid schema reached a connection
+
+tests/test_lab_schema_scope.py:23: Failed</failure></testcase><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[forecast-genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaay]" time="0.000"><failure message="Failed: invalid schema reached a connection">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10c403200&gt;
+schema = 'genesis_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaay'
+owner = 'forecast'
+
+    @pytest.mark.parametrize(
+        "schema", [PREFIX63 + "x", PREFIX63 + "y", "genesis_é", "genesis_A", "genesis_"]
+    )
+    @pytest.mark.parametrize("owner", ["ddl", "ledger", "queue", "evidence", "forecast"])
+    def test_invalid_schema_precedes_all_owner_io(monkeypatch, schema, owner):
+        config = object.__new__(PostgresConfig)
+    
+        def unexpected(self):
+            pytest.fail("invalid schema reached a connection")
+    
+        monkeypatch.setattr(PostgresConfig, "connect", unexpected)
+        with pytest.raises(PostgresScopeError):
+            if owner == "ddl":
+                ensure_lab_schema(config, schema)
+            elif owner == "ledger":
+                PostgresLedger(config, schema=schema)
+            elif owner == "queue":
+                JobQueue(config, schema=schema)
+            elif owner == "evidence":
+                PostgresEvidenceLedger(config, schema=schema, authority=EvidenceAuthority())
+            else:
+&gt;               PostgresForecastBook(
+                    config,
+                    schema=schema,
+                    submission_authority=SubmissionAuthority(),
+                    resolution_authority=ResolutionAuthority(),
+                    scoring_authority=ScoringAuthority(),
+                )
+
+tests/test_lab_schema_scope.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/postgres_forecast_book.py:71: in __init__
+    ensure_lab_schema(config, schema)
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-9onpvpyc/subject/src/zero_day/postgres.py:321: in ensure_lab_schema
+    with config.connect() as db:
+         ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;[AttributeError("'PostgresConfig' object has no attribute 'socket_dir'") raised in repr()] PostgresConfig object at 0x10c403500&gt;
+
+    def unexpected(self):
+&gt;       pytest.fail("invalid schema reached a connection")
+E       Failed: invalid schema reached a connection
+
+tests/test_lab_schema_scope.py:23: Failed</failure></testcase><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[forecast-genesis_\xe9]" time="0.000" /><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[forecast-genesis_A]" time="0.000" /><testcase classname="" name="test_invalid_schema_precedes_all_owner_io[forecast-genesis_]" time="0.000" /></testsuite></testsuites>

@@ -1,0 +1,544 @@
+{
+  "commit": "fb81bbced7b66c024c4486f44dcb50b7a89dbd81",
+  "environments": {
+    "312": {
+      "environment_source_hashes_checked": 91,
+      "installed_record_sha256": "8d16c0c215d7e076bf410022d5462415b1a7e05ae4e268882062e12e055b77ba",
+      "interpreter_sha256": "042454a41d6c32f2be126c4bbae2a4b8a54488c66f4b07379cd24dee75f93abb",
+      "runtime_files": {
+        "zero_day/__init__.py": "c0a145053ed183fca6ec940413d046facd6aeca5eb60056e390a9f633438971d",
+        "zero_day/__main__.py": "fa420f3f9b7aa9569e37966652bedf5bcb24dcbdb7428f7d98414d479f76778d",
+        "zero_day/cli.py": "3351d6614edbc3c64a62783f3a87b753885ae2dc93148d55435e46d7ee5737f1",
+        "zero_day/cognitive_worker.py": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428",
+        "zero_day/contracts.py": "eee5414edf6b40eb09bfea44e0ec3e4c7a7ca1e40589a18417f5d06d89b29b30",
+        "zero_day/controller.py": "9832359dedabc7687508c2359d8f9329135b154f3a9ef639583b1ac951e9e986",
+        "zero_day/durable_source_gate.py": "c5a7834e5524482213278d652720b43c146ec562de3be04969ffd6c5f6551919",
+        "zero_day/evaluation.py": "982a103f2de34aa61554d1c4d1afb62f834a4d1bdda0f3aba33cf914f8b5c033",
+        "zero_day/evidence.py": "8f29540db7a71a3eb48fc462ee78c974a5a91f377cc98aad6cc5b1084ccff465",
+        "zero_day/fixtures.py": "7b0a64e9dbcc41371107568adc0563bdf1e6f7c254e1f810ab9c1abb95d07b1f",
+        "zero_day/forecast_book.py": "71cf6a488a240c52069d195d885ab698cac82a45728e62a48389c6f4f4c15c26",
+        "zero_day/isolated_synthesis.py": "af53dfbb5f5ff4ee8b037010b174356e37a8e8bfe24cfd2021eb8a63bf221e2e",
+        "zero_day/isolation.py": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc",
+        "zero_day/job_queue.py": "b05b9fc1d8adff5617b52ed11132d286c2817492e53494b98d381088acb659ff",
+        "zero_day/ledger.py": "85ddd76f7d7e35251bf0bc5aa2f67846fa0a55780d1efebab4ea8467d44fcc15",
+        "zero_day/phased_controller.py": "a3927d3433df539cab98403c74a77b358597746ccd4bd3d1db97a1e58686ebef",
+        "zero_day/policy.py": "b0dd2a3d39438309a0c3795d3d94c131c5255c9d40b3ef3629ee6a8feed5d659",
+        "zero_day/postgres.py": "afd09135233fdf76fdcda1a96c77f2acecfa8cef5cadb925162b1d82f9984b76",
+        "zero_day/postgres_evidence.py": "37d9b6e01503bdda3f9db3dee8840116ec7a16456346f2e22d2fb53538a368fb",
+        "zero_day/postgres_forecast_book.py": "66a6fcc0d78cd27a7a62091a2d592837a3e57db38658090380e91e02f01faef5",
+        "zero_day/primitives.py": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+        "zero_day/registry.py": "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb",
+        "zero_day/source_evaluation.py": "cef6dfe88520b21e228b6c32dbb185ea12dae9bcffbbedbb5dcf2954b4feaa42",
+        "zero_day/source_gate.py": "2210cc21e814f1d85258af3b64d42d62229a2d932b41a69d8051415a68d5bd40",
+        "zero_day/source_import.py": "132ba75693792ed116a49258f98866062e71a292f5fbc3e402abbaa3ea7c31d5",
+        "zero_day/temporal.py": "7e038f392da8153d28dc4eaf74d590812495277f256b5c3caab50a9d2fbe344f"
+      },
+      "version": "3.12.14 (main, Sep 24 2026, 17:46:32) [Clang 22.1.3 ]"
+    },
+    "314": {
+      "environment_source_hashes_checked": 91,
+      "installed_record_sha256": "8fb960cd63db9fb51858d2d3510d5aadafd53d63e9e6f61486e72e1b2b3b27d2",
+      "interpreter_sha256": "5c3ea934d18a7979253ca08ff16151db78a896be29dbc37fd9bf7e7c549593b8",
+      "runtime_files": {
+        "zero_day/__init__.py": "c0a145053ed183fca6ec940413d046facd6aeca5eb60056e390a9f633438971d",
+        "zero_day/__main__.py": "fa420f3f9b7aa9569e37966652bedf5bcb24dcbdb7428f7d98414d479f76778d",
+        "zero_day/cli.py": "3351d6614edbc3c64a62783f3a87b753885ae2dc93148d55435e46d7ee5737f1",
+        "zero_day/cognitive_worker.py": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428",
+        "zero_day/contracts.py": "eee5414edf6b40eb09bfea44e0ec3e4c7a7ca1e40589a18417f5d06d89b29b30",
+        "zero_day/controller.py": "9832359dedabc7687508c2359d8f9329135b154f3a9ef639583b1ac951e9e986",
+        "zero_day/durable_source_gate.py": "c5a7834e5524482213278d652720b43c146ec562de3be04969ffd6c5f6551919",
+        "zero_day/evaluation.py": "982a103f2de34aa61554d1c4d1afb62f834a4d1bdda0f3aba33cf914f8b5c033",
+        "zero_day/evidence.py": "8f29540db7a71a3eb48fc462ee78c974a5a91f377cc98aad6cc5b1084ccff465",
+        "zero_day/fixtures.py": "7b0a64e9dbcc41371107568adc0563bdf1e6f7c254e1f810ab9c1abb95d07b1f",
+        "zero_day/forecast_book.py": "71cf6a488a240c52069d195d885ab698cac82a45728e62a48389c6f4f4c15c26",
+        "zero_day/isolated_synthesis.py": "af53dfbb5f5ff4ee8b037010b174356e37a8e8bfe24cfd2021eb8a63bf221e2e",
+        "zero_day/isolation.py": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc",
+        "zero_day/job_queue.py": "b05b9fc1d8adff5617b52ed11132d286c2817492e53494b98d381088acb659ff",
+        "zero_day/ledger.py": "85ddd76f7d7e35251bf0bc5aa2f67846fa0a55780d1efebab4ea8467d44fcc15",
+        "zero_day/phased_controller.py": "a3927d3433df539cab98403c74a77b358597746ccd4bd3d1db97a1e58686ebef",
+        "zero_day/policy.py": "b0dd2a3d39438309a0c3795d3d94c131c5255c9d40b3ef3629ee6a8feed5d659",
+        "zero_day/postgres.py": "afd09135233fdf76fdcda1a96c77f2acecfa8cef5cadb925162b1d82f9984b76",
+        "zero_day/postgres_evidence.py": "37d9b6e01503bdda3f9db3dee8840116ec7a16456346f2e22d2fb53538a368fb",
+        "zero_day/postgres_forecast_book.py": "66a6fcc0d78cd27a7a62091a2d592837a3e57db38658090380e91e02f01faef5",
+        "zero_day/primitives.py": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+        "zero_day/registry.py": "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb",
+        "zero_day/source_evaluation.py": "cef6dfe88520b21e228b6c32dbb185ea12dae9bcffbbedbb5dcf2954b4feaa42",
+        "zero_day/source_gate.py": "2210cc21e814f1d85258af3b64d42d62229a2d932b41a69d8051415a68d5bd40",
+        "zero_day/source_import.py": "132ba75693792ed116a49258f98866062e71a292f5fbc3e402abbaa3ea7c31d5",
+        "zero_day/temporal.py": "7e038f392da8153d28dc4eaf74d590812495277f256b5c3caab50a9d2fbe344f"
+      },
+      "version": "3.14.4 (main, Apr  7 2026, 13:13:20) [Clang 21.0.0 (clang-2100.0.123.102)]"
+    }
+  },
+  "exits_attribution": "Coordinating builder observed supervisor exits. Saved XML and logs provide testcase evidence.",
+  "first_failure_diagnostic": {
+    "coverage": "Stopped after first failure; original stdout only.",
+    "failures": 1,
+    "parent_observed_exit_code": 1,
+    "passed": 55
+  },
+  "lifecycle": {
+    "native312": {
+      "directory": "run-n08f2_ix",
+      "forced": false,
+      "generations": 2,
+      "stopped": true
+    },
+    "native314": {
+      "directory": "run-jf_isky_",
+      "forced": false,
+      "generations": 2,
+      "stopped": true
+    },
+    "postgres-mutations": {
+      "directory": "run-k42tyd61",
+      "forced": false,
+      "generations": 1,
+      "stopped": true
+    }
+  },
+  "mutations": {
+    "core-mutations": {
+      "durable_admission_states": {
+        "durable-admission-canonical-receipt-check-omitted": "KILLED",
+        "durable-admission-capacity-reservation-omitted": "KILLED"
+      },
+      "exit_code": 1,
+      "inconclusive_or_survived": {
+        "explicit-process-info-deny-removed": {
+          "baseline": "KILLED",
+          "exception_classes": {
+            "baseline": [
+              "builtins.AssertionError"
+            ]
+          },
+          "mutant": null,
+          "state": "INCONCLUSIVE"
+        },
+        "ledger-budget-ignored": {
+          "baseline": "SURVIVED",
+          "exception_classes": {
+            "baseline": [],
+            "mutant": [
+              "zero_day.ledger.LedgerCorruption"
+            ]
+          },
+          "mutant": "INCONCLUSIVE",
+          "state": "INCONCLUSIVE"
+        }
+      },
+      "killed": 26,
+      "parent_session": 17743,
+      "pinned_tool_sha256": "74efd0f3f25f5cf8b26a9cc34f104c3fff2da9d1ac33cf0a617deab218e5e5b8",
+      "recorded_phases_reclassified": 55,
+      "tool": "tools/mutation_check.py",
+      "total": 28
+    },
+    "core-mutations-native": {
+      "durable_admission_states": {
+        "durable-admission-canonical-receipt-check-omitted": "KILLED",
+        "durable-admission-capacity-reservation-omitted": "KILLED"
+      },
+      "exit_code": 1,
+      "inconclusive_or_survived": {
+        "ledger-budget-ignored": {
+          "baseline": "SURVIVED",
+          "exception_classes": {
+            "baseline": [],
+            "mutant": [
+              "zero_day.ledger.LedgerCorruption"
+            ]
+          },
+          "mutant": "INCONCLUSIVE",
+          "state": "INCONCLUSIVE"
+        }
+      },
+      "killed": 27,
+      "parent_session": 84686,
+      "pinned_tool_sha256": "74efd0f3f25f5cf8b26a9cc34f104c3fff2da9d1ac33cf0a617deab218e5e5b8",
+      "recorded_phases_reclassified": 56,
+      "tool": "tools/mutation_check.py",
+      "total": 28
+    },
+    "postgres-mutations": {
+      "durable_admission_states": {
+        "durable-admission-final-evidence-check-omitted": "KILLED",
+        "durable-admission-index-shape-ignored": "KILLED",
+        "durable-admission-update-coverage-ignored": "KILLED"
+      },
+      "exit_code": 1,
+      "inconclusive_or_survived": {
+        "evidence-append-event-cap-ignored": {
+          "baseline": "SURVIVED",
+          "exception_classes": {
+            "baseline": [],
+            "mutant": []
+          },
+          "mutant": "SURVIVED",
+          "state": "SURVIVED"
+        },
+        "queue-expiry-automatic-redelivery": {
+          "baseline": "SURVIVED",
+          "exception_classes": {
+            "baseline": [],
+            "mutant": [
+              "zero_day.job_queue.QueueConflict"
+            ]
+          },
+          "mutant": "INCONCLUSIVE",
+          "state": "INCONCLUSIVE"
+        }
+      },
+      "killed": 42,
+      "parent_session": 80253,
+      "pinned_tool_sha256": "bf2ca9499d2faf1ffbb92399d89cabc48cd51a0e00c000dacc01ed238114da48",
+      "recorded_phases_reclassified": 88,
+      "tool": "tools/postgres_mutation_check.py",
+      "total": 44
+    }
+  },
+  "parent_observed_environment_mypy_ruff": {
+    "exit_code": 0,
+    "session": 84628
+  },
+  "pg_build": {
+    "sdkroot": "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk",
+    "verified_binary_hashes": {
+      "initdb": "8e558896a0efdafa900bba5402d35dc5b1052f19055677dc29436d63a8fef6d6",
+      "pg_ctl": "1b09346770e9d5369217649b8c115c38a77d28fd6ae0e2bae88d0703bf8838f6",
+      "postgres": "75d5a0d7371c125bfac0cec40d1585562481d9265577b8a1459963f63db757b4",
+      "psql": "eee9c0df5c7716bda6932f2d4978da3e65b6d68055f9fd90392708fef178f613"
+    },
+    "version": "18.7"
+  },
+  "restricted_failure_sets_identical": true,
+  "runs": {
+    "native312": {
+      "duration": "10.350",
+      "errors": 0,
+      "failed_cases": [],
+      "failures": 0,
+      "junit_sha256": "4c585e5f509092cf995ded93c03e791dba39d5e626b01df08dc75bae02dd091a",
+      "log_sha256": "7a7b20626e2afccf32a2ea470dd8da9987be2e4913aa130ff7b7599e6470d473",
+      "modules": {
+        "integration.postgres.test_durable_source_gate": 28,
+        "integration.postgres.test_evidence": 22,
+        "integration.postgres.test_forecast_book": 34,
+        "integration.postgres.test_observation_binding": 23,
+        "integration.postgres.test_persistence_ack": 18,
+        "integration.postgres.test_source_bound_discovery": 2,
+        "integration.postgres.test_source_evaluation": 24,
+        "integration.postgres.test_source_gate": 24,
+        "integration.postgres.test_source_import": 38
+      },
+      "parent_observed_exit_code": 0,
+      "parent_session": 7873,
+      "passed": 213,
+      "skipped": 0,
+      "stdout_summary": "213 passed in 10.40s",
+      "tests": 213,
+      "timestamp": "2026-11-29T11:27:00.409727-08:00"
+    },
+    "native314": {
+      "duration": "10.677",
+      "errors": 0,
+      "failed_cases": [],
+      "failures": 0,
+      "junit_sha256": "65e6f1e73187761c7f22454388934d2033ca1481e87a9beec92641186c1de8b8",
+      "log_sha256": "5ed4a7380bbf68459f736e4e33bb0096fffa0635bcb8ffa8a4e94b3e4e3f7986",
+      "modules": {
+        "integration.postgres.test_durable_source_gate": 28,
+        "integration.postgres.test_evidence": 22,
+        "integration.postgres.test_forecast_book": 34,
+        "integration.postgres.test_observation_binding": 23,
+        "integration.postgres.test_persistence_ack": 18,
+        "integration.postgres.test_source_bound_discovery": 2,
+        "integration.postgres.test_source_evaluation": 24,
+        "integration.postgres.test_source_gate": 24,
+        "integration.postgres.test_source_import": 38
+      },
+      "parent_observed_exit_code": 0,
+      "parent_session": 95942,
+      "passed": 213,
+      "skipped": 0,
+      "stdout_summary": "213 passed in 10.75s",
+      "tests": 213,
+      "timestamp": "2026-11-29T11:27:28.303935-08:00"
+    },
+    "unit-native312": {
+      "duration": "149.588",
+      "errors": 0,
+      "failed_cases": [],
+      "failures": 0,
+      "junit_sha256": "610e04ddc5fb465b6721ecd5d9ed91940500da41bbb29fd3922588b057796cd1",
+      "log_sha256": "1c3024d723cf12d0f99f96ab3fe486701d1ba24ec9b492292ccdbdaccab1fffc",
+      "modules": {
+        "tests.test_aegis_mutation_gaps": 5,
+        "tests.test_cli": 4,
+        "tests.test_contracts": 46,
+        "tests.test_controller": 11,
+        "tests.test_durable_source_gate": 27,
+        "tests.test_evaluation": 52,
+        "tests.test_evidence": 31,
+        "tests.test_final_fix_wave": 37,
+        "tests.test_forecast_book_contracts": 17,
+        "tests.test_isolated_synthesis": 6,
+        "tests.test_isolation": 26,
+        "tests.test_job_queue_contracts": 6,
+        "tests.test_lab_schema_scope": 26,
+        "tests.test_laboratory_evidence_audit": 121,
+        "tests.test_laboratory_soak": 62,
+        "tests.test_ledger": 15,
+        "tests.test_lossless_timestamps": 15,
+        "tests.test_mutation_runner": 18,
+        "tests.test_native_source_inventory": 5,
+        "tests.test_observation_binding": 22,
+        "tests.test_owned_sysv_shm": 31,
+        "tests.test_persistence_ack": 8,
+        "tests.test_phased_controller": 31,
+        "tests.test_phased_laboratory_cli": 52,
+        "tests.test_phased_properties": 1,
+        "tests.test_phased_soak": 35,
+        "tests.test_policy": 29,
+        "tests.test_postgres_config": 22,
+        "tests.test_postgres_evidence_contracts": 6,
+        "tests.test_postgres_forecast_book_contracts": 10,
+        "tests.test_postgres_harness": 16,
+        "tests.test_postgres_mutation_runner": 16,
+        "tests.test_primitives": 28,
+        "tests.test_registry": 16,
+        "tests.test_source_evaluation": 23,
+        "tests.test_source_gate": 15,
+        "tests.test_source_import": 50
+      },
+      "parent_observed_exit_code": 0,
+      "parent_session": 7592,
+      "passed": 941,
+      "skipped": 0,
+      "stdout_summary": "941 passed in 149.61s (0:02:29)",
+      "tests": 941,
+      "timestamp": "2026-11-29T11:28:52.344241-08:00"
+    },
+    "unit-native314": {
+      "duration": "152.873",
+      "errors": 0,
+      "failed_cases": [],
+      "failures": 0,
+      "junit_sha256": "bb291d8eeae5bfdaf71e98859ec45c583333bfa2d86d1992fd5ff3306db3b422",
+      "log_sha256": "3a9628ec226df8a6208cf3018e030491815b557aa02a15f02d01985fc5be28cd",
+      "modules": {
+        "tests.test_aegis_mutation_gaps": 5,
+        "tests.test_cli": 4,
+        "tests.test_contracts": 46,
+        "tests.test_controller": 11,
+        "tests.test_durable_source_gate": 27,
+        "tests.test_evaluation": 52,
+        "tests.test_evidence": 31,
+        "tests.test_final_fix_wave": 37,
+        "tests.test_forecast_book_contracts": 17,
+        "tests.test_isolated_synthesis": 6,
+        "tests.test_isolation": 26,
+        "tests.test_job_queue_contracts": 6,
+        "tests.test_lab_schema_scope": 26,
+        "tests.test_laboratory_evidence_audit": 121,
+        "tests.test_laboratory_soak": 62,
+        "tests.test_ledger": 15,
+        "tests.test_lossless_timestamps": 15,
+        "tests.test_mutation_runner": 18,
+        "tests.test_native_source_inventory": 5,
+        "tests.test_observation_binding": 22,
+        "tests.test_owned_sysv_shm": 31,
+        "tests.test_persistence_ack": 8,
+        "tests.test_phased_controller": 31,
+        "tests.test_phased_laboratory_cli": 52,
+        "tests.test_phased_properties": 1,
+        "tests.test_phased_soak": 35,
+        "tests.test_policy": 29,
+        "tests.test_postgres_config": 22,
+        "tests.test_postgres_evidence_contracts": 6,
+        "tests.test_postgres_forecast_book_contracts": 10,
+        "tests.test_postgres_harness": 16,
+        "tests.test_postgres_mutation_runner": 16,
+        "tests.test_primitives": 28,
+        "tests.test_registry": 16,
+        "tests.test_source_evaluation": 23,
+        "tests.test_source_gate": 15,
+        "tests.test_source_import": 50
+      },
+      "parent_observed_exit_code": 0,
+      "parent_session": 54874,
+      "passed": 941,
+      "skipped": 0,
+      "stdout_summary": "941 passed in 154.33s (0:02:34)",
+      "tests": 941,
+      "timestamp": "2026-11-29T11:29:31.398786-08:00"
+    },
+    "unit312": {
+      "duration": "156.585",
+      "errors": 0,
+      "failed_cases": [
+        "tests.test_controller::test_five_stages_run_in_isolation_and_repeat_idempotently",
+        "tests.test_controller::test_negative_control_has_no_discovery",
+        "tests.test_controller::test_failed_packet_recovers_prior_stage_counts_without_redispatch",
+        "tests.test_isolated_synthesis::test_real_isolated_synthesis_receives_no_labels",
+        "tests.test_isolation::test_allowed_work_executes",
+        "tests.test_isolation::test_protected_canaries_and_network_are_denied",
+        "tests.test_isolation::test_symlink_cannot_escape_read_root",
+        "tests.test_isolation::test_hardlink_cannot_import_protected_bytes",
+        "tests.test_isolation::test_output_flood_is_stopped",
+        "tests.test_isolation::test_timeout_kills_execution",
+        "tests.test_isolation::test_home_cannot_be_read_and_environment_is_scrubbed",
+        "tests.test_isolation::test_direct_loopback_is_denied",
+        "tests.test_isolation::test_cannot_signal_parent",
+        "tests.test_isolation::test_process_fork_is_denied",
+        "tests.test_isolation::test_memory_allocation_is_bounded",
+        "tests.test_isolation::test_memory_monitor_remains_active_after_pipes_close",
+        "tests.test_isolation::test_single_scratch_file_has_hard_size_limit",
+        "tests.test_isolation::test_many_small_scratch_files_are_stopped",
+        "tests.test_isolation::test_aggregate_scratch_bytes_are_stopped",
+        "tests.test_isolation::test_scratch_scan_never_follows_outside_symlink",
+        "tests.test_isolation::test_parent_process_arguments_cannot_reveal_synthetic_environment",
+        "tests.test_isolation::test_startup_proof_includes_parent_environment_denial",
+        "tests.test_isolation::test_readable_source_cannot_be_hardlinked_into_writable_scope"
+      ],
+      "failures": 23,
+      "junit_sha256": "32f9dd35f266e4bf488d8448a2281e9cee317d7f3124158efa4577381b00a35c",
+      "log_sha256": "ee731f3062822ee562bdd9492bafea834e02fc1011407c28bc6209a73000bfa1",
+      "modules": {
+        "tests.test_aegis_mutation_gaps": 5,
+        "tests.test_cli": 4,
+        "tests.test_contracts": 46,
+        "tests.test_controller": 11,
+        "tests.test_durable_source_gate": 27,
+        "tests.test_evaluation": 52,
+        "tests.test_evidence": 31,
+        "tests.test_final_fix_wave": 37,
+        "tests.test_forecast_book_contracts": 17,
+        "tests.test_isolated_synthesis": 6,
+        "tests.test_isolation": 26,
+        "tests.test_job_queue_contracts": 6,
+        "tests.test_lab_schema_scope": 26,
+        "tests.test_laboratory_evidence_audit": 121,
+        "tests.test_laboratory_soak": 62,
+        "tests.test_ledger": 15,
+        "tests.test_lossless_timestamps": 15,
+        "tests.test_mutation_runner": 18,
+        "tests.test_native_source_inventory": 5,
+        "tests.test_observation_binding": 22,
+        "tests.test_owned_sysv_shm": 31,
+        "tests.test_persistence_ack": 8,
+        "tests.test_phased_controller": 31,
+        "tests.test_phased_laboratory_cli": 52,
+        "tests.test_phased_properties": 1,
+        "tests.test_phased_soak": 35,
+        "tests.test_policy": 29,
+        "tests.test_postgres_config": 22,
+        "tests.test_postgres_evidence_contracts": 6,
+        "tests.test_postgres_forecast_book_contracts": 10,
+        "tests.test_postgres_harness": 16,
+        "tests.test_postgres_mutation_runner": 16,
+        "tests.test_primitives": 28,
+        "tests.test_registry": 16,
+        "tests.test_source_evaluation": 23,
+        "tests.test_source_gate": 15,
+        "tests.test_source_import": 50
+      },
+      "parent_observed_exit_code": 1,
+      "parent_session": 57788,
+      "passed": 918,
+      "skipped": 0,
+      "stdout_summary": "23 failed, 918 passed in 156.62s (0:02:36)",
+      "tests": 941,
+      "timestamp": "2026-11-29T11:26:55.184735-08:00"
+    },
+    "unit314": {
+      "duration": "160.853",
+      "errors": 0,
+      "failed_cases": [
+        "tests.test_controller::test_five_stages_run_in_isolation_and_repeat_idempotently",
+        "tests.test_controller::test_negative_control_has_no_discovery",
+        "tests.test_controller::test_failed_packet_recovers_prior_stage_counts_without_redispatch",
+        "tests.test_isolated_synthesis::test_real_isolated_synthesis_receives_no_labels",
+        "tests.test_isolation::test_allowed_work_executes",
+        "tests.test_isolation::test_protected_canaries_and_network_are_denied",
+        "tests.test_isolation::test_symlink_cannot_escape_read_root",
+        "tests.test_isolation::test_hardlink_cannot_import_protected_bytes",
+        "tests.test_isolation::test_output_flood_is_stopped",
+        "tests.test_isolation::test_timeout_kills_execution",
+        "tests.test_isolation::test_home_cannot_be_read_and_environment_is_scrubbed",
+        "tests.test_isolation::test_direct_loopback_is_denied",
+        "tests.test_isolation::test_cannot_signal_parent",
+        "tests.test_isolation::test_process_fork_is_denied",
+        "tests.test_isolation::test_memory_allocation_is_bounded",
+        "tests.test_isolation::test_memory_monitor_remains_active_after_pipes_close",
+        "tests.test_isolation::test_single_scratch_file_has_hard_size_limit",
+        "tests.test_isolation::test_many_small_scratch_files_are_stopped",
+        "tests.test_isolation::test_aggregate_scratch_bytes_are_stopped",
+        "tests.test_isolation::test_scratch_scan_never_follows_outside_symlink",
+        "tests.test_isolation::test_parent_process_arguments_cannot_reveal_synthetic_environment",
+        "tests.test_isolation::test_startup_proof_includes_parent_environment_denial",
+        "tests.test_isolation::test_readable_source_cannot_be_hardlinked_into_writable_scope"
+      ],
+      "failures": 23,
+      "junit_sha256": "141d85efc3ea0813b987481a16acfe8ed4e76115653a50588e0b21aa38bb9970",
+      "log_sha256": "b2b548502dc8a96fc08fdc2a8b715d131a8bc251a8e4e9db499fe082640e37da",
+      "modules": {
+        "tests.test_aegis_mutation_gaps": 5,
+        "tests.test_cli": 4,
+        "tests.test_contracts": 46,
+        "tests.test_controller": 11,
+        "tests.test_durable_source_gate": 27,
+        "tests.test_evaluation": 52,
+        "tests.test_evidence": 31,
+        "tests.test_final_fix_wave": 37,
+        "tests.test_forecast_book_contracts": 17,
+        "tests.test_isolated_synthesis": 6,
+        "tests.test_isolation": 26,
+        "tests.test_job_queue_contracts": 6,
+        "tests.test_lab_schema_scope": 26,
+        "tests.test_laboratory_evidence_audit": 121,
+        "tests.test_laboratory_soak": 62,
+        "tests.test_ledger": 15,
+        "tests.test_lossless_timestamps": 15,
+        "tests.test_mutation_runner": 18,
+        "tests.test_native_source_inventory": 5,
+        "tests.test_observation_binding": 22,
+        "tests.test_owned_sysv_shm": 31,
+        "tests.test_persistence_ack": 8,
+        "tests.test_phased_controller": 31,
+        "tests.test_phased_laboratory_cli": 52,
+        "tests.test_phased_properties": 1,
+        "tests.test_phased_soak": 35,
+        "tests.test_policy": 29,
+        "tests.test_postgres_config": 22,
+        "tests.test_postgres_evidence_contracts": 6,
+        "tests.test_postgres_forecast_book_contracts": 10,
+        "tests.test_postgres_harness": 16,
+        "tests.test_postgres_mutation_runner": 16,
+        "tests.test_primitives": 28,
+        "tests.test_registry": 16,
+        "tests.test_source_evaluation": 23,
+        "tests.test_source_gate": 15,
+        "tests.test_source_import": 50
+      },
+      "parent_observed_exit_code": 1,
+      "parent_session": 22780,
+      "passed": 918,
+      "skipped": 0,
+      "stdout_summary": "23 failed, 918 passed in 162.41s (0:02:42)",
+      "tests": 941,
+      "timestamp": "2026-11-29T11:26:55.245789-08:00"
+    }
+  },
+  "selected_clean_runs": {
+    "error": 0,
+    "executed_across_both": 2308,
+    "failed": 0,
+    "postgres": 213,
+    "skipped": 0,
+    "tests_per_python": 1154,
+    "unit": 941
+  },
+  "source_file_count": 95,
+  "tree": "05e81823bcf96a60755fa15db6c02c337c95c135"
+}

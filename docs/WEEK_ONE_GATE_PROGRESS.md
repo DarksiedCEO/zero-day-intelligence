@@ -211,8 +211,8 @@ Thefb81 PostgreSQL catalog killed42/44, exit1, retaining queue-expiry INCONCLUSI
 and evidence-cap SURVIVED. Its first core attempt killed26/28: the process-info
 baseline could not execute inside the outer sandbox, so that additional result
 is INCONCLUSIVE. The native-access reproduction killed27/28, exit1, leaving only
-the original ledger-budget INCONCLUSIVE result. Python3.12 native-access broad
-verification passed941 cases, exit0; the Python3.14 run is still pending. Both first broad unit
+the original ledger-budget INCONCLUSIVE result. Native-access broad verification
+passed941 cases per interpreter, both exits0. Both first broad unit
 invocations also failed23 tests because actual Seatbelt execution was denied;
 these failed runs are retained and native-access verification is separate.
 
@@ -238,3 +238,15 @@ All results above remain builder-side laboratory evidence. Full qualified Crew
 and Red Team dispatch, protected evaluator custody, distinct independent
 validator/signer evidence and provider/data authority remain unresolved. The
 complete week-one mission is incomplete; production remains NOT_CERTIFIED.
+
+Curated raw records are committed separately in assurance/source-gate-1dc1429,
+assurance/durable-admission-d70ce81, assurance/source-evaluation-fb81bbc and
+assurance/source-sensitive-controls-7345d78. Their inventories cover the actual
+included bytes. Original logs retain their whitespace and failures. Original
+successful worker vectors were asserted during the two-control executions but
+not exported as separate raw response artifacts; that limitation is explicit.
+
+Checkpoint3c80c87 reached the remote implementation branch, actual push exit0.
+Read-only GitHub inspection confirms6e0a210 CI failed its core mutation step,
+including the known ledger-budget non-kill. The3c80 push-triggered run was queued
+at inspection; no CI success, rerun, merge or deployment is claimed.

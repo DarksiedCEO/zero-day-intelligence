@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.187" timestamp="2026-11-29T11:28:22.778230-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_phased_controller" name="test_scout_budget_admits_before_pure_computation" time="0.066"><failure message="Failed: unbudgeted scout">pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-7huponre/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_947b357e43bc48288800e7299cc7c67b', user='genesis_lab', port=57439, lab_id='lab-28045ae35f3f45c1848a90d264103093')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x108506480&gt;
+
+    def test_scout_budget_admits_before_pure_computation(pg_config, monkeypatch):
+        api, request, _, _, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+        request = request.model_copy(
+            update={"mission": request.mission.model_copy(update={"max_steps": 1})}
+        )
+        grants = laboratory_principals(request.mission, now=clock[0])
+        monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("unbudgeted scout"))
+&gt;       ready = controller.prepare(request, principals=grants)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-5oondso_/subject/integration/postgres/test_phased_controller.py:400: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-5oondso_/subject/src/zero_day/phased_controller.py:593: in prepare
+    if not self._prepare_prefix(request, definition, grants, clock):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-5oondso_/subject/src/zero_day/phased_controller.py:417: in _prepare_prefix
+    selected = scout(request.observations, request.mission)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = ((Observation(observation_id='obs-00', source_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...26, 1, 1, 0, 1, tzinfo=datetime.timezone.utc), max_steps=1, max_candidates=8, max_generations=3, max_counterqueries=3))
+k = {}
+
+&gt;   monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("unbudgeted scout"))
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: unbudgeted scout
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-5oondso_/subject/integration/postgres/test_phased_controller.py:399: Failed</failure></testcase></testsuite></testsuites>

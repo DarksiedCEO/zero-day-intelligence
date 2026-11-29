@@ -1,0 +1,106 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+____________ test_nested_containers_denied_before_decoder[{"x":{}}] ____________
+
+raw = b'{"x":{}}                                                                                                            ...                                                                                                                      '
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a7f6060>
+
+    @pytest.mark.parametrize(
+        "raw", [b'{"x":{}}', b'{"x":[]}', b'{"x":' + b"[" * 32760 + b"0" + b"]" * 32760 + b"}"]
+    )
+    def test_nested_containers_denied_before_decoder(raw, monkeypatch):
+        import zero_day.source_import as importer
+    
+        def forbidden(*args, **kwargs):
+            pytest.fail("nested container reached recursive decoder")
+    
+        monkeypatch.setattr(importer.json, "loads", forbidden)
+        raw += b" " * (65536 - len(raw))
+        with pytest.raises(SourceImportDenied):
+>           parse_source(raw, hashlib.sha256(raw).hexdigest())
+
+tests/test_source_import.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-t5au0yvv/subject/src/zero_day/source_import.py:132: in parse_source
+    value: object = json.loads(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ('{"x":{}}                                                                                                            ...                                                                                                                    ',)
+kwargs = {'object_pairs_hook': <function _pairs at 0x10a8bcea0>, 'parse_constant': <function _constant at 0x10c221440>, 'parse_float': <class 'decimal.Decimal'>}
+
+    def forbidden(*args, **kwargs):
+>       pytest.fail("nested container reached recursive decoder")
+E       Failed: nested container reached recursive decoder
+
+tests/test_source_import.py:120: Failed
+____________ test_nested_containers_denied_before_decoder[{"x":[]}] ____________
+
+raw = b'{"x":[]}                                                                                                            ...                                                                                                                      '
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10c244b30>
+
+    @pytest.mark.parametrize(
+        "raw", [b'{"x":{}}', b'{"x":[]}', b'{"x":' + b"[" * 32760 + b"0" + b"]" * 32760 + b"}"]
+    )
+    def test_nested_containers_denied_before_decoder(raw, monkeypatch):
+        import zero_day.source_import as importer
+    
+        def forbidden(*args, **kwargs):
+            pytest.fail("nested container reached recursive decoder")
+    
+        monkeypatch.setattr(importer.json, "loads", forbidden)
+        raw += b" " * (65536 - len(raw))
+        with pytest.raises(SourceImportDenied):
+>           parse_source(raw, hashlib.sha256(raw).hexdigest())
+
+tests/test_source_import.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-t5au0yvv/subject/src/zero_day/source_import.py:132: in parse_source
+    value: object = json.loads(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ('{"x":[]}                                                                                                            ...                                                                                                                    ',)
+kwargs = {'object_pairs_hook': <function _pairs at 0x10a8bcea0>, 'parse_constant': <function _constant at 0x10c221440>, 'parse_float': <class 'decimal.Decimal'>}
+
+    def forbidden(*args, **kwargs):
+>       pytest.fail("nested container reached recursive decoder")
+E       Failed: nested container reached recursive decoder
+
+tests/test_source_import.py:120: Failed
+______________ test_nested_containers_denied_before_decoder[raw2] ______________
+
+raw = b'{"x":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[...]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}         '
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10c246360>
+
+    @pytest.mark.parametrize(
+        "raw", [b'{"x":{}}', b'{"x":[]}', b'{"x":' + b"[" * 32760 + b"0" + b"]" * 32760 + b"}"]
+    )
+    def test_nested_containers_denied_before_decoder(raw, monkeypatch):
+        import zero_day.source_import as importer
+    
+        def forbidden(*args, **kwargs):
+            pytest.fail("nested container reached recursive decoder")
+    
+        monkeypatch.setattr(importer.json, "loads", forbidden)
+        raw += b" " * (65536 - len(raw))
+        with pytest.raises(SourceImportDenied):
+>           parse_source(raw, hashlib.sha256(raw).hexdigest())
+
+tests/test_source_import.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-t5au0yvv/subject/src/zero_day/source_import.py:132: in parse_source
+    value: object = json.loads(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ('{"x":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[...]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}         ',)
+kwargs = {'object_pairs_hook': <function _pairs at 0x10a8bcea0>, 'parse_constant': <function _constant at 0x10c221440>, 'parse_float': <class 'decimal.Decimal'>}
+
+    def forbidden(*args, **kwargs):
+>       pytest.fail("nested container reached recursive decoder")
+E       Failed: nested container reached recursive decoder
+
+tests/test_source_import.py:120: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-t5au0yvv/subject::test_nested_containers_denied_before_decoder[{"x":{}}]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-t5au0yvv/subject::test_nested_containers_denied_before_decoder[{"x":[]}]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-t5au0yvv/subject::test_nested_containers_denied_before_decoder[raw2]
+3 failed in 0.15s

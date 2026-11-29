@@ -1,0 +1,28 @@
+Working directory: zero-day-intelligence at fb81bbced7b66c024c4486f44dcb50b7a89dbd81
+
+env PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python artifacts/source-evaluation-fb81bbc-review/probe.py
+Exit 0
+oversize rejected
+duplicate rejected
+count rejected
+baseline_brier rejected
+baseline_log_loss rejected
+positive unchanged candidate probabilities (0.8, 0.5) HELD 0.21000000000000002
+negative unchanged candidate probabilities (0.8, 0.5) NO_DISCOVERY 0.0
+
+env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_source_evaluation.py
+Exit 0
+.......................                                                  [100%]
+23 passed in 0.16s
+
+env PYTHONDONTWRITEBYTECODE=1 .venv314/bin/python -m pytest -q -p no:cacheprovider tests/test_source_evaluation.py
+Exit 0
+.......................                                                  [100%]
+23 passed in 0.19s
+
+env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider --collect-only integration/postgres/test_source_bound_discovery.py
+Exit 0
+integration/postgres/test_source_bound_discovery.py::test_source_bound_discovery[positive-HELD]
+integration/postgres/test_source_bound_discovery.py::test_source_bound_discovery[negative-NO_DISCOVERY]
+
+2 tests collected in 0.16s

@@ -1,0 +1,39 @@
+...F..                                                                   [100%]
+=================================== FAILURES ===================================
+______ test_resolution_requires_exact_complete_chronological_sample[hash] ______
+
+book = (<zero_day.postgres_forecast_book.PostgresForecastBook object at 0x10c506690>, <zero_day.forecast_book.SubmissionAutho...ecast_book.ResolutionAuthority object at 0x10c407f20>, <zero_day.forecast_book.ScoringAuthority object at 0x10c406cc0>)
+fault = 'hash'
+
+    @pytest.mark.parametrize("fault", ["partial", "extra", "duplicate", "hash", "cutoff", "future"])
+    def test_resolution_requires_exact_complete_chronological_sample(book, fault):
+        store, submit, resolve, score = book
+        frozen = forecast()
+        store.submit(frozen, authority=submit, now=CUTOFF)
+        resolved = outcomes(frozen)
+        items = resolved.outcomes
+        changes = {}
+        if fault == "partial":
+            changes["outcomes"] = items[:1]
+        elif fault == "extra":
+            changes["outcomes"] = (*items, ResolvedOutcome(case_id="c", outcome=1,
+                                                           resolved_at=RESOLVED_AT))
+        elif fault == "duplicate":
+            changes["outcomes"] = (items[0], items[0])
+        elif fault == "hash":
+            changes["forecast_sha256"] = "b" * 64
+        elif fault == "cutoff":
+            changes["outcomes"] = (items[0].model_copy(update={"resolved_at": CUTOFF}), items[1])
+        else:
+            changes["outcomes"] = (items[0].model_copy(update={
+                "resolved_at": RESOLVED_AT + timedelta(microseconds=1)}), items[1])
+        invalid = resolved.model_copy(update=changes)
+        before = rows(store)
+>       with pytest.raises(ForecastBookDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ForecastBookDenied
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-tedijkyf/subject/integration/postgres/test_forecast_book.py:250: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-tedijkyf/subject/integration/postgres/test_forecast_book.py::test_resolution_requires_exact_complete_chronological_sample[hash]
+1 failed, 5 passed in 0.25s

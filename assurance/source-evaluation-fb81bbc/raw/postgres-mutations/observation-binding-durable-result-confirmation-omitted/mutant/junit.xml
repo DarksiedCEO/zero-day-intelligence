@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.137" timestamp="2026-11-29T11:28:41.785283-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_observation_binding" name="test_inconsistent_persisted_binding_is_rolled_back" time="0.022"><failure message="assert [(1, '{&quot;opera...36daab3bcba')] == []&#10;  &#10;  Left contains 4 more items, first extra item: (1, '{&quot;operation&quot;:&quot;add_raw&quot;,&quot;record_id&quot;:&quot;r&quot;,&quot;source_base64&quot;:&quot;eyJzeW50aGV0aWMiOnRydWUsICJmb3JtYXRfdmVyc2lvbiI6MSwic3Rhd...0000000000000000000000000000000000000000000000000', '0acfe13db0452201197844291b702c2c662f02f5d78bdca033617df99a53076c')&#10;  Use -v to get more diff">owner = (&lt;zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x10bf8d850&gt;, &lt;zero_day.evidence.EvidenceAuthority object at 0x10bee3e60&gt;)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10c020bf0&gt;
+
+    def test_inconsistent_persisted_binding_is_rolled_back(owner, monkeypatch):
+        ledger, auth = owner
+        load = ledger._load
+        calls = 0
+    
+        def unconfirmed(db, tenant):
+            nonlocal calls
+            replayed, seq, head, size = load(db, tenant)
+            calls += 1
+            if calls == 2:
+                historical = replayed.historical_binding
+    
+                def mismatched(*args, **kwargs):
+                    return historical(*args, **kwargs).model_copy(
+                        update={"observation_sha256": "0" * 64}
+                    )
+    
+                monkeypatch.setattr(replayed, "historical_binding", mismatched)
+            return replayed, seq, head, size
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(ledger, "_load", unconfirmed)
+            with pytest.raises(SourceImportFailed):
+                run(owner)
+&gt;       assert rows(ledger) == []
+E       assert [(1, '{"opera...36daab3bcba')] == []
+E         
+E         Left contains 4 more items, first extra item: (1, '{"operation":"add_raw","record_id":"r","source_base64":"eyJzeW50aGV0aWMiOnRydWUsICJmb3JtYXRfdmVyc2lvbiI6MSwic3Rhd...0000000000000000000000000000000000000000000000000', '0acfe13db0452201197844291b702c2c662f02f5d78bdca033617df99a53076c')
+E         Use -v to get more diff
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-3f57jd2n/subject/integration/postgres/test_observation_binding.py:232: AssertionError</failure></testcase></testsuite></testsuites>

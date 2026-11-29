@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.202" timestamp="2026-11-29T11:28:23.812360-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_phased_controller" name="test_synthesis_has_durable_charge_before_dispatch" time="0.082"><failure message="AssertionError: cognitive dispatch lacks its durable pre-execution charge&#10;assert False&#10; +  where False = has_pending('tenant', 'phase-5b40fadd104847da995caca465c785f6')&#10; +    where has_pending = &lt;zero_day.postgres.PostgresLedger object at 0x10a821a30&gt;.has_pending&#10;[+4 more lines; full report in element text]">pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-7huponre/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_947b357e43bc48288800e7299cc7c67b', user='genesis_lab', port=57439, lab_id='lab-28045ae35f3f45c1848a90d264103093')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10a8041d0&gt;
+
+    def test_synthesis_has_durable_charge_before_dispatch(pg_config, monkeypatch):
+        _, request, grants, ledger, _, controller, _, calls, _ = make(pg_config, monkeypatch)
+        original = IsolatedSynthesizer.synthesize
+        charged = []
+    
+        def require_charge(*args):
+            assert ledger.has_pending(request.mission.tenant_id, request.mission.mission_id), (
+                "cognitive dispatch lacks its durable pre-execution charge"
+            )
+            charged.append(1)
+            return original(*args)
+    
+        monkeypatch.setattr(IsolatedSynthesizer, "synthesize", require_charge)
+&gt;       prepared = controller.prepare(request, principals=grants)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-2r7lxbdn/subject/integration/postgres/test_phased_controller.py:519: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-2r7lxbdn/subject/src/zero_day/phased_controller.py:622: in prepare
+    hypotheses = service.synthesize(request.mission, request.observations)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (&lt;zero_day.isolated_synthesis.IsolatedSynthesizer object at 0x10a8226f0&gt;, Mission(mission_id='phase-5b40fadd104847da99...etime.timezone.utc), statement='Known public synthetic engineering signal', value=0.8, baseline_probability=0.5), ...))
+
+    def require_charge(*args):
+&gt;       assert ledger.has_pending(request.mission.tenant_id, request.mission.mission_id), (
+            "cognitive dispatch lacks its durable pre-execution charge"
+        )
+E       AssertionError: cognitive dispatch lacks its durable pre-execution charge
+E       assert False
+E        +  where False = has_pending('tenant', 'phase-5b40fadd104847da995caca465c785f6')
+E        +    where has_pending = &lt;zero_day.postgres.PostgresLedger object at 0x10a821a30&gt;.has_pending
+E        +    and   'tenant' = Mission(mission_id='phase-5b40fadd104847da995caca465c785f6', tenant_id='tenant', cutoff=datetime.datetime(2026, 1, 1, 0, 1, tzinfo=datetime.timezone.utc), max_steps=16, max_candidates=8, max_generations=3, max_counterqueries=3).tenant_id
+E        +      where Mission(mission_id='phase-5b40fadd104847da995caca465c785f6', tenant_id='tenant', cutoff=datetime.datetime(2026, 1, 1, 0, 1, tzinfo=datetime.timezone.utc), max_steps=16, max_candidates=8, max_generations=3, max_counterqueries=3) = PreparationRequest(format_version=2, mission=Mission(mission_id='phase-5b40fadd104847da995caca465c785f6', tenant_id='t...eProbability(case_id='case-22', probability=0.5), CaseProbability(case_id='case-23', probability=0.5)), synthetic=True).mission
+E        +    and   'phase-5b40fadd104847da995caca465c785f6' = Mission(mission_id='phase-5b40fadd104847da995caca465c785f6', tenant_id='tenant', cutoff=datetime.datetime(2026, 1, 1, 0, 1, tzinfo=datetime.timezone.utc), max_steps=16, max_candidates=8, max_generations=3, max_counterqueries=3).mission_id
+E        +      where Mission(mission_id='phase-5b40fadd104847da995caca465c785f6', tenant_id='tenant', cutoff=datetime.datetime(2026, 1, 1, 0, 1, tzinfo=datetime.timezone.utc), max_steps=16, max_candidates=8, max_generations=3, max_counterqueries=3) = PreparationRequest(format_version=2, mission=Mission(mission_id='phase-5b40fadd104847da995caca465c785f6', tenant_id='t...eProbability(case_id='case-22', probability=0.5), CaseProbability(case_id='case-23', probability=0.5)), synthetic=True).mission
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-2r7lxbdn/subject/integration/postgres/test_phased_controller.py:512: AssertionError</failure></testcase></testsuite></testsuites>

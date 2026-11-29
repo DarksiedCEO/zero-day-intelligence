@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.089" timestamp="2026-11-29T11:30:19.633204-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_arbiter_holds_improved_candidate_without_certifying" time="0.001"><failure message="AssertionError: assert &lt;Outcome.NO_D...NO_DISCOVERY'&gt; == &lt;Outcome.HELD: 'HELD'&gt;&#10;  &#10;  - HELD&#10;  + NO_DISCOVERY">def test_arbiter_holds_improved_candidate_without_certifying() -&gt; None:
+        results = experiment(synthesize([observation()], mission()), sample(), CUTOFF)
+        decision = arbitrate(results, adversary(results, synthetic=True))
+&gt;       assert decision.outcome == Outcome.HELD
+E       AssertionError: assert &lt;Outcome.NO_D...NO_DISCOVERY'&gt; == &lt;Outcome.HELD: 'HELD'&gt;
+E         
+E         - HELD
+E         + NO_DISCOVERY
+
+tests/test_primitives.py:151: AssertionError</failure></testcase></testsuite></testsuites>

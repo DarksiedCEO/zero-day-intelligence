@@ -1,0 +1,126 @@
+{
+  "version": "18.7",
+  "source_url": "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2",
+  "checksum_url": "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2.sha256",
+  "sha256": "441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd",
+  "commands": [
+    [
+      "./configure",
+      "--prefix=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install",
+      "--without-icu",
+      "--without-readline",
+      "--without-zlib",
+      "--without-ldap"
+    ],
+    [
+      "/usr/bin/make",
+      "-j4"
+    ],
+    [
+      "/usr/bin/make",
+      "install"
+    ]
+  ],
+  "environment": {
+    "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+    "SDKROOT": "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk",
+    "CC": "/usr/bin/clang",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "TMPDIR": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/tmp"
+  },
+  "production_certified": false,
+  "tools": {
+    "clang": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+    "make": "GNU Make 3.81"
+  },
+  "server_binary": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/postgres",
+  "server_binary_sha256": "75d5a0d7371c125bfac0cec40d1585562481d9265577b8a1459963f63db757b4",
+  "status": "built",
+  "smoke_commands": [
+    [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/initdb",
+      "-D",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/run-53201fdc/data",
+      "-U",
+      "genesis_lab",
+      "--auth-local=trust",
+      "--auth-host=reject",
+      "--no-locale",
+      "--encoding=UTF8"
+    ],
+    [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/pg_ctl",
+      "-D",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/run-53201fdc/data",
+      "-l",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/run-53201fdc/server.log",
+      "-w",
+      "-t",
+      "30",
+      "start"
+    ],
+    [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+      "-X",
+      "-w",
+      "-h",
+      "/private/tmp/genesis-pg-x60e4p42/socket",
+      "-p",
+      "57437",
+      "-U",
+      "genesis_lab",
+      "-d",
+      "postgres",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At",
+      "-c",
+      "CREATE DATABASE genesis_smoke"
+    ],
+    [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+      "-X",
+      "-w",
+      "-h",
+      "/private/tmp/genesis-pg-x60e4p42/socket",
+      "-p",
+      "57437",
+      "-U",
+      "genesis_lab",
+      "-d",
+      "genesis_smoke",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-At",
+      "-c",
+      "SELECT version(); SELECT 6*7; SHOW listen_addresses; SELECT current_database(), current_user;"
+    ],
+    [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/pg_ctl",
+      "-D",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/run-53201fdc/data",
+      "-m",
+      "fast",
+      "-w",
+      "-t",
+      "30",
+      "stop"
+    ]
+  ],
+  "smoke": {
+    "status": "passed",
+    "output": "PostgreSQL 18.7 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n42\n\ngenesis_smoke|genesis_lab\n",
+    "run_root": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/run-53201fdc",
+    "listen_addresses": "",
+    "transport": "private Unix socket; no TCP",
+    "pid": 4888,
+    "stopped": true
+  },
+  "binaries_sha256": {
+    "postgres": "75d5a0d7371c125bfac0cec40d1585562481d9265577b8a1459963f63db757b4",
+    "initdb": "8e558896a0efdafa900bba5402d35dc5b1052f19055677dc29436d63a8fef6d6",
+    "pg_ctl": "1b09346770e9d5369217649b8c115c38a77d28fd6ae0e2bae88d0703bf8838f6",
+    "psql": "eee9c0df5c7716bda6932f2d4978da3e65b6d68055f9fd90392708fef178f613"
+  }
+}

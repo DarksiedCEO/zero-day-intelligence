@@ -1,0 +1,28 @@
+diff --git a/docs/SOURCE_BOUND_LOOP_TEST.md b/docs/SOURCE_BOUND_LOOP_TEST.md
+index 2bba143..21a429a 100644
+--- a/docs/SOURCE_BOUND_LOOP_TEST.md
++++ b/docs/SOURCE_BOUND_LOOP_TEST.md
+@@ -6,7 +6,7 @@ The test imports the exact bytes through `SourceImporter.import_bound_bytes`, re
+ 
+ The test uses the existing hypothesis-to-forecast mapping, submits the forecast through `DurableSourceGate`, then constructs the outcome labels and evaluates them through `SourceEvaluator`. It checks source hashes, spans, binding states, manifest and evidence heads, original admission identity, and the exact forecast/outcome score after serialization and recomputation. Adversary and Arbiter consume those scored candidates. Each stage uses a fresh authorization check with a mission-scoped capability.
+ 
+-The returned worker probabilities are checked directly: the positive source produces the ordered vector `(0.8, 1 - 0.8, 0.5)`, while the negative source produces only the deduplicated `(0.5,)`. These checks detect a fixed source-independent candidate set that could otherwise satisfy both final disposition assertions.
++The returned worker probabilities are checked directly: the positive source produces the ordered vector `(0.8, 1 - 0.8, 0.5)`, while the negative source produces only the deduplicated `(0.5,)`. Each value has an absolute tolerance of `1e-15` for binary floating-point averaging, with zero relative tolerance. These checks detect a fixed source-independent candidate set that could otherwise satisfy both final disposition assertions. The initial exact-float assertion failed on the real worker's `0.8000000000000002` result; that failed pinned execution is retained.
+ 
+ | Control | Expected disposition |
+ | --- | --- |
+diff --git a/integration/postgres/test_source_bound_discovery.py b/integration/postgres/test_source_bound_discovery.py
+index 8b27632..0db6c6d 100644
+--- a/integration/postgres/test_source_bound_discovery.py
++++ b/integration/postgres/test_source_bound_discovery.py
+@@ -219,7 +219,9 @@ def test_source_bound_discovery(pg_config, monkeypatch, control, expected):
+     # Outcome disposition alone cannot detect a fixed source-independent candidate set.
+     # Check the real worker's ordered, deduplicated signal-derived predictions directly.
+     expected_probabilities = (0.8, 1.0 - 0.8, 0.5) if control == "positive" else (0.5,)
+-    assert tuple(item.probability for item in hypotheses) == expected_probabilities
++    assert tuple(item.probability for item in hypotheses) == pytest.approx(
++        expected_probabilities, rel=0, abs=1e-15
++    )
+     tick[0] += timedelta(seconds=1)
+     request = PreparationRequest(
+         mission=mission,

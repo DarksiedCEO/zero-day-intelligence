@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.175" timestamp="2026-11-29T11:28:42.364746-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_source_gate" name="test_real_transactions_order_retraction_and_freeze[retraction]" time="0.057"><failure message="Failed: DID NOT RAISE EvidenceDenied">case = namespace(evidence=&lt;zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x10a554a70&gt;, book=&lt;zero_day.postgres_...is_lab', port=57439, lab_id='lab-28045ae35f3f45c1848a90d264103093'), schema='genesis_b1b5e21088bf4cc3928a8b11753af642')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10a4feb10&gt;
+first = 'retraction'
+
+    @pytest.mark.parametrize("first", ["retraction", "freeze"])
+    def test_real_transactions_order_retraction_and_freeze(case, monkeypatch, first):
+        other_auth = EvidenceAuthority()
+        retractor = PostgresEvidenceLedger(case.config, schema=case.schema, authority=other_auth)
+        actors = {"freeze": case.evidence, "retraction": retractor}
+        first_locked, second_at_lock, release = threading.Event(), threading.Event(), threading.Event()
+        pids = {}
+    
+        def arrange(name):
+            original = actors[name]._load
+    
+            def observed(db, tenant):
+                is_first_call = name not in pids
+                if is_first_call:
+                    pids[name] = db.info.backend_pid
+                    if name != first:
+                        second_at_lock.set()
+                loaded = original(db, tenant)
+                if is_first_call and name == first:
+                    first_locked.set()
+                    assert release.wait(2)
+                return loaded
+    
+            monkeypatch.setattr(actors[name], "_load", observed)
+    
+        arrange("retraction")
+        arrange("freeze")
+        calls = {
+            "freeze": lambda: case.gate.submit(case.bundle, case.manifest),
+            "retraction": lambda: retractor.retract("a", "t", authority=other_auth),
+        }
+        second = "freeze" if first == "retraction" else "retraction"
+        with case.config.connect() as observer, ThreadPoolExecutor(max_workers=2) as pool:
+            try:
+                initial = pool.submit(calls[first])
+                assert first_locked.wait(2)
+                following = pool.submit(calls[second])
+                assert second_at_lock.wait(2)
+                end = time.monotonic() + 0.8
+                while time.monotonic() &lt; end:
+                    blockers = observer.execute(
+                        "SELECT pg_blocking_pids(%s)", (pids[second],)
+                    ).fetchone()[0]
+                    if pids[first] in blockers:
+                        break
+                    time.sleep(0.005)
+                else:
+                    pytest.fail("second backend did not demonstrably wait on first")
+            finally:
+                release.set()
+            initial.result(timeout=5)
+            if first == "retraction":
+&gt;               with pytest.raises(EvidenceDenied):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE EvidenceDenied
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-e638nhvu/subject/integration/postgres/test_source_gate.py:243: Failed</failure></testcase></testsuite></testsuites>

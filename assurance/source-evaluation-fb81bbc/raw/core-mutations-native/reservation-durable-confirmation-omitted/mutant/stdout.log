@@ -1,0 +1,18 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_sqlite_suppressed_reservation_is_not_acknowledged ____________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-637/test_sqlite_suppressed_reserva0')
+
+    def test_sqlite_suppressed_reservation_is_not_acknowledged(tmp_path):
+        ledger = started(tmp_path)
+        before = ledger.history("t", "m")
+        with suppress(ledger.path, "pending", "INSERT"):
+>           with pytest.raises(DENIED):
+                 ^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE any of (LedgerConflict, LedgerCorruption)
+
+tests/test_persistence_ack.py:55: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-22bxqs0b/subject::test_sqlite_suppressed_reservation_is_not_acknowledged
+1 failed in 0.11s

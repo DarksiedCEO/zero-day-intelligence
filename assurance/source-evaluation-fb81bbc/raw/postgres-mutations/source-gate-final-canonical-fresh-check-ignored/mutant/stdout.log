@@ -1,0 +1,29 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_final_actual_insert_before_canonical_lookup_cannot_receive_guarded_receipt _
+
+case = namespace(evidence=<zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x10be8ffb0>, book=<zero_day.postgres_...is_lab', port=57439, lab_id='lab-28045ae35f3f45c1848a90d264103093'), schema='genesis_bf77888da20440fb9b835ff56511d401')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10be8e030>
+
+    def test_final_actual_insert_before_canonical_lookup_cannot_receive_guarded_receipt(
+        case, monkeypatch
+    ):
+        original = case.book._submit
+    
+        def insert_before_final_lookup(bundle, *, authority, now, connection, require_fresh=False):
+            assert connection is not None and require_fresh is True
+            # A real matching row now exists on the still-uncommitted transaction.
+            original(bundle, authority=authority, now=now, connection=connection)
+            return original(
+                bundle, authority=authority, now=now, connection=connection, require_fresh=require_fresh
+            )
+    
+        monkeypatch.setattr(case.book, "_submit", insert_before_final_lookup)
+>       with pytest.raises(ForecastBookConflict):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ForecastBookConflict
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-g26f6zhr/subject/integration/postgres/test_source_gate.py:390: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-g26f6zhr/subject/integration/postgres/test_source_gate.py::test_final_actual_insert_before_canonical_lookup_cannot_receive_guarded_receipt
+1 failed in 0.15s

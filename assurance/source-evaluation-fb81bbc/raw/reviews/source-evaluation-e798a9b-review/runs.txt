@@ -1,0 +1,18 @@
+From zero-day-intelligence at e798a9b9de592e29123ebd78b96fc71a27ea52d0:
+
+env PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 .venv/bin/python artifacts/source-evaluation-e798a9b-review/receipt_probe.py
+Exit 0
+larger_than_frozen_limit: accepted [4097]
+duplicate_candidate: accepted [2, 2]
+unequal_sample_counts: accepted [2, 3]
+unequal_baseline_scores: accepted [2, 2]
+
+env PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_source_evaluation.py tests/test_durable_source_gate.py tests/test_postgres_forecast_book_contracts.py tests/test_source_gate.py
+Exit 0
+...................................................................      [100%]
+67 passed in 0.17s
+
+env PYTHONDONTWRITEBYTECODE=1 .venv314/bin/python -m pytest -q -p no:cacheprovider tests/test_source_evaluation.py tests/test_durable_source_gate.py tests/test_postgres_forecast_book_contracts.py tests/test_source_gate.py
+Exit 0
+...................................................................      [100%]
+67 passed in 0.20s

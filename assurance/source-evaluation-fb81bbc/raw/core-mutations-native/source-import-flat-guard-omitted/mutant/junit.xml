@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="0.154" timestamp="2026-11-29T11:30:24.873451-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_nested_containers_denied_before_decoder[{&quot;x&quot;:{}}]" time="0.000"><failure message="Failed: nested container reached recursive decoder">raw = b'{"x":{}}                                                                                                            ...                                                                                                                      '
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10a7f6060&gt;
+
+    @pytest.mark.parametrize(
+        "raw", [b'{"x":{}}', b'{"x":[]}', b'{"x":' + b"[" * 32760 + b"0" + b"]" * 32760 + b"}"]
+    )
+    def test_nested_containers_denied_before_decoder(raw, monkeypatch):
+        import zero_day.source_import as importer
+    
+        def forbidden(*args, **kwargs):
+            pytest.fail("nested container reached recursive decoder")
+    
+        monkeypatch.setattr(importer.json, "loads", forbidden)
+        raw += b" " * (65536 - len(raw))
+        with pytest.raises(SourceImportDenied):
+&gt;           parse_source(raw, hashlib.sha256(raw).hexdigest())
+
+tests/test_source_import.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-t5au0yvv/subject/src/zero_day/source_import.py:132: in parse_source
+    value: object = json.loads(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ('{"x":{}}                                                                                                            ...                                                                                                                    ',)
+kwargs = {'object_pairs_hook': &lt;function _pairs at 0x10a8bcea0&gt;, 'parse_constant': &lt;function _constant at 0x10c221440&gt;, 'parse_float': &lt;class 'decimal.Decimal'&gt;}
+
+    def forbidden(*args, **kwargs):
+&gt;       pytest.fail("nested container reached recursive decoder")
+E       Failed: nested container reached recursive decoder
+
+tests/test_source_import.py:120: Failed</failure></testcase><testcase classname="" name="test_nested_containers_denied_before_decoder[{&quot;x&quot;:[]}]" time="0.000"><failure message="Failed: nested container reached recursive decoder">raw = b'{"x":[]}                                                                                                            ...                                                                                                                      '
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10c244b30&gt;
+
+    @pytest.mark.parametrize(
+        "raw", [b'{"x":{}}', b'{"x":[]}', b'{"x":' + b"[" * 32760 + b"0" + b"]" * 32760 + b"}"]
+    )
+    def test_nested_containers_denied_before_decoder(raw, monkeypatch):
+        import zero_day.source_import as importer
+    
+        def forbidden(*args, **kwargs):
+            pytest.fail("nested container reached recursive decoder")
+    
+        monkeypatch.setattr(importer.json, "loads", forbidden)
+        raw += b" " * (65536 - len(raw))
+        with pytest.raises(SourceImportDenied):
+&gt;           parse_source(raw, hashlib.sha256(raw).hexdigest())
+
+tests/test_source_import.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-t5au0yvv/subject/src/zero_day/source_import.py:132: in parse_source
+    value: object = json.loads(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ('{"x":[]}                                                                                                            ...                                                                                                                    ',)
+kwargs = {'object_pairs_hook': &lt;function _pairs at 0x10a8bcea0&gt;, 'parse_constant': &lt;function _constant at 0x10c221440&gt;, 'parse_float': &lt;class 'decimal.Decimal'&gt;}
+
+    def forbidden(*args, **kwargs):
+&gt;       pytest.fail("nested container reached recursive decoder")
+E       Failed: nested container reached recursive decoder
+
+tests/test_source_import.py:120: Failed</failure></testcase><testcase classname="" name="test_nested_containers_denied_before_decoder[raw2]" time="0.000"><failure message="Failed: nested container reached recursive decoder">raw = b'{"x":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[...]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}         '
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10c246360&gt;
+
+    @pytest.mark.parametrize(
+        "raw", [b'{"x":{}}', b'{"x":[]}', b'{"x":' + b"[" * 32760 + b"0" + b"]" * 32760 + b"}"]
+    )
+    def test_nested_containers_denied_before_decoder(raw, monkeypatch):
+        import zero_day.source_import as importer
+    
+        def forbidden(*args, **kwargs):
+            pytest.fail("nested container reached recursive decoder")
+    
+        monkeypatch.setattr(importer.json, "loads", forbidden)
+        raw += b" " * (65536 - len(raw))
+        with pytest.raises(SourceImportDenied):
+&gt;           parse_source(raw, hashlib.sha256(raw).hexdigest())
+
+tests/test_source_import.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-t5au0yvv/subject/src/zero_day/source_import.py:132: in parse_source
+    value: object = json.loads(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ('{"x":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[...]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}         ',)
+kwargs = {'object_pairs_hook': &lt;function _pairs at 0x10a8bcea0&gt;, 'parse_constant': &lt;function _constant at 0x10c221440&gt;, 'parse_float': &lt;class 'decimal.Decimal'&gt;}
+
+    def forbidden(*args, **kwargs):
+&gt;       pytest.fail("nested container reached recursive decoder")
+E       Failed: nested container reached recursive decoder
+
+tests/test_source_import.py:120: Failed</failure></testcase></testsuite></testsuites>

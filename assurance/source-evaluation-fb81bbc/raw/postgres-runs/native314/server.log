@@ -1,0 +1,46 @@
+2026-11-29 11:27:28.969 PST [53625] LOG:  starting PostgreSQL 18.7 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-11-29 11:27:28.969 PST [53625] LOG:  listening on Unix socket "/private/tmp/genesis-pg-57jie7qq/socket/.s.PGSQL.57439"
+2026-11-29 11:27:28.974 PST [53633] LOG:  database system was shut down at 2026-11-29 11:27:28 PST
+2026-11-29 11:27:28.974 PST [53625] LOG:  database system is ready to accept connections
+2026-11-29 11:27:32.883 PST [54861] ERROR:  immutable source admission
+2026-11-29 11:27:32.883 PST [54861] CONTEXT:  PL/pgSQL function genesis_83d1bf6a4fd6401db67bc96dfd5c8aad.source_admissions_v1_immutable() line 1 at RAISE
+2026-11-29 11:27:32.883 PST [54861] STATEMENT:  UPDATE "genesis_83d1bf6a4fd6401db67bc96dfd5c8aad"."source_admissions_v1" SET version=version
+2026-11-29 11:27:32.939 PST [54876] ERROR:  immutable source admission
+2026-11-29 11:27:32.939 PST [54876] CONTEXT:  PL/pgSQL function genesis_96536c55ea1f425caae2e9bdf7582495.source_admissions_v1_immutable() line 1 at RAISE
+2026-11-29 11:27:32.939 PST [54876] STATEMENT:  DELETE FROM "genesis_96536c55ea1f425caae2e9bdf7582495"."source_admissions_v1"
+2026-11-29 11:27:32.990 PST [54891] ERROR:  immutable source admission
+2026-11-29 11:27:32.990 PST [54891] CONTEXT:  PL/pgSQL function genesis_9705e0497d184f80bff2917813bea8e4.source_admissions_v1_immutable() line 1 at RAISE
+2026-11-29 11:27:32.990 PST [54891] STATEMENT:  TRUNCATE "genesis_9705e0497d184f80bff2917813bea8e4"."source_admissions_v1"
+2026-11-29 11:27:34.838 PST [53631] LOG:  checkpoint starting: immediate force wait
+2026-11-29 11:27:34.935 PST [53631] LOG:  checkpoint complete: wrote 2481 buffers (15.1%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.047 s, sync=0.051 s, total=0.098 s; sync files=1728, longest=0.001 s, average=0.001 s; distance=20236 kB, estimate=20236 kB; lsn=0/2AE75B8, redo lsn=0/2AE7560
+2026-11-29 11:27:35.419 PST [55759] ERROR:  relation "genesis_fd2890a7d4314231859b5a51817e1639._genesis_owner" does not exist at character 27
+2026-11-29 11:27:35.419 PST [55759] STATEMENT:  SELECT owner,version FROM "genesis_fd2890a7d4314231859b5a51817e1639"."_genesis_owner"
+2026-11-29 11:27:35.445 PST [55769] ERROR:  synthetic resolution failure
+2026-11-29 11:27:35.445 PST [55769] CONTEXT:  PL/pgSQL function genesis_a15c03a367e44bbe910d9a322ec38869.reject_resolution() line 1 at RAISE
+2026-11-29 11:27:35.445 PST [55769] STATEMENT:  UPDATE "genesis_a15c03a367e44bbe910d9a322ec38869"."forecast_books" SET outcomes=$1,outcomes_sha256=$2 WHERE tenant=$3 AND mission=$4 AND outcomes IS NULL AND outcomes_sha256 IS NULL
+2026-11-29 11:27:37.561 PST [56617] ERROR:  synthetic append failure
+2026-11-29 11:27:37.561 PST [56617] CONTEXT:  PL/pgSQL function genesis_d8b66f68f1ac41968f1ea8e8fb8dd11a.reject_evidence_insert() line 1 at RAISE
+2026-11-29 11:27:37.561 PST [56617] STATEMENT:  INSERT INTO "genesis_d8b66f68f1ac41968f1ea8e8fb8dd11a"."evidence_journal" (tenant,seq,operation,result,previous_hash,hash) VALUES ($1,$2,$3,$4,$5,$6)
+2026-11-29 11:27:37.587 PST [53625] LOG:  received fast shutdown request
+2026-11-29 11:27:37.587 PST [53625] LOG:  aborting any active transactions
+2026-11-29 11:27:37.589 PST [53625] LOG:  background worker "logical replication launcher" (PID 53636) exited with exit code 1
+2026-11-29 11:27:37.598 PST [53631] LOG:  shutting down
+2026-11-29 11:27:37.598 PST [53631] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 11:27:37.648 PST [53631] LOG:  checkpoint complete: wrote 1156 buffers (7.1%), wrote 2 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.018 s, sync=0.033 s, total=0.051 s; sync files=1135, longest=0.001 s, average=0.001 s; distance=6958 kB, estimate=18908 kB; lsn=0/31B30E0, redo lsn=0/31B30E0
+2026-11-29 11:27:37.653 PST [53625] LOG:  database system is shut down
+2026-11-29 11:27:37.679 PST [56641] LOG:  starting PostgreSQL 18.7 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-11-29 11:27:37.680 PST [56641] LOG:  listening on Unix socket "/private/tmp/genesis-pg-57jie7qq/socket/.s.PGSQL.57439"
+2026-11-29 11:27:37.684 PST [56649] LOG:  database system was shut down at 2026-11-29 11:27:37 PST
+2026-11-29 11:27:37.686 PST [56641] LOG:  database system is ready to accept connections
+2026-11-29 11:27:37.820 PST [56691] ERROR:  relation "genesis_70745affe2b1477d85b81ff54d34d5d7._genesis_owner" does not exist at character 27
+2026-11-29 11:27:37.820 PST [56691] STATEMENT:  SELECT owner,version FROM "genesis_70745affe2b1477d85b81ff54d34d5d7"."_genesis_owner"
+2026-11-29 11:27:37.843 PST [56700] ERROR:  synthetic head failure
+2026-11-29 11:27:37.843 PST [56700] CONTEXT:  PL/pgSQL function genesis_2107f56861e347fea02e25ccf826648e.reject_head_insert() line 1 at RAISE
+2026-11-29 11:27:37.843 PST [56700] STATEMENT:  INSERT INTO "genesis_2107f56861e347fea02e25ccf826648e"."evidence_heads" (tenant,last_seq,last_hash,total_bytes) VALUES ($1,$2,$3,$4) ON CONFLICT(tenant) DO UPDATE SET last_seq=EXCLUDED.last_seq, last_hash=EXCLUDED.last_hash,total_bytes=EXCLUDED.total_bytes
+2026-11-29 11:27:38.942 PST [56641] LOG:  received fast shutdown request
+2026-11-29 11:27:38.942 PST [56641] LOG:  aborting any active transactions
+2026-11-29 11:27:38.944 PST [56641] LOG:  background worker "logical replication launcher" (PID 56652) exited with exit code 1
+2026-11-29 11:27:38.944 PST [56647] LOG:  shutting down
+2026-11-29 11:27:38.944 PST [56647] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 11:27:38.961 PST [56647] LOG:  checkpoint complete: wrote 484 buffers (3.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.007 s, sync=0.010 s, total=0.018 s; sync files=322, longest=0.001 s, average=0.001 s; distance=2902 kB, estimate=2902 kB; lsn=0/3488A18, redo lsn=0/3488A18
+2026-11-29 11:27:38.964 PST [56641] LOG:  database system is shut down

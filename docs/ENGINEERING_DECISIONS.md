@@ -435,3 +435,54 @@ database component in reference scope. These are being remedied before native
 verification. The final canonical write must enforce fresh-only admission; the
 ordinary book retains its original idempotency contract. Historical prototype
 commits remain evidence of the actual reviewed state, not certified releases.
+
+## D049 — Scoped source identities and durable original admissions
+
+The1dc1429 fix includes lab ID, database and schema in format-2 source scope and
+enforces PostgreSQL's63-byte ASCII identifier limit before owner I/O. Thed70ce81
+durable gate persists the original source receipt with the fresh forecast in one
+transaction. Historical reads recover original identity and admission time;
+current eligibility separately checks the original anchor and present bindings.
+Existing ordinary book idempotency remains unchanged. Native shape controls deny
+column-specific guard substitutions and extra indexes; capacity is reserved
+before book mutation, and exact source bytes are checked after final writes.
+
+## D050 — Guarded evaluation receipt persistence remains a separate boundary
+
+Thefb81bb source evaluator resolves a fresh outcome and scores the actual stored
+pair under one evidence/book/admission transaction. Strict exported receipts
+require distinct candidates, a shared bounded sample and identical baseline
+metrics. The guarded receipt itself is ephemeral. An uncertain reply can leave a
+resolved book without recoverable original evaluation time or mission decision;
+a later recomputed score cannot establish that guarded origin. No controller
+completion or durable evaluation guarantee is inferred from this primitive.
+
+## D051 — Source-sensitive controls use a declared numeric tolerance
+
+Both final dispositions can pass with a source-independent fixed candidate set.
+The real Seatbelt worker controls therefore also compare the ordered probability
+vectors, including the negative source's deduplication. The initialfd43b3c exact
+float assertion failed on the actual positive mean0.8000000000000002. Revision
+7345d78 declares zero relative and1e-15 absolute tolerance, preserving exact
+candidate count and order. Both native controls passed on each interpreter.
+These public fixtures establish engineering behavior, not predictive skill.
+
+## D052 — Vendor component advisories cannot be hidden by package feed silence
+
+The locked Psycopg binary's OpenSSL3.5.9 falls in12 vendor Low advisory ranges.
+Exact package-version public feeds returned no findings but missed a known
+affected historical negative control, so their silence is not a clean result.
+Saved PyPI/maintainer queries offered no published qualifying upgrade. Keep the
+existing restricted laboratory profile, disclose uncertain local reachability,
+make no exception and hold production. The local PostgreSQL18.7 server version
+does not establish the binary wheel's libpq18.6 client version is18.7.
+
+## D053 — Build preparation recovery before claiming resumable completion
+
+The next opt-in v3 controller slice is preparation only: fresh forecast, source
+admission and reservation-consuming mission checkpoint must commit together.
+Standalone matching forecasts or admissions cannot be adopted as evidence of
+that joint decision. Pending worker attempts must remain charged and cannot be
+automatically redispatched after abandonment. Completion requires its own
+durably recoverable evaluation and mission-disposition boundary. The existing
+v2 controller and its ongoing soak retain their original, narrower semantics.

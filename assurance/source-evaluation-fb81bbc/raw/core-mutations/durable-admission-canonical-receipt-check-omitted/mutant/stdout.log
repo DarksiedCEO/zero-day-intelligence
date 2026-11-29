@@ -1,0 +1,212 @@
+..FFF.F....                                                              [100%]
+=================================== FAILURES ===================================
+__________________ test_strict_stored_shape_and_scope[space] ___________________
+
+change = 'space'
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            "bool",
+            "float",
+            "space",
+            "missing",
+            "duplicate",
+            "depth",
+            "hash",
+            "scope",
+            "tenant",
+            "mission",
+            "future-sequence",
+        ],
+    )
+    def test_strict_stored_shape_and_scope(change):
+        value = receipt()
+        encoded, digest = _encode(value)
+        version = {"bool": True, "float": 1.0}.get(change, 1)
+        scope, tenant, mission = value.scope, value.tenant_id, value.mission_id
+        if change == "space":
+            encoded += " "
+        if change == "missing":
+            encoded = encoded.replace('"format_version":2,', "", 1)
+        if change == "duplicate":
+            encoded = encoded.replace(
+                '"format_version":2,', '"format_version":2,"format_version":2,', 1
+            )
+        if change == "depth":
+            encoded = "[" * 30000 + "]" * 30000
+        if change == "hash":
+            digest = "0" * 64
+        if change == "scope":
+            scope = scope.model_copy(update={"database": "other"})
+        if change == "tenant":
+            tenant = "other"
+        if change == "mission":
+            mission = "other"
+        if change == "future-sequence":
+            value = value.model_copy(update={"evidence_head_seq": 1025})
+            encoded, digest = _encode(value)
+>       with pytest.raises(SourceGateDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceGateDenied
+
+tests/test_durable_source_gate.py:98: Failed
+_________________ test_strict_stored_shape_and_scope[missing] __________________
+
+change = 'missing'
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            "bool",
+            "float",
+            "space",
+            "missing",
+            "duplicate",
+            "depth",
+            "hash",
+            "scope",
+            "tenant",
+            "mission",
+            "future-sequence",
+        ],
+    )
+    def test_strict_stored_shape_and_scope(change):
+        value = receipt()
+        encoded, digest = _encode(value)
+        version = {"bool": True, "float": 1.0}.get(change, 1)
+        scope, tenant, mission = value.scope, value.tenant_id, value.mission_id
+        if change == "space":
+            encoded += " "
+        if change == "missing":
+            encoded = encoded.replace('"format_version":2,', "", 1)
+        if change == "duplicate":
+            encoded = encoded.replace(
+                '"format_version":2,', '"format_version":2,"format_version":2,', 1
+            )
+        if change == "depth":
+            encoded = "[" * 30000 + "]" * 30000
+        if change == "hash":
+            digest = "0" * 64
+        if change == "scope":
+            scope = scope.model_copy(update={"database": "other"})
+        if change == "tenant":
+            tenant = "other"
+        if change == "mission":
+            mission = "other"
+        if change == "future-sequence":
+            value = value.model_copy(update={"evidence_head_seq": 1025})
+            encoded, digest = _encode(value)
+>       with pytest.raises(SourceGateDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceGateDenied
+
+tests/test_durable_source_gate.py:98: Failed
+________________ test_strict_stored_shape_and_scope[duplicate] _________________
+
+change = 'duplicate'
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            "bool",
+            "float",
+            "space",
+            "missing",
+            "duplicate",
+            "depth",
+            "hash",
+            "scope",
+            "tenant",
+            "mission",
+            "future-sequence",
+        ],
+    )
+    def test_strict_stored_shape_and_scope(change):
+        value = receipt()
+        encoded, digest = _encode(value)
+        version = {"bool": True, "float": 1.0}.get(change, 1)
+        scope, tenant, mission = value.scope, value.tenant_id, value.mission_id
+        if change == "space":
+            encoded += " "
+        if change == "missing":
+            encoded = encoded.replace('"format_version":2,', "", 1)
+        if change == "duplicate":
+            encoded = encoded.replace(
+                '"format_version":2,', '"format_version":2,"format_version":2,', 1
+            )
+        if change == "depth":
+            encoded = "[" * 30000 + "]" * 30000
+        if change == "hash":
+            digest = "0" * 64
+        if change == "scope":
+            scope = scope.model_copy(update={"database": "other"})
+        if change == "tenant":
+            tenant = "other"
+        if change == "mission":
+            mission = "other"
+        if change == "future-sequence":
+            value = value.model_copy(update={"evidence_head_seq": 1025})
+            encoded, digest = _encode(value)
+>       with pytest.raises(SourceGateDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceGateDenied
+
+tests/test_durable_source_gate.py:98: Failed
+___________________ test_strict_stored_shape_and_scope[hash] ___________________
+
+change = 'hash'
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            "bool",
+            "float",
+            "space",
+            "missing",
+            "duplicate",
+            "depth",
+            "hash",
+            "scope",
+            "tenant",
+            "mission",
+            "future-sequence",
+        ],
+    )
+    def test_strict_stored_shape_and_scope(change):
+        value = receipt()
+        encoded, digest = _encode(value)
+        version = {"bool": True, "float": 1.0}.get(change, 1)
+        scope, tenant, mission = value.scope, value.tenant_id, value.mission_id
+        if change == "space":
+            encoded += " "
+        if change == "missing":
+            encoded = encoded.replace('"format_version":2,', "", 1)
+        if change == "duplicate":
+            encoded = encoded.replace(
+                '"format_version":2,', '"format_version":2,"format_version":2,', 1
+            )
+        if change == "depth":
+            encoded = "[" * 30000 + "]" * 30000
+        if change == "hash":
+            digest = "0" * 64
+        if change == "scope":
+            scope = scope.model_copy(update={"database": "other"})
+        if change == "tenant":
+            tenant = "other"
+        if change == "mission":
+            mission = "other"
+        if change == "future-sequence":
+            value = value.model_copy(update={"evidence_head_seq": 1025})
+            encoded, digest = _encode(value)
+>       with pytest.raises(SourceGateDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceGateDenied
+
+tests/test_durable_source_gate.py:98: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-lkshelfp/subject::test_strict_stored_shape_and_scope[space]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-lkshelfp/subject::test_strict_stored_shape_and_scope[missing]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-lkshelfp/subject::test_strict_stored_shape_and_scope[duplicate]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-lkshelfp/subject::test_strict_stored_shape_and_scope[hash]
+4 failed, 7 passed in 0.18s

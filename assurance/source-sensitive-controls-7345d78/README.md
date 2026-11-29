@@ -1,0 +1,13 @@
+# Source-sensitive native controls
+
+Initial fd43b3c/tree1ff91bcbcfd0564fa536a418495084477ab1c0b1: two targeted native controls, positive FAILED exact float comparison, negative passed, exit1. Actual positive failure vector starts0.8000000000000002; retained full traceback. Corrected7345d786032781744ce204cdc01890c6fbcb551f/tree661392bb380bda055d5d46f7cd06e7130b98e214: both controls passed on Python3.12 and3.14, exit0 each. No full-suite claim. Test/doc changes only;26 runtime bytes match both pins and both installed packages.
+
+Fix uses pytest.approx(rel=0, abs=1e-15), preserving ordered probability vector and cardinality checks; no change to production worker. Public fixtures expect positive(0.8,1-0.8,0.5), negative(0.5,). Actual real worker request/return and macOS Seatbelt self-test deny controls are asserted by preserved test source. Successful raw worker vectors/Seatbelt reports were not separately exported; passing assertions are the evidence, not invented standalone traces. Initial failed positive vector is retained in raw traceback.
+
+Reviewer fb81 counterexample shows identical source-independent(0.8,0.5) predictions could reproduce the earlier outcome dispositions when labels also changed. New source-sensitive vector assertion addresses this test gap; no production defect or predictive skill claim. Review was offline with native collection only, not independent execution of these controls.
+
+Three owned server lifecycle receipts show normal unforced reaping. PostgreSQL binary hashes/relocation manifest retained; binaries, DB directories, secrets, virtual environments and bytecode excluded. Same-host copied binaries are not an independent build. Historical sessions/exits attributed to root; no invented wait receipts or exact historical argv. Fresh curation hashes only; no tests, database or IPC execution during curation. Current full functional fb81 matrix is curated elsewhere and excluded.
+
+Builder evidence only; fixture clock/public synthetic data, manually orchestrated composition, not complete PhasedController end-to-end atomicity, live forecasts, independent E4/E5 or certification. Production NOT_CERTIFIED; qualification HELD. Historical16 IPC cleanup remains blocked, zero removed, user approval pending.
+
+Copied upstream PostgreSQL manifest still named the earlier evaluation-e798 executable. It is retained byte-for-byte as copied-manifest-as-found.json. Derived postgres-relocation-manifest.json records the actual source-loop executable path from all three lifecycle argv records and current binary hashes, with an explicit metadata-only correction.

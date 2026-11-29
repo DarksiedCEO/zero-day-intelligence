@@ -1,0 +1,89 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+__________________ test_source_bound_discovery[positive-HELD] __________________
+
+pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-t03sou_j/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_9d827006a37545ac8cc719a0a8e4f775', user='genesis_lab', port=57439, lab_id='lab-767cb0b51e5645f3be68f765be63baf7')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10cc6dfa0>
+control = 'positive', expected = <Outcome.HELD: 'HELD'>
+
+    @pytest.mark.parametrize(
+        "control,expected", [("positive", Outcome.HELD), ("negative", Outcome.NO_DISCOVERY)]
+    )
+    def test_source_bound_discovery(pg_config, monkeypatch, control, expected):
+        schema = "genesis_" + uuid4().hex
+        tenant, identity = "synthetic", "source-loop-" + uuid4().hex
+        tick = [datetime(2026, 11, 29, 12, 0, 0, 123456, tzinfo=UTC)]
+    
+        def clock():
+            return tick[0]
+    
+        mission = Mission(
+            tenant_id=tenant,
+            mission_id=identity,
+            cutoff=clock() + timedelta(seconds=20),
+            max_steps=7,
+            max_candidates=3,
+            max_generations=1,
+            max_counterqueries=0,
+        )
+        grants = laboratory_principals(mission, now=clock())
+        ea, sa, ra, sc = (
+            EvidenceAuthority(),
+            SubmissionAuthority(),
+            ResolutionAuthority(),
+            ScoringAuthority(),
+        )
+        evidence = PostgresEvidenceLedger(pg_config, schema=schema, authority=ea)
+        book = PostgresForecastBook(
+            pg_config,
+            schema=schema,
+            submission_authority=sa,
+            resolution_authority=ra,
+            scoring_authority=sc,
+        )
+        gate = DurableSourceGate(
+            evidence, book, evidence_authority=ea, submission_authority=sa, clock=clock
+        )
+        evaluator = SourceEvaluator(gate, resolution_authority=ra, scoring_authority=sc)
+        ledger = PostgresLedger(pg_config, schema=schema)
+        authorize(grants[Capability.OBSERVE], mission, Capability.OBSERVE, clock())
+        observations, manifest = import_observations(
+            SourceImporter(evidence, clock=clock),
+            evidence,
+            ea,
+            gate,
+            tenant,
+            0.8 if control == "positive" else 0.5,
+        )
+        definition = hashlib.sha256(
+            canonical([mission.model_dump(mode="json"), manifest.sha256()]).encode()
+        ).hexdigest()
+        ledger.register(tenant, identity, definition, max_steps=mission.max_steps)
+    
+        def record(stage, payload):
+            name = stage.value.lower()
+            ledger.ensure_capacity(tenant, identity, name)
+            ledger.append(tenant, identity, name, stage, payload)
+    
+        record(Stage.STARTED, {"manifest_sha256": manifest.sha256()})
+        ledger.ensure_capacity(tenant, identity, "scouted")
+        authorize(grants[Capability.OBSERVE], mission, Capability.OBSERVE, clock())
+        selected = scout(observations, mission)
+        assert selected == observations
+        record(Stage.SCOUTED, {"observation_ids": [item.observation_id for item in selected]})
+        hypotheses = real_synthesis(
+            mission, selected, ledger, grants[Capability.SYNTHESIZE], clock, monkeypatch
+        )
+        # Outcome disposition alone cannot detect a fixed source-independent candidate set.
+        # Check the real worker's ordered, deduplicated signal-derived predictions directly.
+        expected_probabilities = (0.8, 1.0 - 0.8, 0.5) if control == "positive" else (0.5,)
+>       assert tuple(item.probability for item in hypotheses) == expected_probabilities
+E       assert (0.8000000000...99999984, 0.5) == (0.8, 0.19999...99999996, 0.5)
+E         
+E         At index 0 diff: 0.8000000000000002 != 0.8
+E         Use -v to get more diff
+
+integration/postgres/test_source_bound_discovery.py:222: AssertionError
+=========================== short test summary info ============================
+FAILED integration/postgres/test_source_bound_discovery.py::test_source_bound_discovery[positive-HELD]
+1 failed, 1 passed in 5.06s

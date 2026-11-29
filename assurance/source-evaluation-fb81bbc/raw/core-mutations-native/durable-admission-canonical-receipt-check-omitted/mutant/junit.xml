@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="11" time="0.172" timestamp="2026-11-29T11:30:29.403488-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_strict_stored_shape_and_scope[bool]" time="0.000" /><testcase classname="" name="test_strict_stored_shape_and_scope[float]" time="0.000" /><testcase classname="" name="test_strict_stored_shape_and_scope[space]" time="0.000"><failure message="Failed: DID NOT RAISE SourceGateDenied">change = 'space'
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            "bool",
+            "float",
+            "space",
+            "missing",
+            "duplicate",
+            "depth",
+            "hash",
+            "scope",
+            "tenant",
+            "mission",
+            "future-sequence",
+        ],
+    )
+    def test_strict_stored_shape_and_scope(change):
+        value = receipt()
+        encoded, digest = _encode(value)
+        version = {"bool": True, "float": 1.0}.get(change, 1)
+        scope, tenant, mission = value.scope, value.tenant_id, value.mission_id
+        if change == "space":
+            encoded += " "
+        if change == "missing":
+            encoded = encoded.replace('"format_version":2,', "", 1)
+        if change == "duplicate":
+            encoded = encoded.replace(
+                '"format_version":2,', '"format_version":2,"format_version":2,', 1
+            )
+        if change == "depth":
+            encoded = "[" * 30000 + "]" * 30000
+        if change == "hash":
+            digest = "0" * 64
+        if change == "scope":
+            scope = scope.model_copy(update={"database": "other"})
+        if change == "tenant":
+            tenant = "other"
+        if change == "mission":
+            mission = "other"
+        if change == "future-sequence":
+            value = value.model_copy(update={"evidence_head_seq": 1025})
+            encoded, digest = _encode(value)
+&gt;       with pytest.raises(SourceGateDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceGateDenied
+
+tests/test_durable_source_gate.py:98: Failed</failure></testcase><testcase classname="" name="test_strict_stored_shape_and_scope[missing]" time="0.000"><failure message="Failed: DID NOT RAISE SourceGateDenied">change = 'missing'
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            "bool",
+            "float",
+            "space",
+            "missing",
+            "duplicate",
+            "depth",
+            "hash",
+            "scope",
+            "tenant",
+            "mission",
+            "future-sequence",
+        ],
+    )
+    def test_strict_stored_shape_and_scope(change):
+        value = receipt()
+        encoded, digest = _encode(value)
+        version = {"bool": True, "float": 1.0}.get(change, 1)
+        scope, tenant, mission = value.scope, value.tenant_id, value.mission_id
+        if change == "space":
+            encoded += " "
+        if change == "missing":
+            encoded = encoded.replace('"format_version":2,', "", 1)
+        if change == "duplicate":
+            encoded = encoded.replace(
+                '"format_version":2,', '"format_version":2,"format_version":2,', 1
+            )
+        if change == "depth":
+            encoded = "[" * 30000 + "]" * 30000
+        if change == "hash":
+            digest = "0" * 64
+        if change == "scope":
+            scope = scope.model_copy(update={"database": "other"})
+        if change == "tenant":
+            tenant = "other"
+        if change == "mission":
+            mission = "other"
+        if change == "future-sequence":
+            value = value.model_copy(update={"evidence_head_seq": 1025})
+            encoded, digest = _encode(value)
+&gt;       with pytest.raises(SourceGateDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceGateDenied
+
+tests/test_durable_source_gate.py:98: Failed</failure></testcase><testcase classname="" name="test_strict_stored_shape_and_scope[duplicate]" time="0.000"><failure message="Failed: DID NOT RAISE SourceGateDenied">change = 'duplicate'
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            "bool",
+            "float",
+            "space",
+            "missing",
+            "duplicate",
+            "depth",
+            "hash",
+            "scope",
+            "tenant",
+            "mission",
+            "future-sequence",
+        ],
+    )
+    def test_strict_stored_shape_and_scope(change):
+        value = receipt()
+        encoded, digest = _encode(value)
+        version = {"bool": True, "float": 1.0}.get(change, 1)
+        scope, tenant, mission = value.scope, value.tenant_id, value.mission_id
+        if change == "space":
+            encoded += " "
+        if change == "missing":
+            encoded = encoded.replace('"format_version":2,', "", 1)
+        if change == "duplicate":
+            encoded = encoded.replace(
+                '"format_version":2,', '"format_version":2,"format_version":2,', 1
+            )
+        if change == "depth":
+            encoded = "[" * 30000 + "]" * 30000
+        if change == "hash":
+            digest = "0" * 64
+        if change == "scope":
+            scope = scope.model_copy(update={"database": "other"})
+        if change == "tenant":
+            tenant = "other"
+        if change == "mission":
+            mission = "other"
+        if change == "future-sequence":
+            value = value.model_copy(update={"evidence_head_seq": 1025})
+            encoded, digest = _encode(value)
+&gt;       with pytest.raises(SourceGateDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceGateDenied
+
+tests/test_durable_source_gate.py:98: Failed</failure></testcase><testcase classname="" name="test_strict_stored_shape_and_scope[depth]" time="0.000" /><testcase classname="" name="test_strict_stored_shape_and_scope[hash]" time="0.000"><failure message="Failed: DID NOT RAISE SourceGateDenied">change = 'hash'
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            "bool",
+            "float",
+            "space",
+            "missing",
+            "duplicate",
+            "depth",
+            "hash",
+            "scope",
+            "tenant",
+            "mission",
+            "future-sequence",
+        ],
+    )
+    def test_strict_stored_shape_and_scope(change):
+        value = receipt()
+        encoded, digest = _encode(value)
+        version = {"bool": True, "float": 1.0}.get(change, 1)
+        scope, tenant, mission = value.scope, value.tenant_id, value.mission_id
+        if change == "space":
+            encoded += " "
+        if change == "missing":
+            encoded = encoded.replace('"format_version":2,', "", 1)
+        if change == "duplicate":
+            encoded = encoded.replace(
+                '"format_version":2,', '"format_version":2,"format_version":2,', 1
+            )
+        if change == "depth":
+            encoded = "[" * 30000 + "]" * 30000
+        if change == "hash":
+            digest = "0" * 64
+        if change == "scope":
+            scope = scope.model_copy(update={"database": "other"})
+        if change == "tenant":
+            tenant = "other"
+        if change == "mission":
+            mission = "other"
+        if change == "future-sequence":
+            value = value.model_copy(update={"evidence_head_seq": 1025})
+            encoded, digest = _encode(value)
+&gt;       with pytest.raises(SourceGateDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceGateDenied
+
+tests/test_durable_source_gate.py:98: Failed</failure></testcase><testcase classname="" name="test_strict_stored_shape_and_scope[scope]" time="0.000" /><testcase classname="" name="test_strict_stored_shape_and_scope[tenant]" time="0.000" /><testcase classname="" name="test_strict_stored_shape_and_scope[mission]" time="0.000" /><testcase classname="" name="test_strict_stored_shape_and_scope[future-sequence]" time="0.000" /></testsuite></testsuites>
