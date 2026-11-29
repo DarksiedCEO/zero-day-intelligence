@@ -60,6 +60,22 @@ def test_symlink_cannot_escape_read_root(runner: SandboxRunner, tmp_path: Path) 
     assert "hidden-answer" not in result.stdout
 
 
+def test_hardlink_cannot_import_protected_bytes(runner: SandboxRunner, tmp_path: Path) -> None:
+    secret = tmp_path / "synthetic-protected"
+    secret.write_text("public-fake-canary")
+    work = tmp_path / "work"
+    work.mkdir()
+    code = (
+        'import os;from pathlib import Path;print("LINK_ATTEMPT_STARTED",flush=True);'
+        f'os.link({str(secret)!r},"alias");print(Path("alias").read_text())'
+    )
+    result = runner.run([sys.executable, "-I", "-c", code], read_roots=[], write_root=work)
+    assert "LINK_ATTEMPT_STARTED" in result.stdout
+    assert result.returncode != 0 and "PermissionError" in result.stderr
+    assert "public-fake-canary" not in result.stdout
+    assert not (work / "alias").exists()
+
+
 def test_read_root_symlink_is_rejected(runner: SandboxRunner, tmp_path: Path) -> None:
     real = tmp_path / "real"
     real.mkdir()

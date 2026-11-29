@@ -184,6 +184,9 @@ def run_tests(
     test: str,
     evidence: Path,
     timeout: float,
+    *,
+    working_directory: Path | None = None,
+    postgres_config: Path | None = None,
 ) -> dict[str, object]:
     evidence.mkdir(parents=True)
     junit = evidence / "junit.xml"
@@ -213,7 +216,7 @@ def run_tests(
         "mutation_exception_plugin",
         "-c",
         str(snapshot / "pyproject.toml"),
-        f"tests/{test}",
+        str((snapshot / "tests" / test).absolute()) if working_directory else f"tests/{test}",
         f"--junitxml={junit}",
     ]
     env = {
@@ -224,11 +227,13 @@ def run_tests(
         "PYTHONDONTWRITEBYTECODE": "1",
         "LANG": "C.UTF-8",
     }
+    if postgres_config is not None:
+        env["GENESIS_PG_CONFIG"] = str(postgres_config.resolve())
     code: int | None
     try:
         result = subprocess.run(  # noqa: S603 -- fixed interpreter, argv only
             command,
-            cwd=snapshot,
+            cwd=working_directory or snapshot,
             env=env,
             capture_output=True,
             timeout=timeout,
@@ -241,7 +246,7 @@ def run_tests(
     state = classify(code, junit) if code is not None else "INCONCLUSIVE"
     return {
         "command": command,
-        "cwd": str(snapshot),
+        "cwd": str(working_directory or snapshot),
         "returncode": code,
         "classification": state,
         "stdout_sha256": digest(evidence / "stdout.log"),

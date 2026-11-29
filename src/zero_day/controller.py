@@ -57,7 +57,7 @@ class IntelligencePacket(StrictModel):
     concerns: tuple[str, ...] = ()
     stage_history: tuple[str, ...] = ()
     ledger_head_sha256: str | None = None
-    persistence_backend: Literal["sqlite-laboratory"] = "sqlite-laboratory"
+    persistence_backend: Literal["sqlite-laboratory", "postgresql-laboratory"] = "sqlite-laboratory"
     qualification: Literal["UNQUALIFIED_LABORATORY"] = "UNQUALIFIED_LABORATORY"
 
 
@@ -92,6 +92,13 @@ class Controller:
         self.ledger = ledger
         self.sandbox = sandbox
         self.last_cognitive_input = ""
+        self.backend: Literal["sqlite-laboratory", "postgresql-laboratory"]
+        if ledger.backend == "sqlite-laboratory":
+            self.backend = "sqlite-laboratory"
+        elif ledger.backend == "postgresql-laboratory":
+            self.backend = "postgresql-laboratory"
+        else:
+            raise ValueError("unrecognized explicit persistence backend")
 
     def _synthesize(
         self, mission: Mission, selected: Sequence[Observation]
@@ -183,6 +190,7 @@ class Controller:
         )
         definition = {
             "runtime_id": runtime_id,
+            "persistence_backend": self.backend,
             "mission": mission.model_dump(mode="json"),
             "code_sha256": code_sha,
             "primitive_registry_sha256": registry_sha,
@@ -209,6 +217,7 @@ class Controller:
                 code_sha256=code_sha,
                 definition_sha256=definition_sha,
                 primitive_registry_sha256=registry_sha,
+                persistence_backend=self.backend,
                 source_sha256=source_hashes,
                 observations_count=observed,
                 hypotheses_count=len(hypotheses),

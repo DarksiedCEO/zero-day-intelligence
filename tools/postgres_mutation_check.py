@@ -1,0 +1,172 @@
+"""Real owned PostgreSQL mutation lane; setup errors are never kills."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+import tempfile
+from dataclasses import asdict
+from pathlib import Path
+
+from mutation_check import Mutation, apply_patch, copy_snapshot, digest, run_tests
+from postgres_lab import owned_postgres, validate_server_binaries
+
+MUTATIONS = (
+    Mutation(
+        "pg-marker-lab-id-ignored",
+        "postgres.py",
+        'or value.get("lab_id") != self.lab_id',
+        "or False",
+        "../integration/postgres/test_ledger.py::test_wrong_lab_identity_rejected",
+    ),
+    Mutation(
+        "pg-schema-owner-ignored",
+        "postgres.py",
+        'if row != [("zero-day-lab", 1)]:',
+        "if False:",
+        "../integration/postgres/test_ledger.py::test_wrong_existing_schema_owner_rejected",
+    ),
+    Mutation(
+        "queue-current-token-ignored",
+        "job_queue.py",
+        "AND token=%s AND attempts=%s",
+        "AND %s::text IS NOT NULL AND attempts=%s",
+        "../integration/postgres/test_queue.py::test_concurrent_duplicate_enqueue_and_ack_identity",
+    ),
+    Mutation(
+        "queue-current-worker-ignored",
+        "job_queue.py",
+        "AND worker_id=%s AND token=%s",
+        "AND %s::text IS NOT NULL AND token=%s",
+        "../integration/postgres/test_queue.py::test_concurrent_duplicate_enqueue_and_ack_identity",
+    ),
+    Mutation(
+        "queue-retry-attempt-cap-ignored",
+        "job_queue.py",
+        "AND status IN ('FAILED','HELD') AND attempts<max_attempts RETURNING @columns",
+        "AND status IN ('FAILED','HELD') RETURNING @columns",
+        "../integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected",
+    ),
+    Mutation(
+        "queue-expiry-automatic-redelivery",
+        "job_queue.py",
+        "UPDATE {} SET status='HELD',token=NULL,worker_id=NULL,",
+        "UPDATE {} SET status='QUEUED',token=NULL,worker_id=NULL,",
+        "../integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected",
+    ),
+)
+
+
+def snapshot(source: Path, target: Path) -> None:
+    copy_snapshot(source, target)
+    for directory in ("integration", "tools"):
+        shutil.copytree(
+            source / directory,
+            target / directory,
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+        )
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--timeout", type=float, default=60)
+    args = parser.parse_args(argv)
+    source = Path(__file__).resolve().parents[1]
+    output = args.output.resolve()
+    if not output.is_relative_to((source / "artifacts").resolve()):
+        parser.error("output must remain under worktree artifacts")
+    if not 0 < args.timeout <= 120:
+        parser.error("timeout must be in (0,120]")
+    output.mkdir(parents=True, exist_ok=False)
+    interpreter = source / ".venv/bin/python"
+    files = sorted(
+        p
+        for folder in ("src", "tests", "tools", "integration")
+        for p in (source / folder).rglob("*.py")
+    ) + [source / "pyproject.toml"]
+    before = {str(p.relative_to(source)): digest(p) for p in files}
+    report = {
+        "state": "INCONCLUSIVE",
+        "source_hashes": before,
+        "results": [],
+        "interpreter": str(interpreter),
+        "interpreter_binary_sha256": digest(interpreter.resolve()),
+    }
+    try:
+        pg_bin = validate_server_binaries(source / "artifacts/postgres-lab/install/bin")
+        report["server_manifest"] = json.loads((pg_bin.parent.parent / "manifest.json").read_text())
+        report["git_identity"] = subprocess.run(
+            ["/usr/bin/git", "rev-parse", "HEAD", "HEAD^{tree}"],
+            cwd=source,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.splitlines()
+        with owned_postgres(pg_bin, artifact_root=output / "server") as config:
+            report["server_run"] = str(config.owned_root)
+            config_path = config.owned_root / "connection.json"
+            for mutation in MUTATIONS:
+                record = {
+                    "mutation": asdict(mutation),
+                    "state": "INCONCLUSIVE",
+                    "patch_sha256": hashlib.sha256(
+                        json.dumps(asdict(mutation), sort_keys=True).encode()
+                    ).hexdigest(),
+                }
+                report["results"].append(record)
+                location = output / mutation.name
+                with tempfile.TemporaryDirectory(prefix="genesis-pg-mutation-") as temporary:
+                    subject = Path(temporary) / "subject"
+                    snapshot(source, subject)
+                    record["test_sha256"] = digest(subject / "tests" / mutation.test.split("::")[0])
+                    record["baseline"] = run_tests(
+                        interpreter,
+                        subject,
+                        mutation.test,
+                        location / "baseline",
+                        args.timeout,
+                        working_directory=source,
+                        postgres_config=config_path,
+                    )
+                    if record["baseline"]["classification"] == "SURVIVED":
+                        target = subject / "src/zero_day" / mutation.path
+                        record["source_before_sha256"] = digest(target)
+                        apply_patch(target, mutation.old, mutation.new)
+                        record["source_after_sha256"] = digest(target)
+                        record["mutant"] = run_tests(
+                            interpreter,
+                            subject,
+                            mutation.test,
+                            location / "mutant",
+                            args.timeout,
+                            working_directory=source,
+                            postgres_config=config_path,
+                        )
+                        record["state"] = record["mutant"]["classification"]
+                print(f"{mutation.name}: {record['state']}", flush=True)
+        report["lifecycle"] = json.loads((config.owned_root / "lifecycle.json").read_text())
+    except Exception as exc:
+        report["error"] = {
+            "class": type(exc).__module__ + "." + type(exc).__qualname__,
+            "message": str(exc),
+        }
+    after = {str(p.relative_to(source)): digest(p) for p in files}
+    report["source_unchanged"] = before == after
+    report["killed"] = sum(r["state"] == "KILLED" for r in report["results"])
+    report["total"] = len(MUTATIONS)
+    passed = (
+        report["killed"] == len(MUTATIONS)
+        and before == after
+        and report.get("lifecycle", {}).get("stopped") is True
+    )
+    report["state"] = "PASSED" if passed else "INCONCLUSIVE"
+    (output / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

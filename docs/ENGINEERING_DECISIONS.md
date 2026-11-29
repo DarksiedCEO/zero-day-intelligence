@@ -75,6 +75,58 @@ proof queries only a separate trusted helper with a synthetic-only environment.
 The probe's ctypes import metadata shim and uname restriction are documented in
 ISOLATION.md; no cognitive worker receives that shim or a permission fallback.
 
+## D014 — Worktree-local PostgreSQL laboratory
+
+The continued unattended lane built PostgreSQL 18.7 from its official source,
+verified SHA256 `441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd`,
+and installed entirely below ignored worktree artifacts. No global database
+service or existing database was used. An existing compatible SDK resolved a
+local compiler/SDK mismatch. Every executed helper binary is hashed in the build
+manifest. All test instances use fresh owned directories, local-only trust inside
+mode-0700 paths, rejected host authentication and `listen_addresses=''`.
+
+The macOS socket path limit requires a fresh short private `/private/tmp` alias;
+its target remains inside the worktree. Only that owned alias/marker/container is
+removed after exact-directory shutdown; data and command logs are retained.
+Production TLS, workload identity and independent database assurance are not
+claimed by this Unix-only profile.
+
+## D015 — Explicit connection settings and safe compatibility changes
+
+Psycopg 3.3.9 is pinned with its matching binary package. Libpq rejects `service=''`;
+the factory instead rejects ambient service selection before connecting and does
+not alter process-global environment. It also rejects host-address redirection
+and unexpected service/passfile settings. `/dev/null` generated a libpq warning,
+so the harness creates a private, empty regular mode-0600 passfile. The factory
+validates it without reading home credentials. Marker, data directory, Unix
+transport and disabled TCP are verified before application DDL.
+
+## D016 — One ledger state machine, two explicit transports
+
+The PostgreSQL adapter reuses the canonical ledger validation, hash chain,
+transitions and reservation logic through a narrow structural SQL interface.
+Closed internal SQL statements get qualified identifiers and bound values;
+transaction/row locks serialize updates, and scoped advisory execution locks
+release when a client dies. Schema ownership/version checks precede DDL.
+Packets and mission definitions record the actual chosen backend. There is no
+automatic fallback between PostgreSQL and SQLite.
+
+## D017 — Ambiguous queue work requires explicit retry
+
+Queue claims consume a bounded attempt and return scoped random leases. Stale,
+expired, wrong-worker or forged acknowledgements are rejected. Expired running
+jobs become HELD; only a trusted controller may explicitly retry below the cap.
+Queue delivery status is distinct from discovery disposition and certification.
+Queue timestamps are supplied by trusted authority code, never cognitive output.
+
+## D018 — Keep both test profiles collectible
+
+Unit and PostgreSQL integration directories intentionally share descriptive file
+names. Pytest importlib collection prevents module-name collisions when both
+profiles run together. No test was dropped or skipped. The existing late-alias
+test double was updated to supply the newly required backend identity while
+preserving its original exit-code and ledger-content assertions.
+
 ## D014 — Residual data-loss and clock-boundary remediation
 
 Normalize artifact namespace keys with NFC and case folding before creation, then

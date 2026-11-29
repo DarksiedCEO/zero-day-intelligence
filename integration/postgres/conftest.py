@@ -1,0 +1,46 @@
+"""Requested profile: an unavailable private server is a setup error, never a skip."""
+
+import importlib.util
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+
+@pytest.fixture(scope="session")
+def pg_config():
+    requested = os.environ.get("GENESIS_PG_CONFIG")
+    if requested is not None:
+        from zero_day.postgres import PostgresConfig
+
+        path = Path(requested).resolve(strict=True)
+        if not path.is_relative_to((Path.cwd() / "artifacts").resolve()):
+            raise ValueError("injected PostgreSQL config must be under worktree artifacts")
+        value = json.loads(path.read_text())
+        fields = {"socket_dir", "data_dir", "owned_root", "database", "user", "port", "lab_id"}
+        if not isinstance(value, dict) or set(value) != fields:
+            raise ValueError("closed PostgreSQL config fields required")
+        for key in ("socket_dir", "data_dir", "owned_root"):
+            if not isinstance(value[key], str):
+                raise ValueError("PostgreSQL config paths must be strings")
+            value[key] = Path(value[key])
+        config = PostgresConfig(**value)
+        with config.connect() as db:
+            assert db.execute("SELECT 1").fetchone() == (1,)
+        yield config
+        return
+    root = Path(__file__).resolve().parents[2]
+    spec = importlib.util.spec_from_file_location(
+        "postgres_lab_harness", root / "tools/postgres_lab.py"
+    )
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    pg_bin = Path(
+        os.environ.get("GENESIS_PG_BIN", str(root / "artifacts/postgres-lab/install/bin"))
+    )
+    with module.owned_postgres(
+        pg_bin, artifact_root=root / "artifacts/postgres-integration"
+    ) as config:
+        yield config

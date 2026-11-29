@@ -13,11 +13,26 @@ import json
 import os
 import re
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
+from typing import Any, Protocol
+
+
+class LedgerCursor(Protocol):
+    """Minimal decoded-row boundary shared by SQL laboratory adapters."""
+
+    def fetchone(self) -> Any: ...
+
+    def fetchall(self) -> list[Any]: ...
+
+
+class LedgerConnection(Protocol):
+    """Only the parameterized SQL operations canonical ledger logic needs."""
+
+    def execute(self, query: str, parameters: Sequence[object] = ()) -> LedgerCursor: ...
 
 
 class LedgerConflict(ValueError):
@@ -146,7 +161,7 @@ class Ledger:
                 FOREIGN KEY(tenant,mission) REFERENCES missions(tenant,mission))""")
 
     @contextmanager
-    def _db(self) -> Iterator[sqlite3.Connection]:
+    def _db(self) -> Iterator[LedgerConnection]:
         db = sqlite3.connect(self.path, timeout=5, isolation_level=None)
         try:
             db.execute("PRAGMA foreign_keys=ON")
@@ -183,7 +198,7 @@ class Ledger:
                 (tenant, mission, definition_sha256, max_steps, ZERO),
             )
 
-    def _history(self, db: sqlite3.Connection, tenant: str, mission: str) -> list[Event]:
+    def _history(self, db: LedgerConnection, tenant: str, mission: str) -> list[Event]:
         header = db.execute(
             "SELECT definition,max_steps,last_seq,last_hash FROM missions "
             "WHERE tenant=? AND mission=?",
@@ -231,9 +246,7 @@ class Ledger:
         return events
 
     @staticmethod
-    def _pending(
-        db: sqlite3.Connection, tenant: str, mission: str
-    ) -> list[tuple[str, Stage]]:
+    def _pending(db: LedgerConnection, tenant: str, mission: str) -> list[tuple[str, Stage]]:
         rows = db.execute(
             "SELECT event_id,stage FROM pending WHERE tenant=? AND mission=?", (tenant, mission)
         ).fetchall()
@@ -281,9 +294,7 @@ class Ledger:
             if len(events) + len(pending) >= header[0]:
                 raise BudgetExhausted("mission step budget exhausted")
 
-    def reserve_execution(
-        self, tenant: str, mission: str, event_id: str, stage: Stage
-    ) -> None:
+    def reserve_execution(self, tenant: str, mission: str, event_id: str, stage: Stage) -> None:
         """Durably charge one new work attempt before any external execution.
 
         Exactly one pending attempt is allowed per mission. A prior attempt is
@@ -317,9 +328,7 @@ class Ledger:
             self._history(db, tenant, mission)
             return bool(self._pending(db, tenant, mission))
 
-    def finalize_pending_failure(
-        self, tenant: str, mission: str, reason: str
-    ) -> Event | None:
+    def finalize_pending_failure(self, tenant: str, mission: str, reason: str) -> Event | None:
         """Consume a pending attempt as FAILED within its already charged slot."""
         if not isinstance(reason, str) or not 1 <= len(reason) <= 4096:
             raise ValueError("failure reason must contain 1..4096 characters")
@@ -330,7 +339,11 @@ class Ledger:
                 return None
             event_id, attempted_stage = pending[0]
             return self._append(
-                db, tenant, mission, event_id, Stage.FAILED,
+                db,
+                tenant,
+                mission,
+                event_id,
+                Stage.FAILED,
                 canonical({"reason": reason, "attempted_stage": attempted_stage.value}),
             )
 
@@ -347,8 +360,13 @@ class Ledger:
             return self._append(db, tenant, mission, event_id, stage, encoded)
 
     def _append(
-        self, db: sqlite3.Connection, tenant: str, mission: str, event_id: str,
-        stage: Stage, encoded: str,
+        self,
+        db: LedgerConnection,
+        tenant: str,
+        mission: str,
+        event_id: str,
+        stage: Stage,
+        encoded: str,
     ) -> Event:
         events = self._history(db, tenant, mission)
         pending = self._pending(db, tenant, mission)

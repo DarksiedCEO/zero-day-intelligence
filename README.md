@@ -54,6 +54,26 @@ An existing evidence directory is refused.
 The GitHub workflow is builder-side CI configuration. It has not been executed
 on GitHub by this session and is not a protected independent merge gate.
 
+## Real PostgreSQL laboratory profile
+
+An explicit second persistence backend and transactional job queue are available.
+Build the pinned server as described in [bootstrap instructions](docs/POSTGRES_BOOTSTRAP.md).
+The binaries and verified manifest remain local ignored artifacts; they are not
+a production distribution. The profile always creates its own private cluster,
+uses a Unix socket with TCP disabled, and stops that owned instance afterward.
+
+```sh
+uv run --frozen --no-editable pytest integration/postgres
+uv run --frozen --no-editable python tools/postgres_lab.py --pg-bin artifacts/postgres-lab/install/bin --discover
+uv run --frozen --no-editable python tools/postgres_mutation_check.py --pg-bin artifacts/postgres-lab/install/bin --output artifacts/postgres-mutations
+```
+
+Missing or invalid server/configuration is a hard profile failure, not a skipped
+integration run or a SQLite fallback. The ordinary CLI continues to select the
+SQLite laboratory explicitly. The PostgreSQL demo records its actual backend.
+Queue `SUCCEEDED` means delivery was acknowledged; candidate certification remains
+`HELD`. See [ledger](docs/POSTGRES_LEDGER.md) and [queue](docs/JOB_QUEUE.md) contracts.
+
 ## Implemented laboratory boundaries
 
 - Strict immutable contracts and default-deny tenant/mission/session authorization.
@@ -64,9 +84,10 @@ on GitHub by this session and is not a protected independent merge gate.
 - Controller-owned evidence lineage, exact source spans and transitive retraction.
 - OS isolation with positive/negative controls and explicit resource limits.
 
-SQLite is a deliberately selected laboratory backend. PostgreSQL, a production
-transactional queue, external secret management and production tenant isolation
-remain deferred. A database writer can recompute the hash chain; it is not a
+SQLite is a deliberately selected laboratory backend. The private PostgreSQL
+profile exercises the same ledger semantics and a bounded local queue. A managed
+production backend, production queue authority, external secret management and
+production tenant isolation remain deferred. A database writer can recompute the hash chain; it is not a
 signed audit trail. Evidence lifecycle storage is a separate in-memory component,
 not yet a durable production knowledge service.
 

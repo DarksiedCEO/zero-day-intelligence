@@ -1,0 +1,123 @@
+"""Real PostgreSQL tests: missing pg_config is a hard fixture error, never a skip."""
+
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
+from uuid import uuid4
+
+import pytest
+
+from zero_day.job_queue import JobQueue, JobStatus, QueueConflict
+
+NOW = datetime(2026, 1, 1, tzinfo=UTC)
+
+
+@pytest.fixture
+def queue(pg_config):
+    return JobQueue(pg_config, schema="genesis_queue_" + uuid4().hex)
+
+
+def test_enqueue_idempotency_and_scope(queue):
+    first = queue.enqueue("tenant", "mission", "job", {"value": 1}, 2)
+    assert queue.enqueue("tenant", "mission", "job", {"value": 1}, 2) == first
+    with pytest.raises(QueueConflict):
+        queue.enqueue("tenant", "mission", "job", {"value": 2}, 2)
+    with pytest.raises(QueueConflict):
+        queue.enqueue("tenant", "mission", "job", {"value": 1}, 1)
+    assert queue.claim("other", "mission", "worker", now=NOW) is None
+    assert queue.claim("tenant", "other", "worker", now=NOW) is None
+    lease = queue.claim("tenant", "mission", "worker", now=NOW)
+    with pytest.raises(QueueConflict):
+        queue.complete(replace(lease, job=replace(lease.job, tenant="other")), result={}, now=NOW)
+    assert queue.complete(lease, result={"ok": True}, now=NOW).status == JobStatus.SUCCEEDED
+    with pytest.raises(QueueConflict):
+        queue.complete(lease, result={}, now=NOW)
+
+
+def test_concurrent_claims_charge_once(queue):
+    for i in range(10):
+        queue.enqueue("tenant", "mission", f"job{i}", {"i": i})
+
+    def claim(i):
+        return queue.claim("tenant", "mission", f"worker{i}", now=NOW)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        leases = list(pool.map(claim, range(20)))
+    claimed = [lease for lease in leases if lease is not None]
+    assert len(claimed) == 10
+    assert len({lease.job.job_id for lease in claimed}) == 10
+    assert len({lease.token for lease in claimed}) == 10
+    assert all(lease.attempt == lease.job.attempts == 1 for lease in claimed)
+    assert queue.claim("tenant", "mission", "worker", now=NOW) is None
+
+
+def test_expired_is_held_then_explicit_retry_and_stale_ack_rejected(queue):
+    queue.enqueue("tenant", "mission", "job", {}, 2)
+    old = queue.claim("tenant", "mission", "worker", now=NOW, lease_seconds=1)
+    expired = NOW + timedelta(seconds=1)
+    with pytest.raises(QueueConflict):
+        queue.complete(old, result={}, now=expired)
+    assert queue.claim("tenant", "mission", "worker", now=expired) is None
+    held = queue.enqueue("tenant", "mission", "job", {}, 2)
+    assert held.status == JobStatus.HELD
+    assert held.attempts == 1
+    assert queue.retry("tenant", "mission", "job").status == JobStatus.QUEUED
+    new = queue.claim("tenant", "mission", "worker", now=expired)
+    assert new.attempt == 2 and new.token != old.token
+    with pytest.raises(QueueConflict):
+        queue.fail(old, error_code="stale", now=expired)
+    assert queue.fail(new, error_code="test_failure", now=expired).status == JobStatus.FAILED
+    with pytest.raises(QueueConflict):
+        queue.retry("tenant", "mission", "job")
+
+
+def test_explicit_recover_scope_and_no_automatic_retry(queue):
+    queue.enqueue("tenant", "mission", "job", {}, 1)
+    lease = queue.claim("tenant", "mission", "worker", now=NOW)
+    later = NOW + timedelta(seconds=31)
+    assert queue.recover("other", "mission", now=later) == 0
+    assert queue.recover("tenant", "mission", now=later) == 1
+    assert queue.recover("tenant", "mission", now=later) == 0
+    assert queue.claim("tenant", "mission", "worker", now=later) is None
+    with pytest.raises(QueueConflict):
+        queue.retry("tenant", "mission", "job")
+    with pytest.raises(QueueConflict):
+        queue.complete(lease, result={}, now=later)
+
+
+def test_invalid_input_before_database_changes(queue):
+    for payload in ({"x": float("nan")}, {"x": "a" * 65536}):
+        with pytest.raises(ValueError):
+            queue.enqueue("tenant", "mission", "job", payload)
+    for cap in (0, 4, True):
+        with pytest.raises(ValueError):
+            queue.enqueue("tenant", "mission", "job", {}, cap)
+    for ttl in (0, 121, True):
+        with pytest.raises(ValueError):
+            queue.claim("tenant", "mission", "worker", now=NOW, lease_seconds=ttl)
+    with pytest.raises(ValueError):
+        queue.claim("tenant", "mission", "worker", now=datetime.max.replace(tzinfo=UTC))
+    assert queue.claim("tenant", "mission", "worker", now=NOW) is None
+
+
+def test_concurrent_duplicate_enqueue_and_ack_identity(queue):
+    def enqueue(_):
+        return queue.enqueue("tenant", "mission", "same", {"fixed": "input"}, 3)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        jobs = list(pool.map(enqueue, range(16)))
+    assert all(job == jobs[0] for job in jobs)
+    lease = queue.claim("tenant", "mission", "worker", now=NOW)
+    for wrong in (replace(lease, worker_id="other"), replace(lease, token="wrong")):  # noqa: S106
+        with pytest.raises(QueueConflict):
+            queue.complete(wrong, result={}, now=NOW)
+    failed = queue.fail(lease, error_code="controlled_failure", now=NOW)
+    assert failed.payload == {"fixed": "input"}
+    retried = queue.retry("tenant", "mission", "same")
+    assert retried.payload_json == failed.payload_json
+    assert retried.attempts == 1
+    second = queue.claim("tenant", "mission", "worker", now=NOW)
+    success = queue.complete(second, result={"answer": 42}, now=NOW)
+    assert success.status == JobStatus.SUCCEEDED and success.attempts == 2
+    with pytest.raises(QueueConflict):
+        queue.retry("tenant", "mission", "same")

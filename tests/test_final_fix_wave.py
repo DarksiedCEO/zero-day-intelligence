@@ -259,9 +259,11 @@ def test_guard_rechecks_identity_immediately_before_replace(tmp_path, monkeypatc
 
     monkeypatch.chdir(tmp_path)
     database = tmp_path / "ledger.sqlite"
-    monkeypatch.setattr(
-        "zero_day.cli.Ledger", lambda path: path.write_bytes(b"public synthetic sentinel")
-    )
+    def sentinel_ledger(path):
+        path.write_bytes(b"public synthetic sentinel")
+        return SimpleNamespace(backend="sqlite-laboratory")
+
+    monkeypatch.setattr("zero_day.cli.Ledger", sentinel_ledger)
     monkeypatch.setattr(
         Controller,
         "run",

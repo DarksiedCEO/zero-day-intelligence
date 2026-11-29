@@ -1,0 +1,29 @@
+# PostgreSQL laboratory job queue
+
+`zero_day.job_queue.JobQueue` persists jobs in the owned laboratory schema validated by `PostgresConfig` and `ensure_lab_schema`. This is a trusted controller library. The caller must authorize tenant, mission, enqueue, retry, claim and acknowledgement before invoking it. Possession of its Python methods does not establish public API authorization. A sandboxed worker must not receive database credentials, the config, or direct database access.
+
+This queue performs no task execution, provider calls or mission-budget accounting. A claim records a reservation attempt, not evidence that a worker executed a task or produced a discovery. Integrating a dispatcher with the mission controller remains separate work.
+
+Instantiate `JobQueue(pg_config, schema='genesis_<owned-name>')`. Jobs use the composite `(tenant, mission, job_id)` identity. Re-enqueueing the same canonical payload and attempt cap returns the current job; changing either raises `QueueConflict`. Payloads and successful results must be finite JSON objects with string keys, no Python-only values, and a maximum canonical encoded size of 64 KiB. Attempt caps are integers from 1 through 3; booleans are rejected. Returned `Job` and `JobLease` models are frozen and validate their fields. `job.payload` returns a new decoded object.
+
+`claim(tenant, mission, worker_id, now=<aware datetime>, lease_seconds=30)` transactionally locks one queued job with `FOR UPDATE SKIP LOCKED`, increments its attempt count and issues a fresh random token. The TTL accepts integers 1 through 120 seconds. Empty queues return `None`. All timestamps normalize to UTC before arithmetic; naive timestamps and expiration overflow fail before a transaction changes state.
+
+`complete(lease, result={}, now=...)` and `fail(lease, error_code='identifier', now=...)` require a RUNNING job with matching scope, worker, token, attempt and expiration. The supplied acknowledgement time must precede expiration; equality is expired. A stale, cross-scope, altered or duplicate acknowledgement raises `QueueConflict`. Time is supplied by the trusted controller, which must use an authoritative clock; workers must not choose acknowledgement times.
+
+On `claim` or explicit `recover(tenant, mission, now=...)`, expired RUNNING jobs become HELD and their lease authority is removed. They do not redeliver automatically. `retry(tenant, mission, job_id)` is an explicit trusted decision allowed only for FAILED or HELD jobs below their cap. It preserves the source payload and the charged attempt count, invalidates old leases, and returns the job to QUEUED. An expired job still RUNNING must first pass recovery. SUCCEEDED jobs and exhausted jobs cannot retry. A controller crash after a worker side effect is ambiguous; review/idempotency at that external boundary remains necessary before explicit retry.
+
+Each operation uses a fresh bounded connection through `PostgresConfig`; statement, lock, connection and idle transaction timeouts are inherited from that validated config. There are no pools or internal retry loops. SQL identifiers are qualified and quoted; values are parameterized. Queue table creation is serialized with a schema-specific transaction advisory lock. Transactions roll back on conflicts/errors.
+
+Run contracts without a server:
+
+```sh
+.venv/bin/python -m pytest tests/test_job_queue_contracts.py -q
+```
+
+Run the explicit real PostgreSQL profile:
+
+```sh
+.venv/bin/python -m pytest integration/postgres/test_queue.py -q
+```
+
+The latter starts a fresh owned instance through the shared fixture, requires the verified PostgreSQL artifact and macOS shared-memory/Unix-socket permission, and fails setup when unavailable. It never silently skips or connects to an existing database. The harness disables TCP and stops only its own instance on exit. Tests cover duplicate enqueue, concurrent unique claims, tenant/mission isolation, stale/mismatched acknowledgements, explicit recovery/retry, attempt caps, no automatic redelivery and malformed inputs. Bootstrap provenance and private socket path handling are documented in `POSTGRES_BOOTSTRAP.md`.
