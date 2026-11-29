@@ -174,7 +174,13 @@ def test_actual_case_delegate_alternates_and_preserves_metrics(tmp_path, monkeyp
     assert summary["cycles"] == 2 and summary["actual_resolved_cases"] == 48
     assert summary["fixtures_observed"] == ["negative", "positive"]
     assert summary["exact_replay_checks"] == 1
-    assert summary["cycle_latency_seconds"]["count"] == 2
+    assert summary["cycle_latency_before_emission_seconds"]["count"] == 2
+    assert "cycle_latency_seconds" not in summary
+    records = [json.loads(line) for line in (output / "cycles.jsonl").read_text().splitlines()]
+    assert len(records) == 2
+    for record in records:
+        assert record["cycle_elapsed_before_emission_seconds"] >= record["run_case_elapsed_seconds"]
+        assert "cycle_elapsed_seconds" not in record
     assert summary["certification"] == "HELD" and summary["source_unchanged"] is True
     assert reads == ["SELECT pg_database_size(current_database())"]
 
@@ -253,7 +259,7 @@ def test_zero_one_or_single_fixture_execution_never_passes(tmp_path, monkeypatch
                     "cycle_ordinal": ordinal,
                     "fixture": kind,
                     "outcome": "HELD",
-                    "cycle_elapsed_seconds": 0.1,
+                    "cycle_elapsed_before_emission_seconds": 0.1,
                     "exact_replay_checks": 0,
                     "database_bytes": None,
                 }
@@ -326,10 +332,13 @@ def test_diagnostic_capacity_stops_without_another_case(tmp_path, monkeypatch):
     assert json.loads((output / "summary.json").read_text())["state"] == "FAILED"
 
 
-@pytest.mark.parametrize("fault", [None, "head", "packet", "frozen"])
+@pytest.mark.parametrize(
+    "fault", [None, "head", "packet", "frozen", "tenant_id", "mission_id", "receipt_type"]
+)
 def test_exact_replay_uses_typed_exports_and_fresh_grants(fault):
     import hashlib
 
+    tool = load()
     from run_phased_laboratory import public_inputs
 
     from zero_day.contracts import Outcome
@@ -352,7 +361,6 @@ def test_exact_replay_uses_typed_exports_and_fresh_grants(fault):
     )
     from zero_day.primitives import CandidateResult
 
-    tool = load()
     start = datetime(2026, 11, 29, 18, tzinfo=UTC)
     mission, observations, baseline, source = public_inputs(1, "positive", start, 2, 7)
     request = PreparationRequest(
@@ -439,9 +447,12 @@ def test_exact_replay_uses_typed_exports_and_fresh_grants(fault):
         def prepare(self, supplied, *, principals):
             assert supplied == request
             grants.append(principals)
-            return ready.model_copy(
-                update={"ledger_head_sha256": "0" * 64} if fault == "head" else {}
-            )
+            changes = {"ledger_head_sha256": "0" * 64} if fault == "head" else {}
+            if fault in {"tenant_id", "mission_id"}:
+                changes[fault] = "wrong_identity"
+            if fault == "receipt_type":
+                return SimpleNamespace(**ready.model_dump())
+            return ready.model_copy(update=changes)
 
         def complete(self, supplied, *, principals):
             assert supplied == complete
@@ -463,6 +474,8 @@ def test_exact_replay_uses_typed_exports_and_fresh_grants(fault):
     if fault is not None:
         with pytest.raises(ValueError, match="replay"):
             tool.check_replay(controller, record, lambda: start + timedelta(seconds=3))
+        if fault in {"tenant_id", "mission_id", "receipt_type"}:
+            assert len(grants) == 1, "wrong preparation identity reached completion replay"
     else:
         result = tool.check_replay(controller, record, lambda: start + timedelta(seconds=3))
         assert result["exact_replay_checks"] == 1 and len(grants) == 2

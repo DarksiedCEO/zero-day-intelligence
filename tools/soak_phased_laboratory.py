@@ -57,6 +57,7 @@ from zero_day.phased_controller import (  # noqa: E402
     CompletionRequest,
     PhasedController,
     PhasedIntelligencePacket,
+    PreparationReceipt,
     PreparationRequest,
 )
 from zero_day.postgres import PostgresLedger  # noqa: E402
@@ -90,7 +91,10 @@ def check_replay(controller: PhasedController, record: dict[str, Any], clock) ->
     )
     clock()
     require(
-        ready.status == "FROZEN"
+        isinstance(ready, PreparationReceipt)
+        and ready.status == "FROZEN"
+        and ready.tenant_id == preparation.mission.tenant_id
+        and ready.mission_id == preparation.mission.mission_id
         and ready.forecast_sha256 == packet.forecast_sha256
         and ready.definition_sha256 == packet.definition_sha256
         and ready.stage_history == packet.stage_history
@@ -233,7 +237,7 @@ def main(argv: list[str] | None = None) -> int:
                 record.update(
                     cycle_ordinal=ordinal,
                     cycle_started_at=cycle_started_at.isoformat(),
-                    cycle_elapsed_seconds=elapsed,
+                    cycle_elapsed_before_emission_seconds=elapsed,
                     requested_case_work_seconds=120,
                 )
                 return record
@@ -242,7 +246,7 @@ def main(argv: list[str] | None = None) -> int:
                 nonlocal replay_checks
                 sink.event(record)
                 fixtures.add(record["fixture"])
-                latencies.append(record["cycle_elapsed_seconds"])
+                latencies.append(record["cycle_elapsed_before_emission_seconds"])
                 replay_checks += record["exact_replay_checks"]
                 if record["database_bytes"] is not None:
                     database_samples.append(
@@ -316,7 +320,7 @@ def main(argv: list[str] | None = None) -> int:
         database_samples=database_samples,
         sampled_database_limit_bytes=MAX_DATABASE_BYTES,
         diagnostic_limit_bytes=MAX_OUTPUT_BYTES,
-        cycle_latency_seconds={
+        cycle_latency_before_emission_seconds={
             "count": len(latencies),
             "min": min(latencies) if latencies else None,
             "max": max(latencies) if latencies else None,

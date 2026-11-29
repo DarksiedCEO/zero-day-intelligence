@@ -45,7 +45,13 @@ bounded but has no hard elapsed deadline.
 
 Every cycle record retains the exact frozen forecast, public outcomes, packet,
 definition/source/forecast/outcome hashes and actual phase timestamps from the
-canonical driver. It adds measured run-case and full-cycle latency. The first
+canonical driver. It adds `run_case_elapsed_seconds` and
+`cycle_elapsed_before_emission_seconds`. The latter measures from cycle start
+through case verification, optional replay/database sampling and final source
+checks. It stops before sink directory traversal, event append/fsync and
+heartbeat/progress emission. The summary's
+`cycle_latency_before_emission_seconds` aggregates exactly those samples;
+loop-level elapsed includes event emission. The first
 cycle and each 25th cycle additionally deserialize the typed exported preparation
 and completion, obtain fresh explicit grants, and replay both API calls. The
 retained terminal packet, ledger heads and exact frozen bundle must match.
@@ -67,7 +73,11 @@ normal unforced owned-server reaping, unchanged pinned source and successful
 mandatory metadata/atomic summary publication. Zero work, one cycle, one fixture,
 invariant failure, resource failure, cancellation or uncertain cleanup cannot
 produce a passing soak. The driver stops on the first failure and preserves
-earlier fully retained cycle counts.
+earlier fully retained cycle counts. An interrupted or failed run can retain a
+JSONL event beyond its in-memory completed-cycle counter if cancellation lands
+after event fsync and before the loop increment. Reconcile failed/interrupted
+summaries with `cycles.jsonl` when that exact boundary matters; event publication
+and counter advancement are not one crash-atomic operation.
 
 `summary.json` separates requested duration from observed cycle counts, case
 counts, loop timing, actual latency samples and database samples. Timing fields
