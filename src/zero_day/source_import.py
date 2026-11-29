@@ -6,15 +6,15 @@ may leave a durable prefix (including the final state after a lost response).
 
 import hashlib
 import json
-import math
 from collections.abc import Callable
 from datetime import UTC, datetime
+from decimal import Decimal, DecimalException
 from typing import Annotated, Literal
 
 from pydantic import Field, ValidationError
 
 from zero_day.contracts import EvidenceState, Identifier, Observation, StrictModel
-from zero_day.evidence import Digest, EvidenceAuthority, SourceSpan
+from zero_day.evidence import Digest, EvidenceAuthority, EvidenceRecord, SourceSpan
 from zero_day.ledger import canonical
 from zero_day.postgres_evidence import PostgresEvidenceLedger
 from zero_day.temporal import LosslessAwareDatetime
@@ -54,6 +54,57 @@ def _constant(value: str) -> object:
     raise SourceImportDenied("nonfinite JSON constant")
 
 
+def _flat_document(source: bytes) -> None:
+    """Bound container depth before the recursive decoder; strings remain data."""
+    quoted = escaped = root_seen = opened = False
+    for byte in source:
+        if quoted:
+            if escaped:
+                escaped = False
+            elif byte == 92:  # Backslash inside a JSON string.
+                escaped = True
+            elif byte == 34:
+                quoted = False
+        elif byte == 34:
+            quoted = True
+        elif byte == 123:
+            if root_seen:
+                raise SourceImportDenied("nested or repeated containers forbidden")
+            root_seen = opened = True
+        elif byte == 125:
+            if not opened:
+                raise SourceImportDenied("unmatched object boundary")
+            opened = False
+        elif byte in (91, 93):
+            raise SourceImportDenied("array containers forbidden")
+    if not root_seen or opened or quoted:
+        raise SourceImportDenied("one flat JSON object required")
+
+
+def _validate_ack(
+    record: EvidenceRecord,
+    record_id: str,
+    tenant_id: str,
+    digest: str,
+    state: EvidenceState,
+    version: int,
+    spans: tuple[SourceSpan, ...] = (),
+) -> None:
+    """Every committed owner response must agree before another call or receipt."""
+    if (
+        type(record) is not EvidenceRecord
+        or record.record_id != record_id
+        or record.tenant_id != tenant_id
+        or record.source_sha256 != digest
+        or type(record.version) is not int
+        or record.version != version
+        or record.state is not state
+        or record.parents != ()
+        or record.supporting_spans != spans
+    ):
+        raise SourceImportFailed("owner acknowledgment mismatch")
+
+
 def parse_source(source: bytes, expected_sha256: str) -> SyntheticSource:
     """Validate exact bytes and the complete closed document before any mutation."""
     if type(source) is not bytes or not 1 <= len(source) <= MAX_SOURCE_BYTES:
@@ -61,9 +112,13 @@ def parse_source(source: bytes, expected_sha256: str) -> SyntheticSource:
     digest = hashlib.sha256(source).hexdigest()
     if type(expected_sha256) is not str or expected_sha256 != digest:
         raise SourceImportDenied("expected SHA does not identify exact source bytes")
+    _flat_document(source)
     try:
         value: object = json.loads(
-            source.decode("utf-8"), object_pairs_hook=_pairs, parse_constant=_constant
+            source.decode("utf-8"),
+            object_pairs_hook=_pairs,
+            parse_constant=_constant,
+            parse_float=Decimal,
         )
         fields = {"format_version", "synthetic", "statement", "value", "baseline_probability"}
         if not isinstance(value, dict) or set(value) != fields:
@@ -78,14 +133,26 @@ def parse_source(source: bytes, expected_sha256: str) -> SyntheticSource:
         statement.encode("utf-8")  # Reject escaped unpaired surrogates too.
         for name in ("value", "baseline_probability"):
             number = value[name]
-            if type(number) not in (int, float) or not math.isfinite(number):
+            if (
+                type(number) not in (int, Decimal)
+                or not Decimal(number).is_finite()
+                or number < 0
+                or number > 1
+            ):
                 raise SourceImportDenied("finite numeric probability required")
         return SyntheticSource(
             statement=statement,
-            value=value["value"],
-            baseline_probability=value["baseline_probability"],
+            value=float(value["value"]),
+            baseline_probability=float(value["baseline_probability"]),
         )
-    except (ValueError, TypeError, UnicodeError, RecursionError, OverflowError) as exc:
+    except (
+        ValueError,
+        TypeError,
+        UnicodeError,
+        RecursionError,
+        OverflowError,
+        DecimalException,
+    ) as exc:
         raise SourceImportDenied("invalid public synthetic source document") from exc
 
 
@@ -171,10 +238,17 @@ class SourceImporter:
         self._last_time = current
         try:
             raw = self._ledger.add_raw(record_id, tenant_id, source, authority=authority)
-            if raw.source_sha256 != expected_sha256 or raw.state is not EvidenceState.RAW:
-                raise SourceImportFailed("raw owner result mismatch")
-            self._ledger.transition(
+            _validate_ack(raw, record_id, tenant_id, expected_sha256, EvidenceState.RAW, 1)
+            resolved = self._ledger.transition(
                 record_id, tenant_id, EvidenceState.PROVENANCE_RESOLVED, authority=authority
+            )
+            _validate_ack(
+                resolved,
+                record_id,
+                tenant_id,
+                expected_sha256,
+                EvidenceState.PROVENANCE_RESOLVED,
+                2,
             )
             final = self._ledger.transition(
                 record_id,
@@ -183,16 +257,15 @@ class SourceImporter:
                 authority=authority,
                 supporting_spans=(span,),
             )
-            if (
-                final.record_id != record_id
-                or final.tenant_id != tenant_id
-                or final.source_sha256 != expected_sha256
-                or final.version != 3
-                or final.state is not EvidenceState.SOURCE_REPORTED
-                or final.parents
-                or final.supporting_spans != (span,)
-            ):
-                raise SourceImportFailed("final owner result mismatch")
+            _validate_ack(
+                final,
+                record_id,
+                tenant_id,
+                expected_sha256,
+                EvidenceState.SOURCE_REPORTED,
+                3,
+                (span,),
+            )
         except Exception as exc:
             raise SourceImportFailed(
                 "import failed or held; no receipt; inspect durable record before manual recovery"

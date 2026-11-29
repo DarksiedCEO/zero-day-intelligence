@@ -8,7 +8,7 @@ from uuid import uuid4
 import pytest
 
 from zero_day.contracts import EvidenceState
-from zero_day.evidence import EvidenceAuthority, EvidenceDenied
+from zero_day.evidence import EvidenceAuthority, EvidenceDenied, SourceSpan
 from zero_day.ledger import canonical
 from zero_day.postgres_evidence import PostgresEvidenceLedger
 from zero_day.source_import import SourceImportDenied, SourceImporter, SourceImportFailed
@@ -226,3 +226,70 @@ def test_mismatched_final_acknowledgment_returns_no_receipt(owner, monkeypatch):
     with pytest.raises(SourceImportFailed):
         run(ledger, authority)
     assert ledger.get("source", "tenant").version == 3
+
+
+@pytest.mark.parametrize("boundary", [1, 2])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("tenant_id", "other"),
+        ("record_id", "other"),
+        ("version", 99),
+        (
+            "supporting_spans",
+            (SourceSpan(source_sha256=SHA, start=0, end=len(SOURCE), quote=SOURCE.decode()),),
+        ),
+        ("parents", ("unexpected",)),
+        ("source_sha256", "0" * 64),
+        ("state", EvidenceState.RETRACTED),
+    ],
+)
+def test_intermediate_bad_ack_stops_at_actual_committed_prefix(
+    owner, monkeypatch, boundary, field, value
+):
+    ledger, authority = owner
+    original_raw, original_transition = ledger.add_raw, ledger.transition
+    calls = 0
+
+    def inconsistent(method, *args, **kwargs):
+        nonlocal calls
+        result = method(*args, **kwargs)
+        calls += 1
+        if calls == boundary:
+            return result.model_copy(update={field: value})
+        return result
+
+    monkeypatch.setattr(ledger, "add_raw", lambda *a, **k: inconsistent(original_raw, *a, **k))
+    monkeypatch.setattr(
+        ledger, "transition", lambda *a, **k: inconsistent(original_transition, *a, **k)
+    )
+    with pytest.raises(SourceImportFailed, match="no receipt"):
+        run(ledger, authority)
+    assert calls == boundary
+    retained = ledger.get("source", "tenant")
+    assert retained.version == boundary
+    assert retained.state is (
+        EvidenceState.RAW if boundary == 1 else EvidenceState.PROVENANCE_RESOLVED
+    )
+
+
+@pytest.mark.parametrize("field", ["value", "baseline_probability"])
+@pytest.mark.parametrize(
+    "token",
+    ["1.00000000000000000000000000000001", "-1e-9999", "1e9999999999999999999999", "9" * 5000],
+)
+def test_exact_outside_probability_never_mutates(owner, field, token):
+    ledger, authority = owner
+    original = b"0.6" if field == "value" else b"0.5"
+    raw = SOURCE.replace(original, token.encode())
+    with pytest.raises(SourceImportDenied):
+        SourceImporter(ledger, clock=lambda: NOW).import_bytes(
+            "source",
+            "tenant",
+            "observation",
+            raw,
+            hashlib.sha256(raw).hexdigest(),
+            authority=authority,
+        )
+    with pytest.raises(EvidenceDenied):
+        ledger.get("source", "tenant")

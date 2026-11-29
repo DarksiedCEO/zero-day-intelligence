@@ -91,3 +91,52 @@ def test_exact_cap_and_whitespace_change():
 def test_more_hostile_documents(raw):
     with pytest.raises(SourceImportDenied):
         parse_source(raw, hashlib.sha256(raw).hexdigest())
+
+
+@pytest.mark.parametrize("field", ["value", "baseline_probability"])
+@pytest.mark.parametrize(
+    "token",
+    [
+        "1.00000000000000000000000000000000001",
+        "-1e-9999",
+        "1e9999999999999999999999999999999",
+        "9" * 5000,
+    ],
+)
+def test_exact_probability_domain_before_rounding(field, token):
+    original = b"0.6" if field == "value" else b"0.5"
+    raw = source().replace(original, token.encode())
+    with pytest.raises(SourceImportDenied):
+        parse_source(raw, hashlib.sha256(raw).hexdigest())
+
+
+@pytest.mark.parametrize(
+    "raw", [b'{"x":{}}', b'{"x":[]}', b'{"x":' + b"[" * 32760 + b"0" + b"]" * 32760 + b"}"]
+)
+def test_nested_containers_denied_before_decoder(raw, monkeypatch):
+    import zero_day.source_import as importer
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("nested container reached recursive decoder")
+
+    monkeypatch.setattr(importer.json, "loads", forbidden)
+    raw += b" " * (65536 - len(raw))
+    with pytest.raises(SourceImportDenied):
+        parse_source(raw, hashlib.sha256(raw).hexdigest())
+
+
+def test_flat_guard_preserves_escaped_brackets_quotes_and_multibyte():
+    raw = source(statement='naïve [quoted] {text} "a\\b"')
+    parsed = parse_source(raw, hashlib.sha256(raw).hexdigest())
+    assert parsed.statement == 'naïve [quoted] {text} "a\\b"'
+
+
+@pytest.mark.parametrize("field", ["value", "baseline_probability"])
+@pytest.mark.parametrize(
+    "token,rounded", [("0.999999999999999999999999999999", 1.0), ("1e-9999", 0.0)]
+)
+def test_exact_inside_probability_converts_after_validation(field, token, rounded):
+    original = b"0.6" if field == "value" else b"0.5"
+    raw = source().replace(original, token.encode())
+    parsed = parse_source(raw, hashlib.sha256(raw).hexdigest())
+    assert getattr(parsed, field) == rounded
