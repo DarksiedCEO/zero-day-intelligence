@@ -1,0 +1,4 @@
+Advisory reviewer: /root/postgres_final_review, same model family, no E4/E5 or certification standing.
+Initial subject6f456cb: five findings (host-list path, SIGTERM cleanup, dirty-source attribution, ambient config, None jobID).
+Final subject5b4f75b28c9ca730313fbf00cb17da2ee4382bf4: all five findings resolved in reviewed scope; no additional material regression identified. 62 no-server tests passed; diff check passed. Reviewer made no source edits and accessed no database; live integration remained builder evidence.
+Follow-up found addopts admission, setup alias cancellation and clone-interpreter dependency; regressions and final review resolved all three.

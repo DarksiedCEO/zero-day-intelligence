@@ -32,6 +32,6 @@
 - [x] Implement queue state transitions without granting tool or model authority.
 - [x] Run actual PostgreSQL integration, restart/crash/negative controls and offline regression suites.
 - [x] Exercise the five-stage loop against the real laboratory backend; retain explicit held certification.
-- [ ] Obtain fresh advisory review, fix reproduced defects, bind evidence to commit/tree and retain the stopped-server state.
+- [x] Obtain fresh advisory review, fix reproduced defects, bind evidence to commit/tree and retain the stopped-server state.
 
 Primary sources: [PostgreSQL source installation](https://www.postgresql.org/docs/18/install-getsource.html), [18.7 artifacts](https://www.postgresql.org/ftp/source/v18.7/), [Psycopg 3.3.9 metadata](https://pypi.org/project/psycopg/3.3.9/), [transaction semantics](https://www.psycopg.org/psycopg3/docs/basic/transactions.html).

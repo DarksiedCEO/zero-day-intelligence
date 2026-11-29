@@ -1,0 +1,651 @@
+{
+  "git_identity": [
+    "5b4f75b28c9ca730313fbf00cb17da2ee4382bf4",
+    "e7b1c8e51bf33f0ac35c43b4448c14eb81f5d1e0"
+  ],
+  "interpreter": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+  "interpreter_binary_sha256": "042454a41d6c32f2be126c4bbae2a4b8a54488c66f4b07379cd24dee75f93abb",
+  "killed": 6,
+  "lifecycle": {
+    "commands": [
+      {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/initdb",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg/data",
+          "-U",
+          "genesis_lab",
+          "--auth-local=trust",
+          "--auth-host=reject",
+          "--no-locale",
+          "--encoding=UTF8"
+        ],
+        "exit_code": 0,
+        "name": "initdb"
+      },
+      {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/pg_ctl",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg/data",
+          "-l",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg/server.log",
+          "-w",
+          "-t",
+          "20",
+          "start"
+        ],
+        "exit_code": 0,
+        "name": "start"
+      },
+      {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+          "-X",
+          "-w",
+          "-h",
+          "/private/tmp/genesis-pg-mdc6zcg3/socket",
+          "-p",
+          "57439",
+          "-U",
+          "genesis_lab",
+          "-d",
+          "postgres",
+          "-v",
+          "ON_ERROR_STOP=1",
+          "-c",
+          "CREATE DATABASE \"genesis_lab_187b75184a2c41b4833ee5f5e9c134a2\""
+        ],
+        "exit_code": 0,
+        "name": "create-database"
+      },
+      {
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/pg_ctl",
+          "-D",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg/data",
+          "-m",
+          "fast",
+          "-w",
+          "-t",
+          "20",
+          "stop"
+        ],
+        "exit_code": 0,
+        "name": "stop"
+      }
+    ],
+    "lab_id": "lab-4e438fa6bfe34268bab5384069d0dfa4",
+    "server_started": true,
+    "socket_alias": "/private/tmp/genesis-pg-mdc6zcg3/socket",
+    "socket_target": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg/socket",
+    "stopped": true
+  },
+  "results": [
+    {
+      "baseline": {
+        "classification": "SURVIVED",
+        "command": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+          "-I",
+          "-c",
+          "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/pg-marker-lab-id-ignored/baseline",
+          "-q",
+          "-p",
+          "mutation_exception_plugin",
+          "-c",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-08qofdar/subject/pyproject.toml",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-08qofdar/subject/tests/../integration/postgres/test_ledger.py::test_wrong_lab_identity_rejected",
+          "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/pg-marker-lab-id-ignored/baseline/junit.xml",
+          "--genesis-pg-config=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg/connection.json"
+        ],
+        "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+        "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "exception_plugin_sha256": "04607ab43080ff06c45fddd100249cf09bc13b323c7c14f56c335151f2d6af73",
+        "junit_sha256": "e183cf3a8458945be57ea4a1654c398273541be9dc99c1059eb88f8b0ad9bb53",
+        "returncode": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "3605abb09038ce24e90d81df8f7c0d87bb6f647a5e016bf461d8a8fcb408f6e9"
+      },
+      "mutant": {
+        "classification": "KILLED",
+        "command": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+          "-I",
+          "-c",
+          "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/pg-marker-lab-id-ignored/mutant",
+          "-q",
+          "-p",
+          "mutation_exception_plugin",
+          "-c",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-08qofdar/subject/pyproject.toml",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-08qofdar/subject/tests/../integration/postgres/test_ledger.py::test_wrong_lab_identity_rejected",
+          "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/pg-marker-lab-id-ignored/mutant/junit.xml",
+          "--genesis-pg-config=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg/connection.json"
+        ],
+        "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+        "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+        "exception_plugin_sha256": "bd6624ff47ffb9216b7b49e7e0ec59c0473305155780f7c9d2a6835f14449ec6",
+        "junit_sha256": "8cda5800f68e02a86c8621cf0c17c221275b7de348be944779d3715232cb6d50",
+        "returncode": 1,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "47423361b320aab518632b45efbb44858edf9439d9c10450b5068fa8877fa1db"
+      },
+      "mutation": {
+        "name": "pg-marker-lab-id-ignored",
+        "new": "or False",
+        "old": "or value.get(\"lab_id\") != self.lab_id",
+        "path": "postgres.py",
+        "test": "../integration/postgres/test_ledger.py::test_wrong_lab_identity_rejected"
+      },
+      "patch_sha256": "48964fb507766c882c553a7805ac4a92fe43175cfcc01e3fe0d536d0785abc71",
+      "source_after_sha256": "e1277f59a0aadd007834b01e3c1ac4bee040b7212fbe8a24e818fc7232eb6a0c",
+      "source_before_sha256": "6406f5c80878b409efcad8bd55c2e2df079261b7c5261037345d90d428b0a3fd",
+      "state": "KILLED",
+      "test_sha256": "900d485f6361aef124fd751ea5f5b146fa230f35de8539c722cdb9fe6b435ff0"
+    },
+    {
+      "baseline": {
+        "classification": "SURVIVED",
+        "command": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+          "-I",
+          "-c",
+          "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/pg-schema-owner-ignored/baseline",
+          "-q",
+          "-p",
+          "mutation_exception_plugin",
+          "-c",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-3_4ngspz/subject/pyproject.toml",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-3_4ngspz/subject/tests/../integration/postgres/test_ledger.py::test_wrong_existing_schema_owner_rejected",
+          "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/pg-schema-owner-ignored/baseline/junit.xml",
+          "--genesis-pg-config=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg/connection.json"
+        ],
+        "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+        "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "exception_plugin_sha256": "d181679b4ab029523fbc88aa7508be3c8a3b56edd688e8573e7b70589b6d0186",
+        "junit_sha256": "2516320e81db2aba62efe0c38ea7225508e12b9b1d7c08e2daa9272f3e2d7541",
+        "returncode": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "e8c2ebdecc6c68bd31c948de0b0c1dd4c57dd47d093194a6c1d241c65727824d"
+      },
+      "mutant": {
+        "classification": "KILLED",
+        "command": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+          "-I",
+          "-c",
+          "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/pg-schema-owner-ignored/mutant",
+          "-q",
+          "-p",
+          "mutation_exception_plugin",
+          "-c",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-3_4ngspz/subject/pyproject.toml",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-3_4ngspz/subject/tests/../integration/postgres/test_ledger.py::test_wrong_existing_schema_owner_rejected",
+          "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/pg-schema-owner-ignored/mutant/junit.xml",
+          "--genesis-pg-config=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg/connection.json"
+        ],
+        "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+        "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+        "exception_plugin_sha256": "383a05858858661dddc738a27014443e582295336bb0b36f9a308dd353687dc7",
+        "junit_sha256": "f606aad48b372a58cde03f00905449bca4cbb0e6829d565b3b735b8bd0b5541f",
+        "returncode": 1,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "aad52c99be15d947e108ba5d71e3fd71ad692b0ac79e98500e39730dd0f850c6"
+      },
+      "mutation": {
+        "name": "pg-schema-owner-ignored",
+        "new": "if False:",
+        "old": "if row != [(\"zero-day-lab\", 1)]:",
+        "path": "postgres.py",
+        "test": "../integration/postgres/test_ledger.py::test_wrong_existing_schema_owner_rejected"
+      },
+      "patch_sha256": "182baa65463164a3d30d5129eb1720578c35c6bc67e260dc6be1292e0ae05c28",
+      "source_after_sha256": "eb1c604b2515ee7356374f26fc9e8dc8cce81ec1f9edb721e8184ee934a04c25",
+      "source_before_sha256": "6406f5c80878b409efcad8bd55c2e2df079261b7c5261037345d90d428b0a3fd",
+      "state": "KILLED",
+      "test_sha256": "900d485f6361aef124fd751ea5f5b146fa230f35de8539c722cdb9fe6b435ff0"
+    },
+    {
+      "baseline": {
+        "classification": "SURVIVED",
+        "command": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+          "-I",
+          "-c",
+          "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/queue-current-token-ignored/baseline",
+          "-q",
+          "-p",
+          "mutation_exception_plugin",
+          "-c",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-fnq8iojm/subject/pyproject.toml",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-fnq8iojm/subject/tests/../integration/postgres/test_queue.py::test_concurrent_duplicate_enqueue_and_ack_identity",
+          "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/queue-current-token-ignored/baseline/junit.xml",
+          "--genesis-pg-config=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg/connection.json"
+        ],
+        "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+        "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "exception_plugin_sha256": "2526b8307dd9e24daf77b950d4326038f2c40ad7ab472d843a064a351038ecb7",
+        "junit_sha256": "604265bfa968d1d368db65f352a304e00be8e26ef1c80ecbd7022078fb4d5400",
+        "returncode": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "e596cce97643441f2f2c7ef01ee068b6705ce1e028a07a32ba3bd3b3d35d7353"
+      },
+      "mutant": {
+        "classification": "KILLED",
+        "command": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+          "-I",
+          "-c",
+          "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/queue-current-token-ignored/mutant",
+          "-q",
+          "-p",
+          "mutation_exception_plugin",
+          "-c",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-fnq8iojm/subject/pyproject.toml",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-fnq8iojm/subject/tests/../integration/postgres/test_queue.py::test_concurrent_duplicate_enqueue_and_ack_identity",
+          "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/queue-current-token-ignored/mutant/junit.xml",
+          "--genesis-pg-config=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg/connection.json"
+        ],
+        "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+        "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+        "exception_plugin_sha256": "cafada11b9a1f412e4aa3a4ad71eb4816fbb7e8d7584692cb1d30fcb8c415855",
+        "junit_sha256": "3a2e25a823b20bcb688e2c91502ca6868d44bd16fa166e6c546fe19e37504d4b",
+        "returncode": 1,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "fcd509209634c54aeed7a3303ad327f8229863b170e8a1b7ce4db6d7c9b4df4d"
+      },
+      "mutation": {
+        "name": "queue-current-token-ignored",
+        "new": "AND %s::text IS NOT NULL AND attempts=%s",
+        "old": "AND token=%s AND attempts=%s",
+        "path": "job_queue.py",
+        "test": "../integration/postgres/test_queue.py::test_concurrent_duplicate_enqueue_and_ack_identity"
+      },
+      "patch_sha256": "b3ac5ce5be68d66160465a35a38a30494c145d16518eb700de6cc139da754284",
+      "source_after_sha256": "f750a7d5aeb4255c9c0ad0fa623444e93296f1dd32b25172401102979b92b60d",
+      "source_before_sha256": "0488fe076df740d6733225c1c50dd20f499ae3692d84cc8d1ef4229e93a91405",
+      "state": "KILLED",
+      "test_sha256": "c65a545a9121b4fd32d9a7bf6d8741b162a72cdacf21e01701af0571fff36af7"
+    },
+    {
+      "baseline": {
+        "classification": "SURVIVED",
+        "command": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+          "-I",
+          "-c",
+          "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/queue-current-worker-ignored/baseline",
+          "-q",
+          "-p",
+          "mutation_exception_plugin",
+          "-c",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-h1tmxvz4/subject/pyproject.toml",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-h1tmxvz4/subject/tests/../integration/postgres/test_queue.py::test_concurrent_duplicate_enqueue_and_ack_identity",
+          "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/queue-current-worker-ignored/baseline/junit.xml",
+          "--genesis-pg-config=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg/connection.json"
+        ],
+        "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+        "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "exception_plugin_sha256": "e0c39351feb902f486913076125488e3056bc8234858debbb405e04417cb9149",
+        "junit_sha256": "741c8b9e684e26ac5b356676a96949bf27fdea9d86087e920f950f2e74d2ff23",
+        "returncode": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "3be6ffcaecf85b5bd3eef3693ab214b0e7c9eb4e36d117fcf1825652de5eb298"
+      },
+      "mutant": {
+        "classification": "KILLED",
+        "command": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+          "-I",
+          "-c",
+          "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/queue-current-worker-ignored/mutant",
+          "-q",
+          "-p",
+          "mutation_exception_plugin",
+          "-c",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-h1tmxvz4/subject/pyproject.toml",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-h1tmxvz4/subject/tests/../integration/postgres/test_queue.py::test_concurrent_duplicate_enqueue_and_ack_identity",
+          "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/queue-current-worker-ignored/mutant/junit.xml",
+          "--genesis-pg-config=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg/connection.json"
+        ],
+        "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+        "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+        "exception_plugin_sha256": "cce9756054beb7b0fb0f69e715bd5034838a71197165f7b5a26c8cbb8074692e",
+        "junit_sha256": "e30bbbf95b093ca85aeff25873c752619254f51233bd4fe294bfc86bda6de178",
+        "returncode": 1,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "78a61eebff22990c6d335b2c4b551502aec549e033e84c43aeef7e881ee9f6a4"
+      },
+      "mutation": {
+        "name": "queue-current-worker-ignored",
+        "new": "AND %s::text IS NOT NULL AND token=%s",
+        "old": "AND worker_id=%s AND token=%s",
+        "path": "job_queue.py",
+        "test": "../integration/postgres/test_queue.py::test_concurrent_duplicate_enqueue_and_ack_identity"
+      },
+      "patch_sha256": "e6de3e8eabc8270d11e95eb3823ec6e933efc5dc14c8f10ca01adbaf4daa9413",
+      "source_after_sha256": "2b156032f1da0e6d8dc528cc8322fc036c88bb5955dfe6a32cc2e14adbe06bea",
+      "source_before_sha256": "0488fe076df740d6733225c1c50dd20f499ae3692d84cc8d1ef4229e93a91405",
+      "state": "KILLED",
+      "test_sha256": "c65a545a9121b4fd32d9a7bf6d8741b162a72cdacf21e01701af0571fff36af7"
+    },
+    {
+      "baseline": {
+        "classification": "SURVIVED",
+        "command": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+          "-I",
+          "-c",
+          "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/queue-retry-attempt-cap-ignored/baseline",
+          "-q",
+          "-p",
+          "mutation_exception_plugin",
+          "-c",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-m3wd8awr/subject/pyproject.toml",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-m3wd8awr/subject/tests/../integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected",
+          "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/queue-retry-attempt-cap-ignored/baseline/junit.xml",
+          "--genesis-pg-config=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg/connection.json"
+        ],
+        "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+        "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "exception_plugin_sha256": "afe0f3ece1d9bc3427df6b95733ae912cae7605327d7c32bcab48e051b688e72",
+        "junit_sha256": "fe74e7a265de399cabe87676bcf12954948b4e3cf2dbae0e66ac8ad055068bc2",
+        "returncode": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "4e8b6c5a89da44bf05d17100903172be04033067c113a6831bdfafbd42b7da52"
+      },
+      "mutant": {
+        "classification": "KILLED",
+        "command": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+          "-I",
+          "-c",
+          "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/queue-retry-attempt-cap-ignored/mutant",
+          "-q",
+          "-p",
+          "mutation_exception_plugin",
+          "-c",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-m3wd8awr/subject/pyproject.toml",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-m3wd8awr/subject/tests/../integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected",
+          "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/queue-retry-attempt-cap-ignored/mutant/junit.xml",
+          "--genesis-pg-config=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg/connection.json"
+        ],
+        "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+        "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+        "exception_plugin_sha256": "cba3fc006d6167178e1c3210ea0e6b316b14542590feab3181027cdd74970054",
+        "junit_sha256": "53b58de1169548fc430cfad26325dafc2da954868eeb4e13aa17ed616c9f5169",
+        "returncode": 1,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "822d464351ac31c0175d7e66af3510c0201afa1932f70c09db877deaf8ac7eb6"
+      },
+      "mutation": {
+        "name": "queue-retry-attempt-cap-ignored",
+        "new": "AND status IN ('FAILED','HELD') RETURNING @columns",
+        "old": "AND status IN ('FAILED','HELD') AND attempts<max_attempts RETURNING @columns",
+        "path": "job_queue.py",
+        "test": "../integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected"
+      },
+      "patch_sha256": "745c25feb8ac83d6e7cac056e12e6c30529fa2677a4ea8cbeddd7df20ca8812a",
+      "source_after_sha256": "3d4980070e463a64d32ca987ef6e62d1d6f92338fc779be86cda65ea3613b008",
+      "source_before_sha256": "0488fe076df740d6733225c1c50dd20f499ae3692d84cc8d1ef4229e93a91405",
+      "state": "KILLED",
+      "test_sha256": "c65a545a9121b4fd32d9a7bf6d8741b162a72cdacf21e01701af0571fff36af7"
+    },
+    {
+      "baseline": {
+        "classification": "SURVIVED",
+        "command": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+          "-I",
+          "-c",
+          "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/queue-expiry-automatic-redelivery/baseline",
+          "-q",
+          "-p",
+          "mutation_exception_plugin",
+          "-c",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-giei4j1d/subject/pyproject.toml",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-giei4j1d/subject/tests/../integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected",
+          "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/queue-expiry-automatic-redelivery/baseline/junit.xml",
+          "--genesis-pg-config=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg/connection.json"
+        ],
+        "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+        "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "exception_plugin_sha256": "7f51854d6fa65e2974f2f0fe23136a803324d7e8286ae3cf02b12c0f4505c962",
+        "junit_sha256": "b161a204199a6f6f50a02a1d9b25681028f4150ecf527c526ff77d6e1c8e64ee",
+        "returncode": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "4e8b6c5a89da44bf05d17100903172be04033067c113a6831bdfafbd42b7da52"
+      },
+      "mutant": {
+        "classification": "KILLED",
+        "command": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+          "-I",
+          "-c",
+          "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/queue-expiry-automatic-redelivery/mutant",
+          "-q",
+          "-p",
+          "mutation_exception_plugin",
+          "-c",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-giei4j1d/subject/pyproject.toml",
+          "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-giei4j1d/subject/tests/../integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected",
+          "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/queue-expiry-automatic-redelivery/mutant/junit.xml",
+          "--genesis-pg-config=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg/connection.json"
+        ],
+        "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+        "exception_classes_sha256": "00c9fd36632867e42dfeb79e6446a8c1c7c8f756a16a001209f008c6fa600047",
+        "exception_plugin_sha256": "41e9b01244bcf7945e3999a67c7e1d27a68694f1bad9173673ca6ec715a9081e",
+        "junit_sha256": "36d17359f74159cea14eb6afd4fb2155ae66770984edbf5d36193ba6cfd44b80",
+        "returncode": 1,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "6d65d1284cceb0a7d9dfa7d85d05d1f967dfdf06114ef82f1e9f0ece390ec767"
+      },
+      "mutation": {
+        "name": "queue-expiry-automatic-redelivery",
+        "new": "UPDATE {} SET status='QUEUED',token=NULL,worker_id=NULL,",
+        "old": "UPDATE {} SET status='HELD',token=NULL,worker_id=NULL,",
+        "path": "job_queue.py",
+        "test": "../integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected"
+      },
+      "patch_sha256": "f3da7901aa03e9b4c1b224c1f7f9d19902a2931988e1ce92f139d1e4047a33e7",
+      "source_after_sha256": "7367daaddda86e23f80dc2d711f1b1582736e37f02e9e45f893998496ec75dfb",
+      "source_before_sha256": "0488fe076df740d6733225c1c50dd20f499ae3692d84cc8d1ef4229e93a91405",
+      "state": "KILLED",
+      "test_sha256": "c65a545a9121b4fd32d9a7bf6d8741b162a72cdacf21e01701af0571fff36af7"
+    }
+  ],
+  "server_manifest": {
+    "binaries_sha256": {
+      "initdb": "8e558896a0efdafa900bba5402d35dc5b1052f19055677dc29436d63a8fef6d6",
+      "pg_ctl": "1b09346770e9d5369217649b8c115c38a77d28fd6ae0e2bae88d0703bf8838f6",
+      "postgres": "75d5a0d7371c125bfac0cec40d1585562481d9265577b8a1459963f63db757b4",
+      "psql": "eee9c0df5c7716bda6932f2d4978da3e65b6d68055f9fd90392708fef178f613"
+    },
+    "checksum_url": "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2.sha256",
+    "commands": [
+      [
+        "./configure",
+        "--prefix=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install",
+        "--without-icu",
+        "--without-readline",
+        "--without-zlib",
+        "--without-ldap"
+      ],
+      [
+        "/usr/bin/make",
+        "-j4"
+      ],
+      [
+        "/usr/bin/make",
+        "install"
+      ]
+    ],
+    "environment": {
+      "CC": "/usr/bin/clang",
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+      "SDKROOT": "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk",
+      "TMPDIR": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/tmp"
+    },
+    "production_certified": false,
+    "server_binary": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/postgres",
+    "server_binary_sha256": "75d5a0d7371c125bfac0cec40d1585562481d9265577b8a1459963f63db757b4",
+    "sha256": "441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd",
+    "smoke": {
+      "listen_addresses": "",
+      "output": "PostgreSQL 18.7 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit\n42\n\ngenesis_smoke|genesis_lab\n",
+      "pid": 4888,
+      "run_root": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/run-53201fdc",
+      "status": "passed",
+      "stopped": true,
+      "transport": "private Unix socket; no TCP"
+    },
+    "smoke_commands": [
+      [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/initdb",
+        "-D",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/run-53201fdc/data",
+        "-U",
+        "genesis_lab",
+        "--auth-local=trust",
+        "--auth-host=reject",
+        "--no-locale",
+        "--encoding=UTF8"
+      ],
+      [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/pg_ctl",
+        "-D",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/run-53201fdc/data",
+        "-l",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/run-53201fdc/server.log",
+        "-w",
+        "-t",
+        "30",
+        "start"
+      ],
+      [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+        "-X",
+        "-w",
+        "-h",
+        "/private/tmp/genesis-pg-x60e4p42/socket",
+        "-p",
+        "57437",
+        "-U",
+        "genesis_lab",
+        "-d",
+        "postgres",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-At",
+        "-c",
+        "CREATE DATABASE genesis_smoke"
+      ],
+      [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/psql",
+        "-X",
+        "-w",
+        "-h",
+        "/private/tmp/genesis-pg-x60e4p42/socket",
+        "-p",
+        "57437",
+        "-U",
+        "genesis_lab",
+        "-d",
+        "genesis_smoke",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-At",
+        "-c",
+        "SELECT version(); SELECT 6*7; SHOW listen_addresses; SELECT current_database(), current_user;"
+      ],
+      [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/install/bin/pg_ctl",
+        "-D",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/postgres-lab/run-53201fdc/data",
+        "-m",
+        "fast",
+        "-w",
+        "-t",
+        "30",
+        "stop"
+      ]
+    ],
+    "source_url": "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2",
+    "status": "built",
+    "tools": {
+      "clang": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+      "make": "GNU Make 3.81"
+    },
+    "version": "18.7"
+  },
+  "server_run": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-5b4f75b/postgres-mutations/server/run-bdck3_sg",
+  "source_binding": "PINNED_CLEAN",
+  "source_hashes": {
+    "integration/postgres/conftest.py": "23d6e7ad3689b17b59e95e3702a0ede607cf41ffb81c50bf586bc18a5a406f08",
+    "integration/postgres/test_controller.py": "9ac08d4d6f16804f331dd6f9d5e3ace8875d5ec8e9ed9a140f482d09fc23dc00",
+    "integration/postgres/test_harness_cancellation.py": "7e3220897f35fe9801c29f22774d674147b7e598239963a099dc6a6d7fc87ee4",
+    "integration/postgres/test_isolation.py": "45032fe70500b44b3c59f8f7171a256b12d0ad7eaaa3242433bf23357c7ea6fe",
+    "integration/postgres/test_ledger.py": "900d485f6361aef124fd751ea5f5b146fa230f35de8539c722cdb9fe6b435ff0",
+    "integration/postgres/test_queue.py": "c65a545a9121b4fd32d9a7bf6d8741b162a72cdacf21e01701af0571fff36af7",
+    "integration/postgres/test_recovery.py": "6ab2e2af55367b7a56588b03668ed5648e9f172069f3e6010c13d0fc380b5264",
+    "pyproject.toml": "71a23c194ede2729554f1b3e559b105a76c85c080adf6af10c8f457d3af1875a",
+    "src/zero_day/__init__.py": "c0a145053ed183fca6ec940413d046facd6aeca5eb60056e390a9f633438971d",
+    "src/zero_day/__main__.py": "fa420f3f9b7aa9569e37966652bedf5bcb24dcbdb7428f7d98414d479f76778d",
+    "src/zero_day/cli.py": "3351d6614edbc3c64a62783f3a87b753885ae2dc93148d55435e46d7ee5737f1",
+    "src/zero_day/cognitive_worker.py": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428",
+    "src/zero_day/contracts.py": "956d1ad76a99fd96fbb49a9cfcc99ea2c1927ecfdfa059f7e3adce7a706d03f0",
+    "src/zero_day/controller.py": "bf82b2180ed9e54788ffa6500d4fcfed868d877b0da248d19caf82545ccd8f5a",
+    "src/zero_day/evaluation.py": "3221666ed9de9d7a264c32b811c1bc5ea1a2b7790ab3c95336944babf899a012",
+    "src/zero_day/evidence.py": "a5a48d092aff2864d53dc71132105a21978d3272d24b28ccf51fcfb1017e3a5e",
+    "src/zero_day/fixtures.py": "7b0a64e9dbcc41371107568adc0563bdf1e6f7c254e1f810ab9c1abb95d07b1f",
+    "src/zero_day/isolation.py": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc",
+    "src/zero_day/job_queue.py": "0488fe076df740d6733225c1c50dd20f499ae3692d84cc8d1ef4229e93a91405",
+    "src/zero_day/ledger.py": "c1e402f894ade8ce1c166da05ce28246d621cd265f3d55c7cf850bf112342837",
+    "src/zero_day/policy.py": "90d8946c781aabb3420900ce41bee28f993d2bbaec0ae823ab2f8c026746a0c8",
+    "src/zero_day/postgres.py": "6406f5c80878b409efcad8bd55c2e2df079261b7c5261037345d90d428b0a3fd",
+    "src/zero_day/primitives.py": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+    "src/zero_day/registry.py": "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb",
+    "src/zero_day/temporal.py": "6b4280b5afd79975d222af4795944c02b0c9e8837265b4a9448a54c7bda08450",
+    "tests/test_aegis_mutation_gaps.py": "8573ec35153aff0605358861911dd12eaf3a7111f320a6647dbdd58d7c2c6e2e",
+    "tests/test_cli.py": "24e0a34fcd83ed96018ba968087c1db99a97f074d62c99e5876d82616f0d33b7",
+    "tests/test_contracts.py": "9e88e7da10bb9434792bf3dedab671f6a0c1ff8922cc95d3faea65f40aa0b464",
+    "tests/test_controller.py": "de66c3d2d5ee0984b9d932235067eb5696a4900d0b8d66655458d00f1d190e17",
+    "tests/test_evaluation.py": "e9a8c081fc1c76e9864643bd61b2642cc1cab40293c2127c06cfdbc907d6f233",
+    "tests/test_evidence.py": "3ce4bdee48d04b6b6d8b1ee4bc96677e48d5b05adcef44b09654adae999f84a0",
+    "tests/test_final_fix_wave.py": "dbadda7192451f104928567d1a84ab8bf1d3ece6c2c4ebcc8e18e1318e51e34c",
+    "tests/test_isolation.py": "834375dce6bcc1a6505c32cf8418bb6dc45de4d6d8dabfc8938dd52d51982941",
+    "tests/test_job_queue_contracts.py": "4322fdbf68d3ba8b47837f8b48a6d32044e0813d2c7da564e27133093ee120c3",
+    "tests/test_ledger.py": "d804f933b1cabdc226ac4dc9b95691304d68523e0e6042824597e1b855ffed7d",
+    "tests/test_mutation_runner.py": "471e1e836f7f33c0adcb2ccfc64bd81290cea5757b21b70a42a9c28743a1da12",
+    "tests/test_policy.py": "0930e0efc5efc81f11d56ff6ff75535d868a2d7f7e4d902dd954b194db334ffa",
+    "tests/test_postgres_config.py": "f1b77b536213906a3fd5f799f41a31379108f81b45e78376f91f4d01b484db0b",
+    "tests/test_postgres_harness.py": "356fa9174f4fdb10b973d26406b31f9f65632d93d06bcf0828f0dc56abfffae2",
+    "tests/test_postgres_mutation_runner.py": "202cded680875ae1bbccf399bbfce308a4969539f01965e09f3b0ac2288f1443",
+    "tests/test_primitives.py": "7e0be0ebdbee028075b3771632bdb30c5cec266fbc99b311f477e2774c9079b3",
+    "tests/test_registry.py": "96421be8ff66059afd2ff39e3087c61f0037711ad1eaee55f87e7ebb8b94d344",
+    "tools/aegis_mutation_gaps.py": "abcdc2682149641222dbc00a2f489541439ee013ec8a596b7563cfab62957f90",
+    "tools/environment_manifest.py": "d3818f58ce33df65314614366cd668889dfe8ff3fddaa40c013a528d4849d9f8",
+    "tools/mutation_check.py": "029cfdd0c34de7cb95dcc1205750aa44cd09aff6749f1bf280c7f14f09855287",
+    "tools/postgres_lab.py": "9b658cad6eb8a9db28def68b17bdc7cad10bac7ed9977a44fda11426bc3b7892",
+    "tools/postgres_mutation_check.py": "8ddc7be12dcdc8687cbb2073d21fbbb1f5b40849f0e2ed1ecc43a1febb401a0e",
+    "uv.lock": "bbf102db10790496576405f4429f7adb9eef638d0433712b1f773ba60ca4c35c"
+  },
+  "source_unchanged": true,
+  "state": "PASSED",
+  "total": 6
+}

@@ -1,5 +1,7 @@
 # Operation Genesis — implementation checkpoint
 
+Historical checkpoint. The later [PostgreSQL report](POSTGRES_IMPLEMENTATION_REPORT.md) records subsequent work.
+
 Observed 2026-11-28 23:50 UTC (2026-11-28, America/Los_Angeles).
 
 The restricted offline laboratory is implemented and executed. Independent assurance and production certification remain held. This report covers actual work completed in this session; it does not claim eight uninterrupted hours elapsed or completion of the full 40-block roadmap.

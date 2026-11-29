@@ -113,6 +113,8 @@ deployments are part of this laboratory.
 
 ## Requirements and decisions
 
+- [Latest implementation and evidence checkpoint](docs/POSTGRES_IMPLEMENTATION_REPORT.md)
+
 - [Mission](docs/GENESIS_MISSION.md)
 - [Master architecture](docs/ARCHITECTURE_DECISIONS.md)
 - [Authority matrix](docs/AUTHORITY_MATRIX.md)
