@@ -1,0 +1,32 @@
+[
+  {
+    "lane": "core",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-d9f9517-mutations/subject/.venv/bin/python",
+      "tools/mutation_check.py",
+      "--output",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-d9f9517-mutations/subject/artifacts/mutations/core",
+      "--timeout",
+      "60"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-d9f9517-mutations/subject",
+    "started_at": "2026-11-29T15:56:30.613272+00:00",
+    "ended_at": "2026-11-29T15:56:42.419472+00:00",
+    "exit_code": 1
+  },
+  {
+    "lane": "postgres",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-d9f9517-mutations/subject/.venv/bin/python",
+      "tools/postgres_mutation_check.py",
+      "--output",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-d9f9517-mutations/subject/artifacts/mutations/postgres",
+      "--timeout",
+      "60"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-d9f9517-mutations/subject",
+    "started_at": "2026-11-29T15:56:42.420016+00:00",
+    "ended_at": "2026-11-29T15:56:57.744363+00:00",
+    "exit_code": 1
+  }
+]

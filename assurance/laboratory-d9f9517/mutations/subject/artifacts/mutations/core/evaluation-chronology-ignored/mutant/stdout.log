@@ -1,0 +1,28 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__________ test_holdout_outcomes_resolved_by_cutoff_are_rejected[-1] ___________
+
+offset = -1
+
+    @pytest.mark.parametrize("offset", [-1, 0])
+    def test_holdout_outcomes_resolved_by_cutoff_are_rejected(offset: int) -> None:
+>       with pytest.raises(EvaluationError, match="resolved"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE EvaluationError
+
+tests/test_evaluation.py:107: Failed
+___________ test_holdout_outcomes_resolved_by_cutoff_are_rejected[0] ___________
+
+offset = 0
+
+    @pytest.mark.parametrize("offset", [-1, 0])
+    def test_holdout_outcomes_resolved_by_cutoff_are_rejected(offset: int) -> None:
+>       with pytest.raises(EvaluationError, match="resolved"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE EvaluationError
+
+tests/test_evaluation.py:107: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-42m3nrhc/subject::test_holdout_outcomes_resolved_by_cutoff_are_rejected[-1]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-42m3nrhc/subject::test_holdout_outcomes_resolved_by_cutoff_are_rejected[0]
+2 failed in 0.12s

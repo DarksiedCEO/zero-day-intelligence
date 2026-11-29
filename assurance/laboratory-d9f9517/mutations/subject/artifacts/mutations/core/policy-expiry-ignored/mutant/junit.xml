@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.088" timestamp="2026-11-29T07:56:33.171546-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_session_expiry_is_exclusive[delta0]" time="0.000"><failure message="Failed: DID NOT RAISE PolicyDenied">delta = datetime.timedelta(0)
+
+    @pytest.mark.parametrize("delta", [timedelta(0), timedelta(seconds=-1)])
+    def test_session_expiry_is_exclusive(delta: timedelta) -&gt; None:
+&gt;       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_policy.py:46: Failed</failure></testcase><testcase classname="" name="test_session_expiry_is_exclusive[delta1]" time="0.000"><failure message="Failed: DID NOT RAISE PolicyDenied">delta = datetime.timedelta(days=-1, seconds=86399)
+
+    @pytest.mark.parametrize("delta", [timedelta(0), timedelta(seconds=-1)])
+    def test_session_expiry_is_exclusive(delta: timedelta) -&gt; None:
+&gt;       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_policy.py:46: Failed</failure></testcase></testsuite></testsuites>

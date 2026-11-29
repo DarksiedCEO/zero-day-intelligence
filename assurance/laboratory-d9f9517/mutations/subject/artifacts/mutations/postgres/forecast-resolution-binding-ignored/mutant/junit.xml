@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="6" time="0.236" timestamp="2026-11-29T07:56:53.265643-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_forecast_book" name="test_resolution_requires_exact_complete_chronological_sample[partial]" time="0.026" /><testcase classname="integration.postgres.test_forecast_book" name="test_resolution_requires_exact_complete_chronological_sample[extra]" time="0.022" /><testcase classname="integration.postgres.test_forecast_book" name="test_resolution_requires_exact_complete_chronological_sample[duplicate]" time="0.018" /><testcase classname="integration.postgres.test_forecast_book" name="test_resolution_requires_exact_complete_chronological_sample[hash]" time="0.015"><failure message="Failed: DID NOT RAISE ForecastBookDenied">book = (&lt;zero_day.postgres_forecast_book.PostgresForecastBook object at 0x10cb41eb0&gt;, &lt;zero_day.forecast_book.SubmissionAutho...ecast_book.ResolutionAuthority object at 0x10ca53ac0&gt;, &lt;zero_day.forecast_book.ScoringAuthority object at 0x10ca53960&gt;)
+fault = 'hash'
+
+    @pytest.mark.parametrize("fault", ["partial", "extra", "duplicate", "hash", "cutoff", "future"])
+    def test_resolution_requires_exact_complete_chronological_sample(book, fault):
+        store, submit, resolve, score = book
+        frozen = forecast()
+        store.submit(frozen, authority=submit, now=CUTOFF)
+        resolved = outcomes(frozen)
+        items = resolved.outcomes
+        changes = {}
+        if fault == "partial":
+            changes["outcomes"] = items[:1]
+        elif fault == "extra":
+            changes["outcomes"] = (*items, ResolvedOutcome(case_id="c", outcome=1,
+                                                           resolved_at=RESOLVED_AT))
+        elif fault == "duplicate":
+            changes["outcomes"] = (items[0], items[0])
+        elif fault == "hash":
+            changes["forecast_sha256"] = "b" * 64
+        elif fault == "cutoff":
+            changes["outcomes"] = (items[0].model_copy(update={"resolved_at": CUTOFF}), items[1])
+        else:
+            changes["outcomes"] = (items[0].model_copy(update={
+                "resolved_at": RESOLVED_AT + timedelta(microseconds=1)}), items[1])
+        invalid = resolved.model_copy(update=changes)
+        before = rows(store)
+&gt;       with pytest.raises(ForecastBookDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ForecastBookDenied
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-pulx0pvw/subject/integration/postgres/test_forecast_book.py:250: Failed</failure></testcase><testcase classname="integration.postgres.test_forecast_book" name="test_resolution_requires_exact_complete_chronological_sample[cutoff]" time="0.020" /><testcase classname="integration.postgres.test_forecast_book" name="test_resolution_requires_exact_complete_chronological_sample[future]" time="0.022" /></testsuite></testsuites>

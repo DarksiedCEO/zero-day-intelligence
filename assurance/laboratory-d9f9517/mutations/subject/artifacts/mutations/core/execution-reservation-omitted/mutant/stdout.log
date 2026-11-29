@@ -1,0 +1,42 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_abandoned_execution_does_not_relaunch __________________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-407/test_abandoned_execution_does_0')
+
+    def test_abandoned_execution_does_not_relaunch(tmp_path):
+        mission, observations, cases = synthetic_fixture("positive")
+        mission = mission.model_copy(update={"max_steps": 3})
+    
+        class CrashBeforeResult(SandboxRunner):
+            def self_test(self, protected_paths):
+                return IsolationReport(
+                    "synthetic-test-only",
+                    (IsolationCheck("deliberate-unit-control", True, "not OS evidence"),),
+                )
+    
+            def run(self, *args, **kwargs):
+                raise KeyboardInterrupt("deliberate process interruption before result append")
+    
+        class MustNotRelaunch(CrashBeforeResult):
+            def self_test(self, protected_paths):
+                pytest.fail("abandoned reservation must terminate before another dispatch proof")
+    
+        path = tmp_path / "ledger.sqlite"
+        ledger = Ledger(path)
+        principals = laboratory_principals(mission, now=mission.cutoff)
+        with pytest.raises(KeyboardInterrupt):
+            Controller(ledger, CrashBeforeResult()).run(
+                mission, observations, cases, principals=principals, now=mission.cutoff
+            )
+>       assert ledger.has_pending(mission.tenant_id, mission.mission_id)
+E       AssertionError: assert False
+E        +  where False = has_pending('laboratory', 'synthetic-positive')
+E        +    where has_pending = <zero_day.ledger.Ledger object at 0x1070db5c0>.has_pending
+E        +    and   'laboratory' = Mission(mission_id='synthetic-positive', tenant_id='laboratory', cutoff=datetime.datetime(2026, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), max_steps=3, max_candidates=8, max_generations=3, max_counterqueries=3).tenant_id
+E        +    and   'synthetic-positive' = Mission(mission_id='synthetic-positive', tenant_id='laboratory', cutoff=datetime.datetime(2026, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), max_steps=3, max_candidates=8, max_generations=3, max_counterqueries=3).mission_id
+
+tests/test_controller.py:219: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-sowbyv4e/subject::test_abandoned_execution_does_not_relaunch
+1 failed in 0.10s

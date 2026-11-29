@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.074" timestamp="2026-11-29T07:56:46.891977-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_ledger" name="test_wrong_lab_identity_rejected" time="0.006"><failure message="Failed: DID NOT RAISE PostgresScopeError">pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-p8v1wr4d/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_c8fdb9cc12a24e3f8909d6355dbdf113', user='genesis_lab', port=57439, lab_id='lab-d088a5d155984402a1811ac3a2f8b5fe')
+
+    def test_wrong_lab_identity_rejected(pg_config):
+        import json
+    
+        # Isolate root-marker admission from the independent socket-alias defense.
+        marker = pg_config.owned_root / ".genesis-postgres-lab.json"
+        original = marker.read_bytes()
+        value = json.loads(original)
+        value["lab_id"] = "wrong_lab_identity"
+        try:
+            marker.write_text(json.dumps(value))
+&gt;           with pytest.raises(PostgresScopeError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE PostgresScopeError
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-vupfvxgl/subject/integration/postgres/test_ledger.py:155: Failed</failure></testcase></testsuite></testsuites>
