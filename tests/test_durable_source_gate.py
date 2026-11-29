@@ -179,9 +179,7 @@ def test_read_requires_retained_authority_before_io(method):
         getattr(gate, method)("t", "m")
 
 
-def test_exported_durable_envelope_checks_the_forecast_and_original_decision():
-    from pydantic import ValidationError
-
+def durable_decision(n=1):
     from zero_day.durable_source_gate import DurableAdmission
     from zero_day.forecast_book import (
         CandidateForecast,
@@ -190,7 +188,7 @@ def test_exported_durable_envelope_checks_the_forecast_and_original_decision():
         forecast_digest,
     )
 
-    r = receipt()
+    r = receipt(n).model_copy(update={"evidence_head_seq": 4 * n})
     sample = (CaseProbability(case_id="o", probability=0.5),)
     frozen = FrozenForecastBundle(
         tenant_id=r.tenant_id,
@@ -204,6 +202,16 @@ def test_exported_durable_envelope_checks_the_forecast_and_original_decision():
     )
     r = r.model_copy(update={"forecast_sha256": forecast_digest(frozen)})
     decision = DurableAdmission(forecast=frozen, receipt=r, admission_sha256=_encode(r)[1])
+    return decision
+
+
+def test_exported_durable_envelope_checks_the_forecast_and_original_decision():
+    from pydantic import ValidationError
+
+    from zero_day.durable_source_gate import DurableAdmission
+
+    decision = durable_decision()
+    frozen, r = decision.forecast, decision.receipt
     assert DurableAdmission.model_validate_json(decision.model_dump_json()) == decision
     for changes in (
         {"format_version": True},
@@ -214,6 +222,62 @@ def test_exported_durable_envelope_checks_the_forecast_and_original_decision():
     ):
         with pytest.raises(ValidationError):
             DurableAdmission.model_validate(decision.model_dump() | changes)
+
+
+@pytest.mark.parametrize("fault", ["earlier", "same-sequence-different-hash"])
+def test_current_envelope_rejects_a_head_inconsistent_with_its_original_anchor(fault):
+    import json
+
+    from pydantic import ValidationError
+
+    from zero_day.durable_source_gate import CurrentAdmission
+
+    pair = durable_decision()
+    original = pair.receipt
+    fields = {
+        "admission": pair.model_dump(mode="json"),
+        "current_head_seq": original.evidence_head_seq - (fault == "earlier"),
+        "current_head_sha256": (
+            original.evidence_head_sha256 if fault == "earlier" else "0" * 64
+        ),
+    }
+    with pytest.raises(ValidationError):
+        CurrentAdmission.model_validate_json(json.dumps(fields))
+
+
+@pytest.mark.parametrize("advance", [0, 1])
+def test_current_envelope_allows_original_or_later_head(advance):
+    from zero_day.durable_source_gate import CurrentAdmission
+
+    pair = durable_decision()
+    value = CurrentAdmission(
+        admission=pair,
+        current_head_seq=pair.receipt.evidence_head_seq + advance,
+        current_head_sha256="0" * 64 if advance else pair.receipt.evidence_head_sha256,
+    )
+    assert CurrentAdmission.model_validate_json(value.model_dump_json()) == value
+
+
+@pytest.mark.parametrize("refs", [1, 64])
+def test_durable_envelope_denies_impossible_bound_source_event_count(refs):
+    from pydantic import ValidationError
+
+    from zero_day.durable_source_gate import DurableAdmission
+
+    pair = durable_decision(refs)
+    changed = pair.receipt.model_copy(update={"evidence_head_seq": 4 * refs - 1})
+    with pytest.raises(ValidationError):
+        DurableAdmission.model_validate(
+            pair.model_dump() | {"receipt": changed, "admission_sha256": _encode(changed)[1]}
+        )
+
+
+@pytest.mark.parametrize("refs", [1, 64])
+def test_durable_envelope_allows_minimum_bound_source_event_count(refs):
+    from zero_day.durable_source_gate import DurableAdmission
+
+    pair = durable_decision(refs)
+    assert DurableAdmission.model_validate_json(pair.model_dump_json()) == pair
 
 
 @pytest.mark.parametrize("capacity", ["full_count", "full_bytes", "one_byte_short"])

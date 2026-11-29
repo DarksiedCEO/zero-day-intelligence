@@ -1,5 +1,6 @@
 """Atomic ephemeral evaluation of a durably admitted public synthetic forecast."""
 
+import math
 from datetime import timedelta
 from typing import Annotated, Literal, Self
 
@@ -8,6 +9,7 @@ from pydantic import Field, field_validator, model_validator
 
 from zero_day.contracts import Identifier
 from zero_day.durable_source_gate import CurrentAdmission, DurableSourceGate
+from zero_day.evaluation import LOG_LOSS_EPSILON
 from zero_day.evidence import Digest
 from zero_day.forecast_book import (
     MAX_CASES,
@@ -24,6 +26,14 @@ from zero_day.postgres_evidence import MAX_EVENTS
 from zero_day.source_gate import EvidenceScope, SourceGateDenied, _Contract
 from zero_day.temporal import LosslessAwareDatetime
 
+# Include both floating-point clipping endpoints. Four upward ULPs conservatively
+# accommodate fsum and division rounding over the bounded canonical sample.
+_MAX_GUARDED_LOG_LOSS = math.nextafter(
+    max(-math.log(LOG_LOSS_EPSILON), -math.log1p(-(1.0 - LOG_LOSS_EPSILON))),
+    math.inf,
+    steps=4,
+)
+
 
 def _validate_common_sample(score: LaboratoryScoreReceipt) -> None:
     # The book receipt already bounds the number of candidates and requires positive counts.
@@ -33,6 +43,12 @@ def _validate_common_sample(score: LaboratoryScoreReceipt) -> None:
     baseline = candidates[0].summary
     if baseline.count > MAX_CASES:
         raise SourceGateDenied("guarded score exceeds frozen sample capacity")
+    if any(
+        item.summary.log_loss > _MAX_GUARDED_LOG_LOSS
+        or item.summary.baseline_log_loss > _MAX_GUARDED_LOG_LOSS
+        for item in candidates
+    ):
+        raise SourceGateDenied("guarded score exceeds canonical clipped log loss")
     for candidate in candidates[1:]:
         summary = candidate.summary
         if (

@@ -217,3 +217,56 @@ def test_exported_shared_sample_at_candidate_and_case_limits():
     score = original.score.model_copy(update={"scores": scores})
     complete = GuardedEvaluationReceipt.model_validate(original.model_dump() | {"score": score})
     assert GuardedEvaluationReceipt.model_validate_json(complete.model_dump_json()) == complete
+
+
+@pytest.mark.parametrize("field", ["log_loss", "baseline_log_loss"])
+def test_guarded_receipt_denies_loss_outside_canonical_clipping_range(field):
+    import json
+
+    wire = receipt().model_dump(mode="json")
+    wire["score"]["scores"][0]["summary"][field] = 1000.0
+    with pytest.raises(ValidationError):
+        GuardedEvaluationReceipt.model_validate_json(json.dumps(wire))
+
+
+@pytest.mark.parametrize("field", ["log_loss", "baseline_log_loss"])
+def test_guarded_scorer_ack_denies_loss_outside_canonical_clipping_range(field):
+    from types import SimpleNamespace
+
+    score = receipt().score
+    candidate = score.scores[0]
+    candidate = candidate.model_copy(
+        update={"summary": candidate.summary.model_copy(update={field: 1000.0})}
+    )
+    score = score.model_copy(update={"scores": (candidate,)})
+    frozen = SimpleNamespace(
+        tenant_id=score.tenant_id, mission_id=score.mission_id,
+        baseline_name=score.baseline_name, candidates=score.scores, baseline=("a", "b"),
+    )
+    current = SimpleNamespace(admission=SimpleNamespace(forecast=frozen, receipt=receipt()))
+    with pytest.raises(SourceGateDenied):
+        SourceEvaluator._validate_score(current, score, score.outcomes_sha256)
+
+
+@pytest.mark.parametrize("count", [1, 3, 4096])
+@pytest.mark.parametrize("outcome", [0, 1])
+def test_guarded_receipt_accepts_actual_canonical_clipped_endpoint_scores(count, outcome):
+    from zero_day.evaluation import EvaluationCase, evaluate
+
+    original = receipt()
+    summary = evaluate(
+        tuple(
+            EvaluationCase(
+                case_id=f"case-{i}", forecast_at=original.admitted_at,
+                resolved_at=original.evaluated_at, probability=float(1 - outcome),
+                baseline_probability=float(1 - outcome), outcome=outcome,
+            )
+            for i in range(count)
+        ),
+        cutoff=original.admitted_at,
+    )
+    score = original.score.model_copy(
+        update={"scores": (CandidateScore(candidate_id="h", summary=summary),)}
+    )
+    result = GuardedEvaluationReceipt.model_validate(original.model_dump() | {"score": score})
+    assert result.score.scores[0].summary == summary

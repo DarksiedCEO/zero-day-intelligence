@@ -79,6 +79,16 @@ class CurrentAdmission(_DurableVersion):
     current_head_seq: Annotated[int, Field(ge=1, le=MAX_EVENTS)]
     current_head_sha256: Digest
 
+    @model_validator(mode="after")
+    def consistent_head(self) -> Self:
+        original = self.admission.receipt
+        if self.current_head_seq < original.evidence_head_seq or (
+            self.current_head_seq == original.evidence_head_seq
+            and self.current_head_sha256 != original.evidence_head_sha256
+        ):
+            raise ValueError("current evidence head contradicts its original admission anchor")
+        return self
+
 
 def _encode(receipt: GuardedForecastReceipt) -> tuple[str, str]:
     fields = receipt.model_dump(mode="json")
@@ -99,6 +109,8 @@ def _validate_receipt(
         or receipt.manifest.refs[0].tenant_id != tenant
         or receipt.manifest.sha256() != receipt.manifest_sha256
         or receipt.evidence_head_seq > MAX_EVENTS
+        # Each distinct bound record requires raw, provenance, source support and binding.
+        or receipt.evidence_head_seq < 4 * len(receipt.manifest.refs)
         or receipt.admitted_at.utcoffset() != timedelta(0)
     ):
         raise SourceGateDenied("invalid durable admission receipt")
