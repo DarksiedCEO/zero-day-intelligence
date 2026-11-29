@@ -225,11 +225,14 @@ class ReportSink:
         # Exclusive creation makes a prior run or link a refusal, never a truncation.
         self.events = output / "cycles.jsonl"
         fd = os.open(self.events, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-        info = os.fstat(fd)
-        self._events_identity = (info.st_dev, info.st_ino)
+        try:
+            info = os.fstat(fd)
+            self._events_identity = (info.st_dev, info.st_ino)
+        finally:
+            os.close(fd)
         self._events_hash = hashlib.sha256()
         self._events_count = 0
-        os.close(fd)
+        self._heartbeat_expected: tuple[bytes, tuple[int, int]] | None = None
         require(not (output / "summary.json").exists(), "existing summary")
 
     def _diagnostic_bytes(self) -> int:
@@ -336,6 +339,45 @@ class ReportSink:
         finally:
             os.close(fd)
 
+    def _verify_metadata(self, path: Path, expected: bytes, identity: tuple[int, int]) -> None:
+        """Read only bounded bytes from the exact created metadata inode."""
+        require(
+            len(expected) <= max(REPORT_RESERVE_BYTES, HEARTBEAT_METADATA_BYTES),
+            "metadata readback capacity exceeded",
+        )
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        try:
+            before = os.fstat(fd)
+            require(
+                stat.S_ISREG(before.st_mode)
+                and before.st_nlink == 1
+                and (before.st_dev, before.st_ino) == identity
+                and before.st_size == len(expected),
+                "metadata route or length changed",
+            )
+            offset = 0
+            while True:
+                block = os.read(fd, min(65536, len(expected) - offset + 1))
+                if not block:
+                    break
+                require(
+                    block == expected[offset : offset + len(block)],
+                    "metadata bytes differ from intended serialization",
+                )
+                offset += len(block)
+                require(offset <= len(expected), "metadata grew during readback")
+            after, route = os.fstat(fd), path.lstat()
+            require(
+                offset == len(expected)
+                and stat.S_ISREG(route.st_mode)
+                and route.st_nlink == after.st_nlink == 1
+                and (route.st_dev, route.st_ino) == (after.st_dev, after.st_ino) == identity
+                and route.st_size == after.st_size == len(expected),
+                "metadata changed during readback",
+            )
+        finally:
+            os.close(fd)
+
     def finish(self, value: dict[str, Any]) -> None:
         final = self.output / "summary.json"
         staged = self.output / ".summary.pending"
@@ -344,6 +386,8 @@ class ReportSink:
         # Exclusive staging admits one finisher before it inspects or publishes evidence.
         fd = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         with os.fdopen(fd, "wb") as stream:
+            info = os.fstat(stream.fileno())
+            staged_identity = (info.st_dev, info.st_ino)
             receipt = self._verify_events()
             if "cycles" in value:
                 require(
@@ -376,6 +420,11 @@ class ReportSink:
             os.fsync(stream.fileno())
         self.finish_heartbeat(encoded)
         require(self._verify_events() == receipt, "cycle stream changed before publication")
+        self._verify_metadata(staged, encoded, staged_identity)
+        if self._heartbeat_expected is None:
+            raise SoakFailure("mandatory heartbeat metadata unconfirmed")
+        heartbeat_encoded, heartbeat_identity = self._heartbeat_expected
+        self._verify_metadata(self.output / "heartbeat.json", heartbeat_encoded, heartbeat_identity)
         publish_exclusively(staged, final)
 
     def finish_heartbeat(self, summary: bytes) -> None:
@@ -398,10 +447,12 @@ class ReportSink:
             0o600,
         )
         with os.fdopen(fd, "wb") as stream:
+            info = os.fstat(stream.fileno())
+            identity = (info.st_dev, info.st_ino)
             require(stream.write(encoded) == len(encoded), "incomplete heartbeat metadata write")
             stream.flush()
             os.fsync(stream.fileno())
-
+        self._heartbeat_expected = (encoded, identity)
 
 def utc_now() -> datetime:
     return datetime.now(UTC)

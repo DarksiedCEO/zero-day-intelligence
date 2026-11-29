@@ -809,3 +809,69 @@ def test_sink_count_must_match_provided_cycle_total(tmp_path):
     sink.event({"index": 0, "fixture": "positive"})
     with pytest.raises(tool.SoakFailure):
         sink.finish({"state": "COMPLETED", "cycles": 2})
+
+
+@pytest.mark.parametrize("record", ["summary", "heartbeat"])
+def test_full_length_silent_metadata_write_fault_prevents_publication(
+    tmp_path, monkeypatch, record
+):
+    from contextlib import contextmanager
+
+    tool = load()
+    sink = tool.ReportSink(tmp_path)
+    sink.event({"index": 0, "fixture": "positive"})
+    original = tool.os.fdopen
+    injected = []
+
+    @contextmanager
+    def silently_changed(fd, *args, **kwargs):
+        with original(fd, *args, **kwargs) as stream:
+
+            class Writer:
+                def write(self, body):
+                    value = json.loads(body)
+                    kind = "summary" if "state" in value else "heartbeat"
+                    changed = body
+                    if kind == record:
+                        if kind == "summary":
+                            changed = body.replace(b'"cycles":1', b'"cycles":2', 1)
+                        else:
+                            digest = value["summary_sha256"].encode()
+                            flip = b"0" if digest[:1] != b"0" else b"1"
+                            changed = body.replace(digest, flip + digest[1:], 1)
+                        assert changed != body and len(changed) == len(body)
+                        injected.append(kind)
+                    return stream.write(changed)
+
+                def flush(self):
+                    stream.flush()
+
+                def fileno(self):
+                    return stream.fileno()
+
+            yield Writer()
+
+    monkeypatch.setattr(tool.os, "fdopen", silently_changed)
+    with pytest.raises(tool.SoakFailure, match="metadata"):
+        sink.finish({"state": "COMPLETED", "cycles": 1})
+    assert injected == [record] and not (tmp_path / "summary.json").exists()
+
+
+def test_sink_initial_fstat_fault_closes_created_descriptor(tmp_path, monkeypatch):
+    import os
+
+    tool = load()
+    original = tool.os.fstat
+    descriptor = []
+
+    def fault(fd):
+        descriptor.append(fd)
+        raise OSError("synthetic initial fstat failure")
+
+    monkeypatch.setattr(tool.os, "fstat", fault)
+    with pytest.raises(OSError, match="initial fstat"):
+        tool.ReportSink(tmp_path)
+    monkeypatch.setattr(tool.os, "fstat", original)
+    assert len(descriptor) == 1
+    with pytest.raises(OSError):
+        os.fstat(descriptor[0])
