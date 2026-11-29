@@ -1,0 +1,31 @@
+{
+  "bundled_openssl_version_api": "OpenSSL 3.5.9 29 Sep 2026",
+  "psycopg_binary_libpq_runtime": 180006,
+  "psycopg_binary_libpq_build": 180006,
+  "psycopg_impl": "binary",
+  "native_files_sha256": {
+    "libcom_err.3.0.dylib": "c10818168c44cf1ea2f5fb627d45f156319be5b953baa956ce1a236698760250",
+    "libcrypto.3.dylib": "724f6be354486862a5eabfb2c06e8ebe646fa3393969dc63e0f3e440529aaba9",
+    "libgssapi_krb5.2.2.dylib": "352c0001c724e09190300a185f54f9fbbf1bcfe17be3123cf6ce0dfab7f26078",
+    "libk5crypto.3.1.dylib": "2fb82320d5b3c673aa2667586e464bc8d6cfecb4fb03692ff39001e892432537",
+    "libkrb5.3.3.dylib": "4470e3e8e22cc84dc4258bbd4870c303dfe8ba1d5bdf23d0a2de56224f7636a3",
+    "libkrb5support.1.1.dylib": "d95d0b9d649c92ae8c989e0d8c4be5b9ae354bfef6f18e7f944eea1d2760513d",
+    "liblber.2.dylib": "fe1e09314f9feba4028fd3ed299db22db604cd61c309092f6d0f798a47cd6e60",
+    "libldap.2.dylib": "feed19e1adb68b99013b65dd683aa5ce1356deaac349a2a6b29f6b7e7c04264a",
+    "libpq.5.dylib": "1ea8caf53acd564665c9bc12342c654549b2833011eaac6aa7595fc11b034d51",
+    "libssl.3.dylib": "8cdfbaf88dfa678dd466270ca42dbea94649aba57ddf7a5c3859ec58f5cb473c"
+  },
+  "libpq_linkage": [
+    "\t/DLC/psycopg_binary/.dylibs/libpq.5.dylib (compatibility version 5.0.0, current version 5.18.0)",
+    "\t@loader_path/libssl.3.dylib (compatibility version 3.0.0, current version 3.0.0)",
+    "\t@loader_path/libcrypto.3.dylib (compatibility version 3.0.0, current version 3.0.0)",
+    "\t@loader_path/libgssapi_krb5.2.2.dylib (compatibility version 2.0.0, current version 2.2.0)",
+    "\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)",
+    "\t@loader_path/libldap.2.dylib (compatibility version 3.0.0, current version 3.200.0)"
+  ],
+  "pydantic_core_sbom": {
+    "format": "CycloneDX",
+    "sha256": "e3c2bae2e0c1b80b1be4ce431c5b5ac2b1c3d1539867e1dbbbeeb597d77310f8",
+    "components": 101
+  }
+}

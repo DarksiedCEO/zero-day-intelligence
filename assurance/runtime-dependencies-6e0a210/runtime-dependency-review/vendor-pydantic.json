@@ -1,0 +1,1086 @@
+[
+  {
+    "ghsa_id": "GHSA-r49w-vh47-r4hf",
+    "cve_id": "CVE-2026-133276",
+    "url": "https://api.github.com/repos/pydantic/pydantic/security-advisories/GHSA-r49w-vh47-r4hf",
+    "html_url": "https://github.com/pydantic/pydantic/security/advisories/GHSA-r49w-vh47-r4hf",
+    "summary": "Validation bypass of Pydantic V1 dataclasses allowing extra data",
+    "description": "### Summary\r\n\r\nWhen extra data is allowed, providing a `__pydantic_initialised__` key when validating a Pydantic V1 dataclass makes it considered as already validated, resulting in field values not being validated.\r\n\r\n### Details\r\n\r\nWhen extra data is allowed, the `__init__()` method of Pydantic V1 dataclasses stores all the provided keyword arguments in the instance `__dict__` before validation ([`pydantic/dataclasses.py`](https://github.com/pydantic/pydantic/blob/v1.10.26/pydantic/dataclasses.py#L295-L298)):\r\n\r\n```python\r\nelif config.extra == Extra.allow:\r\n    for k, v in kwargs.items():\r\n        self.__dict__.setdefault(k, v)\r\n    init(self, *args, **{k: v for k, v in kwargs.items() if k in self.__dataclass_fields__})\r\n```\r\n\r\nA `__pydantic_initialised__` keyword argument thus overrides the internal flag used to skip validation of already validated instances ([`pydantic/dataclasses.py`](https://github.com/pydantic/pydantic/blob/v1.10.26/pydantic/dataclasses.py#L430-L434)):\r\n\r\n```python\r\ndef _dataclass_validate_values(self: 'Dataclass') -> None:\r\n    # validation errors can occur if this function is called twice on an already initialised dataclass.\r\n    # for example if Extra.forbid is enabled, it would consider __pydantic_initialised__ an invalid extra property\r\n    if getattr(self, '__pydantic_initialised__'):\r\n        return\r\n```\r\n\r\nThe issue was fixed in commit https://github.com/pydantic/pydantic/commit/b26913fe6, published in V1.10.27.\r\n\r\nIf you are relying on the `pydantic.v1` namespace in Pydantic V2, upgrade to [V2.14.2](https://github.com/pydantic/pydantic/releases/tag/v2.14.2) or later.\r\n\r\n### Impact\r\n\r\nValidation bypass: data returned by validation doesn't match the declared type. Affected are applications validating untrusted data into Pydantic V1 dataclasses allowing extra data (with `extra=Extra.allow`).",
+    "severity": "medium",
+    "author": null,
+    "publisher": {
+      "login": "Viicos",
+      "id": 65306057,
+      "node_id": "MDQ6VXNlcjY1MzA2MDU3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/65306057?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Viicos",
+      "html_url": "https://github.com/Viicos",
+      "followers_url": "https://api.github.com/users/Viicos/followers",
+      "following_url": "https://api.github.com/users/Viicos/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Viicos/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Viicos/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Viicos/subscriptions",
+      "organizations_url": "https://api.github.com/users/Viicos/orgs",
+      "repos_url": "https://api.github.com/users/Viicos/repos",
+      "events_url": "https://api.github.com/users/Viicos/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Viicos/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-r49w-vh47-r4hf",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-133276",
+        "type": "CVE"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2026-11-19T16:11:38Z",
+    "published_at": "2026-10-29T16:57:43Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "pip",
+          "name": "pydantic"
+        },
+        "vulnerable_version_range": ">=1.10.0, <=1.10.26",
+        "patched_versions": "1.10.27",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": null
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "score": 6.3
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-20",
+        "name": "Improper Input Validation"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-20"
+    ],
+    "credits": [
+      {
+        "login": "lullu57",
+        "type": "finder"
+      }
+    ],
+    "credits_detailed": [
+      {
+        "user": {
+          "login": "lullu57",
+          "id": 79207487,
+          "node_id": "MDQ6VXNlcjc5MjA3NDg3",
+          "avatar_url": "https://avatars.githubusercontent.com/u/79207487?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/lullu57",
+          "html_url": "https://github.com/lullu57",
+          "followers_url": "https://api.github.com/users/lullu57/followers",
+          "following_url": "https://api.github.com/users/lullu57/following{/other_user}",
+          "gists_url": "https://api.github.com/users/lullu57/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/lullu57/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/lullu57/subscriptions",
+          "organizations_url": "https://api.github.com/users/lullu57/orgs",
+          "repos_url": "https://api.github.com/users/lullu57/repos",
+          "events_url": "https://api.github.com/users/lullu57/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/lullu57/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "finder",
+        "state": "accepted"
+      }
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 0,
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    }
+  },
+  {
+    "ghsa_id": "GHSA-qpmf-fgh3-ff25",
+    "cve_id": "CVE-2026-133429",
+    "url": "https://api.github.com/repos/pydantic/pydantic/security-advisories/GHSA-qpmf-fgh3-ff25",
+    "html_url": "https://github.com/pydantic/pydantic/security/advisories/GHSA-qpmf-fgh3-ff25",
+    "summary": "Validation bypass of extra data keys in JSON model validation",
+    "description": "### Summary\r\n\r\nWhen validating JSON data into a model allowing extra data, the keys of extra data aren't validated against the key type annotated on `__pydantic_extra__`, resulting in extra data not matching the declared type. This is the case if you define `__pydantic_extra__` as e.g. `dict[Annotated[str, Field(pattern=r'^x_')], int]`.\r\n\r\n### Details\r\n\r\nThe [`validate_json_by_iteration()`](https://github.com/pydantic/pydantic/blob/v2.13.5/pydantic-core/src/validators/model_fields.rs#L540) method (in [`pydantic-core/src/validators/model_fields.rs`](https://github.com/pydantic/pydantic/blob/v2.13.5/pydantic-core/src/validators/model_fields.rs)), used to validate JSON data into models, only validates the values of extra data, and stores the keys as is ([L605-L623](https://github.com/pydantic/pydantic/blob/v2.13.5/pydantic-core/src/validators/model_fields.rs#L605-L623)):\r\n\r\n```rust\r\nExtraBehavior::Allow => {\r\n    // the key is stored as is, without being validated:\r\n    let py_key: Bound<'_, PyString> = new_py_string(py, key, state.cache_str());\r\n    if let Some(validator) = &self.extras_validator {\r\n        match validator.validate(py, value, state) {\r\n            Ok(value) => {\r\n                model_extra_dict.set_item(&py_key, value)?;\r\n                fields_set.add(py_key)?;\r\n            }\r\n            // ...\r\n        }\r\n    }\r\n    // ...\r\n}\r\n```\r\n\r\nPython mode validation isn't affected.\r\n\r\nThe issue was fixed in commit https://github.com/pydantic/pydantic/commit/4c65dbda9970a488e2ff21c8693fc6f6d70a3358.\r\n\r\n### Impact\r\n\r\nValidation bypass: extra data returned by validation doesn't match the declared type. Affected are applications validating untrusted JSON data into models allowing extra data (with `extra='allow'`), with a key type annotated on `__pydantic_extra__` (e.g. `dict[Annotated[str, Field(pattern=...)], int]`), using Pydantic from 2.13.0 up to (but excluding) 2.14.2.\r\n\r\nPython mode validation isn't affected.",
+    "severity": "medium",
+    "author": null,
+    "publisher": {
+      "login": "Viicos",
+      "id": 65306057,
+      "node_id": "MDQ6VXNlcjY1MzA2MDU3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/65306057?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Viicos",
+      "html_url": "https://github.com/Viicos",
+      "followers_url": "https://api.github.com/users/Viicos/followers",
+      "following_url": "https://api.github.com/users/Viicos/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Viicos/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Viicos/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Viicos/subscriptions",
+      "organizations_url": "https://api.github.com/users/Viicos/orgs",
+      "repos_url": "https://api.github.com/users/Viicos/repos",
+      "events_url": "https://api.github.com/users/Viicos/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Viicos/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-qpmf-fgh3-ff25",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-133429",
+        "type": "CVE"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2026-11-19T19:50:32Z",
+    "published_at": "2026-10-29T17:01:40Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "pip",
+          "name": "pydantic"
+        },
+        "vulnerable_version_range": ">= 2.13.0, < 2.14.2",
+        "patched_versions": "2.14.2",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": null
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "score": 6.3
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-20",
+        "name": "Improper Input Validation"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-20"
+    ],
+    "credits": [
+      {
+        "login": "lullu57",
+        "type": "finder"
+      }
+    ],
+    "credits_detailed": [
+      {
+        "user": {
+          "login": "lullu57",
+          "id": 79207487,
+          "node_id": "MDQ6VXNlcjc5MjA3NDg3",
+          "avatar_url": "https://avatars.githubusercontent.com/u/79207487?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/lullu57",
+          "html_url": "https://github.com/lullu57",
+          "followers_url": "https://api.github.com/users/lullu57/followers",
+          "following_url": "https://api.github.com/users/lullu57/following{/other_user}",
+          "gists_url": "https://api.github.com/users/lullu57/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/lullu57/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/lullu57/subscriptions",
+          "organizations_url": "https://api.github.com/users/lullu57/orgs",
+          "repos_url": "https://api.github.com/users/lullu57/repos",
+          "events_url": "https://api.github.com/users/lullu57/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/lullu57/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "finder",
+        "state": "accepted"
+      }
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 0,
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    }
+  },
+  {
+    "ghsa_id": "GHSA-955g-x97g-8mcp",
+    "cve_id": "CVE-2026-133428",
+    "url": "https://api.github.com/repos/pydantic/pydantic/security-advisories/GHSA-955g-x97g-8mcp",
+    "html_url": "https://github.com/pydantic/pydantic/security/advisories/GHSA-955g-x97g-8mcp",
+    "summary": "Quadratic time and memory multi-host URL validation",
+    "description": "### Summary\r\n\r\nValidating an untrusted URL with a long scheme and many hosts into a multi-host URL field (e.g. [`PostgresDsn`](https://pydantic.dev/docs/validation/latest/api/pydantic/networks/#pydantic.networks.PostgresDsn)) takes quadratic time and memory: an input of about a hundred kilobytes takes around a gigabyte of memory to validate.\r\n\r\n### Details\r\n\r\nThe [`parse_multihost_url()`](https://github.com/pydantic/pydantic/blob/v2.13.5/pydantic-core/src/validators/url.rs#L537) function (in [`pydantic-core/src/validators/url.rs`](https://github.com/pydantic/pydantic/blob/v2.13.5/pydantic-core/src/validators/url.rs)) parses each host separately, prepending the whole URL prefix (including the scheme) to every one of them ([L644-L649](https://github.com/pydantic/pydantic/blob/v2.13.5/pydantic-core/src/validators/url.rs#L644-L649)):\r\n\r\n```rust\r\nlet extra_urls: Vec<Url> = hosts\r\n    .iter()\r\n    .map(|host| {\r\n        let reconstructed_url = format!(\"{prefix}{host}\");\r\n        parse_url(&reconstructed_url, input, strict)\r\n    })\r\n    .collect::<ValResult<_>>()?;\r\n```\r\n\r\nAs the scheme can be arbitrarily long, and is parsed and stored once per host, both time and memory grow quadratically with the input size. Allowed schemes (e.g. `postgres` for `PostgresDsn`) are only checked after parsing, so they don't prevent the issue.\r\n\r\nThe issue was fixed in commit https://github.com/pydantic/pydantic/commit/b4028f9d87e34750e53be0ba011d70f3c0fcc94e.\r\n\r\n### Impact\r\n\r\nDenial of service through validation of untrusted input. Affected are applications validating untrusted strings into multi-host URL fields ([`PostgresDsn`](https://pydantic.dev/docs/validation/latest/api/pydantic/networks/#pydantic.networks.PostgresDsn), [`MongoDsn`](https://pydantic.dev/docs/validation/latest/api/pydantic/networks/#pydantic.networks.MongoDsn), [`NatsDsn`](https://pydantic.dev/docs/validation/latest/api/pydantic/networks/#pydantic.networks.NatsDsn), or custom types built on `MultiHostUrl`).",
+    "severity": "medium",
+    "author": null,
+    "publisher": {
+      "login": "Viicos",
+      "id": 65306057,
+      "node_id": "MDQ6VXNlcjY1MzA2MDU3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/65306057?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Viicos",
+      "html_url": "https://github.com/Viicos",
+      "followers_url": "https://api.github.com/users/Viicos/followers",
+      "following_url": "https://api.github.com/users/Viicos/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Viicos/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Viicos/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Viicos/subscriptions",
+      "organizations_url": "https://api.github.com/users/Viicos/orgs",
+      "repos_url": "https://api.github.com/users/Viicos/repos",
+      "events_url": "https://api.github.com/users/Viicos/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Viicos/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-955g-x97g-8mcp",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-133428",
+        "type": "CVE"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2026-11-19T19:48:12Z",
+    "published_at": "2026-10-29T17:06:46Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "pip",
+          "name": "pydantic"
+        },
+        "vulnerable_version_range": ">=2.0.0,<2.14.0",
+        "patched_versions": "2.14.0",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": null
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N",
+        "score": 6.3
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-407",
+        "name": "Inefficient Algorithmic Complexity"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-407"
+    ],
+    "credits": [
+      {
+        "login": "iamibi",
+        "type": "finder"
+      }
+    ],
+    "credits_detailed": [
+      {
+        "user": {
+          "login": "iamibi",
+          "id": 8592115,
+          "node_id": "MDQ6VXNlcjg1OTIxMTU=",
+          "avatar_url": "https://avatars.githubusercontent.com/u/8592115?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/iamibi",
+          "html_url": "https://github.com/iamibi",
+          "followers_url": "https://api.github.com/users/iamibi/followers",
+          "following_url": "https://api.github.com/users/iamibi/following{/other_user}",
+          "gists_url": "https://api.github.com/users/iamibi/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/iamibi/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/iamibi/subscriptions",
+          "organizations_url": "https://api.github.com/users/iamibi/orgs",
+          "repos_url": "https://api.github.com/users/iamibi/repos",
+          "events_url": "https://api.github.com/users/iamibi/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/iamibi/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "finder",
+        "state": "accepted"
+      }
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 0,
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    }
+  },
+  {
+    "ghsa_id": "GHSA-gj4f-r7mf-jjxh",
+    "cve_id": "CVE-2026-133426",
+    "url": "https://api.github.com/repos/pydantic/pydantic/security-advisories/GHSA-gj4f-r7mf-jjxh",
+    "html_url": "https://github.com/pydantic/pydantic/security/advisories/GHSA-gj4f-r7mf-jjxh",
+    "summary": "Unbounded exponent in Fraction validation",
+    "description": "### Summary\r\n\r\nValidating an untrusted string in exponent notation into a `Fraction` field computes the full power of ten without any bound: an input of a few bytes takes seconds to validate.\r\n\r\n### Details\r\n\r\nString inputs are passed to the [`Fraction`](https://docs.python.org/3/library/fractions.html#fractions.Fraction) constructor. For strings in exponent notation (e.g. `'1e8000000'`), CPython computes the corresponding power of ten as an integer ([`Lib/fractions.py`](https://github.com/python/cpython/blob/v3.14.8/Lib/fractions.py#L275-L281)):\r\n\r\n```python\r\nexp = m.group('exp')\r\nif exp:\r\n    exp = int(exp)\r\n    if exp >= 0:\r\n        numerator *= 10**exp\r\n    else:\r\n        denominator *= 10**-exp\r\n```\r\n\r\nThe issue was fixed in commit https://github.com/pydantic/pydantic/commit/69ed168e9ad465eef4c8d81efb152a93b604daf5. For strings in exponent notation, the exponent is now parsed before calling the `Fraction` constructor, and exponents larger than 4300 (in absolute value) are rejected.\r\n\r\n### Impact\r\n\r\nDenial of service through validation of untrusted input. Affected are applications validating untrusted strings into `Fraction` fields (in both JSON and Python mode, including in strict mode), using Pydantic from 2.10.0 up to (but excluding) 2.14.0.\r\n\r\nFrom 2.14.0, exponents larger than 4300 (in absolute value) are rejected, matching the maximum number of digits accepted for integers.",
+    "severity": "medium",
+    "author": null,
+    "publisher": {
+      "login": "Viicos",
+      "id": 65306057,
+      "node_id": "MDQ6VXNlcjY1MzA2MDU3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/65306057?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Viicos",
+      "html_url": "https://github.com/Viicos",
+      "followers_url": "https://api.github.com/users/Viicos/followers",
+      "following_url": "https://api.github.com/users/Viicos/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Viicos/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Viicos/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Viicos/subscriptions",
+      "organizations_url": "https://api.github.com/users/Viicos/orgs",
+      "repos_url": "https://api.github.com/users/Viicos/repos",
+      "events_url": "https://api.github.com/users/Viicos/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Viicos/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-gj4f-r7mf-jjxh",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-133426",
+        "type": "CVE"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2026-11-19T19:44:28Z",
+    "published_at": "2026-10-29T17:05:55Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "pip",
+          "name": "pydantic"
+        },
+        "vulnerable_version_range": ">=2.10.0, <2.14.0",
+        "patched_versions": "2.14.0",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": null
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N",
+        "score": 6.3
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-400",
+        "name": "Uncontrolled Resource Consumption"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-400"
+    ],
+    "credits": [
+      {
+        "login": "SounLabs",
+        "type": "finder"
+      },
+      {
+        "login": "iamibi",
+        "type": "finder"
+      }
+    ],
+    "credits_detailed": [
+      {
+        "user": {
+          "login": "SounLabs",
+          "id": 159518213,
+          "node_id": "U_kgDOCYIOBQ",
+          "avatar_url": "https://avatars.githubusercontent.com/u/159518213?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/SounLabs",
+          "html_url": "https://github.com/SounLabs",
+          "followers_url": "https://api.github.com/users/SounLabs/followers",
+          "following_url": "https://api.github.com/users/SounLabs/following{/other_user}",
+          "gists_url": "https://api.github.com/users/SounLabs/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/SounLabs/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/SounLabs/subscriptions",
+          "organizations_url": "https://api.github.com/users/SounLabs/orgs",
+          "repos_url": "https://api.github.com/users/SounLabs/repos",
+          "events_url": "https://api.github.com/users/SounLabs/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/SounLabs/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "finder",
+        "state": "accepted"
+      },
+      {
+        "user": {
+          "login": "iamibi",
+          "id": 8592115,
+          "node_id": "MDQ6VXNlcjg1OTIxMTU=",
+          "avatar_url": "https://avatars.githubusercontent.com/u/8592115?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/iamibi",
+          "html_url": "https://github.com/iamibi",
+          "followers_url": "https://api.github.com/users/iamibi/followers",
+          "following_url": "https://api.github.com/users/iamibi/following{/other_user}",
+          "gists_url": "https://api.github.com/users/iamibi/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/iamibi/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/iamibi/subscriptions",
+          "organizations_url": "https://api.github.com/users/iamibi/orgs",
+          "repos_url": "https://api.github.com/users/iamibi/repos",
+          "events_url": "https://api.github.com/users/iamibi/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/iamibi/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "finder",
+        "state": "accepted"
+      }
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 0,
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    }
+  },
+  {
+    "ghsa_id": "GHSA-3r8g-cqwr-jr29",
+    "cve_id": "CVE-2026-133424",
+    "url": "https://api.github.com/repos/pydantic/pydantic/security-advisories/GHSA-3r8g-cqwr-jr29",
+    "html_url": "https://github.com/pydantic/pydantic/security/advisories/GHSA-3r8g-cqwr-jr29",
+    "summary": "Validation bypass of aliased fields in TypedDict and dataclasses allowing extra data",
+    "description": "### Summary\r\n\r\nWhen extra data is allowed, providing both the alias and the name of an aliased `TypedDict` or dataclass field makes the unvalidated value (provided under the name) overwrite the validated one (provided under the alias), resulting in validated data not matching the declared type.\r\n\r\n### Details\r\n\r\nExtra items are stored in the same dictionary as the fields (the returned dictionary for `TypedDict`, the instance `__dict__` for dataclasses). As only the alias is marked as used, the field name is treated as an extra item, and its unvalidated value overrides the validated one ([`pydantic-core/src/validators/typed_dict.rs`](https://github.com/pydantic/pydantic/blob/becee9cc0ef8132e854762448fde76aa56608c6b/pydantic-core/src/validators/typed_dict.rs#L204-L225)):\r\n\r\n```rust\r\n// First pass, for each field:\r\nused_keys.insert(lookup_path.first_key()); // only the alias `b` is marked as used\r\n// ...\r\noutput_dict.set_item(&field.name, value)?; // the validated value is stored under `a`\r\n\r\n// Second pass, for each input key:\r\nif self.used_keys.contains(cow.as_ref()) {\r\n    continue; // `a` isn't marked as used\r\n}\r\n// ...\r\nExtraBehavior::Allow => {\r\n    // the extra value is stored under `a`, overwriting the validated value:\r\n    self.output_dict.set_item(py_key, value.to_object(self.py)?)?;\r\n}\r\n```\r\n\r\nDataclasses have the same logic, in [`pydantic-core/src/validators/dataclass.rs`](https://github.com/pydantic/pydantic/blob/becee9cc0ef8132e854762448fde76aa56608c6b/pydantic-core/src/validators/dataclass.rs#L215-L342).\r\n\r\nThe issue was fixed in commit https://github.com/pydantic/pydantic/commit/34491f5328f168f14e3769cd5f0f83c0af0f4778.\r\n\r\n### Impact\r\n\r\nValidation bypass: data returned by validation doesn't match the declared type. Affected are applications validating untrusted data into `TypedDict` or dataclass types with aliased fields and extra data allowed (with `extra='allow'`, or with the `extra_items` argument for `TypedDict`), using Pydantic V2 (up to and including 2.14.1).\r\n\r\nPydantic models (`BaseModel`) are not affected, as extra data is stored separately from fields.",
+    "severity": "medium",
+    "author": null,
+    "publisher": {
+      "login": "Viicos",
+      "id": 65306057,
+      "node_id": "MDQ6VXNlcjY1MzA2MDU3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/65306057?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Viicos",
+      "html_url": "https://github.com/Viicos",
+      "followers_url": "https://api.github.com/users/Viicos/followers",
+      "following_url": "https://api.github.com/users/Viicos/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Viicos/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Viicos/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Viicos/subscriptions",
+      "organizations_url": "https://api.github.com/users/Viicos/orgs",
+      "repos_url": "https://api.github.com/users/Viicos/repos",
+      "events_url": "https://api.github.com/users/Viicos/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Viicos/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-3r8g-cqwr-jr29",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-133424",
+        "type": "CVE"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2026-11-19T19:40:40Z",
+    "published_at": "2026-10-29T17:00:51Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "pip",
+          "name": "pydantic"
+        },
+        "vulnerable_version_range": ">= 2.0, < 2.14.2",
+        "patched_versions": "2.14.2",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": null
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "score": 6.3
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-20",
+        "name": "Improper Input Validation"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-20"
+    ],
+    "credits": [
+      {
+        "login": "schecthellraiser606",
+        "type": "finder"
+      }
+    ],
+    "credits_detailed": [
+      {
+        "user": {
+          "login": "schecthellraiser606",
+          "id": 89838264,
+          "node_id": "MDQ6VXNlcjg5ODM4MjY0",
+          "avatar_url": "https://avatars.githubusercontent.com/u/89838264?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/schecthellraiser606",
+          "html_url": "https://github.com/schecthellraiser606",
+          "followers_url": "https://api.github.com/users/schecthellraiser606/followers",
+          "following_url": "https://api.github.com/users/schecthellraiser606/following{/other_user}",
+          "gists_url": "https://api.github.com/users/schecthellraiser606/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/schecthellraiser606/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/schecthellraiser606/subscriptions",
+          "organizations_url": "https://api.github.com/users/schecthellraiser606/orgs",
+          "repos_url": "https://api.github.com/users/schecthellraiser606/repos",
+          "events_url": "https://api.github.com/users/schecthellraiser606/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/schecthellraiser606/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "finder",
+        "state": "accepted"
+      }
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 0,
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    }
+  },
+  {
+    "ghsa_id": "GHSA-49g6-96jj-f7r9",
+    "cve_id": "CVE-2026-133422",
+    "url": "https://api.github.com/repos/pydantic/pydantic/security-advisories/GHSA-49g6-96jj-f7r9",
+    "html_url": "https://github.com/pydantic/pydantic/security/advisories/GHSA-49g6-96jj-f7r9",
+    "summary": "Quadratic time unique_items list validation in Pydantic V1",
+    "description": "### Summary\r\n\r\nValidating an untrusted list into a field constrained with `unique_items=True` with Pydantic V1 takes quadratic time: an input of a few hundred kilobytes takes seconds to validate.\r\n\r\n### Details\r\n\r\nThe [`ConstrainedList.unique_items_validator`](https://github.com/pydantic/pydantic/blob/v1.10.26/pydantic/types.py#L612-L620) validator (in [`pydantic/types.py`](https://github.com/pydantic/pydantic/blob/v1.10.26/pydantic/types.py)) checks each item against all the following ones:\r\n\r\n```python\r\n@classmethod\r\ndef unique_items_validator(cls, v: 'Optional[List[T]]') -> 'Optional[List[T]]':\r\n    if v is None:\r\n        return None\r\n\r\n    for i, value in enumerate(v, start=1):\r\n        if value in v[i:]:\r\n            raise errors.ListUniqueItemsError()\r\n\r\n    return v\r\n```\r\n\r\nFor a list with no duplicates (the common, valid case), this results in a quadratic number of comparisons.\r\n\r\nThe issue was fixed in commit https://github.com/pydantic/pydantic/commit/6ec75e57f277a820ec583e601167f25fe8dc7c87.\r\n\r\nIf you are relying on the `pydantic.v1` namespace in Pydantic V2, upgrade to [V2.14.2](https://github.com/pydantic/pydantic/releases/tag/v2.14.2) or later.\r\n\r\n### Impact\r\n\r\nDenial of service through validation of untrusted input. Affected are applications validating untrusted lists into fields constrained with `unique_items=True` (using `conlist()` or `Field()`).\r\n\r\nThe fix only applies to lists of builtin scalar types (`int`, `float`, `str`, `bytes`, `bool` and `None`), for which duplicates can be detected in linear time. Lists of other types (e.g. models or dictionaries) are still checked in quadratic time, as their items aren't guaranteed to be hashable: bound their size using the `max_items` constraint.\r\n\r\nPydantic V2 models are not affected.",
+    "severity": "medium",
+    "author": null,
+    "publisher": {
+      "login": "Viicos",
+      "id": 65306057,
+      "node_id": "MDQ6VXNlcjY1MzA2MDU3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/65306057?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Viicos",
+      "html_url": "https://github.com/Viicos",
+      "followers_url": "https://api.github.com/users/Viicos/followers",
+      "following_url": "https://api.github.com/users/Viicos/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Viicos/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Viicos/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Viicos/subscriptions",
+      "organizations_url": "https://api.github.com/users/Viicos/orgs",
+      "repos_url": "https://api.github.com/users/Viicos/repos",
+      "events_url": "https://api.github.com/users/Viicos/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Viicos/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-49g6-96jj-f7r9",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-133422",
+        "type": "CVE"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2026-11-19T19:34:15Z",
+    "published_at": "2026-10-29T16:48:03Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "pip",
+          "name": "pydantic"
+        },
+        "vulnerable_version_range": ">=1.9.0,<=1.10.26",
+        "patched_versions": "1.10.27",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": null
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N",
+        "score": 6.9
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-407",
+        "name": "Inefficient Algorithmic Complexity"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-407"
+    ],
+    "credits": [
+      {
+        "login": "iamibi",
+        "type": "finder"
+      }
+    ],
+    "credits_detailed": [
+      {
+        "user": {
+          "login": "iamibi",
+          "id": 8592115,
+          "node_id": "MDQ6VXNlcjg1OTIxMTU=",
+          "avatar_url": "https://avatars.githubusercontent.com/u/8592115?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/iamibi",
+          "html_url": "https://github.com/iamibi",
+          "followers_url": "https://api.github.com/users/iamibi/followers",
+          "following_url": "https://api.github.com/users/iamibi/following{/other_user}",
+          "gists_url": "https://api.github.com/users/iamibi/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/iamibi/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/iamibi/subscriptions",
+          "organizations_url": "https://api.github.com/users/iamibi/orgs",
+          "repos_url": "https://api.github.com/users/iamibi/repos",
+          "events_url": "https://api.github.com/users/iamibi/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/iamibi/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "finder",
+        "state": "accepted"
+      }
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 0,
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    }
+  },
+  {
+    "ghsa_id": "GHSA-jfv7-ghgv-gx4x",
+    "cve_id": "CVE-2026-133421",
+    "url": "https://api.github.com/repos/pydantic/pydantic/security-advisories/GHSA-jfv7-ghgv-gx4x",
+    "html_url": "https://github.com/pydantic/pydantic/security/advisories/GHSA-jfv7-ghgv-gx4x",
+    "summary": "Quadratic time timedelta validation in Pydantic V1",
+    "description": "### Summary\r\n\r\nValidating an untrusted ISO 8601 duration string into a [`timedelta`](https://docs.python.org/3/library/datetime.html#datetime.timedelta) field with Pydantic V1 takes quadratic time: an input of a few dozen kilobytes takes seconds to validate.\r\n\r\n### Details\r\n\r\nThe [`iso8601_duration_re`](https://github.com/pydantic/pydantic/blob/v1.10.26/pydantic/datetime_parse.py#L45) regular expression used to parse ISO 8601 durations (in [`pydantic/datetime_parse.py`](https://github.com/pydantic/pydantic/blob/v1.10.26/pydantic/datetime_parse.py)) contains an unescaped `.`, which also matches digits:\r\n\r\n```python\r\niso8601_duration_re = re.compile(\r\n    r'^(?P<sign>[-+]?)'\r\n    r'P'\r\n    r'(?:(?P<days>\\d+(.\\d+)?)D)?'\r\n    r'(?:T'\r\n    r'(?:(?P<hours>\\d+(.\\d+)?)H)?'\r\n    r'(?:(?P<minutes>\\d+(.\\d+)?)M)?'\r\n    r'(?:(?P<seconds>\\d+(.\\d+)?)S)?'\r\n    r')?'\r\n    r'$'\r\n)\r\n```\r\n\r\nOn a string of digits, the repeated groups overlap and the regex engine backtracks in quadratic time.\r\n\r\nThe issue was fixed in commit https://github.com/pydantic/pydantic/commit/62791e66a9f8f118e465ed760c9e2ede9ae3055e.\r\n\r\nIf you are relying on the `pydantic.v1` namespace in Pydantic V2, upgrade to [V2.14.2](https://github.com/pydantic/pydantic/releases/tag/v2.14.2) or later.\r\n\r\n### Impact\r\n\r\nDenial of service through validation of untrusted input. Affected are applications validating untrusted strings into [`timedelta`](https://docs.python.org/3/library/datetime.html#datetime.timedelta) fields.",
+    "severity": "medium",
+    "author": null,
+    "publisher": {
+      "login": "Viicos",
+      "id": 65306057,
+      "node_id": "MDQ6VXNlcjY1MzA2MDU3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/65306057?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Viicos",
+      "html_url": "https://github.com/Viicos",
+      "followers_url": "https://api.github.com/users/Viicos/followers",
+      "following_url": "https://api.github.com/users/Viicos/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Viicos/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Viicos/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Viicos/subscriptions",
+      "organizations_url": "https://api.github.com/users/Viicos/orgs",
+      "repos_url": "https://api.github.com/users/Viicos/repos",
+      "events_url": "https://api.github.com/users/Viicos/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Viicos/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-jfv7-ghgv-gx4x",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-133421",
+        "type": "CVE"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2026-11-19T19:25:58Z",
+    "published_at": "2026-10-29T16:46:27Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "pip",
+          "name": "pydantic"
+        },
+        "vulnerable_version_range": "<=1.10.26",
+        "patched_versions": "1.10.27",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": null
+      },
+      "cvss_v4": {
+        "vector_string": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N",
+        "score": 6.9
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-1333",
+        "name": "Inefficient Regular Expression Complexity"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-1333"
+    ],
+    "credits": [
+      {
+        "login": "edibleShell",
+        "type": "finder"
+      },
+      {
+        "login": "SounLabs",
+        "type": "finder"
+      },
+      {
+        "login": "iamibi",
+        "type": "finder"
+      }
+    ],
+    "credits_detailed": [
+      {
+        "user": {
+          "login": "edibleShell",
+          "id": 56420357,
+          "node_id": "MDQ6VXNlcjU2NDIwMzU3",
+          "avatar_url": "https://avatars.githubusercontent.com/u/56420357?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/edibleShell",
+          "html_url": "https://github.com/edibleShell",
+          "followers_url": "https://api.github.com/users/edibleShell/followers",
+          "following_url": "https://api.github.com/users/edibleShell/following{/other_user}",
+          "gists_url": "https://api.github.com/users/edibleShell/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/edibleShell/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/edibleShell/subscriptions",
+          "organizations_url": "https://api.github.com/users/edibleShell/orgs",
+          "repos_url": "https://api.github.com/users/edibleShell/repos",
+          "events_url": "https://api.github.com/users/edibleShell/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/edibleShell/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "finder",
+        "state": "accepted"
+      },
+      {
+        "user": {
+          "login": "SounLabs",
+          "id": 159518213,
+          "node_id": "U_kgDOCYIOBQ",
+          "avatar_url": "https://avatars.githubusercontent.com/u/159518213?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/SounLabs",
+          "html_url": "https://github.com/SounLabs",
+          "followers_url": "https://api.github.com/users/SounLabs/followers",
+          "following_url": "https://api.github.com/users/SounLabs/following{/other_user}",
+          "gists_url": "https://api.github.com/users/SounLabs/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/SounLabs/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/SounLabs/subscriptions",
+          "organizations_url": "https://api.github.com/users/SounLabs/orgs",
+          "repos_url": "https://api.github.com/users/SounLabs/repos",
+          "events_url": "https://api.github.com/users/SounLabs/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/SounLabs/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "finder",
+        "state": "accepted"
+      },
+      {
+        "user": {
+          "login": "iamibi",
+          "id": 8592115,
+          "node_id": "MDQ6VXNlcjg1OTIxMTU=",
+          "avatar_url": "https://avatars.githubusercontent.com/u/8592115?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/iamibi",
+          "html_url": "https://github.com/iamibi",
+          "followers_url": "https://api.github.com/users/iamibi/followers",
+          "following_url": "https://api.github.com/users/iamibi/following{/other_user}",
+          "gists_url": "https://api.github.com/users/iamibi/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/iamibi/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/iamibi/subscriptions",
+          "organizations_url": "https://api.github.com/users/iamibi/orgs",
+          "repos_url": "https://api.github.com/users/iamibi/repos",
+          "events_url": "https://api.github.com/users/iamibi/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/iamibi/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "finder",
+        "state": "accepted"
+      }
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 0,
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    }
+  },
+  {
+    "ghsa_id": "GHSA-5jqp-qgf6-3pvh",
+    "cve_id": "CVE-2021-29510",
+    "url": "https://api.github.com/repos/pydantic/pydantic/security-advisories/GHSA-5jqp-qgf6-3pvh",
+    "html_url": "https://github.com/pydantic/pydantic/security/advisories/GHSA-5jqp-qgf6-3pvh",
+    "summary": "Use of \"infinity\" as an input to datetime and date fields causes infinite loop",
+    "description": "### Impact\r\n\r\nPassing either `'infinity'`, `'inf'` or `float('inf')` (or their negatives) to `datetime` or `date` fields causes validation to run forever with 100% CPU usage (on one CPU).\r\n\r\n### Patches\r\n\r\nPydantic is be patched with fixes available in the following versions:\r\n* **v1.8.2**\r\n* **v1.7.4**\r\n* **v1.6.2**\r\n\r\nAll these versions are available on [pypi](https://pypi.org/project/pydantic/#history), and will be available on [conda-forge](https://anaconda.org/conda-forge/pydantic) soon.\r\n\r\nSee the [changelog](https://pydantic-docs.helpmanual.io/) for details.\r\n\r\n### Workarounds\r\n\r\nIf you absolutely can't upgrade, you can work around this risk using a [validator](https://pydantic-docs.helpmanual.io/usage/validators/) to catch these values, **brief demo**:\r\n```py\r\nfrom datetime import date\r\nfrom pydantic import BaseModel, validator\r\n\r\nclass DemoModel(BaseModel):\r\n    date_of_birth: date\r\n\r\n    @validator('date_of_birth', pre=True)\r\n    def skip_infinite_values(cls, v):\r\n        try:\r\n            seconds = float(v)\r\n        except (ValueError, TypeError):\r\n            return v\r\n        else:\r\n            if seconds == float('inf'):\r\n                return date.max\r\n            elif seconds == float('-inf'):\r\n                return date.min\r\n            else:\r\n                return seconds\r\n```\r\n\r\n**Note:** this is not an ideal solution (in particular you'll need a slightly different function for datetimes), instead of a hack like this you should upgrade _pydantic_.\r\n\r\nIf you are not using **v1.8.x**, **v1.7.x** or **v1.6.x** and are unable to upgrade to a fixed version of pydantic, please create an [issue](https://github.com/samuelcolvin/pydantic/issues) requesting a back-port, and we will endeavour to release a patch for earlier versions of pydantic.\r\n\r\n### References\r\n\r\nThis was fixed in commit 7e83fdd.\r\n\r\n",
+    "severity": "medium",
+    "author": null,
+    "publisher": {
+      "login": "samuelcolvin",
+      "id": 4039449,
+      "node_id": "MDQ6VXNlcjQwMzk0NDk=",
+      "avatar_url": "https://avatars.githubusercontent.com/u/4039449?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/samuelcolvin",
+      "html_url": "https://github.com/samuelcolvin",
+      "followers_url": "https://api.github.com/users/samuelcolvin/followers",
+      "following_url": "https://api.github.com/users/samuelcolvin/following{/other_user}",
+      "gists_url": "https://api.github.com/users/samuelcolvin/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/samuelcolvin/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/samuelcolvin/subscriptions",
+      "organizations_url": "https://api.github.com/users/samuelcolvin/orgs",
+      "repos_url": "https://api.github.com/users/samuelcolvin/repos",
+      "events_url": "https://api.github.com/users/samuelcolvin/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/samuelcolvin/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "identifiers": [
+      {
+        "value": "GHSA-5jqp-qgf6-3pvh",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2021-29510",
+        "type": "CVE"
+      }
+    ],
+    "state": "published",
+    "created_at": null,
+    "updated_at": "2021-05-11T20:14:41Z",
+    "published_at": "2021-05-11T17:11:44Z",
+    "closed_at": null,
+    "withdrawn_at": null,
+    "submission": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "pip",
+          "name": "pydantic"
+        },
+        "vulnerable_version_range": "all",
+        "patched_versions": "v1.8.2,v1.7.4,v1.6.2",
+        "vulnerable_functions": [
+
+        ]
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": null,
+        "score": null
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": null
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-835",
+        "name": "Loop with Unreachable Exit Condition"
+      }
+    ],
+    "cwe_ids": [
+      "CWE-835"
+    ],
+    "credits": [
+      {
+        "login": "nina-j",
+        "type": "analyst"
+      },
+      {
+        "login": "bluetech",
+        "type": "analyst"
+      }
+    ],
+    "credits_detailed": [
+      {
+        "user": {
+          "login": "nina-j",
+          "id": 28903001,
+          "node_id": "MDQ6VXNlcjI4OTAzMDAx",
+          "avatar_url": "https://avatars.githubusercontent.com/u/28903001?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/nina-j",
+          "html_url": "https://github.com/nina-j",
+          "followers_url": "https://api.github.com/users/nina-j/followers",
+          "following_url": "https://api.github.com/users/nina-j/following{/other_user}",
+          "gists_url": "https://api.github.com/users/nina-j/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/nina-j/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/nina-j/subscriptions",
+          "organizations_url": "https://api.github.com/users/nina-j/orgs",
+          "repos_url": "https://api.github.com/users/nina-j/repos",
+          "events_url": "https://api.github.com/users/nina-j/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/nina-j/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "analyst",
+        "state": "accepted"
+      },
+      {
+        "user": {
+          "login": "bluetech",
+          "id": 1223550,
+          "node_id": "MDQ6VXNlcjEyMjM1NTA=",
+          "avatar_url": "https://avatars.githubusercontent.com/u/1223550?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/bluetech",
+          "html_url": "https://github.com/bluetech",
+          "followers_url": "https://api.github.com/users/bluetech/followers",
+          "following_url": "https://api.github.com/users/bluetech/following{/other_user}",
+          "gists_url": "https://api.github.com/users/bluetech/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/bluetech/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/bluetech/subscriptions",
+          "organizations_url": "https://api.github.com/users/bluetech/orgs",
+          "repos_url": "https://api.github.com/users/bluetech/repos",
+          "events_url": "https://api.github.com/users/bluetech/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/bluetech/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "type": "analyst",
+        "state": "accepted"
+      }
+    ],
+    "collaborating_users": null,
+    "collaborating_teams": null,
+    "private_fork": null,
+    "comments": 6,
+    "cvss": {
+      "vector_string": null,
+      "score": null
+    }
+  }
+]

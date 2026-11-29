@@ -1,0 +1,13 @@
+# Runtime dependency evidence
+
+The November 29, 2026 review identified twelve vendor-rated Low advisories covering OpenSSL 3.5.9, the version bundled with the installed Psycopg binary. The vendor range is 3.5.0 inclusive to 3.5.10 exclusive. Reachability through the reviewed private Unix-socket profile remains unestablished. The packet supplies neither a production certification nor a security exception. [Original dependency review](runtime-dependency-review/report.md)
+
+The subject is commit `6e0a21039a9f12306065b12a67338496878bcfe2`, tree `bae6670962da5310b33725eb8a4d406ec8ea8ba8`. The reviewed CPython 3.12.14 macOS arm64 runtime used annotated-types 0.8.0, psycopg 3.3.9, psycopg-binary 3.3.9, pydantic 2.14.4, pydantic-core 2.50.5, typing-extensions 4.16.0 and typing-inspection 0.4.5. The original inventory records 262 installed RECORD entries checked, 248 payload entries checked against cached wheel RECORDs, and seven matching lock, cache and PyPI receipts. The loaded libpq client reported 18.6. Earlier laboratory runs used server 18.7. A control query missed a known affected older Pydantic version, limiting the interpretation of empty package advisory lists. [Installed inventory](runtime-dependency-review/installed-and-lock.json) · [Native inventory](runtime-dependency-review/native-inventory.json) · [Feed inventory](runtime-dependency-review/feed-inventory.json)
+
+The candidate query at 18:36 UTC found no qualifying published Psycopg upgrade pair. The maintainer listed 3.3.10 as unreleased. The second Python ABI comparison used existing distribution metadata. The candidate review recorded no installation or execution of a replacement wheel. [Candidate review](runtime-dependency-upgrade-candidates/report.md) · [Timestamped release metadata](runtime-dependency-upgrade-candidates/public-metadata.json)
+
+## Packet verification
+
+All 33 original files were copied byte-for-byte. Curation verified every digest and byte length in the 25-entry feed inventory, checked the pinned lock digest, and compared seven compatible wheel identities, sizes and digests against the pinned lock and saved PyPI release data. It also checked the ten recorded native-library digests across the two existing ABI metadata sets. The candidate review retains eight source URL, status, size and digest receipts. One of those responses has matching raw bytes in the retained feed snapshot. The remaining seven have receipt-level evidence. The original dependency checks and publication-time observations retain their capture dates. [Verification record](verification.json)
+
+The SHA-256 inventory covers every packet file except the inventory itself. From this directory, run `shasum -a 256 -c SHA256SUMS` to check the files. [Packet inventory](SHA256SUMS)

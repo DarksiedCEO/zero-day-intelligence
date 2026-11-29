@@ -1,0 +1,54 @@
+{
+  "source_commit": "6e0a21039a9f12306065b12a67338496878bcfe2",
+  "source_tree": "bae6670962da5310b33725eb8a4d406ec8ea8ba8",
+  "lock_sha256": "bbf102db10790496576405f4429f7adb9eef638d0433712b1f773ba60ca4c35c",
+  "byte_identical_copies": {
+    "runtime-dependency-review": 30,
+    "runtime-dependency-upgrade-candidates": 3
+  },
+  "verified_feed_inventory_response_hashes_and_lengths": 25,
+  "compatible_wheels_compared_to_git_lock_and_retained_release_metadata": 7,
+  "counts_from_preserved_installed_inventory": {
+    "hashed_record_files": 262,
+    "cached_wheel_record_payloads": 248,
+    "packages_with_matching_uv_cache_receipts": 7
+  },
+  "recorded_native_library_hashes_matched_across_two_abi_metadata_sets": 10,
+  "candidate_sources": {
+    "https://pypi.org/pypi/psycopg/json": {
+      "matching_retained_response_files": [],
+      "candidate_receipt_sha256": "ed743fa46ab46338712f27ab9f7929b50cac63d9cf8ef4e703b060a44342b14e"
+    },
+    "https://pypi.org/pypi/psycopg/3.3.10/json": {
+      "matching_retained_response_files": [],
+      "candidate_receipt_sha256": "b82014934f66beeb9e05a37f65357c4b50db0349d25d68d818ed0319dd4feb40"
+    },
+    "https://pypi.org/pypi/psycopg-binary/json": {
+      "matching_retained_response_files": [],
+      "candidate_receipt_sha256": "280340c859277a3689508df5223895b6da84ed8e5c720117f5592536263b94eb"
+    },
+    "https://pypi.org/pypi/psycopg-binary/3.3.10/json": {
+      "matching_retained_response_files": [],
+      "candidate_receipt_sha256": "b82014934f66beeb9e05a37f65357c4b50db0349d25d68d818ed0319dd4feb40"
+    },
+    "https://www.psycopg.org/psycopg3/docs/news.html": {
+      "matching_retained_response_files": [],
+      "candidate_receipt_sha256": "1b22ec7582e525793de8352dd4411c0123cd50fc5242df5751aaf0c08fc1b6c1"
+    },
+    "https://openssl-library.org/source/": {
+      "matching_retained_response_files": [],
+      "candidate_receipt_sha256": "23b2134bfa558c643da77fed5ce8c511986e7492b2fecfbbab5c40908d3a007c"
+    },
+    "https://openssl-library.org/news/vulnerabilities-3.5/": {
+      "matching_retained_response_files": [
+        "openssl-3.5.html"
+      ],
+      "candidate_receipt_sha256": "fec728981b636bf5406c982e3afaadcfea8eabab5542584625a26528520c170e"
+    },
+    "https://api.github.com/repos/psycopg/psycopg/security-advisories?state=published&per_page=100": {
+      "matching_retained_response_files": [],
+      "candidate_receipt_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "candidate_response_body_limit": "Only the OpenSSL advisory response is present with the same URL, SHA-256 and size as the candidate receipt. All eight original candidate response digests, sizes, HTTP statuses and capture timestamp are preserved."
+}

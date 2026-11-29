@@ -1,0 +1,138 @@
+{
+  "utc": "2026-11-29T18:36:14.186713+00:00",
+  "sources": {
+    "https://pypi.org/pypi/psycopg/json": {
+      "sha256": "ed743fa46ab46338712f27ab9f7929b50cac63d9cf8ef4e703b060a44342b14e",
+      "status": 200,
+      "bytes": 105804
+    },
+    "https://pypi.org/pypi/psycopg/3.3.10/json": {
+      "status": 404,
+      "sha256": "b82014934f66beeb9e05a37f65357c4b50db0349d25d68d818ed0319dd4feb40",
+      "bytes": 24
+    },
+    "https://pypi.org/pypi/psycopg-binary/json": {
+      "sha256": "280340c859277a3689508df5223895b6da84ed8e5c720117f5592536263b94eb",
+      "status": 200,
+      "bytes": 3059105
+    },
+    "https://pypi.org/pypi/psycopg-binary/3.3.10/json": {
+      "status": 404,
+      "sha256": "b82014934f66beeb9e05a37f65357c4b50db0349d25d68d818ed0319dd4feb40",
+      "bytes": 24
+    },
+    "https://www.psycopg.org/psycopg3/docs/news.html": {
+      "status": 200,
+      "sha256": "1b22ec7582e525793de8352dd4411c0123cd50fc5242df5751aaf0c08fc1b6c1",
+      "bytes": 128162,
+      "unreleased_heading": true
+    },
+    "https://openssl-library.org/source/": {
+      "status": 200,
+      "sha256": "23b2134bfa558c643da77fed5ce8c511986e7492b2fecfbbab5c40908d3a007c",
+      "bytes": 43229,
+      "3.5.9": true,
+      "3.5.10": false
+    },
+    "https://openssl-library.org/news/vulnerabilities-3.5/": {
+      "status": 200,
+      "sha256": "fec728981b636bf5406c982e3afaadcfea8eabab5542584625a26528520c170e",
+      "bytes": 316440
+    },
+    "https://api.github.com/repos/psycopg/psycopg/security-advisories?state=published&per_page=100": {
+      "status": 200,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2,
+      "published_repo_advisory_count": 0
+    }
+  },
+  "projects": {
+    "psycopg": {
+      "advertised_version": "3.3.9",
+      "all_published_versions_newer_than_pin": [],
+      "release_count_with_files": 65,
+      "requires_python": ">=3.10",
+      "license": "LGPL-3.0-only",
+      "requires_dist": [
+        "typing-extensions>=4.6; python_version < \"3.13\"",
+        "tzdata; sys_platform == \"win32\"",
+        "psycopg-c==3.3.9; implementation_name != \"pypy\" and extra == \"c\"",
+        "psycopg-binary==3.3.9; implementation_name != \"pypy\" and extra == \"binary\"",
+        "psycopg-pool; extra == \"pool\"",
+        "anyio>=4.0; extra == \"test\"",
+        "mypy>=2.1.0; implementation_name != \"pypy\" and extra == \"test\"",
+        "pproxy>=2.7; extra == \"test\"",
+        "pytest>=6.2.5; extra == \"test\"",
+        "pytest-cov>=3.0; extra == \"test\"",
+        "pytest-randomly>=3.5; extra == \"test\"",
+        "ast-comments>=1.1.2; extra == \"dev\"",
+        "black>=26.1.0; extra == \"dev\"",
+        "codespell>=2.2; extra == \"dev\"",
+        "cython-lint>=0.21; extra == \"dev\"",
+        "dnspython>=2.1; extra == \"dev\"",
+        "flake8>=4.0; extra == \"dev\"",
+        "isort[colors]>=6.0; extra == \"dev\"",
+        "isort-psycopg>=0.0.3; extra == \"dev\"",
+        "mypy>=2.1.0; extra == \"dev\"",
+        "pre-commit>=4.0.1; extra == \"dev\"",
+        "types-setuptools>=57.4; extra == \"dev\"",
+        "types-shapely>=2.0; extra == \"dev\"",
+        "wheel>=0.37; extra == \"dev\"",
+        "Sphinx>=9.1; extra == \"docs\"",
+        "furo==2025.12.19; extra == \"docs\"",
+        "sphinx-autobuild>=2025.8.25; extra == \"docs\"",
+        "sphinx-autodoc-typehints>=3.10.2; extra == \"docs\""
+      ],
+      "vulnerabilities": [],
+      "pinned_wheels": [
+        {
+          "filename": "psycopg-3.3.9-py3-none-any.whl",
+          "digests": {
+            "blake2b_256": "525da7957d1b5484f8e5094a15b1a400929324f978b670bd4a95179e1a012ec2",
+            "md5": "6d87a342dc3b0b0131cb4402b69fa7d7",
+            "sha256": "d2d7d04a1ce6dab4f5b27316bea3b52585cafa2f2d631e5b09dd69823f5c26f6"
+          },
+          "size": 219041,
+          "url": "https://files.pythonhosted.org/packages/52/5d/a7957d1b5484f8e5094a15b1a400929324f978b670bd4a95179e1a012ec2/psycopg-3.3.9-py3-none-any.whl",
+          "yanked": false,
+          "upload_time_iso_8601": "2026-11-12T08:58:18.454897Z"
+        }
+      ]
+    },
+    "psycopg-binary": {
+      "advertised_version": "3.3.9",
+      "all_published_versions_newer_than_pin": [],
+      "release_count_with_files": 61,
+      "requires_python": ">=3.10",
+      "license": "LGPL-3.0-only",
+      "requires_dist": null,
+      "vulnerabilities": [],
+      "pinned_wheels": [
+        {
+          "filename": "psycopg_binary-3.3.9-cp312-cp312-macosx_11_0_arm64.whl",
+          "digests": {
+            "blake2b_256": "f0a4e62d11a85fc1a3a49f95b308bd5e2299dfc11125ef87043f6dfc29297d0c",
+            "md5": "2caef2051522327b4d5dc5c05b077a4b",
+            "sha256": "08689018e9169ca8e6769f5b3f2ce748442bda95b5f1ec260995a8ff63e6d6a4"
+          },
+          "size": 4111565,
+          "url": "https://files.pythonhosted.org/packages/f0/a4/e62d11a85fc1a3a49f95b308bd5e2299dfc11125ef87043f6dfc29297d0c/psycopg_binary-3.3.9-cp312-cp312-macosx_11_0_arm64.whl",
+          "yanked": false,
+          "upload_time_iso_8601": "2026-11-12T09:00:14.788413Z"
+        },
+        {
+          "filename": "psycopg_binary-3.3.9-cp314-cp314-macosx_11_0_arm64.whl",
+          "digests": {
+            "blake2b_256": "d3223a2f68ce0e414a6e76f09987f447f155e2ef8b79d13ea6cf4aaa74c941a3",
+            "md5": "917840b46df30c99d1270521c6bfc589",
+            "sha256": "e853041acf10de2dcb595167138dc9fc27de293d67caa1d80ed282ec27a28e87"
+          },
+          "size": 4118288,
+          "url": "https://files.pythonhosted.org/packages/d3/22/3a2f68ce0e414a6e76f09987f447f155e2ef8b79d13ea6cf4aaa74c941a3/psycopg_binary-3.3.9-cp314-cp314-macosx_11_0_arm64.whl",
+          "yanked": false,
+          "upload_time_iso_8601": "2026-11-12T09:02:10.849401Z"
+        }
+      ]
+    }
+  }
+}
