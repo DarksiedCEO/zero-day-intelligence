@@ -344,6 +344,26 @@ MUTATIONS += (
 )
 
 
+# Native Observation protocol: semantic prefix and durable result confirmation.
+MUTATIONS += (
+    Mutation(
+        'observation-binding-adjacent-fresh-prefix-omitted',
+        'postgres_evidence.py',
+        '            if isinstance(operation, _BindObservation) and tuple(recent) != (\n',
+        '            if False and tuple(recent) != (\n',
+        '../integration/postgres/test_observation_binding.py::test_self_consistent_interleaved_prefix_denies_semantic_binding',
+    ),
+    Mutation(
+        'observation-binding-durable-result-confirmation-omitted',
+        'postgres_evidence.py',
+        '                    if bound.model_dump_json() != original.model_dump_json():\n'
+        '                        raise EvidenceDenied("binding was not confirmed by replay")\n',
+        '',
+        '../integration/postgres/test_observation_binding.py::test_inconsistent_persisted_binding_is_rolled_back',
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):

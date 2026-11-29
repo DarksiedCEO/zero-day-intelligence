@@ -162,3 +162,32 @@ def test_validation_error_detector_is_inconclusive(tmp_path):
         json.dumps(["pydantic_core._pydantic_core.ValidationError"])
     )
     assert checker.classify(1, junit) == "INCONCLUSIVE"
+
+
+def test_bound_observation_core_catalog_preserves_prior_entries_and_distinguishes(tmp_path):
+    import hashlib
+    from dataclasses import asdict
+
+    prior = json.dumps([asdict(m) for m in checker.MUTATIONS[:22]],
+                       sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(prior).hexdigest() == (
+        "a88bf3d0f2c88a71fbcd62f4b34cc046aa442829db093bb3314f14654dd4d6de"
+    )
+    additions = [m for m in checker.MUTATIONS if m.name.startswith("observation-binding-")]
+    assert {m.name for m in additions} == {
+        "observation-binding-actual-ack-python-revalidation-omitted",
+        "observation-binding-complete-source-span-omitted",
+    }
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        snapshot = tmp_path / mutation.name
+        checker.copy_snapshot(root, snapshot)
+        baseline = checker.run_tests(Path(sys.executable), snapshot, mutation.test,
+                                     tmp_path / (mutation.name + "-baseline"), 30)
+        assert baseline["classification"] == "SURVIVED", baseline
+        target = snapshot / "src/zero_day" / mutation.path
+        checker.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        mutated = checker.run_tests(Path(sys.executable), snapshot, mutation.test,
+                                    tmp_path / (mutation.name + "-mutant"), 30)
+        assert mutated["classification"] == "KILLED", mutated

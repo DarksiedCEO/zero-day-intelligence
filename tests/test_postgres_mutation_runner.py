@@ -213,3 +213,33 @@ def test_source_import_pg_catalog_preserves_original_and_collects_exact_detector
         (tmp_path / (mutation.name + ".collect.txt")).write_text(result.stdout + result.stderr)
         assert result.returncode == 0, result.stdout + result.stderr
         assert "test_source_import.py::" in result.stdout
+
+
+def test_bound_observation_pg_catalog_preserves_prior_and_collects_detectors(tmp_path):
+    from dataclasses import asdict
+
+    module = load()
+    prior = json.dumps([asdict(m) for m in module.MUTATIONS[:37]],
+                       sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(prior).hexdigest() == (
+        "8611baca597bdcbd5619312550ee8f5da51ee4bbf39e576685e66fd66eb1d2a0"
+    )
+    additions = [m for m in module.MUTATIONS if m.name.startswith("observation-binding-")]
+    assert {m.name for m in additions} == {
+        "observation-binding-adjacent-fresh-prefix-omitted",
+        "observation-binding-durable-result-confirmation-omitted",
+    }
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        target = tmp_path / mutation.name
+        target.write_text((root / "src/zero_day" / mutation.path).read_text())
+        module.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        detector = root / "tests" / mutation.test
+        result = subprocess.run(  # noqa: S603 -- collection only, no native fixture execution
+            [sys.executable, "-I", "-B", "-m", "pytest", "--collect-only", "-q", str(detector)],
+            cwd=root, capture_output=True, text=True, timeout=30,
+        )
+        (tmp_path / (mutation.name + ".collect.txt")).write_text(result.stdout + result.stderr)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert "test_observation_binding.py::" in result.stdout

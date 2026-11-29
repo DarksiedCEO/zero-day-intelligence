@@ -225,6 +225,28 @@ MUTATIONS += (
 )
 
 
+# Durable Observation protocol: Python ACK types and whole-byte source binding.
+MUTATIONS += (
+    Mutation(
+        'observation-binding-actual-ack-python-revalidation-omitted',
+        'source_import.py',
+        '            checked = BoundObservationReceipt.model_validate(\n'
+        '                result.model_dump(mode="python", warnings="error")\n'
+        '            )\n',
+        '            checked = result\n',
+        'test_observation_binding.py::test_bound_adapter_revalidates_actual_ack_python_types',
+    ),
+    Mutation(
+        'observation-binding-complete-source-span-omitted',
+        'evidence.py',
+        '        if record.supporting_spans != (span,):\n'
+        '            raise EvidenceDenied("exact complete source span required")\n',
+        '',
+        'test_observation_binding.py::test_binding_denies_valid_partial_source_span',
+    ),
+)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
