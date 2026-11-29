@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from contextlib import nullcontext
 from datetime import datetime
 from typing import Any
 
@@ -212,13 +213,24 @@ class PostgresForecastBook:
     def submit(
         self, bundle: FrozenForecastBundle, *, authority: SubmissionAuthority, now: datetime
     ) -> str:
+        return self._submit(bundle, authority=authority, now=now, connection=None)
+
+    def _submit(
+        self,
+        bundle: FrozenForecastBundle,
+        *,
+        authority: SubmissionAuthority,
+        now: datetime,
+        connection: psycopg.Connection[Any] | None,
+    ) -> str:
+        """Submit on this owner's fresh connection or a trusted, already locked transaction."""
         self._submission(authority)
         try:
             frozen = FrozenForecastBundle.model_validate(bundle)
             validate_freeze(frozen, now=now)
             encoded = self._encoded(frozen)
             digest = forecast_digest(frozen)
-            with self.config.connect() as db:
+            with self.config.connect() if connection is None else nullcontext(connection) as db:
                 existing = self._load(
                     db, frozen.tenant_id, frozen.mission_id, include_outcomes=False
                 )
