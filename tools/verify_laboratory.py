@@ -31,7 +31,7 @@ from soak_laboratory import (  # noqa: E402
     unchanged,
 )
 
-PROFILE_VERSION = 1
+PROFILE_VERSION = 2
 PROFILES = {
     "unit": ("tests",),
     "selected-postgres": tuple(
@@ -46,6 +46,8 @@ PROFILES = {
             "source_import",
             "evidence",
             "persistence_ack",
+            "source_controller",
+            "ledger_read_limits",
         )
     ),
 }

@@ -29,17 +29,18 @@ routes before interpreter/pytest admission. Pytest receives the pinned pyproject
 configuration explicitly and cannot discover ancestor conftests above this checkout.
 Tracked changes anywhere in the checkout fail admission or finalization.
 
-Profile version **1** has two choices:
+Profile version **2** has two choices:
 
 - `unit`: `tests`.
 - `selected-postgres`: explicit `integration/postgres/test_*.py` paths for
   `source_bound_discovery`, `source_evaluation`, `durable_source_gate`,
   `source_gate`, `forecast_book`, `observation_binding`, `source_import`,
-  `evidence`, and `persistence_ack`.
+  `evidence`, `persistence_ack`, `source_controller`, and `ledger_read_limits`.
 
 The exact profile version and selector list appear in every receipt. This native
 profile excludes forced-kill lifecycle suites and does not claim full native
-coverage. Future selectors, including `source_controller`, require an explicit
+coverage. Version1 covered the first nine selectors; version2 adds source-bound
+preparation and bounded ledger reads. Future selectors require an explicit
 profile version change. The native fixture starts its own fresh PostgreSQL server
 through the canonical lifecycle harness; this supervisor owns no database logic.
 
