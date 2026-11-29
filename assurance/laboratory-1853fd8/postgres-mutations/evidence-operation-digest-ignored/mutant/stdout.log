@@ -1,0 +1,39 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_consistent_operation_and_result_corruption_requires_digest_check _____
+
+evidence = (<zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x1081e23f0>, <zero_day.evidence.EvidenceAuthority object at 0x10818dfe0>)
+
+    def test_consistent_operation_and_result_corruption_requires_digest_check(evidence):
+        import base64
+        import hashlib
+        import json
+    
+        from zero_day.ledger import canonical
+    
+        ledger, authority = evidence
+        ledger.add_raw("source", "tenant", b"registered", authority=authority)
+        _tenant, _seq, encoded, result, _previous, _digest = journal_rows(ledger)[0]
+        operation = json.loads(encoded)
+        changed_source = b"alteration"
+        operation["source_base64"] = base64.b64encode(changed_source).decode()
+        changed_result = json.loads(result)
+        changed_result["source_sha256"] = hashlib.sha256(changed_source).hexdigest()
+        with ledger.config.connect() as db:
+            db.execute(
+                sql.SQL("UPDATE {} SET operation=%s,result=%s WHERE tenant=%s").format(
+                    sql.Identifier(ledger.schema, "evidence_journal")
+                ),
+                (canonical(operation), canonical(changed_result), "tenant"),
+            )
+        # Both source values are ten bytes, keeping all encoded-length metadata equal.
+        # Replay would create a perfectly valid changed record; only the unchanged
+        # stored event digest can reject this internally consistent alteration.
+>       with pytest.raises(EvidenceDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE EvidenceDenied
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-wdcagqwd/subject/integration/postgres/test_evidence.py:294: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-wdcagqwd/subject/integration/postgres/test_evidence.py::test_consistent_operation_and_result_corruption_requires_digest_check
+1 failed in 0.13s

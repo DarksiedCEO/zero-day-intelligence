@@ -1,0 +1,18 @@
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_late_partial_prefix_never_runs_new_preparation_work[STARTED] _______
+integration/postgres/test_phased_controller.py:602: in test_late_partial_prefix_never_runs_new_preparation_work
+    prepared = controller.prepare(request, principals=grants)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:589: in prepare
+    self._prepare_prefix(request, definition, grants, clock)
+src/zero_day/phased_controller.py:417: in _prepare_prefix
+    selected = scout(request.observations, request.mission)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:597: in <lambda>
+    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("late partial prefix scouted"))
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: late partial prefix scouted
+=========================== short test summary info ============================
+FAILED integration/postgres/test_phased_controller.py::test_late_partial_prefix_never_runs_new_preparation_work[STARTED]
+1 failed, 2 passed in 1.05s

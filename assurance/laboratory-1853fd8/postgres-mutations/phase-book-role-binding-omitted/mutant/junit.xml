@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.146" timestamp="2026-11-29T09:00:46.964568-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_phased_controller" name="test_constructor_rejects_wrong_book_role_before_any_io[submission]" time="0.035"><failure message="Failed: DID NOT RAISE ForecastBookDenied">pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-gjhretuz/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_fba03b884ccd4e80b2aa26b9829e40d1', user='genesis_lab', port=57439, lab_id='lab-a83289f0316647809ec7e6d7adc5cc19')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10a5fde50&gt;
+wrong_role = 'submission'
+
+    @pytest.mark.parametrize("wrong_role", ["submission", "resolution", "scoring"])
+    def test_constructor_rejects_wrong_book_role_before_any_io(pg_config, monkeypatch, wrong_role):
+        api, _, _, ledger, book, controller, _, _, _ = make(pg_config, monkeypatch)
+        roles = {
+            "submission_authority": controller.submission,
+            "resolution_authority": controller.resolution,
+            "scoring_authority": controller.scoring,
+        }
+        roles[wrong_role + "_authority"] = {
+            "submission": SubmissionAuthority,
+            "resolution": ResolutionAuthority,
+            "scoring": ScoringAuthority,
+        }[wrong_role]()
+        monkeypatch.setattr(PostgresConfig, "connect", lambda *a, **k: pytest.fail("role check did IO"))
+        monkeypatch.setattr(
+            IsolatedSynthesizer,
+            "synthesize",
+            lambda *a, **k: pytest.fail("role check dispatched worker"),
+        )
+&gt;       with pytest.raises(ForecastBookDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ForecastBookDenied
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-pkfnes1t/subject/integration/postgres/test_phased_controller.py:424: Failed</failure></testcase></testsuite></testsuites>

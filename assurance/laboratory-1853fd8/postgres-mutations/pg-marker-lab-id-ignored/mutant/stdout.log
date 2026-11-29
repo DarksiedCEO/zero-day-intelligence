@@ -1,0 +1,24 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________ test_wrong_lab_identity_rejected _______________________
+
+pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-gjhretuz/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_fba03b884ccd4e80b2aa26b9829e40d1', user='genesis_lab', port=57439, lab_id='lab-a83289f0316647809ec7e6d7adc5cc19')
+
+    def test_wrong_lab_identity_rejected(pg_config):
+        import json
+    
+        # Isolate root-marker admission from the independent socket-alias defense.
+        marker = pg_config.owned_root / ".genesis-postgres-lab.json"
+        original = marker.read_bytes()
+        value = json.loads(original)
+        value["lab_id"] = "wrong_lab_identity"
+        try:
+            marker.write_text(json.dumps(value))
+>           with pytest.raises(PostgresScopeError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE PostgresScopeError
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-cpv3h68q/subject/integration/postgres/test_ledger.py:155: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-cpv3h68q/subject/integration/postgres/test_ledger.py::test_wrong_lab_identity_rejected
+1 failed in 0.07s

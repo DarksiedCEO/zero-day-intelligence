@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="12" skipped="0" tests="16" time="2.260" timestamp="2026-11-29T08:38:37.967792-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_phased_controller" name="test_phase_version_is_an_exact_integer[True]" time="0.003" /><testcase classname="tests.test_phased_controller" name="test_phase_version_is_an_exact_integer[2.0]" time="0.000" /><testcase classname="tests.test_phased_controller" name="test_phase_version_is_an_exact_integer[2]" time="0.000" /><testcase classname="tests.test_phased_controller" name="test_phase_version_is_an_exact_integer[1]" time="0.000"><failure message="Failed: DID NOT RAISE ValidationError">tests/test_phased_controller.py:53: in test_phase_version_is_an_exact_integer
+    with pytest.raises(ValidationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError</failure></testcase><testcase classname="tests.test_phased_controller" name="test_phase_version_is_an_exact_integer[3]" time="0.000" /><testcase classname="tests.test_phased_controller" name="test_new_request_normalizes_equivalent_instants_without_changing_legacy_models" time="0.004"><failure message="AssertionError: assert '32dc3fa610a0...37319cfb274ab' == 'f994bc05f180...028d6458ef901'&#10;  &#10;  - f994bc05f180435d45ab8c5bff2da5b5187c7c419f90a882f33028d6458ef901&#10;  + 32dc3fa610a0865caf5c848d7ee32c411af63a716c04078322537319cfb274ab">tests/test_phased_controller.py:161: in test_new_request_normalizes_equivalent_instants_without_changing_legacy_models
+    assert module.preparation_digest(original) == module.preparation_digest(changed)
+E   AssertionError: assert '32dc3fa610a0...37319cfb274ab' == 'f994bc05f180...028d6458ef901'
+E     
+E     - f994bc05f180435d45ab8c5bff2da5b5187c7c419f90a882f33028d6458ef901
+E     + 32dc3fa610a0865caf5c848d7ee32c411af63a716c04078322537319cfb274ab</failure></testcase><testcase classname="tests.test_phased_controller" name="test_unrepresentable_instants_reject_before_any_controller_access[cutoff]" time="0.000"><failure message="zero_day.policy.PolicyDenied: bounded typed principal mapping required">tests/test_phased_controller.py:181: in test_unrepresentable_instants_reject_before_any_controller_access
+    controller.prepare(changed, principals={})
+src/zero_day/phased_controller.py:479: in prepare
+    grants, clock = self._grants(principals), _PhaseClock(self.clock)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:285: in _grants
+    raise PolicyDenied("bounded typed principal mapping required")
+E   zero_day.policy.PolicyDenied: bounded typed principal mapping required</failure></testcase><testcase classname="tests.test_phased_controller" name="test_unrepresentable_instants_reject_before_any_controller_access[observed_at]" time="0.000"><failure message="zero_day.policy.PolicyDenied: bounded typed principal mapping required">tests/test_phased_controller.py:181: in test_unrepresentable_instants_reject_before_any_controller_access
+    controller.prepare(changed, principals={})
+src/zero_day/phased_controller.py:479: in prepare
+    grants, clock = self._grants(principals), _PhaseClock(self.clock)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:285: in _grants
+    raise PolicyDenied("bounded typed principal mapping required")
+E   zero_day.policy.PolicyDenied: bounded typed principal mapping required</failure></testcase><testcase classname="tests.test_phased_controller" name="test_observation_after_cutoff_is_invalid_at_request_boundary" time="0.000"><failure message="Failed: DID NOT RAISE ValidationError">tests/test_phased_controller.py:188: in test_observation_after_cutoff_is_invalid_at_request_boundary
+    with pytest.raises(ValidationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError</failure></testcase><testcase classname="integration.postgres.test_phased_controller" name="test_future_observations_reject_before_any_new_work" time="0.533"><failure message="Failed: future observations scouted">integration/postgres/test_phased_controller.py:533: in test_future_observations_reject_before_any_new_work
+    controller.prepare(request, principals=grants)
+src/zero_day/phased_controller.py:498: in prepare
+    self._prefix(request, definition)
+src/zero_day/phased_controller.py:354: in _prefix
+    selected = scout(request.observations, request.mission)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:529: in &lt;lambda&gt;
+    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("future observations scouted"))
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: future observations scouted</failure></testcase><testcase classname="integration.postgres.test_phased_controller" name="test_prepare_and_complete_replays_never_run_scout" time="0.369"><failure message="Failed: saved Scout stage reran">integration/postgres/test_phased_controller.py:543: in test_prepare_and_complete_replays_never_run_scout
+    assert controller.prepare(request, principals=grants) == prepared
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:498: in prepare
+    self._prefix(request, definition)
+src/zero_day/phased_controller.py:354: in _prefix
+    selected = scout(request.observations, request.mission)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:542: in &lt;lambda&gt;
+    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("saved Scout stage reran"))
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: saved Scout stage reran</failure></testcase><testcase classname="integration.postgres.test_phased_controller" name="test_empty_late_prepare_has_no_stages_or_scout[1]" time="0.043"><failure message="AssertionError: assert ('FAILED' == 'HELD'&#10;  &#10;  - HELD&#10;  + FAILED)">integration/postgres/test_phased_controller.py:562: in test_empty_late_prepare_has_no_stages_or_scout
+    assert prepared.status == "HELD" and prepared.reason == "freeze_deadline_missed"
+E   AssertionError: assert ('FAILED' == 'HELD'
+E     
+E     - HELD
+E     + FAILED)</failure></testcase><testcase classname="integration.postgres.test_phased_controller" name="test_empty_late_prepare_has_no_stages_or_scout[16]" time="0.039"><failure message="Failed: late initial Scout">integration/postgres/test_phased_controller.py:561: in test_empty_late_prepare_has_no_stages_or_scout
+    prepared = controller.prepare(request, principals=grants)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:498: in prepare
+    self._prefix(request, definition)
+src/zero_day/phased_controller.py:354: in _prefix
+    selected = scout(request.observations, request.mission)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:560: in &lt;lambda&gt;
+    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("late initial Scout"))
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: late initial Scout</failure></testcase><testcase classname="integration.postgres.test_phased_controller" name="test_restored_book_cannot_commit_outcomes_that_conflict_with_saved_experiment" time="0.496"><failure message="AssertionError: incompatible restored resolution was written before ledger validation&#10;assert not [1]">integration/postgres/test_phased_controller.py:595: in test_restored_book_cannot_commit_outcomes_that_conflict_with_saved_experiment
+    assert not writes, "incompatible restored resolution was written before ledger validation"
+E   AssertionError: incompatible restored resolution was written before ledger validation
+E   assert not [1]</failure></testcase><testcase classname="integration.postgres.test_phased_controller" name="test_synthesize_reauthorizes_after_reservation_before_dispatch" time="0.049"><failure message="Failed: expired post-reservation dispatch">integration/postgres/test_phased_controller.py:624: in test_synthesize_reauthorizes_after_reservation_before_dispatch
+    controller.prepare(request, principals=grants)
+src/zero_day/phased_controller.py:512: in prepare
+    hypotheses = service.synthesize(request.mission, request.observations)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:622: in &lt;lambda&gt;
+    lambda *a, **k: pytest.fail("expired post-reservation dispatch"))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: expired post-reservation dispatch</failure></testcase><testcase classname="integration.postgres.test_phased_controller" name="test_experiment_reauthorizes_after_resolution_before_scoring" time="0.459"><failure message="Failed: expired post-resolution score">integration/postgres/test_phased_controller.py:651: in test_experiment_reauthorizes_after_resolution_before_scoring
+    controller.complete(resolved, principals=grants)
+src/zero_day/phased_controller.py:606: in complete
+    return self._complete_locked(request, preparation, definition, grants, clock)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:649: in _complete_locked
+    receipt = self.book.score(tenant, identity, authority=self.scoring)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:649: in &lt;lambda&gt;
+    monkeypatch.setattr(book, "score", lambda *a, **k: pytest.fail("expired post-resolution score"))
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: expired post-resolution score</failure></testcase></testsuite></testsuites>

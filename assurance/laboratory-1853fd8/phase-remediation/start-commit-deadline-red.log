@@ -1,0 +1,18 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_cutoff_crossing_during_start_commit_does_not_run_scout __________
+integration/postgres/test_phased_controller.py:642: in test_cutoff_crossing_during_start_commit_does_not_run_scout
+    prepared = controller.prepare(request, principals=grants)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:589: in prepare
+    self._prepare_prefix(request, definition, grants, clock)
+src/zero_day/phased_controller.py:417: in _prepare_prefix
+    selected = scout(request.observations, request.mission)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:639: in <lambda>
+    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("post-cutoff Scout"))
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: post-cutoff Scout
+=========================== short test summary info ============================
+FAILED integration/postgres/test_phased_controller.py::test_cutoff_crossing_during_start_commit_does_not_run_scout
+1 failed in 0.82s

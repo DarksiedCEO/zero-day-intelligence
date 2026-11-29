@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="0.999" timestamp="2026-11-29T08:53:11.557501-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_phased_controller" name="test_late_partial_prefix_never_runs_new_preparation_work[STARTED]" time="0.578"><failure message="Failed: late partial prefix scouted">integration/postgres/test_phased_controller.py:602: in test_late_partial_prefix_never_runs_new_preparation_work
+    prepared = controller.prepare(request, principals=grants)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:589: in prepare
+    self._prepare_prefix(request, definition, grants, clock)
+src/zero_day/phased_controller.py:417: in _prepare_prefix
+    selected = scout(request.observations, request.mission)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:597: in &lt;lambda&gt;
+    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("late partial prefix scouted"))
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: late partial prefix scouted</failure></testcase><testcase classname="integration.postgres.test_phased_controller" name="test_late_partial_prefix_never_runs_new_preparation_work[SCOUTED]" time="0.111" /><testcase classname="integration.postgres.test_phased_controller" name="test_late_pending_attempt_replays_abandoned_failure_before_deadline_hold" time="0.158" /></testsuite></testsuites>

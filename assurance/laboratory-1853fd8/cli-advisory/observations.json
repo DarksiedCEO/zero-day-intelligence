@@ -1,0 +1,47 @@
+[
+  {
+    "mode": "final_fsync_eio",
+    "exit": 1,
+    "persisted_state": "COMPLETED",
+    "persisted_reason": "both_public_synthetic_controls",
+    "reported_elapsed": 0.005767708003986627,
+    "externally_measured": 0.007110291000572033,
+    "heartbeat_matches_summary": true
+  },
+  {
+    "mode": "slow_final_fsync",
+    "exit": 0,
+    "persisted_state": "COMPLETED",
+    "persisted_reason": "both_public_synthetic_controls",
+    "reported_elapsed": 0.003792959003476426,
+    "externally_measured": 0.40626283299934585,
+    "heartbeat_matches_summary": true
+  },
+  {
+    "mode": "existing_success_fixture",
+    "exit": 0,
+    "persisted_state": "COMPLETED",
+    "persisted_reason": "both_public_synthetic_controls",
+    "reported_elapsed": 0.003936166001949459,
+    "externally_measured": 0.004939749996992759,
+    "heartbeat_matches_summary": true,
+    "controls": [
+      {
+        "fixture": "positive",
+        "canonical_definition_matches": false,
+        "frozen_candidate": "candidate",
+        "packet_candidate": "candidate",
+        "recomputed_brier": 0.03999999999999998,
+        "packet_brier": 0.0
+      },
+      {
+        "fixture": "negative",
+        "canonical_definition_matches": false,
+        "frozen_candidate": "candidate",
+        "packet_candidate": "candidate",
+        "recomputed_brier": 0.3400000000000001,
+        "packet_brier": 0.0
+      }
+    ]
+  }
+]

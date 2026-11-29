@@ -1,0 +1,765 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="32" skipped="0" tests="32" time="0.209" timestamp="2026-11-29T08:39:11.988243-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_phased_laboratory_cli" name="test_options_reject_invalid_work_requests[changes0]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">changes = {'duration_seconds': True}
+
+    @pytest.mark.parametrize("changes", [
+        {"duration_seconds": True}, {"duration_seconds": float("nan")},
+        {"duration_seconds": float("inf")}, {"duration_seconds": 121}, {"duration_seconds": 0},
+        {"window_seconds": True}, {"window_seconds": 1}, {"window_seconds": 31},
+        {"seed": True}, {"seed": 2**63}, {"deadline_utc": datetime(2026, 1, 1)},
+    ])
+    def test_options_reject_invalid_work_requests(changes):
+&gt;       tool = load()
+               ^^^^^^
+
+tests/test_phased_laboratory_cli.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_options_reject_invalid_work_requests[changes1]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">changes = {'duration_seconds': nan}
+
+    @pytest.mark.parametrize("changes", [
+        {"duration_seconds": True}, {"duration_seconds": float("nan")},
+        {"duration_seconds": float("inf")}, {"duration_seconds": 121}, {"duration_seconds": 0},
+        {"window_seconds": True}, {"window_seconds": 1}, {"window_seconds": 31},
+        {"seed": True}, {"seed": 2**63}, {"deadline_utc": datetime(2026, 1, 1)},
+    ])
+    def test_options_reject_invalid_work_requests(changes):
+&gt;       tool = load()
+               ^^^^^^
+
+tests/test_phased_laboratory_cli.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_options_reject_invalid_work_requests[changes2]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">changes = {'duration_seconds': inf}
+
+    @pytest.mark.parametrize("changes", [
+        {"duration_seconds": True}, {"duration_seconds": float("nan")},
+        {"duration_seconds": float("inf")}, {"duration_seconds": 121}, {"duration_seconds": 0},
+        {"window_seconds": True}, {"window_seconds": 1}, {"window_seconds": 31},
+        {"seed": True}, {"seed": 2**63}, {"deadline_utc": datetime(2026, 1, 1)},
+    ])
+    def test_options_reject_invalid_work_requests(changes):
+&gt;       tool = load()
+               ^^^^^^
+
+tests/test_phased_laboratory_cli.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_options_reject_invalid_work_requests[changes3]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">changes = {'duration_seconds': 121}
+
+    @pytest.mark.parametrize("changes", [
+        {"duration_seconds": True}, {"duration_seconds": float("nan")},
+        {"duration_seconds": float("inf")}, {"duration_seconds": 121}, {"duration_seconds": 0},
+        {"window_seconds": True}, {"window_seconds": 1}, {"window_seconds": 31},
+        {"seed": True}, {"seed": 2**63}, {"deadline_utc": datetime(2026, 1, 1)},
+    ])
+    def test_options_reject_invalid_work_requests(changes):
+&gt;       tool = load()
+               ^^^^^^
+
+tests/test_phased_laboratory_cli.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_options_reject_invalid_work_requests[changes4]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">changes = {'duration_seconds': 0}
+
+    @pytest.mark.parametrize("changes", [
+        {"duration_seconds": True}, {"duration_seconds": float("nan")},
+        {"duration_seconds": float("inf")}, {"duration_seconds": 121}, {"duration_seconds": 0},
+        {"window_seconds": True}, {"window_seconds": 1}, {"window_seconds": 31},
+        {"seed": True}, {"seed": 2**63}, {"deadline_utc": datetime(2026, 1, 1)},
+    ])
+    def test_options_reject_invalid_work_requests(changes):
+&gt;       tool = load()
+               ^^^^^^
+
+tests/test_phased_laboratory_cli.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_options_reject_invalid_work_requests[changes5]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">changes = {'window_seconds': True}
+
+    @pytest.mark.parametrize("changes", [
+        {"duration_seconds": True}, {"duration_seconds": float("nan")},
+        {"duration_seconds": float("inf")}, {"duration_seconds": 121}, {"duration_seconds": 0},
+        {"window_seconds": True}, {"window_seconds": 1}, {"window_seconds": 31},
+        {"seed": True}, {"seed": 2**63}, {"deadline_utc": datetime(2026, 1, 1)},
+    ])
+    def test_options_reject_invalid_work_requests(changes):
+&gt;       tool = load()
+               ^^^^^^
+
+tests/test_phased_laboratory_cli.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_options_reject_invalid_work_requests[changes6]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">changes = {'window_seconds': 1}
+
+    @pytest.mark.parametrize("changes", [
+        {"duration_seconds": True}, {"duration_seconds": float("nan")},
+        {"duration_seconds": float("inf")}, {"duration_seconds": 121}, {"duration_seconds": 0},
+        {"window_seconds": True}, {"window_seconds": 1}, {"window_seconds": 31},
+        {"seed": True}, {"seed": 2**63}, {"deadline_utc": datetime(2026, 1, 1)},
+    ])
+    def test_options_reject_invalid_work_requests(changes):
+&gt;       tool = load()
+               ^^^^^^
+
+tests/test_phased_laboratory_cli.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_options_reject_invalid_work_requests[changes7]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">changes = {'window_seconds': 31}
+
+    @pytest.mark.parametrize("changes", [
+        {"duration_seconds": True}, {"duration_seconds": float("nan")},
+        {"duration_seconds": float("inf")}, {"duration_seconds": 121}, {"duration_seconds": 0},
+        {"window_seconds": True}, {"window_seconds": 1}, {"window_seconds": 31},
+        {"seed": True}, {"seed": 2**63}, {"deadline_utc": datetime(2026, 1, 1)},
+    ])
+    def test_options_reject_invalid_work_requests(changes):
+&gt;       tool = load()
+               ^^^^^^
+
+tests/test_phased_laboratory_cli.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_options_reject_invalid_work_requests[changes8]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">changes = {'seed': True}
+
+    @pytest.mark.parametrize("changes", [
+        {"duration_seconds": True}, {"duration_seconds": float("nan")},
+        {"duration_seconds": float("inf")}, {"duration_seconds": 121}, {"duration_seconds": 0},
+        {"window_seconds": True}, {"window_seconds": 1}, {"window_seconds": 31},
+        {"seed": True}, {"seed": 2**63}, {"deadline_utc": datetime(2026, 1, 1)},
+    ])
+    def test_options_reject_invalid_work_requests(changes):
+&gt;       tool = load()
+               ^^^^^^
+
+tests/test_phased_laboratory_cli.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_options_reject_invalid_work_requests[changes9]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">changes = {'seed': 9223372036854775808}
+
+    @pytest.mark.parametrize("changes", [
+        {"duration_seconds": True}, {"duration_seconds": float("nan")},
+        {"duration_seconds": float("inf")}, {"duration_seconds": 121}, {"duration_seconds": 0},
+        {"window_seconds": True}, {"window_seconds": 1}, {"window_seconds": 31},
+        {"seed": True}, {"seed": 2**63}, {"deadline_utc": datetime(2026, 1, 1)},
+    ])
+    def test_options_reject_invalid_work_requests(changes):
+&gt;       tool = load()
+               ^^^^^^
+
+tests/test_phased_laboratory_cli.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_options_reject_invalid_work_requests[changes10]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">changes = {'deadline_utc': datetime.datetime(2026, 1, 1, 0, 0)}
+
+    @pytest.mark.parametrize("changes", [
+        {"duration_seconds": True}, {"duration_seconds": float("nan")},
+        {"duration_seconds": float("inf")}, {"duration_seconds": 121}, {"duration_seconds": 0},
+        {"window_seconds": True}, {"window_seconds": 1}, {"window_seconds": 31},
+        {"seed": True}, {"seed": 2**63}, {"deadline_utc": datetime(2026, 1, 1)},
+    ])
+    def test_options_reject_invalid_work_requests(changes):
+&gt;       tool = load()
+               ^^^^^^
+
+tests/test_phased_laboratory_cli.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_both_controls_are_required_and_published_only_after_shutdown" time="0.002"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_both_controls_are_require0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10896fbf0&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x108935a00&gt;
+
+    def test_both_controls_are_required_and_published_only_after_shutdown(tmp_path, monkeypatch, capsys):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_bad_completion_cannot_be_a_successful_demo[outcome]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_bad_completion_cannot_be_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x108936570&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x1089366c0&gt;
+fault = 'outcome'
+
+    @pytest.mark.parametrize("fault", [
+        "outcome", "empty", "forecast", "definition", "resolution", "stages", "certification",
+    ])
+    def test_bad_completion_cannot_be_a_successful_demo(tmp_path, monkeypatch, capsys, fault):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_bad_completion_cannot_be_a_successful_demo[empty]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_bad_completion_cannot_be_1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10896edb0&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x10896eff0&gt;, fault = 'empty'
+
+    @pytest.mark.parametrize("fault", [
+        "outcome", "empty", "forecast", "definition", "resolution", "stages", "certification",
+    ])
+    def test_bad_completion_cannot_be_a_successful_demo(tmp_path, monkeypatch, capsys, fault):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_bad_completion_cannot_be_a_successful_demo[forecast]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_bad_completion_cannot_be_2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10896d6a0&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x10896d760&gt;
+fault = 'forecast'
+
+    @pytest.mark.parametrize("fault", [
+        "outcome", "empty", "forecast", "definition", "resolution", "stages", "certification",
+    ])
+    def test_bad_completion_cannot_be_a_successful_demo(tmp_path, monkeypatch, capsys, fault):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_bad_completion_cannot_be_a_successful_demo[definition]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_bad_completion_cannot_be_3')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10896c290&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x10896c0e0&gt;
+fault = 'definition'
+
+    @pytest.mark.parametrize("fault", [
+        "outcome", "empty", "forecast", "definition", "resolution", "stages", "certification",
+    ])
+    def test_bad_completion_cannot_be_a_successful_demo(tmp_path, monkeypatch, capsys, fault):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_bad_completion_cannot_be_a_successful_demo[resolution]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_bad_completion_cannot_be_4')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1088e0e60&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x1088e3a70&gt;
+fault = 'resolution'
+
+    @pytest.mark.parametrize("fault", [
+        "outcome", "empty", "forecast", "definition", "resolution", "stages", "certification",
+    ])
+    def test_bad_completion_cannot_be_a_successful_demo(tmp_path, monkeypatch, capsys, fault):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_bad_completion_cannot_be_a_successful_demo[stages]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_bad_completion_cannot_be_5')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1088e2270&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x1088e12b0&gt;
+fault = 'stages'
+
+    @pytest.mark.parametrize("fault", [
+        "outcome", "empty", "forecast", "definition", "resolution", "stages", "certification",
+    ])
+    def test_bad_completion_cannot_be_a_successful_demo(tmp_path, monkeypatch, capsys, fault):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_bad_completion_cannot_be_a_successful_demo[certification]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_bad_completion_cannot_be_6')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x108937710&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x108935d90&gt;
+fault = 'certification'
+
+    @pytest.mark.parametrize("fault", [
+        "outcome", "empty", "forecast", "definition", "resolution", "stages", "certification",
+    ])
+    def test_bad_completion_cannot_be_a_successful_demo(tmp_path, monkeypatch, capsys, fault):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_unfrozen_preparation_never_calls_completion[HELD]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_unfrozen_preparation_neve0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x108937830&gt;
+status = 'HELD'
+
+    @pytest.mark.parametrize("status", ["HELD", "FAILED"])
+    def test_unfrozen_preparation_never_calls_completion(tmp_path, monkeypatch, status):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_unfrozen_preparation_never_calls_completion[FAILED]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_unfrozen_preparation_neve1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x108971850&gt;
+status = 'FAILED'
+
+    @pytest.mark.parametrize("status", ["HELD", "FAILED"])
+    def test_unfrozen_preparation_never_calls_completion(tmp_path, monkeypatch, status):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_second_control_failure_preserves_first_count" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_second_control_failure_pr0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1089729c0&gt;
+
+    def test_second_control_failure_preserves_first_count(tmp_path, monkeypatch):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_post_execution_fault_prevents_success[shutdown]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_post_execution_fault_prev0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x108970d40&gt;
+fault = 'shutdown'
+
+    @pytest.mark.parametrize("fault", ["shutdown", "source", "forced", "boolean_returncode", "malformed"])
+    def test_post_execution_fault_prevents_success(tmp_path, monkeypatch, fault):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_post_execution_fault_prevents_success[source]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_post_execution_fault_prev1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x108971ac0&gt;
+fault = 'source'
+
+    @pytest.mark.parametrize("fault", ["shutdown", "source", "forced", "boolean_returncode", "malformed"])
+    def test_post_execution_fault_prevents_success(tmp_path, monkeypatch, fault):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_post_execution_fault_prevents_success[forced]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_post_execution_fault_prev2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1089732c0&gt;
+fault = 'forced'
+
+    @pytest.mark.parametrize("fault", ["shutdown", "source", "forced", "boolean_returncode", "malformed"])
+    def test_post_execution_fault_prevents_success(tmp_path, monkeypatch, fault):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_post_execution_fault_prevents_success[boolean_returncode]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_post_execution_fault_prev3')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x108971f70&gt;
+fault = 'boolean_returncode'
+
+    @pytest.mark.parametrize("fault", ["shutdown", "source", "forced", "boolean_returncode", "malformed"])
+    def test_post_execution_fault_prevents_success(tmp_path, monkeypatch, fault):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_post_execution_fault_prevents_success[malformed]" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_post_execution_fault_prev4')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1089703b0&gt;
+fault = 'malformed'
+
+    @pytest.mark.parametrize("fault", ["shutdown", "source", "forced", "boolean_returncode", "malformed"])
+    def test_post_execution_fault_prevents_success(tmp_path, monkeypatch, fault):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_expired_absolute_cutoff_never_starts_database" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_expired_absolute_cutoff_n0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1089709e0&gt;
+
+    def test_expired_absolute_cutoff_never_starts_database(tmp_path, monkeypatch):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_wall_jump_during_wait_stops_completion_but_closes_server" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_wall_jump_during_wait_sto0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x108937530&gt;
+
+    def test_wall_jump_during_wait_stops_completion_but_closes_server(tmp_path, monkeypatch):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_metadata_failure_cannot_leave_success_summary" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_metadata_failure_cannot_l0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1088e1a30&gt;
+
+    def test_metadata_failure_cannot_leave_success_summary(tmp_path, monkeypatch):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_existing_output_is_not_overwritten" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_existing_output_is_not_ov0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10896d6a0&gt;
+
+    def test_existing_output_is_not_overwritten(tmp_path, monkeypatch):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:241: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase><testcase classname="tests.test_phased_laboratory_cli" name="test_unpinned_source_never_starts_database" time="0.000"><failure message="AssertionError: the phased laboratory CLI is not implemented&#10;assert False&#10; +  where False = is_file()&#10; +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-438/test_unpinned_source_never_sta0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10896ce90&gt;
+
+    def test_unpinned_source_never_starts_database(tmp_path, monkeypatch):
+&gt;       tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phased_laboratory_cli.py:43: in setup_run
+    tool = load()
+           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+        path = Path(__file__).resolve().parents[1] / "tools/run_phased_laboratory.py"
+&gt;       assert path.is_file(), "the phased laboratory CLI is not implemented"
+E       AssertionError: the phased laboratory CLI is not implemented
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py').is_file
+
+tests/test_phased_laboratory_cli.py:22: AssertionError</failure></testcase></testsuite></testsuites>

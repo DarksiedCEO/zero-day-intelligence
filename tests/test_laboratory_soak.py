@@ -118,6 +118,7 @@ def test_report_sink_preserves_final_space_and_refuses_overwrite(tmp_path, monke
     tool = load()
     monkeypatch.setattr(tool, "MAX_OUTPUT_BYTES", 4096)
     monkeypatch.setattr(tool, "REPORT_RESERVE_BYTES", 1024)
+    monkeypatch.setattr(tool, "MAX_HEARTBEAT_BYTES", 512)
     sink = tool.ReportSink(tmp_path)
     with pytest.raises(tool.SoakFailure, match="output"):
         sink.event({"payload": "x" * 3500})
@@ -313,6 +314,165 @@ def test_mandatory_metadata_failure_cannot_publish_success(tmp_path, monkeypatch
     assert not (tmp_path / "summary.json").exists()
 
 
+@pytest.mark.parametrize("record", ["summary", "heartbeat"])
+@pytest.mark.parametrize("phase", ["write", "flush", "fsync", "close"])
+def test_publication_io_failure_keeps_final_summary_absent(tmp_path, monkeypatch, record, phase):
+    import errno
+    from contextlib import contextmanager
+
+    tool = load()
+    sink = tool.ReportSink(tmp_path)
+    final = tmp_path / "summary.json"
+    opened = {}
+    seen = []
+    fdopen, fsync = tool.os.fdopen, tool.os.fsync
+
+    def inject(fd, operation):
+        if opened.get(fd) == record and operation == phase:
+            seen.append(final.exists())
+            raise OSError(errno.EIO, f"{record} {phase} error")
+
+    @contextmanager
+    def fault_stream(fd, *args, **kwargs):
+        with fdopen(fd, *args, **kwargs) as stream:
+            class Writer:
+                def write(self, body):
+                    opened[fd] = "summary" if "state" in json.loads(body) else "heartbeat"
+                    result = stream.write(body)
+                    inject(fd, "write")
+                    return result
+
+                def flush(self):
+                    stream.flush()
+                    inject(fd, "flush")
+
+                def fileno(self):
+                    return fd
+
+            yield Writer()
+        inject(fd, "close")
+
+    def fault_sync(fd):
+        fsync(fd)
+        inject(fd, "fsync")
+
+    monkeypatch.setattr(tool.os, "fdopen", fault_stream)
+    monkeypatch.setattr(tool.os, "fsync", fault_sync)
+    with pytest.raises(OSError, match=f"{record} {phase}"):
+        sink.finish({"state": "COMPLETED", "cycles": 1})
+    assert seen == [False]
+    assert not final.exists()
+
+
+def test_concurrent_and_repeated_finish_preserve_first_publication(tmp_path, monkeypatch):
+    import hashlib
+    import threading
+
+    tool = load()
+    sink = tool.ReportSink(tmp_path)
+    started = threading.Event()
+    release = threading.Event()
+    errors = []
+    finish_heartbeat = sink.finish_heartbeat
+
+    def hold_owner(summary):
+        if json.loads(summary)["cycles"] == 1:
+            started.set()
+            assert release.wait(timeout=5)
+        finish_heartbeat(summary)
+
+    def publish():
+        try:
+            sink.finish({"state": "COMPLETED", "cycles": 1})
+        except Exception as exc:
+            errors.append(exc)
+
+    monkeypatch.setattr(sink, "finish_heartbeat", hold_owner)
+    owner = threading.Thread(target=publish)
+    owner.start()
+    try:
+        assert started.wait(timeout=5)
+        assert not (tmp_path / "summary.json").exists()
+        with pytest.raises(FileExistsError):
+            sink.finish({"state": "COMPLETED", "cycles": 2})
+    finally:
+        release.set()
+        owner.join(timeout=5)
+    assert not owner.is_alive() and not errors
+    with pytest.raises(FileExistsError):
+        sink.finish({"state": "COMPLETED", "cycles": 3})
+    final = tmp_path / "summary.json"
+    assert json.loads(final.read_bytes())["cycles"] == 1
+    assert final.stat().st_nlink == 1
+    assert json.loads((tmp_path / "heartbeat.json").read_bytes())["summary_sha256"] == (
+        hashlib.sha256(final.read_bytes()).hexdigest()
+    )
+
+
+def test_existing_summary_is_preserved_during_publication(tmp_path, monkeypatch):
+    tool = load()
+    sink = tool.ReportSink(tmp_path)
+    final = tmp_path / "summary.json"
+    original = b'{"state":"FAILED"}\n'
+    finish_heartbeat = sink.finish_heartbeat
+
+    def existing_result(summary):
+        finish_heartbeat(summary)
+        final.write_bytes(original)
+
+    monkeypatch.setattr(sink, "finish_heartbeat", existing_result)
+    with pytest.raises(FileExistsError):
+        sink.finish({"state": "COMPLETED", "cycles": 1})
+    assert final.read_bytes() == original
+
+
+def test_publication_preserves_existing_summary_with_stale_absence_observations(
+    tmp_path, monkeypatch
+):
+    tool = load()
+    sink = tool.ReportSink(tmp_path)
+    final = tmp_path / "summary.json"
+    original = b'{"state":"FAILED","cycles":0}\n'
+    final.write_bytes(original)
+    # A cached observation cannot grant permission to replace an existing result.
+    monkeypatch.setattr(tool.os.path, "lexists", lambda _: False)
+    with pytest.raises(FileExistsError):
+        sink.finish({"state": "COMPLETED", "cycles": 1})
+    assert final.read_bytes() == original
+
+
+def test_native_exclusive_publication_handles_absent_and_occupied_names(tmp_path):
+    tool = load()
+    staged = tmp_path / "staged"
+    final = tmp_path / "published"
+    staged.write_bytes(b"first")
+    tool.publish_exclusively(staged, final)
+    assert not staged.exists() and final.read_bytes() == b"first"
+    assert final.stat().st_nlink == 1
+    staged.write_bytes(b"second")
+    with pytest.raises(FileExistsError):
+        tool.publish_exclusively(staged, final)
+    assert staged.read_bytes() == b"second" and final.read_bytes() == b"first"
+
+
+@pytest.mark.parametrize("unavailable", ["platform", "symbol"])
+def test_publication_backend_unavailable_preserves_staged_summary(
+    tmp_path, monkeypatch, unavailable
+):
+    import ctypes
+
+    tool = load()
+    sink = tool.ReportSink(tmp_path)
+    if unavailable == "platform":
+        monkeypatch.setattr(tool.sys, "platform", "unsupported")
+    else:
+        monkeypatch.setattr(ctypes, "CDLL", lambda *_args, **_kwargs: object())
+    with pytest.raises(OSError, match="exclusive publication"):
+        sink.finish({"state": "COMPLETED", "cycles": 1})
+    assert not (tmp_path / "summary.json").exists()
+    assert (tmp_path / ".summary.pending").is_file()
+
+
 @pytest.mark.parametrize("deadline", [True, "2026-11-30T02:00:00Z", datetime(2026, 11, 30)])
 def test_absolute_deadline_options_reject_non_aware_datetime(deadline):
     tool = load()
@@ -461,7 +621,9 @@ def test_absolute_deadline_after_source_inspection_prevents_server_start(
     tool = load()
     start = datetime(2026, 11, 29, 18, tzinfo=UTC)
     now = [start]
+    monotonic = [0.0]
     monkeypatch.setattr(tool, "utc_now", lambda: now[0])
+    monkeypatch.setattr(tool.time, "monotonic", lambda: monotonic[0])
     monkeypatch.setattr(tool, "validate_artifact_root", lambda _: tmp_path / "run")
 
     def inspect(**kwargs):
@@ -470,16 +632,30 @@ def test_absolute_deadline_after_source_inspection_prevents_server_start(
 
     monkeypatch.setattr(tool, "fingerprint", inspect)
     monkeypatch.setattr(tool, "owned_postgres", lambda *_a, **_kw: pytest.fail("server began"))
+    finish = tool.ReportSink.finish
+
+    def slow_publication(sink, report):
+        now[0] += timedelta(seconds=5)
+        monotonic[0] += 5
+        finish(sink, report)
+
+    monkeypatch.setattr(tool.ReportSink, "finish", slow_publication)
     code = tool.main([
         "--duration-seconds", "300", "--max-cycles", "1", "--seed", "7",
         "--deadline-utc", (start + timedelta(minutes=1)).isoformat(),
         "--output", "unused", "--pg-bin", "unused",
     ])
     assert code == 1
-    assert json.loads(capsys.readouterr().out)["state"] == "FAILED"
+    terminal = json.loads(capsys.readouterr().out)
+    assert terminal["state"] == "FAILED"
+    assert terminal["publication_finished_at"] == (start + timedelta(seconds=3605)).isoformat()
+    assert terminal["elapsed_before_terminal_stdout_seconds"] == 5
     report = json.loads((tmp_path / "run/summary.json").read_text())
     assert report["cycles"] == 0
-    assert report["wall_elapsed_seconds"] == 3600
+    assert report["wall_elapsed_before_publication_seconds"] == 3600
+    assert report["elapsed_before_publication_seconds"] == 0
+    assert report["recorded_before_publication_at"] == (start + timedelta(seconds=3600)).isoformat()
+    assert not {"ended_at", "actual_elapsed_seconds", "wall_elapsed_seconds"} & report.keys()
 
 
 def test_absolute_deadline_during_helper_wait_contains_only_owned_child(tmp_path, monkeypatch):

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="5" time="0.092" timestamp="2026-11-29T09:00:27.680295-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_empty_capabilities_deny_every_operation[OBSERVE]" time="0.000"><failure message="Failed: DID NOT RAISE PolicyDenied">capability = &lt;Capability.OBSERVE: 'OBSERVE'&gt;
+
+    @pytest.mark.parametrize("capability", list(Capability))
+    def test_empty_capabilities_deny_every_operation(capability: Capability) -&gt; None:
+&gt;       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_policy.py:52: Failed</failure></testcase><testcase classname="" name="test_empty_capabilities_deny_every_operation[SYNTHESIZE]" time="0.000"><failure message="Failed: DID NOT RAISE PolicyDenied">capability = &lt;Capability.SYNTHESIZE: 'SYNTHESIZE'&gt;
+
+    @pytest.mark.parametrize("capability", list(Capability))
+    def test_empty_capabilities_deny_every_operation(capability: Capability) -&gt; None:
+&gt;       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_policy.py:52: Failed</failure></testcase><testcase classname="" name="test_empty_capabilities_deny_every_operation[EXPERIMENT]" time="0.000"><failure message="Failed: DID NOT RAISE PolicyDenied">capability = &lt;Capability.EXPERIMENT: 'EXPERIMENT'&gt;
+
+    @pytest.mark.parametrize("capability", list(Capability))
+    def test_empty_capabilities_deny_every_operation(capability: Capability) -&gt; None:
+&gt;       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_policy.py:52: Failed</failure></testcase><testcase classname="" name="test_empty_capabilities_deny_every_operation[CHALLENGE]" time="0.000"><failure message="Failed: DID NOT RAISE PolicyDenied">capability = &lt;Capability.CHALLENGE: 'CHALLENGE'&gt;
+
+    @pytest.mark.parametrize("capability", list(Capability))
+    def test_empty_capabilities_deny_every_operation(capability: Capability) -&gt; None:
+&gt;       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_policy.py:52: Failed</failure></testcase><testcase classname="" name="test_empty_capabilities_deny_every_operation[ARBITRATE]" time="0.000"><failure message="Failed: DID NOT RAISE PolicyDenied">capability = &lt;Capability.ARBITRATE: 'ARBITRATE'&gt;
+
+    @pytest.mark.parametrize("capability", list(Capability))
+    def test_empty_capabilities_deny_every_operation(capability: Capability) -&gt; None:
+&gt;       with pytest.raises(PolicyDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PolicyDenied
+
+tests/test_policy.py:52: Failed</failure></testcase></testsuite></testsuites>

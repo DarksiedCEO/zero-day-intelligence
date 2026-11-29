@@ -7,6 +7,8 @@ known synthetic outcomes are not hidden holdouts or forecasting-skill evidence.
 from __future__ import annotations
 
 import argparse
+import ctypes
+import errno
 import hashlib
 import importlib.metadata
 import io
@@ -196,6 +198,25 @@ class BoundedHeartbeat:
                 self.partial += 1
 
 
+def publish_exclusively(staged: Path, final: Path) -> None:
+    """Publish the staged file with the macOS kernel's no-replacement guarantee."""
+    if sys.platform != "darwin":
+        raise OSError(errno.ENOTSUP, "exclusive publication requires macOS renamex_np")
+    try:
+        rename = ctypes.CDLL(None, use_errno=True).renamex_np
+    except (OSError, AttributeError) as exc:
+        raise OSError(errno.ENOTSUP, "exclusive publication requires macOS renamex_np") from exc
+    rename.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint]
+    rename.restype = ctypes.c_int
+    source, destination = os.fsencode(staged), os.fsencode(final)
+    if b"\0" in source or b"\0" in destination:
+        raise ValueError("embedded null in publication path")
+    # Darwin <sys/stdio.h>, RENAME_EXCL. The destination must be absent at commit.
+    if rename(source, destination, 0x00000004) != 0:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), staged, None, final)
+
+
 class ReportSink:
     def __init__(self, output: Path, heartbeat: BoundedHeartbeat | None = None):
         self.output = output
@@ -270,34 +291,29 @@ class ReportSink:
             heartbeat_final_metadata="heartbeat.json",
         )
         encoded = (canonical(value) + "\n").encode()
-        final_stdout = (
-            canonical(
-                {key: value.get(key) for key in ("state", "reason", "cycles", "certification")}
-            )
-            + "\n"
-        )
         require(
             len(encoded) <= REPORT_RESERVE_BYTES
             and self._diagnostic_bytes()
             + self.heartbeat.bytes_written
             + len(encoded)
-            + len(final_stdout.encode())
+            + MAX_HEARTBEAT_BYTES
             + HEARTBEAT_METADATA_BYTES
             <= MAX_OUTPUT_BYTES,
             "final output capacity exceeded",
         )
-        # The summary is the final durable publication. A failed mandatory
-        # metadata write must never leave a successful summary behind.
-        self.finish_heartbeat(encoded)
-        fd = os.open(
-            self.output / "summary.json",
-            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-            0o600,
-        )
+        final = self.output / "summary.json"
+        staged = self.output / ".summary.pending"
+        if os.path.lexists(final):
+            raise FileExistsError(final)
+        # The fixed, exclusive staging file admits one publisher in this
+        # private run directory. A failed attempt may retain incomplete files.
+        fd = os.open(staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         with os.fdopen(fd, "wb") as stream:
-            stream.write(encoded)
+            require(stream.write(encoded) == len(encoded), "incomplete summary write")
             stream.flush()
             os.fsync(stream.fileno())
+        self.finish_heartbeat(encoded)
+        publish_exclusively(staged, final)
 
     def finish_heartbeat(self, summary: bytes) -> None:
         value = {
@@ -319,7 +335,7 @@ class ReportSink:
             0o600,
         )
         with os.fdopen(fd, "wb") as stream:
-            stream.write(encoded)
+            require(stream.write(encoded) == len(encoded), "incomplete heartbeat metadata write")
             stream.flush()
             os.fsync(stream.fileno())
 
@@ -1047,17 +1063,13 @@ def main(argv: list[str] | None = None) -> int:
             reason="setup_or_shutdown_failed",
             error_type=type(exc).__module__ + "." + type(exc).__qualname__,
         )
-    ended_wall = utc_now()
     report.update(
         {
             "source": pinned,
             "schema": schema,
             "seed": args.seed,
             "argv": sys.argv if argv is None else [str(Path(__file__)), *argv],
-            "actual_elapsed_seconds": time.monotonic() - started,
             "started_at": started_wall.isoformat(),
-            "ended_at": ended_wall.isoformat(),
-            "wall_elapsed_seconds": (ended_wall - started_wall).total_seconds(),
             "deadline_utc": options.deadline_utc.isoformat()
             if options and options.deadline_utc else None,
             "qualification": "UNQUALIFIED_LABORATORY",
@@ -1069,6 +1081,8 @@ def main(argv: list[str] | None = None) -> int:
                 "Trusted controller/host; no independent assurance or signed evidence.",
                 "Deadline checked between bounded phases; "
                 "in-flight operations and teardown have bounded grace.",
+                "Filesystem scans, writes, flushes, synchronization, closure and publication "
+                "have no enforced elapsed-time bound.",
             ],
         }
     )
@@ -1089,16 +1103,30 @@ def main(argv: list[str] | None = None) -> int:
                 reason="lifecycle_unconfirmed",
                 error_type=type(exc).__module__ + "." + type(exc).__qualname__,
             )
+    publication_started = utc_now()
+    report.update(
+        recorded_before_publication_at=publication_started.isoformat(),
+        elapsed_before_publication_seconds=time.monotonic() - started,
+        wall_elapsed_before_publication_seconds=(
+            publication_started - started_wall
+        ).total_seconds(),
+    )
+    published = False
     if sink is not None:
         try:
             sink.finish(report)
+            published = True
         except Exception as exc:
             report.update(
                 state="FAILED",
                 reason="evidence_finalization_failed",
                 error_type=type(exc).__module__ + "." + type(exc).__qualname__,
             )
-    heartbeat.emit({key: report[key] for key in ("state", "reason", "cycles", "certification")})
+    terminal = {key: report[key] for key in ("state", "reason", "cycles", "certification")}
+    if published:
+        terminal["publication_finished_at"] = utc_now().isoformat()
+        terminal["elapsed_before_terminal_stdout_seconds"] = time.monotonic() - started
+    heartbeat.emit(terminal)
     return (
         0
         if (

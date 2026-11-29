@@ -1,0 +1,15 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_mutations_are_unique_exact_single_defects ________________
+tests/test_postgres_mutation_runner.py:30: in test_mutations_are_unique_exact_single_defects
+    assert (root / "src/zero_day" / mutation.path).read_text().count(mutation.old) == 1
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of str object at 0x9d1534000>('            if not self._history(request) and clock.now() > request.mission.cutoff:\n')
+E    +    where <built-in method count of str object at 0x9d1534000> = '"""Label-free, phased public-synthetic laboratory orchestration.\n\nThe trusted controller retains all book roles. Th...n,\n            receipt=receipt,\n            results=results,\n            concerns=challenges.concerns,\n        )\n'.count
+E    +      where '"""Label-free, phased public-synthetic laboratory orchestration.\n\nThe trusted controller retains all book roles. Th...n,\n            receipt=receipt,\n            results=results,\n            concerns=challenges.concerns,\n        )\n' = read_text()
+E    +        where read_text = ((PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence') / 'src/zero_day') / 'phased_controller.py').read_text
+E    +          where 'phased_controller.py' = Mutation(name='phase-empty-late-admission-omitted', path='phased_controller.py', old='            if not self._history...alse:\n', test='../integration/postgres/test_phased_controller.py::test_empty_late_prepare_has_no_stages_or_scout[16]').path
+E    +    and   '            if not self._history(request) and clock.now() > request.mission.cutoff:\n' = Mutation(name='phase-empty-late-admission-omitted', path='phased_controller.py', old='            if not self._history...alse:\n', test='../integration/postgres/test_phased_controller.py::test_empty_late_prepare_has_no_stages_or_scout[16]').old
+=========================== short test summary info ============================
+FAILED tests/test_postgres_mutation_runner.py::test_mutations_are_unique_exact_single_defects
+1 failed in 0.18s

@@ -323,3 +323,25 @@ request admission, rather than missing packet fields. The earlier minimal-cache
 case also changes returned fields; its kill alone cannot isolate that property.
 No production defense is weakened to force kills. New catalog executions remain
 source-bound measurements, not independent certification.
+
+## D039 — Treat publication as part of the evidence boundary
+
+Fault controls at1853fd8 showed a late fsync could leave a readable success despite
+exit1. Stage, write, flush, fsync and close the summary and mandatory metadata
+before one final macOS renamex_np(RENAME_EXCL). Refuse missing exclusive-rename
+support and preserve any existing target, including a competing creator. Do not
+claim parent-directory or power-loss durability. Summary timings explicitly stop
+before publication; optional post-publication stdout and external supervisors can
+measure later intervals. Filesystem operations have byte/entry caps, not an
+enforced wall-time bound. Final source checks share one15-second allowance.
+
+## D040 — Bind the reporting layer to canonical inputs
+
+Prepared and completed definition hashes must each equal the canonical preparation
+digest, not merely each other. Evaluation IDs, order and candidate counts must
+match the actual exported frozen bundle. This was regraded Important because a
+plausible but mislabeled result can otherwise survive the reporting boundary.
+Defer stricter standalone lifecycle-JSON identity validation, startup receipt
+discovery and a separate two-control demo database-size sampler: actual manager
+closure remains mandatory, failure remains conservative, and no independent
+attestation or database quota is claimed. Those limits must remain documented.

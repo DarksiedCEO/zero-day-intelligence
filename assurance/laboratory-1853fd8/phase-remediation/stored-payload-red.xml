@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="2.711" timestamp="2026-11-29T08:42:18.767004-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_phased_controller" name="test_saved_forecast_before_observations_rejects_before_book_access" time="1.971"><failure message="Failed: invalid saved chronology read book">integration/postgres/test_phased_controller.py:738: in test_saved_forecast_before_observations_rejects_before_book_access
+    controller.prepare(request, principals=grants)
+src/zero_day/phased_controller.py:528: in prepare
+    digest = self._frozen(request, expected)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:402: in _frozen
+    stored = self.book.frozen(
+integration/postgres/test_phased_controller.py:735: in &lt;lambda&gt;
+    book, "frozen", lambda *a, **k: pytest.fail("invalid saved chronology read book")
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: invalid saved chronology read book</failure></testcase><testcase classname="integration.postgres.test_phased_controller" name="test_malformed_saved_experiment_rejects_before_restored_book_write" time="0.568"><failure message="Failed: malformed ledger rewrote book">integration/postgres/test_phased_controller.py:766: in test_malformed_saved_experiment_rejects_before_restored_book_write
+    controller.complete(resolved, principals=grants)
+src/zero_day/phased_controller.py:606: in complete
+    return self._complete_locked(request, preparation, definition, grants, clock)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:648: in _complete_locked
+    resolved_digest = self.book.resolve(request.outcomes, authority=self.resolution, now=now)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:763: in &lt;lambda&gt;
+    book, "resolve", lambda *a, **k: pytest.fail("malformed ledger rewrote book")
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: malformed ledger rewrote book</failure></testcase></testsuite></testsuites>

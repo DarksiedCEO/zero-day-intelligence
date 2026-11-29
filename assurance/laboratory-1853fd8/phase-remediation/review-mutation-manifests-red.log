@@ -1,0 +1,18 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________________ test_mutations_are_unique_exact_single_defects ________________
+tests/test_postgres_mutation_runner.py:27: in test_mutations_are_unique_exact_single_defects
+    assert len(module.MUTATIONS) >= 33
+E   assert 26 >= 33
+E    +  where 26 = len((Mutation(name='pg-marker-lab-id-ignored', path='postgres.py', old='or value.get("lab_id") != self.lab_id', new='or Fa...", test='../integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected'), ...))
+E    +    where (Mutation(name='pg-marker-lab-id-ignored', path='postgres.py', old='or value.get("lab_id") != self.lab_id', new='or Fa...", test='../integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected'), ...) = <module 'postgres_mutation_check' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/postgres_mutation_check.py'>.MUTATIONS
+_______________ test_core_roster_targets_are_unique_and_present ________________
+tests/test_mutation_runner.py:35: in test_core_roster_targets_are_unique_and_present
+    assert len(checker.MUTATIONS) >= 18
+E   AssertionError: assert 17 >= 18
+E    +  where 17 = len((Mutation(name='policy-default-allow', path='policy.py', old='if capability not in principal.capabilities:', new='if F...nds(cutoff):', new='if False:', test='test_evaluation.py::test_holdout_outcomes_resolved_by_cutoff_are_rejected'), ...))
+E    +    where (Mutation(name='policy-default-allow', path='policy.py', old='if capability not in principal.capabilities:', new='if F...nds(cutoff):', new='if False:', test='test_evaluation.py::test_holdout_outcomes_resolved_by_cutoff_are_rejected'), ...) = checker.MUTATIONS
+=========================== short test summary info ============================
+FAILED tests/test_postgres_mutation_runner.py::test_mutations_are_unique_exact_single_defects
+FAILED tests/test_mutation_runner.py::test_core_roster_targets_are_unique_and_present
+2 failed in 0.70s

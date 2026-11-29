@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.211" timestamp="2026-11-29T09:00:51.168711-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_phased_controller" name="test_empty_late_prepare_has_no_stages_or_scout[16]" time="0.093"><failure message="AssertionError: assert (('STARTED', 'FAILED') == ()&#10;  &#10;  Left contains 2 more items, first extra item: 'STARTED'&#10;  Use -v to get more diff)">pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-gjhretuz/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_fba03b884ccd4e80b2aa26b9829e40d1', user='genesis_lab', port=57439, lab_id='lab-a83289f0316647809ec7e6d7adc5cc19')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10837d9a0&gt;
+steps = 16
+
+    @pytest.mark.parametrize("steps", [1, 16])
+    def test_empty_late_prepare_has_no_stages_or_scout(pg_config, monkeypatch, steps):
+        api, request, _, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+        request = request.model_copy(
+            update={"mission": request.mission.model_copy(update={"max_steps": steps})}
+        )
+        clock[0] = request.mission.cutoff + timedelta(seconds=2)
+        grants = laboratory_principals(request.mission, now=clock[0])
+        monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("late initial Scout"))
+        prepared = controller.prepare(request, principals=grants)
+        assert prepared.status == "HELD" and prepared.reason == "freeze_deadline_missed"
+&gt;       assert prepared.stage_history == () and not calls
+E       AssertionError: assert (('STARTED', 'FAILED') == ()
+E         
+E         Left contains 2 more items, first extra item: 'STARTED'
+E         Use -v to get more diff)
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-2s4dog0s/subject/integration/postgres/test_phased_controller.py:575: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,31 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+______ test_saved_forecast_before_observations_rejects_before_book_access ______
+integration/postgres/test_phased_controller.py:738: in test_saved_forecast_before_observations_rejects_before_book_access
+    controller.prepare(request, principals=grants)
+src/zero_day/phased_controller.py:528: in prepare
+    digest = self._frozen(request, expected)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:402: in _frozen
+    stored = self.book.frozen(
+integration/postgres/test_phased_controller.py:735: in <lambda>
+    book, "frozen", lambda *a, **k: pytest.fail("invalid saved chronology read book")
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: invalid saved chronology read book
+______ test_malformed_saved_experiment_rejects_before_restored_book_write ______
+integration/postgres/test_phased_controller.py:766: in test_malformed_saved_experiment_rejects_before_restored_book_write
+    controller.complete(resolved, principals=grants)
+src/zero_day/phased_controller.py:606: in complete
+    return self._complete_locked(request, preparation, definition, grants, clock)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/zero_day/phased_controller.py:648: in _complete_locked
+    resolved_digest = self.book.resolve(request.outcomes, authority=self.resolution, now=now)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+integration/postgres/test_phased_controller.py:763: in <lambda>
+    book, "resolve", lambda *a, **k: pytest.fail("malformed ledger rewrote book")
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: malformed ledger rewrote book
+=========================== short test summary info ============================
+FAILED integration/postgres/test_phased_controller.py::test_saved_forecast_before_observations_rejects_before_book_access
+FAILED integration/postgres/test_phased_controller.py::test_malformed_saved_experiment_rejects_before_restored_book_write
+2 failed in 2.76s

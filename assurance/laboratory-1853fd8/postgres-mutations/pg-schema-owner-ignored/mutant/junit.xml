@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.090" timestamp="2026-11-29T09:00:32.046883-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_ledger" name="test_wrong_existing_schema_owner_rejected" time="0.017"><failure message="Failed: DID NOT RAISE PostgresScopeError">pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-gjhretuz/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_fba03b884ccd4e80b2aa26b9829e40d1', user='genesis_lab', port=57439, lab_id='lab-a83289f0316647809ec7e6d7adc5cc19')
+
+    def test_wrong_existing_schema_owner_rejected(pg_config):
+        schema = "genesis_" + uuid4().hex
+        with pg_config.connect() as db:
+            db.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+            db.execute(
+                sql.SQL("CREATE TABLE {} (owner TEXT, version INTEGER)").format(
+                    sql.Identifier(schema, "_genesis_owner")
+                )
+            )
+            db.execute(
+                sql.SQL("INSERT INTO {} VALUES ('foreign-owner', 1)").format(
+                    sql.Identifier(schema, "_genesis_owner")
+                )
+            )
+&gt;       with pytest.raises(PostgresScopeError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PostgresScopeError
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-j2lurvyb/subject/integration/postgres/test_ledger.py:178: Failed</failure></testcase></testsuite></testsuites>

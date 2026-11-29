@@ -120,3 +120,25 @@ The next pinned run must verify the full source, expanded core18/PostgreSQL33
 mutation catalogs, and actual two-control phased CLI. Their final results are not
 inferred from catalog definitions or focused tests. The separate earlier58b972a
 two-hour component soak is still running; it cannot cover the new orchestration.
+
+## Pinned v2 execution and reporting follow-up
+
+At1853fd8/tree5ac19f842b3c90f4f82f83c64509b9b10f283cc7, the complete native suites
+executed837 tests on each Python version with zero failures/errors/skips. Core
+mutations measured17/18 and PostgreSQL31/33, both exit1, retaining the original
+three non-kills. The actual two-control phased CLI exited0, reaped its own server
+normally and exported full frozen/outcome envelopes. Recomputing those exports
+through score_frozen matched the reported evaluations. Raw records are curated
+in `assurance/laboratory-1853fd8`.
+
+Fresh reporting review then reproduced late-fsync false-success, pre-publication
+timing mislabeling and unanchored matching definition hashes. Those results are
+preserved rather than hidden behind837 passing tests. Shared publication now has
+62 focused tests, including actual exclusive-rename collision handling. The CLI
+has52 focused tests for canonical definition and candidate provenance, timing and
+failure handling. Their final pinned broad/native proof follows this checkpoint.
+
+Historical elapsed fields sampled before mandatory publication are not full
+invocation measurements. New summaries name that boundary explicitly; external
+supervisors can measure child execution through exit. No hard filesystem latency
+bound, signed attestation or independent certification is claimed.

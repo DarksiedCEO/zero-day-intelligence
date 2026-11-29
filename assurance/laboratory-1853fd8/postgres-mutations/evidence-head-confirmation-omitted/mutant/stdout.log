@@ -1,0 +1,20 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_pg_suppressed_evidence_write_does_not_acknowledge_record[evidence_heads] _
+
+pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-gjhretuz/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_fba03b884ccd4e80b2aa26b9829e40d1', user='genesis_lab', port=57439, lab_id='lab-a83289f0316647809ec7e6d7adc5cc19')
+table = 'evidence_heads'
+
+    @pytest.mark.parametrize("table", ["evidence_journal", "evidence_heads"])
+    def test_pg_suppressed_evidence_write_does_not_acknowledge_record(pg_config, table):
+        authority = EvidenceAuthority()
+        ledger = PostgresEvidenceLedger(pg_config, schema="genesis_" + uuid4().hex, authority=authority)
+        with trigger(pg_config, ledger.schema, table, "INSERT"):
+>           with pytest.raises((EvidenceDenied, PostgresUnavailable)):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE any of (EvidenceDenied, PostgresUnavailable)
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-otpmknyk/subject/integration/postgres/test_persistence_ack.py:140: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-otpmknyk/subject/integration/postgres/test_persistence_ack.py::test_pg_suppressed_evidence_write_does_not_acknowledge_record[evidence_heads]
+1 failed in 0.12s

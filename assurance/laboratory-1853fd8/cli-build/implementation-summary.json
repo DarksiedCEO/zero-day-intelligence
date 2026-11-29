@@ -1,0 +1,64 @@
+{
+  "observed_parent_identity": [
+    "bc3650bf09d06ed7f76f16ced1e1ab2bf03ce786",
+    "16209b07c62e5aa5bb96e8516ab202f75e51eed2"
+  ],
+  "status": "IMPLEMENTED_FOCUSED_CONTRACT_TESTED_NATIVE_RUN_PENDING",
+  "ownership": [
+    "tools/run_phased_laboratory.py",
+    "tests/test_phased_laboratory_cli.py",
+    "docs/PHASED_LABORATORY_CLI.md"
+  ],
+  "input_hashes": {
+    "tools/run_phased_laboratory.py": "53b43130567bdf3751727aa87d91ec2e2b5643c5787194bb21d2a83dfe7397fd",
+    "tests/test_phased_laboratory_cli.py": "5e5dad08e9e495ea9e52065237017310236ec9492b3fb2462b3beddf46788c7a",
+    "docs/PHASED_LABORATORY_CLI.md": "d5562eb3e6f14ea26c1960d75cb23354c5eb7e950674dcd354e290f5edeecdf0"
+  },
+  "ruling": "Root selected in-process driver with explicit bounded in-flight-phase, shutdown and finalization grace; do not promise hard wall-clock120seconds.",
+  "tests": {
+    "initial_red": {
+      "failed": 32,
+      "reason": "new tool absent"
+    },
+    "first_green": {
+      "passed": 32
+    },
+    "final_focused": {
+      "passed": 35,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "seconds": 0.3
+    }
+  },
+  "verification": {
+    "ruff_exit": 0,
+    "diff_check_exit": 0
+  },
+  "full_suite": "Root owns final full native suite after API remediation and source pin. No duplicate broad execution by this task.",
+  "native_cli_execution": "NOT_EXECUTED: must first pin complete API remediation and tool source.",
+  "qualifications": [
+    "Injected controller/clock CLI tests do not establish actual native runtime.",
+    "Known public synthetic fixtures cannot establish predictive skill.",
+    "Builder implementation is not independent assurance or certification."
+  ],
+  "hardening": {
+    "red": {
+      "failed": 9,
+      "passed": 34
+    },
+    "green": {
+      "passed": 43,
+      "failed": 0,
+      "errors": 0,
+      "skips": 0,
+      "seconds": 0.27
+    },
+    "changes": [
+      "Re-admit both control windows immediately after server readiness, before new mission owner/schema I/O.",
+      "Export exact FrozenForecastBundle through canonical forecast-only read and admit its digest, scope, baseline, dataset and timing.",
+      "Serialize actual frozen body for later independent score_frozen recomputation; no new evaluator or book.score call in CLI."
+    ],
+    "native_execution": "Still pending source pin and root execution; injected contract fixtures are not native score/Seatbelt proof."
+  }
+}

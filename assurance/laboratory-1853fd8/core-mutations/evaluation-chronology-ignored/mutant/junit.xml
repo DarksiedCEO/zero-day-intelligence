@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.120" timestamp="2026-11-29T09:00:29.849141-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_holdout_outcomes_resolved_by_cutoff_are_rejected[-1]" time="0.000"><failure message="Failed: DID NOT RAISE EvaluationError">offset = -1
+
+    @pytest.mark.parametrize("offset", [-1, 0])
+    def test_holdout_outcomes_resolved_by_cutoff_are_rejected(offset: int) -&gt; None:
+&gt;       with pytest.raises(EvaluationError, match="resolved"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE EvaluationError
+
+tests/test_evaluation.py:107: Failed</failure></testcase><testcase classname="" name="test_holdout_outcomes_resolved_by_cutoff_are_rejected[0]" time="0.000"><failure message="Failed: DID NOT RAISE EvaluationError">offset = 0
+
+    @pytest.mark.parametrize("offset", [-1, 0])
+    def test_holdout_outcomes_resolved_by_cutoff_are_rejected(offset: int) -&gt; None:
+&gt;       with pytest.raises(EvaluationError, match="resolved"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE EvaluationError
+
+tests/test_evaluation.py:107: Failed</failure></testcase></testsuite></testsuites>

@@ -30,7 +30,11 @@ fresh phase grants and invokes completion. The positive control must conclude
 `certification: HELD` and `qualification: UNQUALIFIED_LABORATORY`.
 
 The driver admits only scoped receipts with their expected ordered stages,
-forecast/definition/outcome bindings and nonempty 24-case evaluations. These
+forecast/definition/outcome bindings and nonempty 24-case evaluations. Both
+definition receipts must equal the existing canonical
+`preparation_digest(preparation)`; matching each other is insufficient. Evaluation
+IDs must match the frozen candidate ID tuple in order, with equal hypothesis,
+evaluation and frozen candidate counts. These
 checks do not recompute evaluation scores or replace the controller's storage
 and security checks. A held/failed preparation stops the demonstration; it does
 not count as the positive control's expected completed disposition.
@@ -46,7 +50,13 @@ external source truth or licensed data provenance.
 
 `summary.json` reports the pinned commit/tree/input hashes,
 actual interpreter/dependencies, argv, completed-control count, source checks,
-lifecycle hash and observed elapsed times. `heartbeat.json` is required metadata;
+lifecycle hash and observed timing boundaries. Summary timing fields are named
+`elapsed_before_publication_seconds`, `recorded_before_publication_at` and
+`wall_elapsed_before_publication_seconds`: they end **before** mandatory metadata
+and summary publication. They do not measure the duration of their own future
+writes. Optional terminal stdout samples `publication_finished_at` after successful
+publication and `elapsed_before_terminal_stdout_seconds` before its stdout write.
+Measure full process elapsed externally when needed. `heartbeat.json` is required metadata;
 stdout is optional bounded progress. The source must remain unchanged, the owned
 server must finish with normal unforced reaping, and required metadata must
 finish before a successful summary is published. Read the actual process exit
@@ -60,14 +70,35 @@ selected the smaller **in-process** driver: checks occur before each phase clock
 between phases and during cutoff waits, with a final work check before marking
 execution complete. A controller phase already in flight contains individually
 bounded sandbox/SQL operations. It can finish or fail after the admission budget
-expires; normal server shutdown and bounded source/evidence finalization also
-take time. Actual elapsed time is reported. This is **not** a hard 120-second
+expires; normal server shutdown and evidence finalization also take time. Final
+source inspection uses one shared cooperative 15-second allowance for both
+unchanged-input and identity checks. Filesystem finalization has byte and entry
+caps but **no hard elapsed deadline**: directory walks, flush, fsync and publication
+can be delayed by the filesystem. Timing samples state their actual boundary.
+This is **not** a hard 120-second
 wall-clock process supervisor, and wall elapsed is not claimed to be CPU time.
 Cleanup remains allowed after a work or UTC cutoff. There are no automatic
 retries, unsandboxed fallbacks or deadline backdating.
 Both control windows are admitted again after database readiness and before
 constructing any mission storage owners; startup cannot silently consume the
 budget and then begin a new mission's database work.
+
+## Deferred diagnostic limits
+
+Normal live closure is primarily established by the existing manager's retained
+process handle and exception propagation. The CLI's selected lifecycle receipt
+checks support local evidence association; they do not constitute a standalone
+process attestation or complete offline receipt validator.
+
+If startup fails before the owned context yields, the summary may have no
+`server_run` link even though the manager retained diagnostic/lifecycle files.
+Inspect that run's fresh `server/` artifacts manually; the missing link cannot
+produce a successful demonstration.
+
+The flow is fixed at two controls of 24 cases. PostgreSQL data files are excluded
+from ReportSink's diagnostic byte accounting. This CLI does not enforce a separate
+database-size quota, and reuse of reporting helpers does not imply the soak
+driver's database cap.
 
 ## Evidence limits
 

@@ -19,7 +19,11 @@ from zero_day.forecast_book import (
     forecast_digest,
     outcome_digest,
 )
-from zero_day.phased_controller import PhasedIntelligencePacket, PreparationReceipt
+from zero_day.phased_controller import (
+    PhasedIntelligencePacket,
+    PreparationReceipt,
+    preparation_digest,
+)
 from zero_day.primitives import CandidateResult
 
 
@@ -57,6 +61,7 @@ def setup_run(tmp_path, monkeypatch):
         source_fault=False, lifecycle_fault=None, fail_negative=False,
         jump_after_complete=False,
         jump_during_startup=False, frozen_fault=None,
+        shared_wrong_definition=False, frozen_candidate_count=1,
     )
     monkeypatch.setattr(tool, "utc_now", lambda: now[0])
     monkeypatch.setattr(tool, "validate_artifact_root", lambda _: output)
@@ -135,11 +140,11 @@ def setup_run(tmp_path, monkeypatch):
                 cutoff=request.mission.cutoff, forecast_at=self.clock(),
                 dataset_sha256=request.dataset_sha256, baseline_name=request.baseline_name,
                 baseline=request.baseline,
-                candidates=(CandidateForecast(
-                    candidate_id="candidate",
+                candidates=tuple(CandidateForecast(
+                    candidate_id=f"candidate-{n}",
                     predictions=tuple(CaseProbability(case_id=p.case_id, probability=0.8)
                                       for p in request.baseline),
-                ),),
+                ) for n in range(controls.frozen_candidate_count)),
             )
             faults = {
                 "scope": {"tenant_id": "other-tenant"},
@@ -156,7 +161,8 @@ def setup_run(tmp_path, monkeypatch):
             return PreparationReceipt(
                 status=controls.preparation_status, reason="injected control",
                 tenant_id=request.mission.tenant_id, mission_id=request.mission.mission_id,
-                definition_sha256="d" * 64, forecast_sha256=forecast_digest(frozen),
+                definition_sha256="d" * 64 if controls.shared_wrong_definition
+                else preparation_digest(request), forecast_sha256=forecast_digest(frozen),
                 stage_history=("STARTED", "SCOUTED", "SYNTHESIZED"), ledger_head_sha256="e" * 64,
             )
 
@@ -172,20 +178,28 @@ def setup_run(tmp_path, monkeypatch):
             if kind == "negative" and controls.fail_negative:
                 raise ValueError("synthetic second control failure")
             expected = Outcome.HELD if kind == "positive" else Outcome.NO_DISCOVERY
+            frozen = self.book.saved[
+                (preparation.mission.tenant_id, preparation.mission.mission_id)
+            ]
+            evaluations = tuple(CandidateResult(
+                hypothesis_id=candidate.candidate_id, summary=EvaluationSummary(
+                    count=24, brier=0.0, baseline_brier=0.25, log_loss=0.0,
+                    baseline_log_loss=0.69, brier_improvement=0.25,
+                ),
+            ) for candidate in frozen.candidates)
             packet = PhasedIntelligencePacket(
                 tenant_id=preparation.mission.tenant_id, mission_id=preparation.mission.mission_id,
                 outcome=expected, reason="injected contract control",
                 baseline_id=preparation.baseline_name,
                 runtime_id="injected-unit-control", code_sha256="a" * 64,
-                primitive_registry_sha256="b" * 64, definition_sha256="d" * 64,
+                primitive_registry_sha256="b" * 64,
+                definition_sha256="d" * 64 if controls.shared_wrong_definition
+                else preparation_digest(preparation),
                 source_sha256=tuple(sorted({o.source_sha256 for o in preparation.observations})),
                 forecast_sha256=request.outcomes.forecast_sha256,
                 outcomes_sha256=outcome_digest(request.outcomes),
-                observations_count=24, hypotheses_count=1,
-                evaluations=(CandidateResult(hypothesis_id="candidate", summary=EvaluationSummary(
-                    count=24, brier=0.0, baseline_brier=0.25, log_loss=0.0,
-                    baseline_log_loss=0.69, brier_improvement=0.25,
-                )),),
+                observations_count=24, hypotheses_count=len(frozen.candidates),
+                evaluations=evaluations,
                 concerns=("Public synthetic unit control",),
                 stage_history=("STARTED", "SCOUTED", "SYNTHESIZED", "EXPERIMENTED", "CHALLENGED",
                                "ARBITRATED", expected.value), ledger_head_sha256="e" * 64,
@@ -197,6 +211,13 @@ def setup_run(tmp_path, monkeypatch):
                 "resolution": {"outcomes_sha256": "0" * 64},
                 "stages": {"stage_history": ("STARTED", "HELD")},
                 "certification": {"certification": "CERTIFIED"},
+                "candidate_id": {"evaluations": (
+                    evaluations[0].model_copy(update={"hypothesis_id": "other-candidate"}),
+                )},
+                "duplicate_id": {"evaluations": (evaluations[0], evaluations[0])},
+                "hypothesis_count": {"hypotheses_count": len(frozen.candidates) + 1},
+                "drop_evaluation": {"evaluations": evaluations[:-1]},
+                "reverse_evaluations": {"evaluations": tuple(reversed(evaluations))},
             }
             if controls.jump_after_complete:
                 now[0] += timedelta(hours=1)
@@ -369,3 +390,80 @@ def test_invalid_frozen_export_is_rejected_before_completion(tmp_path, monkeypat
     assert any(isinstance(e, tuple) and e[0] == "frozen" for e in events)
     assert not any(isinstance(e, tuple) and e[0] == "complete" for e in events)
     assert events[-1] == "server_stop"
+
+
+def test_shared_wrong_definition_cannot_borrow_two_receipt_agreements(tmp_path, monkeypatch):
+    tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+    controls.shared_wrong_definition = True
+    assert tool.main(args) == 1
+    assert not any(isinstance(e, tuple) and e[0] == "complete" for e in events)
+
+
+@pytest.mark.parametrize(
+    "fault,count", [("candidate_id", 1), ("duplicate_id", 1), ("hypothesis_count", 1),
+                    ("drop_evaluation", 2), ("reverse_evaluations", 2)]
+)
+def test_packet_candidate_provenance_must_match_exact_frozen_order(
+    tmp_path, monkeypatch, fault, count
+):
+    tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+    controls.packet_fault, controls.frozen_candidate_count = fault, count
+    assert tool.main(args) == 1
+    assert json.loads((output / "summary.json").read_text())["state"] == "FAILED"
+
+
+def test_frozen_two_candidate_fixture_preserves_actual_definition_and_count(tmp_path, monkeypatch):
+    tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+    controls.frozen_candidate_count = 2
+    assert tool.main(args) == 0
+    records = [json.loads(line) for line in (output / "cycles.jsonl").read_text().splitlines()]
+    for record in records:
+        request = tool.PreparationRequest.model_validate_json(json.dumps(record["preparation"]))
+        expected = preparation_digest(request)
+        assert record["prepared"]["definition_sha256"] == expected
+        assert record["packet"]["definition_sha256"] == expected
+        assert len(record["frozen"]["candidates"]) == record["packet"]["hypotheses_count"] == 2
+
+
+def test_source_inspection_uses_one_shared_finalization_allowance(tmp_path, monkeypatch):
+    tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+    old_fingerprint = tool.fingerprint
+    calls = []
+
+    def inspect(**kwargs):
+        calls.append(kwargs["deadline"])
+        return old_fingerprint(**kwargs)
+
+    def unchanged(*args, **kwargs):
+        calls.append(kwargs["deadline"])
+
+    monkeypatch.setattr(tool, "fingerprint", inspect)
+    monkeypatch.setattr(tool, "unchanged", unchanged)
+    assert tool.main(args) == 0
+    assert len(calls) == 3 and calls[-2] == calls[-1]
+
+
+def test_elapsed_fields_end_before_publication_and_terminal_sample_follows_it(
+    tmp_path, monkeypatch, capsys
+):
+    tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+    old_finish = tool.ReportSink.finish
+
+    def delayed_publication(self, report):
+        now[0] += timedelta(seconds=7)
+        return old_finish(self, report)
+
+    monkeypatch.setattr(tool.ReportSink, "finish", delayed_publication)
+    assert tool.main(args) == 0
+    summary = json.loads((output / "summary.json").read_text())
+    assert not {"actual_elapsed_seconds", "ended_at", "wall_elapsed_seconds"} & summary.keys()
+    recorded = datetime.fromisoformat(summary["recorded_before_publication_at"])
+    assert now[0] - recorded == timedelta(seconds=7)
+    assert summary["wall_elapsed_before_publication_seconds"] == (
+        recorded - datetime.fromisoformat(summary["started_at"])
+    ).total_seconds()
+    terminal = json.loads(capsys.readouterr().out.splitlines()[-1])
+    assert terminal["publication_finished_at"] == now[0].isoformat()
+    assert terminal["elapsed_before_terminal_stdout_seconds"] >= (
+        summary["elapsed_before_publication_seconds"]
+    )

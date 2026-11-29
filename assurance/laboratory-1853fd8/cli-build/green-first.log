@@ -1,0 +1,23 @@
+...........F....................                                         [100%]
+=================================== FAILURES ===================================
+______ test_both_controls_are_required_and_published_only_after_shutdown _______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-439/test_both_controls_are_require0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10cbae8a0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10cbfcb60>
+
+    def test_both_controls_are_required_and_published_only_after_shutdown(tmp_path, monkeypatch, capsys):
+        tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+>       assert tool.main(args) == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = <function main at 0x10cbd31a0>(['--output', 'unused', '--pg-bin', 'unused', '--duration-seconds', '90'])
+E        +    where <function main at 0x10cbd31a0> = <module 'run_phased_laboratory' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py'>.main
+
+tests/test_phased_laboratory_cli.py:156: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":0,"event":"cycle_complete","fixture":"positive","outcome":"HELD"}
+{"certification":"HELD","cycle":1,"event":"cycle_complete","fixture":"negative","outcome":"NO_DISCOVERY"}
+{"certification":"HELD","cycles":2,"reason":"lifecycle_unconfirmed","state":"FAILED"}
+=========================== short test summary info ============================
+FAILED tests/test_phased_laboratory_cli.py::test_both_controls_are_required_and_published_only_after_shutdown
+1 failed, 31 passed in 1.61s

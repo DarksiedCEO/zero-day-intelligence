@@ -1,8 +1,8 @@
 """Two public-synthetic controls through the phased API; no provider or certification.
 
-The requested work budget is at most 120 seconds. An in-flight controller phase,
-owned-server shutdown and bounded evidence finalization can extend actual elapsed
-time. This in-process driver is not a hard wall-clock process supervisor.
+The requested work budget is at most 120 seconds. In-flight phases and owned
+shutdown allow grace. Evidence publication is byte/entry bounded, not subject to
+a hard elapsed deadline. This is not a hard wall-clock process supervisor.
 """
 
 from __future__ import annotations
@@ -57,6 +57,7 @@ from zero_day.phased_controller import (  # noqa: E402
     PhasedIntelligencePacket,
     PreparationReceipt,
     PreparationRequest,
+    preparation_digest,
 )
 from zero_day.postgres import PostgresLedger  # noqa: E402
 from zero_day.postgres_forecast_book import PostgresForecastBook  # noqa: E402
@@ -116,6 +117,8 @@ def run_case(
         mission=mission, observations=observations, dataset_sha256=source_sha256,
         baseline_name="public-synthetic-cutoff-half", baseline=baseline,
     )
+    now()
+    definition = preparation_digest(preparation)
     prepared = controller.prepare(
         preparation, principals=laboratory_principals(mission, now=now())
     )
@@ -127,6 +130,7 @@ def run_case(
         and prepared.tenant_id == mission.tenant_id and prepared.mission_id == mission.mission_id
         and prepared.certification == "HELD"
         and prepared.qualification == "UNQUALIFIED_LABORATORY"
+        and prepared.definition_sha256 == definition
         and prepared_at <= mission.cutoff,
         "preparation did not freeze a scoped laboratory forecast before cutoff",
     )
@@ -176,12 +180,15 @@ def run_case(
         and packet.tenant_id == mission.tenant_id and packet.mission_id == mission.mission_id
         and packet.baseline_id == preparation.baseline_name and packet.stage_history == stages
         and packet.forecast_sha256 == prepared.forecast_sha256
-        and packet.definition_sha256 == prepared.definition_sha256
+        and packet.definition_sha256 == definition
         and packet.outcomes_sha256 == outcome_digest(outcomes)
         and packet.source_sha256 == (source_sha256,)
         and packet.ledger_head_sha256 is not None
-        and packet.observations_count == 24 and 1 <= packet.hypotheses_count <= 8
-        and 1 <= len(packet.evaluations) <= 8
+        and packet.observations_count == 24
+        and packet.hypotheses_count == len(packet.evaluations) == len(frozen.candidates)
+        and 1 <= len(frozen.candidates) <= 8
+        and tuple(result.hypothesis_id for result in packet.evaluations)
+        == tuple(candidate.candidate_id for candidate in frozen.candidates)
         and all(result.summary.count == 24 for result in packet.evaluations),
         "completion did not retain the expected scoped laboratory gates and evidence",
     )
@@ -297,38 +304,49 @@ def main(argv: list[str] | None = None) -> int:
         try:
             # Work has stopped. This separate bounded finalization allowance
             # verifies the actual source even if a work cutoff expired in cleanup.
-            unchanged(source, deadline=time.monotonic() + 15)
-            require(fingerprint(deadline=time.monotonic() + 15) == source,
+            inspection_deadline = time.monotonic() + 15
+            unchanged(source, deadline=inspection_deadline)
+            require(fingerprint(deadline=inspection_deadline) == source,
                     "source identity changed during demonstration")
             report["source_unchanged"] = True
         except Exception as exc:
             report.update(state="FAILED", reason="source_identity_unconfirmed",
                           source_error=type(exc).__name__)
-    ended_wall = utc_now()
+    recorded_wall = utc_now()
     report.update(
         source=source, schema=schema, seed=args.seed,
         argv=sys.argv if argv is None else [str(Path(__file__)), *argv],
         requested_work_seconds=args.duration_seconds,
-        actual_elapsed_seconds=time.monotonic() - started,
-        started_at=started_wall.isoformat(), ended_at=ended_wall.isoformat(),
-        wall_elapsed_seconds=(ended_wall - started_wall).total_seconds(),
+        elapsed_before_publication_seconds=time.monotonic() - started,
+        started_at=started_wall.isoformat(),
+        recorded_before_publication_at=recorded_wall.isoformat(),
+        wall_elapsed_before_publication_seconds=(recorded_wall - started_wall).total_seconds(),
         deadline_utc=options.deadline_utc.isoformat() if options and options.deadline_utc else None,
         server_run=str(server_run) if server_run is not None else None,
         qualification="UNQUALIFIED_LABORATORY", certification="HELD",
         limitations=[
             "Known public synthetic outcomes; no provider, predictive skill or hidden holdout.",
             "Trusted controller/host; no independent assurance or signed evidence.",
-            "At most 120 seconds requested work, plus bounded in-flight phase, shutdown "
-            "and evidence-finalization grace; not a hard wall-clock supervisor.",
+            "At most 120 seconds requested work, plus in-flight phase and shutdown grace; "
+            "one shared cooperative 15-second final source-inspection allowance. "
+            "Filesystem publication has byte/entry caps, not a hard elapsed deadline.",
         ],
     )
+    publication_finished_at = None
     if sink is not None:
         try:
             sink.finish(report)
         except Exception as exc:
             report.update(state="FAILED", reason="evidence_finalization_failed",
                           finalization_error=type(exc).__name__)
-    heartbeat.emit({k: report[k] for k in ("state", "reason", "cycles", "certification")})
+        else:
+            publication_finished_at = utc_now().isoformat()
+    terminal = {k: report[k] for k in ("state", "reason", "cycles", "certification")}
+    terminal.update(
+        publication_finished_at=publication_finished_at,
+        elapsed_before_terminal_stdout_seconds=time.monotonic() - started,
+    )
+    heartbeat.emit(terminal)
     return 0 if (report["state"] == "COMPLETED" and report["cycles"] == 2
                  and report["source_unchanged"] and report["server_stopped"]) else 1
 

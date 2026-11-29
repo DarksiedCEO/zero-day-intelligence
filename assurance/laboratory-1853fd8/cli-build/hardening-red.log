@@ -1,0 +1,231 @@
+...........F.......................FFFFFFFF                              [100%]
+=================================== FAILURES ===================================
+______ test_both_controls_are_required_and_published_only_after_shutdown _______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-442/test_both_controls_are_require0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ac33f50>
+capsys = <_pytest.capture.CaptureFixture object at 0x10ac54080>
+
+    def test_both_controls_are_required_and_published_only_after_shutdown(
+        tmp_path, monkeypatch, capsys
+    ):
+        tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+        assert tool.main(args) == 0
+        assert events[-1] == "server_stop"
+        summary = json.loads((output / "summary.json").read_text())
+        assert summary["state"] == "COMPLETED" and summary["cycles"] == 2
+        assert summary["source_unchanged"] is True and summary["server_stopped"] is True
+        assert summary["qualification"] == "UNQUALIFIED_LABORATORY"
+        assert summary["certification"] == "HELD"
+        records = [json.loads(line) for line in (output / "cycles.jsonl").read_text().splitlines()]
+        assert [r["fixture"] for r in records] == ["positive", "negative"]
+        assert [r["outcome"] for r in records] == ["HELD", "NO_DISCOVERY"]
+        for record in records:
+>           frozen = FrozenForecastBundle.model_validate_json(json.dumps(record["frozen"]))
+                                                                         ^^^^^^^^^^^^^^^^
+E           KeyError: 'frozen'
+
+tests/test_phased_laboratory_cli.py:225: KeyError
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":0,"event":"cycle_complete","fixture":"positive","outcome":"HELD"}
+{"certification":"HELD","cycle":1,"event":"cycle_complete","fixture":"negative","outcome":"NO_DISCOVERY"}
+{"certification":"HELD","cycles":2,"reason":"both_public_synthetic_controls","state":"COMPLETED"}
+________ test_expired_server_startup_does_not_construct_mission_owners _________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-442/test_expired_server_startup_do0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ad1d100>
+
+    def test_expired_server_startup_does_not_construct_mission_owners(tmp_path, monkeypatch):
+        tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+        cutoff = now[0] + timedelta(minutes=1)
+        controls.jump_during_startup = True
+        monkeypatch.setattr(
+            tool, "PostgresLedger", lambda *_a, **_kw: pytest.fail("mission owner constructed")
+        )
+        monkeypatch.setattr(
+            tool, "PhasedController", lambda *_a, **_kw: pytest.fail("controller constructed")
+        )
+>       assert tool.main([*args, "--deadline-utc", cutoff.isoformat()]) == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phased_laboratory_cli.py:358: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/run_phased_laboratory.py:248: in main
+    PostgresLedger(config, schema=schema),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_a = (namespace(owned_root=PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-442/test_expired_server_startup_do0/run/server/run-control')),)
+_kw = {'schema': 'genesis_phased_demo_fd63db47c61c4adf849f794e2456f62e'}
+
+>       tool, "PostgresLedger", lambda *_a, **_kw: pytest.fail("mission owner constructed")
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+E   Failed: mission owner constructed
+
+tests/test_phased_laboratory_cli.py:353: Failed
+_______ test_invalid_frozen_export_is_rejected_before_completion[digest] _______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-442/test_invalid_frozen_export_is_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ad1eff0>
+fault = 'digest'
+
+    @pytest.mark.parametrize(
+        "fault", ["digest", "scope", "dataset", "baseline_name", "baseline", "cutoff", "time"]
+    )
+    def test_invalid_frozen_export_is_rejected_before_completion(tmp_path, monkeypatch, fault):
+        tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+        controls.frozen_fault = fault
+>       assert tool.main(args) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <function main at 0x10ad0e8e0>(['--output', 'unused', '--pg-bin', 'unused', '--duration-seconds', '90'])
+E        +    where <function main at 0x10ad0e8e0> = <module 'run_phased_laboratory' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py'>.main
+
+tests/test_phased_laboratory_cli.py:368: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":0,"event":"cycle_complete","fixture":"positive","outcome":"HELD"}
+{"certification":"HELD","cycle":1,"event":"cycle_complete","fixture":"negative","outcome":"NO_DISCOVERY"}
+{"certification":"HELD","cycles":2,"reason":"both_public_synthetic_controls","state":"COMPLETED"}
+_______ test_invalid_frozen_export_is_rejected_before_completion[scope] ________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-442/test_invalid_frozen_export_is_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ace24b0>
+fault = 'scope'
+
+    @pytest.mark.parametrize(
+        "fault", ["digest", "scope", "dataset", "baseline_name", "baseline", "cutoff", "time"]
+    )
+    def test_invalid_frozen_export_is_rejected_before_completion(tmp_path, monkeypatch, fault):
+        tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+        controls.frozen_fault = fault
+>       assert tool.main(args) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <function main at 0x10ad5c860>(['--output', 'unused', '--pg-bin', 'unused', '--duration-seconds', '90'])
+E        +    where <function main at 0x10ad5c860> = <module 'run_phased_laboratory' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py'>.main
+
+tests/test_phased_laboratory_cli.py:368: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":0,"event":"cycle_complete","fixture":"positive","outcome":"HELD"}
+{"certification":"HELD","cycle":1,"event":"cycle_complete","fixture":"negative","outcome":"NO_DISCOVERY"}
+{"certification":"HELD","cycles":2,"reason":"both_public_synthetic_controls","state":"COMPLETED"}
+______ test_invalid_frozen_export_is_rejected_before_completion[dataset] _______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-442/test_invalid_frozen_export_is_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ac54d70>
+fault = 'dataset'
+
+    @pytest.mark.parametrize(
+        "fault", ["digest", "scope", "dataset", "baseline_name", "baseline", "cutoff", "time"]
+    )
+    def test_invalid_frozen_export_is_rejected_before_completion(tmp_path, monkeypatch, fault):
+        tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+        controls.frozen_fault = fault
+>       assert tool.main(args) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <function main at 0x10ac4f560>(['--output', 'unused', '--pg-bin', 'unused', '--duration-seconds', '90'])
+E        +    where <function main at 0x10ac4f560> = <module 'run_phased_laboratory' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py'>.main
+
+tests/test_phased_laboratory_cli.py:368: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":0,"event":"cycle_complete","fixture":"positive","outcome":"HELD"}
+{"certification":"HELD","cycle":1,"event":"cycle_complete","fixture":"negative","outcome":"NO_DISCOVERY"}
+{"certification":"HELD","cycles":2,"reason":"both_public_synthetic_controls","state":"COMPLETED"}
+___ test_invalid_frozen_export_is_rejected_before_completion[baseline_name] ____
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-442/test_invalid_frozen_export_is_3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ad60920>
+fault = 'baseline_name'
+
+    @pytest.mark.parametrize(
+        "fault", ["digest", "scope", "dataset", "baseline_name", "baseline", "cutoff", "time"]
+    )
+    def test_invalid_frozen_export_is_rejected_before_completion(tmp_path, monkeypatch, fault):
+        tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+        controls.frozen_fault = fault
+>       assert tool.main(args) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <function main at 0x10ad5c7c0>(['--output', 'unused', '--pg-bin', 'unused', '--duration-seconds', '90'])
+E        +    where <function main at 0x10ad5c7c0> = <module 'run_phased_laboratory' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py'>.main
+
+tests/test_phased_laboratory_cli.py:368: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":0,"event":"cycle_complete","fixture":"positive","outcome":"HELD"}
+{"certification":"HELD","cycle":1,"event":"cycle_complete","fixture":"negative","outcome":"NO_DISCOVERY"}
+{"certification":"HELD","cycles":2,"reason":"both_public_synthetic_controls","state":"COMPLETED"}
+______ test_invalid_frozen_export_is_rejected_before_completion[baseline] ______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-442/test_invalid_frozen_export_is_4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ace12b0>
+fault = 'baseline'
+
+    @pytest.mark.parametrize(
+        "fault", ["digest", "scope", "dataset", "baseline_name", "baseline", "cutoff", "time"]
+    )
+    def test_invalid_frozen_export_is_rejected_before_completion(tmp_path, monkeypatch, fault):
+        tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+        controls.frozen_fault = fault
+>       assert tool.main(args) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <function main at 0x10ad5e480>(['--output', 'unused', '--pg-bin', 'unused', '--duration-seconds', '90'])
+E        +    where <function main at 0x10ad5e480> = <module 'run_phased_laboratory' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py'>.main
+
+tests/test_phased_laboratory_cli.py:368: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":0,"event":"cycle_complete","fixture":"positive","outcome":"HELD"}
+{"certification":"HELD","cycle":1,"event":"cycle_complete","fixture":"negative","outcome":"NO_DISCOVERY"}
+{"certification":"HELD","cycles":2,"reason":"both_public_synthetic_controls","state":"COMPLETED"}
+_______ test_invalid_frozen_export_is_rejected_before_completion[cutoff] _______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-442/test_invalid_frozen_export_is_5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ad1f560>
+fault = 'cutoff'
+
+    @pytest.mark.parametrize(
+        "fault", ["digest", "scope", "dataset", "baseline_name", "baseline", "cutoff", "time"]
+    )
+    def test_invalid_frozen_export_is_rejected_before_completion(tmp_path, monkeypatch, fault):
+        tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+        controls.frozen_fault = fault
+>       assert tool.main(args) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <function main at 0x10ad0eca0>(['--output', 'unused', '--pg-bin', 'unused', '--duration-seconds', '90'])
+E        +    where <function main at 0x10ad0eca0> = <module 'run_phased_laboratory' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py'>.main
+
+tests/test_phased_laboratory_cli.py:368: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":0,"event":"cycle_complete","fixture":"positive","outcome":"HELD"}
+{"certification":"HELD","cycle":1,"event":"cycle_complete","fixture":"negative","outcome":"NO_DISCOVERY"}
+{"certification":"HELD","cycles":2,"reason":"both_public_synthetic_controls","state":"COMPLETED"}
+________ test_invalid_frozen_export_is_rejected_before_completion[time] ________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-442/test_invalid_frozen_export_is_6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10abe28a0>
+fault = 'time'
+
+    @pytest.mark.parametrize(
+        "fault", ["digest", "scope", "dataset", "baseline_name", "baseline", "cutoff", "time"]
+    )
+    def test_invalid_frozen_export_is_rejected_before_completion(tmp_path, monkeypatch, fault):
+        tool, args, output, now, events, controls = setup_run(tmp_path, monkeypatch)
+        controls.frozen_fault = fault
+>       assert tool.main(args) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <function main at 0x10ad0f9c0>(['--output', 'unused', '--pg-bin', 'unused', '--duration-seconds', '90'])
+E        +    where <function main at 0x10ad0f9c0> = <module 'run_phased_laboratory' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/tools/run_phased_laboratory.py'>.main
+
+tests/test_phased_laboratory_cli.py:368: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"certification":"HELD","cycle":0,"event":"cycle_complete","fixture":"positive","outcome":"HELD"}
+{"certification":"HELD","cycle":1,"event":"cycle_complete","fixture":"negative","outcome":"NO_DISCOVERY"}
+{"certification":"HELD","cycles":2,"reason":"both_public_synthetic_controls","state":"COMPLETED"}
+=========================== short test summary info ============================
+FAILED tests/test_phased_laboratory_cli.py::test_both_controls_are_required_and_published_only_after_shutdown
+FAILED tests/test_phased_laboratory_cli.py::test_expired_server_startup_does_not_construct_mission_owners
+FAILED tests/test_phased_laboratory_cli.py::test_invalid_frozen_export_is_rejected_before_completion[digest]
+FAILED tests/test_phased_laboratory_cli.py::test_invalid_frozen_export_is_rejected_before_completion[scope]
+FAILED tests/test_phased_laboratory_cli.py::test_invalid_frozen_export_is_rejected_before_completion[dataset]
+FAILED tests/test_phased_laboratory_cli.py::test_invalid_frozen_export_is_rejected_before_completion[baseline_name]
+FAILED tests/test_phased_laboratory_cli.py::test_invalid_frozen_export_is_rejected_before_completion[baseline]
+FAILED tests/test_phased_laboratory_cli.py::test_invalid_frozen_export_is_rejected_before_completion[cutoff]
+FAILED tests/test_phased_laboratory_cli.py::test_invalid_frozen_export_is_rejected_before_completion[time]
+9 failed, 34 passed in 0.35s

@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_arbiter_holds_improved_candidate_without_certifying ___________
+
+    def test_arbiter_holds_improved_candidate_without_certifying() -> None:
+        results = experiment(synthesize([observation()], mission()), sample(), CUTOFF)
+        decision = arbitrate(results, adversary(results, synthetic=True))
+>       assert decision.outcome == Outcome.HELD
+E       AssertionError: assert <Outcome.NO_D...NO_DISCOVERY'> == <Outcome.HELD: 'HELD'>
+E         
+E         - HELD
+E         + NO_DISCOVERY
+
+tests/test_primitives.py:151: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-amr16do_/subject::test_arbiter_holds_improved_candidate_without_certifying
+1 failed in 0.10s

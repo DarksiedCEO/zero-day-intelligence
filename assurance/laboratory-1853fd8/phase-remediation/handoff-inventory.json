@@ -1,0 +1,68 @@
+{
+  "observed_at": "2026-11-29T16:46:14.860801+00:00",
+  "base_commit": "bc3650bf09d06ed7f76f16ced1e1ab2bf03ce786",
+  "base_tree": "16209b07c62e5aa5bb96e8516ab202f75e51eed2",
+  "head_at_handoff": "bc3650bf09d06ed7f76f16ced1e1ab2bf03ce786",
+  "subject_state": "UNCOMMITTED_WORKING_CONTENT",
+  "producer": "/root/week_one_acceptance_map",
+  "files": {
+    "src/zero_day/phased_controller.py": "a3927d3433df539cab98403c74a77b358597746ccd4bd3d1db97a1e58686ebef",
+    "src/zero_day/forecast_book.py": "71cf6a488a240c52069d195d885ab698cac82a45728e62a48389c6f4f4c15c26",
+    "src/zero_day/postgres_forecast_book.py": "2079f2a7be5e99801b3b7d074a872d8bdb0489bf8ead19b2107717d36481010a",
+    "tests/test_phased_controller.py": "a4ec7c718397fb7dd4e3d785f3cd45122921bd0b0890542332af7875f57bcf0c",
+    "integration/postgres/test_phased_controller.py": "ca7ecf6e54e398a862a4b719c4d5b490de547e9b1820b004f7db2be9335fd9a7",
+    "docs/superpowers/plans/2026-11-29-phased-controller.md": "41be01e6a310ccbc7cfefa829b313e68be405077e4a9608fbc0e182d695a9b8b"
+  },
+  "test_artifacts": {
+    "red": {
+      "cases": 16,
+      "failures": 12,
+      "errors": 0,
+      "skips": 0,
+      "sha256": "f3fe2dc48c49bb83d99b82b84963f280efb664b7b9960d4ef4ee25cab08e0e8f"
+    },
+    "stored-payload-red": {
+      "cases": 2,
+      "failures": 2,
+      "errors": 0,
+      "skips": 0,
+      "sha256": "7d86e0e6f358cffee28070c3e8b96c7156af8cb31099bebe95a1ce51cedaf849"
+    },
+    "green-first": {
+      "cases": 77,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "sha256": "716767d5a4dbe68521445cdd7faa2a40f780b00b41f703582442b1ceef14cd79"
+    },
+    "final-focused": {
+      "cases": 82,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "sha256": "279419a845d87cac17dfb1f6e5a9603a191262f0cd5d92e075f19280ab4810bb"
+    },
+    "unit-final": {
+      "cases": 31,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "sha256": "0c71d2951dadae739526fbd6ddcb2a022c3cd1a2714ea55a0711432da888e58f"
+    },
+    "partial-prefix-red": {
+      "cases": 3,
+      "failures": 1,
+      "errors": 0,
+      "skips": 0,
+      "sha256": "09795ca685727a8f6439b27646eea981d60d86ac6461e009db8656c9ddc99dc3"
+    },
+    "recovery-final": {
+      "cases": 88,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "sha256": "1e11d1553dbaf56a6c8121d4a3d7bde739e62ca79bbe5671a0d5cf0daae0c4c3"
+    }
+  },
+  "final_observed_at": "2026-11-29T16:55:51.535020+00:00"
+}

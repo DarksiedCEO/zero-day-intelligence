@@ -1,0 +1,9 @@
+# Laboratory report publication
+
+The soak driver and phased CLI publish into a fresh private run directory. A reader can treat a summary as complete after the process exits, `summary.json` exists and its SHA-256 matches `heartbeat.json`. Read the summary state and the process exit status together. The cycle log can contain completed cycles from a run that subsequently fails.
+
+The publisher exclusively creates `.summary.pending`, writes the complete summary, flushes it, synchronizes it and closes it. It then writes, synchronizes and closes the heartbeat metadata. On macOS, a same-directory `renamex_np` with `RENAME_EXCL` publishes the summary as the last mandatory filesystem operation. The kernel preserves an existing destination, including one created during publication. The laboratory requires this Darwin operation. If it is unavailable or the filesystem refuses it, publication fails. A failure can leave staging bytes, heartbeat metadata or a partial cycle log in the run directory. Readers must use the published filename. The protocol assumes the private output directory remains under the trusted owner’s control. It does not synchronize the parent directory or establish survival across power loss.
+
+The soak summary’s `elapsed_before_publication_seconds` and `wall_elapsed_before_publication_seconds` cover work through lifecycle inspection. The UTC timestamp `recorded_before_publication_at` identifies that measurement. Optional terminal stdout records `publication_finished_at` in UTC and `elapsed_before_terminal_stdout_seconds` after successful publication. A blocked stdout consumer can miss this message. An external observer can measure total process time through exit.
+
+Byte and entry limits constrain the amount of output and diagnostic traversal. Filesystem traversal, writes, flushes, fsync, close and rename depend on the filesystem and have no enforced wall-time bound. The phase deadlines control work admission and cooperative checks.
