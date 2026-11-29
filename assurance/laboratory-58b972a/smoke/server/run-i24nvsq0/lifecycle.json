@@ -1,0 +1,91 @@
+{
+  "lifecycle_version": 2,
+  "lab_id": "lab-eb5899ec0dd146dbb89a9c839c6a2822",
+  "commands": [
+    {
+      "name": "initdb",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/postgres-lab/install/bin/initdb",
+        "-D",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/soak-smoke/server/run-i24nvsq0/data",
+        "-U",
+        "genesis_lab",
+        "--auth-local=trust",
+        "--auth-host=reject",
+        "--no-locale",
+        "--encoding=UTF8"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "create-database",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/postgres-lab/install/bin/psql",
+        "-X",
+        "-w",
+        "-h",
+        "/private/tmp/genesis-pg-ldgojlv5/socket",
+        "-p",
+        "57439",
+        "-U",
+        "genesis_lab",
+        "-d",
+        "postgres",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-c",
+        "CREATE DATABASE \"genesis_lab_b2326d3fe4c74911b575caddefe84b5e\""
+      ],
+      "exit_code": 0
+    }
+  ],
+  "processes": [
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/postgres-lab/install/bin/postgres",
+        "-D",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/soak-smoke/server/run-i24nvsq0/data"
+      ],
+      "parent_owned": true,
+      "started": true,
+      "ready": true,
+      "readiness_attempts": [
+        {
+          "name": "readiness-1-0",
+          "argv": [
+            "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/postgres-lab/install/bin/psql",
+            "-X",
+            "-w",
+            "-h",
+            "/private/tmp/genesis-pg-ldgojlv5/socket",
+            "-p",
+            "57439",
+            "-U",
+            "genesis_lab",
+            "-d",
+            "postgres",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-c",
+            "SELECT 1"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "reaped": true,
+      "returncode": 0,
+      "pid": 40987,
+      "shutdown": {
+        "method": "Popen.send_signal",
+        "signal": 2,
+        "attempted": true,
+        "forced": false
+      }
+    }
+  ],
+  "server_started": true,
+  "stopped": true,
+  "faults": [],
+  "socket_alias": "/private/tmp/genesis-pg-ldgojlv5/socket",
+  "socket_target": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-58b972a-execution/artifacts/soak-smoke/server/run-i24nvsq0/socket"
+}

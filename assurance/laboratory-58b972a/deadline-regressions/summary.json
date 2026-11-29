@@ -1,0 +1,49 @@
+{
+  "base_git_identity": [
+    "d9f95171ffc528ac08f29e0a60419f33776e034d",
+    "e401ab0be218eee11c7fbc93c8ffd5144be47d30"
+  ],
+  "changed_inputs": {
+    "tools/soak_laboratory.py": "08784d6d0150a1186de257df3369a0b3b16f360fc9d23043d3780a8b115ca48a",
+    "tests/test_laboratory_soak.py": "965037145ad3b88e9b112fa8b3ac436eab81156bf6468b71b46daf05110492e1"
+  },
+  "targeted_tests": {
+    "red": {
+      "failed": 17,
+      "passed": 26
+    },
+    "initial_green": {
+      "passed": 46
+    },
+    "numeric_offset_red": {
+      "failed": 2,
+      "passed": 46
+    },
+    "final_green": {
+      "passed": 48,
+      "failed": 0,
+      "errors": 0,
+      "skips": 0,
+      "seconds": 1.39
+    }
+  },
+  "ruff_exit": 0,
+  "diff_check_exit": 0,
+  "ordinary_outer_sandbox_full_unit": {
+    "exit": 1,
+    "failed": 23,
+    "passed": 573,
+    "seconds": 129.14,
+    "causes": [
+      "sandbox-exec sandbox_apply Operation not permitted",
+      "direct loopback listener PermissionError"
+    ]
+  },
+  "native_full_suite_note": "Root reported 702 passed on both Python versions before final numeric-offset regex correction. Root owns final pinned full native suite; not independently reproduced by this task.",
+  "certification": "HELD",
+  "limits": [
+    "Unit fake-clock controls do not establish actual host-sleep execution.",
+    "Cutoff checked at bounded phase boundaries; already in-flight operations and unconditional cleanup have grace.",
+    "Known public synthetic outputs are not predictive skill evidence."
+  ]
+}

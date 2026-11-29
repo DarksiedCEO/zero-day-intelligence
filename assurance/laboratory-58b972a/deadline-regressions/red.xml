@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="17" skipped="0" tests="43" time="0.288" timestamp="2026-11-29T08:01:34.981850-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_laboratory_soak" name="test_options_reject_out_of_scope_values[changes0]" time="0.114" /><testcase classname="tests.test_laboratory_soak" name="test_options_reject_out_of_scope_values[changes1]" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_options_reject_out_of_scope_values[changes2]" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_options_reject_out_of_scope_values[changes3]" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_options_reject_out_of_scope_values[changes4]" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_options_reject_out_of_scope_values[changes5]" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_options_reject_out_of_scope_values[changes6]" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_options_reject_out_of_scope_values[changes7]" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_options_reject_out_of_scope_values[changes8]" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_options_reject_out_of_scope_values[changes9]" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_options_reject_out_of_scope_values[changes10]" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_options_reject_out_of_scope_values[changes11]" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_options_reject_out_of_scope_values[changes12]" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_actual_fixture_preparation_contains_no_outcome_fields" time="0.002" /><testcase classname="tests.test_laboratory_soak" name="test_wait_uses_real_deadline_and_rejects_backwards_clock" time="0.002" /><testcase classname="tests.test_laboratory_soak" name="test_zero_work_never_reports_completed" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_cycle_failure_stops_without_retry" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_completed_cycles_and_limits_are_separate" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_report_sink_preserves_final_space_and_refuses_overwrite" time="0.003" /><testcase classname="tests.test_laboratory_soak" name="test_interrupted_loop_retains_completed_cycle_count" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_setup_time_is_included_in_work_deadline" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_invalid_cli_configuration_reports_failure_without_touching_database" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_unconfirmed_lifecycle_cannot_report_success_and_retains_failure_summary" time="0.002" /><testcase classname="tests.test_laboratory_soak" name="test_backpressured_heartbeat_cannot_block_or_drop_authoritative_result_files" time="0.002" /><testcase classname="tests.test_laboratory_soak" name="test_broken_pipe_is_optional_and_descriptor_flags_are_restored" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_mandatory_metadata_failure_cannot_publish_success" time="0.001" /><testcase classname="tests.test_laboratory_soak" name="test_absolute_deadline_options_reject_non_aware_datetime[True]" time="0.001"><failure message="TypeError: Options.__init__() got an unexpected keyword argument 'deadline_utc'">deadline = True
+
+    @pytest.mark.parametrize("deadline", [True, "2026-11-30T02:00:00Z", datetime(2026, 11, 30)])
+    def test_absolute_deadline_options_reject_non_aware_datetime(deadline):
+        tool = load()
+        with pytest.raises(ValueError, match="deadline"):
+&gt;           tool.Options(30, 2, 7, deadline_utc=deadline)
+E           TypeError: Options.__init__() got an unexpected keyword argument 'deadline_utc'
+
+tests/test_laboratory_soak.py:320: TypeError</failure></testcase><testcase classname="tests.test_laboratory_soak" name="test_absolute_deadline_options_reject_non_aware_datetime[2026-11-30T02:00:00Z]" time="0.001"><failure message="TypeError: Options.__init__() got an unexpected keyword argument 'deadline_utc'">deadline = '2026-11-30T02:00:00Z'
+
+    @pytest.mark.parametrize("deadline", [True, "2026-11-30T02:00:00Z", datetime(2026, 11, 30)])
+    def test_absolute_deadline_options_reject_non_aware_datetime(deadline):
+        tool = load()
+        with pytest.raises(ValueError, match="deadline"):
+&gt;           tool.Options(30, 2, 7, deadline_utc=deadline)
+E           TypeError: Options.__init__() got an unexpected keyword argument 'deadline_utc'
+
+tests/test_laboratory_soak.py:320: TypeError</failure></testcase><testcase classname="tests.test_laboratory_soak" name="test_absolute_deadline_options_reject_non_aware_datetime[deadline2]" time="0.001"><failure message="TypeError: Options.__init__() got an unexpected keyword argument 'deadline_utc'">deadline = datetime.datetime(2026, 11, 30, 0, 0)
+
+    @pytest.mark.parametrize("deadline", [True, "2026-11-30T02:00:00Z", datetime(2026, 11, 30)])
+    def test_absolute_deadline_options_reject_non_aware_datetime(deadline):
+        tool = load()
+        with pytest.raises(ValueError, match="deadline"):
+&gt;           tool.Options(30, 2, 7, deadline_utc=deadline)
+E           TypeError: Options.__init__() got an unexpected keyword argument 'deadline_utc'
+
+tests/test_laboratory_soak.py:320: TypeError</failure></testcase><testcase classname="tests.test_laboratory_soak" name="test_absolute_deadline_normalizes_timezone" time="0.001"><failure message="TypeError: Options.__init__() got an unexpected keyword argument 'deadline_utc'">def test_absolute_deadline_normalizes_timezone():
+        from datetime import timezone
+    
+        tool = load()
+        value = datetime(2026, 11, 29, 18, tzinfo=timezone(timedelta(hours=-8)))
+&gt;       options = tool.Options(30, 2, 7, deadline_utc=value)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Options.__init__() got an unexpected keyword argument 'deadline_utc'
+
+tests/test_laboratory_soak.py:328: TypeError</failure></testcase><testcase classname="tests.test_laboratory_soak" name="test_absolute_deadline_stops_next_cycle_after_wall_clock_jump" time="0.001"><failure message="TypeError: Options.__init__() got an unexpected keyword argument 'deadline_utc'">def test_absolute_deadline_stops_next_cycle_after_wall_clock_jump():
+        tool = load()
+        start = datetime(2026, 11, 29, 18, tzinfo=UTC)
+        now = [start]
+        calls = []
+    
+        def execute(index, deadline):
+            calls.append(index)
+            return {"index": index}
+    
+        def emit(result):
+            # A suspended host may advance UTC while its monotonic clock barely moves.
+            now[0] = start + timedelta(hours=1)
+    
+        result = tool.run_loop(
+&gt;           tool.Options(300, 10, 7, deadline_utc=start + timedelta(minutes=1)),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            execute,
+            lambda: 0,
+            emit,
+            wall_now=lambda: now[0],
+        )
+E       TypeError: Options.__init__() got an unexpected keyword argument 'deadline_utc'
+
+tests/test_laboratory_soak.py:348: TypeError</failure></testcase><testcase classname="tests.test_laboratory_soak" name="test_absolute_deadline_denies_initial_dispatch_with_inadequate_wall_window" time="0.001"><failure message="TypeError: Options.__init__() got an unexpected keyword argument 'deadline_utc'">def test_absolute_deadline_denies_initial_dispatch_with_inadequate_wall_window():
+        tool = load()
+        now = datetime(2026, 11, 29, 18, tzinfo=UTC)
+        result = tool.run_loop(
+&gt;           tool.Options(300, 10, 7, deadline_utc=now + timedelta(seconds=15)),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            lambda *_: pytest.fail("inadequate wall window dispatched"),
+            lambda: 0,
+            lambda *_: None,
+            wall_now=lambda: now,
+        )
+E       TypeError: Options.__init__() got an unexpected keyword argument 'deadline_utc'
+
+tests/test_laboratory_soak.py:364: TypeError</failure></testcase><testcase classname="tests.test_laboratory_soak" name="test_absolute_deadline_jump_during_wait_never_returns_resolution_time" time="0.001"><failure message="TypeError: wait_after() got an unexpected keyword argument 'deadline_utc'">def test_absolute_deadline_jump_during_wait_never_returns_resolution_time():
+        tool = load()
+        start = datetime(2026, 11, 29, 18, tzinfo=UTC)
+        wall = iter([start, start, start + timedelta(hours=1)])
+        with pytest.raises(tool.SoakFailure, match="absolute UTC deadline"):
+&gt;           tool.wait_after(
+                start + timedelta(seconds=1),
+                100,
+                deadline_utc=start + timedelta(seconds=30),
+                utc_now=lambda: next(wall),
+                monotonic=lambda: 0,
+                sleep=lambda _: None,
+            )
+E           TypeError: wait_after() got an unexpected keyword argument 'deadline_utc'
+
+tests/test_laboratory_soak.py:379: TypeError</failure></testcase><testcase classname="tests.test_laboratory_soak" name="test_absolute_deadline_does_not_replace_monotonic_bound" time="0.001"><failure message="TypeError: wait_after() got an unexpected keyword argument 'deadline_utc'">def test_absolute_deadline_does_not_replace_monotonic_bound():
+        tool = load()
+        start = datetime(2026, 11, 29, 18, tzinfo=UTC)
+        with pytest.raises(tool.SoakFailure, match="monotonic"):
+&gt;           tool.wait_after(
+                start,
+                1,
+                deadline_utc=start + timedelta(hours=1),
+                utc_now=lambda: start,
+                monotonic=lambda: 1,
+                sleep=lambda _: pytest.fail("monotonic deadline ignored"),
+            )
+E           TypeError: wait_after() got an unexpected keyword argument 'deadline_utc'
+
+tests/test_laboratory_soak.py:393: TypeError</failure></testcase><testcase classname="tests.test_laboratory_soak" name="test_absolute_deadline_expired_before_crash_helper_never_spawns" time="0.001"><failure message="TypeError: crash_control() got an unexpected keyword argument 'deadline_utc'">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x108144710&gt;
+
+    def test_absolute_deadline_expired_before_crash_helper_never_spawns(monkeypatch):
+        tool = load()
+        start = datetime(2026, 11, 29, 18, tzinfo=UTC)
+        monkeypatch.setattr(tool, "utc_now", lambda: start)
+        monkeypatch.setattr(tool.subprocess, "Popen", lambda *_a, **_kw: pytest.fail("helper spawned"))
+        with pytest.raises(tool.SoakFailure, match="absolute UTC deadline"):
+&gt;           tool.crash_control(None, "unused", 0, float("inf"), deadline_utc=start)
+E           TypeError: crash_control() got an unexpected keyword argument 'deadline_utc'
+
+tests/test_laboratory_soak.py:409: TypeError</failure></testcase><testcase classname="tests.test_laboratory_soak" name="test_absolute_deadline_expired_before_cycle_never_touches_database" time="0.001"><failure message="TypeError: Options.__init__() got an unexpected keyword argument 'deadline_utc'">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1081463c0&gt;
+
+    def test_absolute_deadline_expired_before_cycle_never_touches_database(monkeypatch):
+        tool = load()
+        start = datetime(2026, 11, 29, 18, tzinfo=UTC)
+        monkeypatch.setattr(tool, "utc_now", lambda: start)
+        monkeypatch.setattr(tool, "unchanged", lambda *_a, **_kw: pytest.fail("work began"))
+        with pytest.raises(tool.SoakFailure, match="absolute UTC deadline"):
+&gt;           tool.cycle(None, "unused", 0, float("inf"), tool.Options(30, 1, 7, deadline_utc=start), {})
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: Options.__init__() got an unexpected keyword argument 'deadline_utc'
+
+tests/test_laboratory_soak.py:418: TypeError</failure></testcase><testcase classname="tests.test_laboratory_soak" name="test_deadline_cli_requires_full_aware_rfc3339[2026-11-30]" time="0.001"><failure message="AttributeError: module 'soak_laboratory' has no attribute 'parse_deadline_utc'">text = '2026-11-30'
+
+    @pytest.mark.parametrize(
+        "text",
+        ["2026-11-30", "2026-11-30T02:00:00", "nan", "2026-13-01T00:00:00Z", "2026-11-30T02:00Z"],
+    )
+    def test_deadline_cli_requires_full_aware_rfc3339(text):
+        tool = load()
+        with pytest.raises(ValueError):
+&gt;           tool.parse_deadline_utc(text)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'soak_laboratory' has no attribute 'parse_deadline_utc'
+
+tests/test_laboratory_soak.py:428: AttributeError</failure></testcase><testcase classname="tests.test_laboratory_soak" name="test_deadline_cli_requires_full_aware_rfc3339[2026-11-30T02:00:00]" time="0.001"><failure message="AttributeError: module 'soak_laboratory' has no attribute 'parse_deadline_utc'">text = '2026-11-30T02:00:00'
+
+    @pytest.mark.parametrize(
+        "text",
+        ["2026-11-30", "2026-11-30T02:00:00", "nan", "2026-13-01T00:00:00Z", "2026-11-30T02:00Z"],
+    )
+    def test_deadline_cli_requires_full_aware_rfc3339(text):
+        tool = load()
+        with pytest.raises(ValueError):
+&gt;           tool.parse_deadline_utc(text)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'soak_laboratory' has no attribute 'parse_deadline_utc'
+
+tests/test_laboratory_soak.py:428: AttributeError</failure></testcase><testcase classname="tests.test_laboratory_soak" name="test_deadline_cli_requires_full_aware_rfc3339[nan]" time="0.001"><failure message="AttributeError: module 'soak_laboratory' has no attribute 'parse_deadline_utc'">text = 'nan'
+
+    @pytest.mark.parametrize(
+        "text",
+        ["2026-11-30", "2026-11-30T02:00:00", "nan", "2026-13-01T00:00:00Z", "2026-11-30T02:00Z"],
+    )
+    def test_deadline_cli_requires_full_aware_rfc3339(text):
+        tool = load()
+        with pytest.raises(ValueError):
+&gt;           tool.parse_deadline_utc(text)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'soak_laboratory' has no attribute 'parse_deadline_utc'
+
+tests/test_laboratory_soak.py:428: AttributeError</failure></testcase><testcase classname="tests.test_laboratory_soak" name="test_deadline_cli_requires_full_aware_rfc3339[2026-13-01T00:00:00Z]" time="0.001"><failure message="AttributeError: module 'soak_laboratory' has no attribute 'parse_deadline_utc'">text = '2026-13-01T00:00:00Z'
+
+    @pytest.mark.parametrize(
+        "text",
+        ["2026-11-30", "2026-11-30T02:00:00", "nan", "2026-13-01T00:00:00Z", "2026-11-30T02:00Z"],
+    )
+    def test_deadline_cli_requires_full_aware_rfc3339(text):
+        tool = load()
+        with pytest.raises(ValueError):
+&gt;           tool.parse_deadline_utc(text)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'soak_laboratory' has no attribute 'parse_deadline_utc'
+
+tests/test_laboratory_soak.py:428: AttributeError</failure></testcase><testcase classname="tests.test_laboratory_soak" name="test_deadline_cli_requires_full_aware_rfc3339[2026-11-30T02:00Z]" time="0.001"><failure message="AttributeError: module 'soak_laboratory' has no attribute 'parse_deadline_utc'">text = '2026-11-30T02:00Z'
+
+    @pytest.mark.parametrize(
+        "text",
+        ["2026-11-30", "2026-11-30T02:00:00", "nan", "2026-13-01T00:00:00Z", "2026-11-30T02:00Z"],
+    )
+    def test_deadline_cli_requires_full_aware_rfc3339(text):
+        tool = load()
+        with pytest.raises(ValueError):
+&gt;           tool.parse_deadline_utc(text)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'soak_laboratory' has no attribute 'parse_deadline_utc'
+
+tests/test_laboratory_soak.py:428: AttributeError</failure></testcase><testcase classname="tests.test_laboratory_soak" name="test_deadline_cli_accepts_z_and_numeric_timezone" time="0.001"><failure message="AttributeError: module 'soak_laboratory' has no attribute 'parse_deadline_utc'">def test_deadline_cli_accepts_z_and_numeric_timezone():
+        tool = load()
+        expected = datetime(2026, 11, 30, 2, tzinfo=UTC)
+&gt;       assert tool.parse_deadline_utc("2026-11-30T02:00:00Z") == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'soak_laboratory' has no attribute 'parse_deadline_utc'
+
+tests/test_laboratory_soak.py:434: AttributeError</failure></testcase><testcase classname="tests.test_laboratory_soak" name="test_expired_cli_deadline_never_starts_source_inspection_or_server" time="0.002"><failure message="SystemExit: 2">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-421/test_expired_cli_deadline_neve0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1080cc170&gt;
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x1080cd100&gt;
+
+    def test_expired_cli_deadline_never_starts_source_inspection_or_server(
+        tmp_path, monkeypatch, capsys
+    ):
+        tool = load()
+        now = datetime(2026, 11, 29, 18, tzinfo=UTC)
+        monkeypatch.setattr(tool, "utc_now", lambda: now)
+        monkeypatch.setattr(tool, "validate_artifact_root", lambda _: tmp_path / "run")
+        monkeypatch.setattr(tool, "fingerprint", lambda **_: pytest.fail("inspection began"))
+        monkeypatch.setattr(tool, "owned_postgres", lambda *_a, **_kw: pytest.fail("server began"))
+&gt;       code = tool.main([
+            "--duration-seconds", "30", "--max-cycles", "1", "--seed", "7",
+            "--deadline-utc", now.isoformat(), "--output", "unused", "--pg-bin", "unused",
+        ])
+
+tests/test_laboratory_soak.py:447: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/soak_laboratory.py:928: in main
+    args = parser.parse_args(argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/argparse.py:1908: in parse_args
+    self.error(msg)
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/argparse.py:2650: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='__main__.py', usage=None, description='Bounded public-synthetic laboratory soak; no provider call...ecasting-skill evidence.\n', formatter_class=&lt;class 'argparse.HelpFormatter'&gt;, conflict_handler='error', add_help=True)
+status = 2
+message = '__main__.py: error: unrecognized arguments: --deadline-utc 2026-11-29T18:00:00+00:00\n'
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+&gt;       _sys.exit(status)
+E       SystemExit: 2
+
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/argparse.py:2637: SystemExit</failure></testcase></testsuite></testsuites>

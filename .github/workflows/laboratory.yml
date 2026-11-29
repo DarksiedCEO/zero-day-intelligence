@@ -27,8 +27,19 @@ jobs:
       - run: uv run --frozen --no-editable ruff check src tests tools
       - run: uv run --frozen --no-editable mypy
       - run: uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml
-      - run: uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations
       - run: uv run --frozen --no-editable zero-day-lab --fixture negative --output artifacts/negative.json
+      - run: uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations
+      - name: Retain actual laboratory evidence, including failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: laboratory-${{ github.sha }}
+          path: |
+            artifacts/tests.xml
+            artifacts/negative.json
+            artifacts/mutations/
+          retention-days: 3
+          if-no-files-found: error
 
 # Builder evidence only. This workflow is branch-owned, can change in a PR,
 # and is not an independent certification or enforced server-side merge gate.

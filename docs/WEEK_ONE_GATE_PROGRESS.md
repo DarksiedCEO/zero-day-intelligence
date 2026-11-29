@@ -65,6 +65,22 @@ The optional absolute UTC cutoff supplements monotonic limits during source
 inspection, cycle admission, bounded waits and helper phases. Cleanup remains
 permitted after cutoff. The daytime window ends at `2026-11-30T02:00:00Z`.
 
+## Final pinned tool verification
+
+At commit`58b972aaed24347be37d6c13b2a81ef717e4d705`, tree
+`32db00c940cfba32b00eeb54c00c7170eb0dde82`, a separate same-host execution clone
+completed **704 tests each** on Python3.12 and3.14 with zero failures/errors/skips,
+plus lint and strict type checks. The source remained clean. The repaired native
+smoke completed two cycles in22.33seconds, verified its summary/metadata hashes,
+and reaped the owned server normally. Curated raw evidence and regression outputs
+are in `assurance/laboratory-58b972a` with an inventory.
+
+A monitored two-hour soak at the same pinned source is running separately from
+new implementation. Its requested duration is not a completion claim; final
+elapsed time, cycles, errors and cleanup will be recorded only after observation.
+The runtime code in this execution remains21files; later phased-controller work
+requires its own source pin and evidence.
+
 ## Remaining engineering sequence
 
 - Pin the tool fixes, absolute wall cutoff and fresh verification results.

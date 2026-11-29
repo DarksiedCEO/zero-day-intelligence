@@ -1,0 +1,18 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_marker_inspection_exception_cannot_bypass_retained_child_cleanup _____
+integration/postgres/test_harness_process.py:83: in test_marker_inspection_exception_cannot_bypass_retained_child_cleanup
+    assert children[0].poll() == 0
+E   AssertionError: assert None == 0
+E    +  where None = poll()
+E    +    where poll = <Popen: returncode: None args: ['/Users/andrelove/Documents/ChatGPT/Z Best M...>.poll
+___________ test_failed_spawn_cleans_owned_alias_and_records_failure ___________
+integration/postgres/test_harness_process.py:118: in test_failed_spawn_cleans_owned_alias_and_records_failure
+    assert aliases and not aliases[0].exists()
+E   AssertionError: assert ([PosixPath('/private/tmp/genesis-pg-rthwq_3a')] and not True)
+E    +  where True = exists()
+E    +    where exists = PosixPath('/private/tmp/genesis-pg-rthwq_3a').exists
+=========================== short test summary info ============================
+FAILED integration/postgres/test_harness_process.py::test_marker_inspection_exception_cannot_bypass_retained_child_cleanup
+FAILED integration/postgres/test_harness_process.py::test_failed_spawn_cleans_owned_alias_and_records_failure
+2 failed in 1.03s

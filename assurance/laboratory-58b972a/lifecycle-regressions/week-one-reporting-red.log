@@ -1,0 +1,10 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_mandatory_metadata_failure_cannot_publish_success ____________
+tests/test_laboratory_soak.py:311: in test_mandatory_metadata_failure_cannot_publish_success
+    with pytest.raises(OSError, match="metadata"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE OSError
+=========================== short test summary info ============================
+FAILED tests/test_laboratory_soak.py::test_mandatory_metadata_failure_cannot_publish_success
+1 failed in 0.68s
