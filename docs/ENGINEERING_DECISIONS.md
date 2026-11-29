@@ -378,3 +378,60 @@ fsync and heartbeat emission are outside that sample. A cancellation after a
 durable JSONL write may leave an event beyond the failed summary counter and
 requires reconciliation. Neither exact replay nor a requested duration is a
 provider-dispatch or uninterrupted-execution claim.
+
+
+## D044 — Durable owner-side Observation correspondence
+
+Opt-in bound imports register the three legacy evidence events and one distinct
+Observation binding in a single tenant transaction. Replay derives the actual
+Observation from registered bytes, its ID and the recorded trusted clock instant.
+Historical reads survive retraction; current verification rejects stale or
+modified receipts. The legacy three-commit import and v1 events stay unchanged.
+A fresh advisory found typed acknowledgments with invalid Python timestamps could
+serialize identically; strict actual-ACK revalidation now precedes receipt issuance.
+This records local owner correspondence, not external authenticity or sealed time.
+
+## D045 — Current pinned execution is scoped, not a full broad-suite pass
+
+Atabb2f3c/tree0ef82c8, unit tests executed844 cases per Python3.12/3.14 with
+zero failures/errors/skips. The focused native binding/import/evidence/ack suite
+executed101 cases per interpreter with zero failures/errors/skips. Core mutations
+measured21/22 and PostgreSQL35/37, both exit1; the original three non-kills remain.
+The actual phased smoke resolved48 cases across two controls and one exact replay,
+exited0 and was measured by its parent through child publication/exit. A separate
+four-hour actual-phased run is in progress; its requested duration is not proof
+of completion. Complete integration including forced-stop harness tests is held
+by resource capacity, with earlier failed full attempts preserved.
+
+## D046 — Kernel cleanup needs an explicit user scope exception
+
+A reviewed native guard matched16 historical orphan candidates against retained
+process/marker/PIDfile proof and fresh kernel identity checks. Its separate native
+control created and removed one new synthetic segment after the retained creator
+reaped, refusing attached or mismatched identities. Automatic approval review
+rejected removal of the16 historical kernel resources because the standing user
+restriction prohibits destructive operations outside the worktree. Zero historical
+segments were removed. A specific user exception is pending; no alternative or
+indirect cleanup is authorized while that request is unanswered. Unaffected
+normal fresh-server tests continue serially within the remaining capacity.
+
+## D047 — Explicit SDK compatibility, with failure evidence retained
+
+The guard tests use xcrun's selected SDK by default and permit an explicit
+GENESIS_TEST_SDK profile. This host selects SDK27.0 while its existing linker
+cannot parse that SDK's arm64e.x1 library stub. The default failure is retained;
+local verified tests explicitly select the existing SDK15.4 and record its
+compiler/header/build hashes. There is no silent compiler fallback or global
+SDK modification. C/header sources are included in environment, mutation, soak
+and artifact-auditor source inventories.
+
+## D048 — Guarded freeze remains a separate laboratory primitive
+
+The first guarded-submission prototype shares one evidence-to-book transaction
+and keeps worker execution outside it. It is not a source-gated phase-v3 engine
+or an atomic mission-ledger/scoring/disposition operation. Fresh review identified
+a64-byte schema-name alias against PostgreSQL's63-byte limit and an omitted
+database component in reference scope. These are being remedied before native
+verification. The final canonical write must enforce fresh-only admission; the
+ordinary book retains its original idempotency contract. Historical prototype
+commits remain evidence of the actual reviewed state, not certified releases.
