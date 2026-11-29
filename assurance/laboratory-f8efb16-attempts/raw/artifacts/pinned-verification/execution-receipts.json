@@ -1,0 +1,112 @@
+{
+  "source_commit": "f8efb1666d4ebe355bb6949f90833dacb498e41a",
+  "records": [
+    {
+      "session": 20466,
+      "argv": [
+        ".venv314/bin/python",
+        "-m",
+        "pytest",
+        "tests",
+        "integration/postgres",
+        "-q",
+        "--junitxml=artifacts/pinned-verification/python314.xml"
+      ],
+      "exit_code": 1,
+      "result": "789 passed, 191 errors; owned PostgreSQL startup failed with shared memory segment No space left on device; concurrent native run",
+      "stdout": "python314.log",
+      "junit": "python314.xml"
+    },
+    {
+      "session": 11367,
+      "argv": [
+        ".venv/bin/python",
+        "-I",
+        "tools/mutation_check.py",
+        "--output",
+        "artifacts/core-mutations-f8",
+        "--timeout",
+        "30"
+      ],
+      "exit_code": 1,
+      "killed": 17,
+      "total": 18
+    },
+    {
+      "session": 38333,
+      "argv": [
+        ".venv/bin/python",
+        "tools/postgres_mutation_check.py",
+        "--output",
+        "artifacts/postgres-mutations-f8",
+        "--timeout",
+        "60"
+      ],
+      "exit_code": 1,
+      "killed": 31,
+      "total": 33
+    },
+    {
+      "session": 11337,
+      "argv": [
+        ".venv/bin/python",
+        "-I",
+        "tools/soak_phased_laboratory.py",
+        "--duration-seconds",
+        "120",
+        "--max-cycles",
+        "2",
+        "--seed",
+        "7",
+        "--window-seconds",
+        "10",
+        "--deadline-utc",
+        "2026-11-30T02:00:00Z",
+        "--output",
+        "artifacts/phased-soak-smoke",
+        "--pg-bin",
+        "artifacts/postgres-lab/install/bin"
+      ],
+      "exit_code": 0,
+      "cycles": 2,
+      "resolved_cases": 48
+    },
+    {
+      "session": 23381,
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests",
+        "integration/postgres",
+        "-q",
+        "--junitxml=artifacts/pinned-verification/python312.xml"
+      ],
+      "exit_code": 1,
+      "passed": 977,
+      "failed": 3,
+      "result": "nested harness owned initdb/startup errors during concurrent native PostgreSQL runs; original logs retained",
+      "stdout": "python312.log",
+      "junit": "python312.xml"
+    },
+    {
+      "session": 45629,
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests",
+        "integration/postgres",
+        "-q",
+        "--junitxml=artifacts/pinned-verification/python312-serial.xml"
+      ],
+      "exit_code": 1,
+      "passed": 970,
+      "failed": 10,
+      "result": "serial rerun still failed with shared memory capacity exhausted by retained unattached segments; attribution investigation pending",
+      "stdout": "python312-serial.log",
+      "junit": "python312-serial.xml"
+    }
+  ],
+  "authority": "builder-side observed tool exits; not independently signed"
+}

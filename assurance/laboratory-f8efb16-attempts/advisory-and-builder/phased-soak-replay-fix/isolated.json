@@ -1,0 +1,107 @@
+[
+  {
+    "variant": "None",
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+      "-I",
+      "-B",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-q",
+      "tests/test_phased_soak.py::test_exact_replay_uses_typed_exports_and_fresh_grants[None]"
+    ],
+    "exit_code": 0
+  },
+  {
+    "variant": "head",
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+      "-I",
+      "-B",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-q",
+      "tests/test_phased_soak.py::test_exact_replay_uses_typed_exports_and_fresh_grants[head]"
+    ],
+    "exit_code": 0
+  },
+  {
+    "variant": "packet",
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+      "-I",
+      "-B",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-q",
+      "tests/test_phased_soak.py::test_exact_replay_uses_typed_exports_and_fresh_grants[packet]"
+    ],
+    "exit_code": 0
+  },
+  {
+    "variant": "frozen",
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+      "-I",
+      "-B",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-q",
+      "tests/test_phased_soak.py::test_exact_replay_uses_typed_exports_and_fresh_grants[frozen]"
+    ],
+    "exit_code": 0
+  },
+  {
+    "variant": "tenant_id",
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+      "-I",
+      "-B",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-q",
+      "tests/test_phased_soak.py::test_exact_replay_uses_typed_exports_and_fresh_grants[tenant_id]"
+    ],
+    "exit_code": 0
+  },
+  {
+    "variant": "mission_id",
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+      "-I",
+      "-B",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-q",
+      "tests/test_phased_soak.py::test_exact_replay_uses_typed_exports_and_fresh_grants[mission_id]"
+    ],
+    "exit_code": 0
+  },
+  {
+    "variant": "receipt_type",
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+      "-I",
+      "-B",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-q",
+      "tests/test_phased_soak.py::test_exact_replay_uses_typed_exports_and_fresh_grants[receipt_type]"
+    ],
+    "exit_code": 0
+  }
+]

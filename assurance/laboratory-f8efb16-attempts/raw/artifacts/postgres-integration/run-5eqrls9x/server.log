@@ -1,0 +1,40 @@
+2026-11-29 09:34:49.105 PST [55075] LOG:  starting PostgreSQL 18.7 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-11-29 09:34:49.105 PST [55075] LOG:  listening on Unix socket "/private/tmp/genesis-pg-vn0f_euu/socket/.s.PGSQL.57439"
+2026-11-29 09:34:49.109 PST [55084] LOG:  database system was shut down at 2026-11-29 09:34:49 PST
+2026-11-29 09:34:49.110 PST [55075] LOG:  database system is ready to accept connections
+2026-11-29 09:34:50.325 PST [55373] ERROR:  synthetic append failure
+2026-11-29 09:34:50.325 PST [55373] CONTEXT:  PL/pgSQL function genesis_08bf3043714e4915a327ea38467c940e.reject_evidence_insert() line 1 at RAISE
+2026-11-29 09:34:50.325 PST [55373] STATEMENT:  INSERT INTO "genesis_08bf3043714e4915a327ea38467c940e"."evidence_journal" (tenant,seq,operation,result,previous_hash,hash) VALUES ($1,$2,$3,$4,$5,$6)
+2026-11-29 09:34:50.347 PST [55075] LOG:  received fast shutdown request
+2026-11-29 09:34:50.347 PST [55075] LOG:  aborting any active transactions
+2026-11-29 09:34:50.348 PST [55075] LOG:  background worker "logical replication launcher" (PID 55087) exited with exit code 1
+2026-11-29 09:34:50.349 PST [55082] LOG:  shutting down
+2026-11-29 09:34:50.349 PST [55082] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 09:34:50.389 PST [55082] LOG:  checkpoint complete: wrote 1138 buffers (6.9%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.028 s, sync=0.012 s, total=0.041 s; sync files=502, longest=0.001 s, average=0.001 s; distance=5389 kB, estimate=5389 kB; lsn=0/1C67940, redo lsn=0/1C67940
+2026-11-29 09:34:50.392 PST [55075] LOG:  database system is shut down
+2026-11-29 09:34:50.399 PST [55389] LOG:  starting PostgreSQL 18.7 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-11-29 09:34:50.399 PST [55389] LOG:  listening on Unix socket "/private/tmp/genesis-pg-vn0f_euu/socket/.s.PGSQL.57439"
+2026-11-29 09:34:50.404 PST [55397] LOG:  database system was shut down at 2026-11-29 09:34:50 PST
+2026-11-29 09:34:50.408 PST [55389] LOG:  database system is ready to accept connections
+2026-11-29 09:34:50.527 PST [55436] ERROR:  relation "genesis_7ba2ff3efc3b4f958540d5fe8bb95afb._genesis_owner" does not exist at character 27
+2026-11-29 09:34:50.527 PST [55436] STATEMENT:  SELECT owner,version FROM "genesis_7ba2ff3efc3b4f958540d5fe8bb95afb"."_genesis_owner"
+2026-11-29 09:34:50.546 PST [55441] ERROR:  synthetic head failure
+2026-11-29 09:34:50.546 PST [55441] CONTEXT:  PL/pgSQL function genesis_ff4407cf0c224e55a176e68a4c08ecf1.reject_head_insert() line 1 at RAISE
+2026-11-29 09:34:50.546 PST [55441] STATEMENT:  INSERT INTO "genesis_ff4407cf0c224e55a176e68a4c08ecf1"."evidence_heads" (tenant,last_seq,last_hash,total_bytes) VALUES ($1,$2,$3,$4) ON CONFLICT(tenant) DO UPDATE SET last_seq=EXCLUDED.last_seq, last_hash=EXCLUDED.last_hash,total_bytes=EXCLUDED.total_bytes
+2026-11-29 09:34:51.304 PST [55652] ERROR:  relation "genesis_2c7cbbb0f35a479abd7200d09d8a93be._genesis_owner" does not exist at character 27
+2026-11-29 09:34:51.304 PST [55652] STATEMENT:  SELECT owner,version FROM "genesis_2c7cbbb0f35a479abd7200d09d8a93be"."_genesis_owner"
+2026-11-29 09:34:51.325 PST [55661] ERROR:  synthetic resolution failure
+2026-11-29 09:34:51.325 PST [55661] CONTEXT:  PL/pgSQL function genesis_2e8582a431f14fa2bd60cc358a4ef6f1.reject_resolution() line 1 at RAISE
+2026-11-29 09:34:51.325 PST [55661] STATEMENT:  UPDATE "genesis_2e8582a431f14fa2bd60cc358a4ef6f1"."forecast_books" SET outcomes=$1,outcomes_sha256=$2 WHERE tenant=$3 AND mission=$4
+2026-11-29 09:34:56.778 PST [56462] ERROR:  relation "genesis_fd8453de1fe3461cb1a2a6f2c7d7a1d4._genesis_owner" does not exist at character 27
+2026-11-29 09:34:56.778 PST [56462] STATEMENT:  SELECT owner,version FROM "genesis_fd8453de1fe3461cb1a2a6f2c7d7a1d4"."_genesis_owner"
+2026-11-29 09:34:56.784 PST [56465] ERROR:  cannot execute CREATE SCHEMA in a read-only transaction
+2026-11-29 09:34:56.784 PST [56465] STATEMENT:  CREATE SCHEMA "genesis_54b3c2c4e159499f96ab269ed794f763"
+2026-11-29 09:35:36.186 PST [60384] LOG:  unexpected EOF on client connection with an open transaction
+2026-11-29 09:35:36.748 PST [55389] LOG:  received fast shutdown request
+2026-11-29 09:35:36.748 PST [55389] LOG:  aborting any active transactions
+2026-11-29 09:35:36.754 PST [55389] LOG:  background worker "logical replication launcher" (PID 55403) exited with exit code 1
+2026-11-29 09:35:36.754 PST [55395] LOG:  shutting down
+2026-11-29 09:35:36.754 PST [55395] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 09:35:36.855 PST [55395] LOG:  checkpoint complete: wrote 2573 buffers (15.7%), wrote 4 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.047 s, sync=0.055 s, total=0.101 s; sync files=2394, longest=0.001 s, average=0.001 s; distance=16655 kB, estimate=16655 kB; lsn=0/2CAB7D8, redo lsn=0/2CAB7D8
+2026-11-29 09:35:36.860 PST [55389] LOG:  database system is shut down

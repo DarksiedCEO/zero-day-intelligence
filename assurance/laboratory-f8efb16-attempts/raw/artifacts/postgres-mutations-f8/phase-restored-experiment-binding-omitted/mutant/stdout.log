@@ -1,0 +1,51 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_restored_book_cannot_commit_outcomes_that_conflict_with_saved_experiment _
+
+pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-scb2cge2/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_6d89cb727ce3422db55e10c656d6cbd9', user='genesis_lab', port=57439, lab_id='lab-42eeeb952e1942d9ab3fb04198c93e28')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1087cdee0>
+
+    def test_restored_book_cannot_commit_outcomes_that_conflict_with_saved_experiment(
+        pg_config,
+        monkeypatch,
+    ):
+        api, request, grants, ledger, book, controller, clock, _, submission = make(
+            pg_config, monkeypatch
+        )
+        prepared = controller.prepare(request, principals=grants)
+        original_forecast = book.frozen(
+            request.mission.tenant_id, request.mission.mission_id, authority=submission
+        )
+        clock[0] = request.mission.cutoff + timedelta(seconds=2)
+        resolved = completion(api, request, prepared)
+        packet = controller.complete(resolved, principals=grants)
+        with pg_config.connect() as db:
+            db.execute(
+                sql.SQL(
+                    "UPDATE {} SET outcomes=NULL,outcomes_sha256=NULL WHERE tenant=%s AND mission=%s"
+                ).format(book.table),
+                (request.mission.tenant_id, request.mission.mission_id),
+            )
+        value = resolved.outcomes.model_dump()
+        value["outcomes"][0]["outcome"] = 0
+        mismatch = api.CompletionRequest(
+            preparation=request, outcomes=OutcomeBundle.model_validate(value)
+        )
+        writes = []
+        original_resolve = book.resolve
+    
+        def tracked(*args, **kwargs):
+            writes.append(1)
+            return original_resolve(*args, **kwargs)
+    
+        monkeypatch.setattr(book, "resolve", tracked)
+        with pytest.raises(api.PhaseDenied):
+            controller.complete(mismatch, principals=grants)
+>       assert not writes, "incompatible restored resolution was written before ledger validation"
+E       AssertionError: incompatible restored resolution was written before ledger validation
+E       assert not [1]
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-y1o_qh1_/subject/integration/postgres/test_phased_controller.py:694: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-y1o_qh1_/subject/integration/postgres/test_phased_controller.py::test_restored_book_cannot_commit_outcomes_that_conflict_with_saved_experiment
+1 failed in 0.64s

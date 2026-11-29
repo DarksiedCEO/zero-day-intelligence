@@ -1,0 +1,54 @@
+{
+  "base_commit": "606413fc0d8e660ea717440a6b6cfed364c33d8d",
+  "changed_paths": [
+    "src/zero_day/source_import.py",
+    "tests/test_source_import.py",
+    "integration/postgres/test_source_import.py",
+    "docs/SOURCE_IMPORT.md"
+  ],
+  "results": {
+    "red_parser": {
+      "exit": 1,
+      "failed": 7,
+      "passed": 39
+    },
+    "red_native_ack": {
+      "exit": 1,
+      "failed": 8,
+      "deselected": 24
+    },
+    "unit_and_evidence": {
+      "exit": 0,
+      "passed": 81
+    },
+    "native_importer_and_evidence": {
+      "exit": 0,
+      "passed": 60
+    },
+    "strict_mypy_all_runtime": {
+      "exit": 0,
+      "files": 23
+    },
+    "ruff": {
+      "exit": 0
+    }
+  },
+  "sha256": {
+    "src/zero_day/source_import.py": "c8f27dc3951476d2dc7997b4cbf0926956120ccd10201a8f365ae4e447f7d649",
+    "tests/test_source_import.py": "e75781c2e0138a0c39bc96f091054cd9a7779b878f1211888eddbf4bc19caaae",
+    "integration/postgres/test_source_import.py": "962bc1645a0a4e459f5d442d8b6a68cc5e1911e38e5680e44515ddae39dc45c8",
+    "docs/SOURCE_IMPORT.md": "d2e6f8645bf8f2975508e5de5a7fd30d7a1d1de307d4c7c4fdf8eff1f0a8efbf",
+    "artifacts/source-import-remediation/red-parser.txt": "d45f4d3391d489af4801fe320db076737716896ab9fd56c7d3ff42edbb57aa8f",
+    "artifacts/source-import-remediation/red-native-ack.txt": "44faf7a6db4a02260863f72531134b9519454e5af917f51d83aef18cd713cd20",
+    "artifacts/source-import-remediation/unit.txt": "2f31773fd5edc5c72016a173aeb3375726177b1339f72b3bc5b5d37006fe2e22",
+    "artifacts/source-import-remediation/native.txt": "607a3ef57aca9b3abf81dff31c202d230845ebd749bb53bb0555dbdf3e346501",
+    "artifacts/source-import-remediation/mypy.txt": "7f43e759c997a0af903a210f4a10fd709457c5a5125336929ab037d3ed6702ce",
+    "artifacts/source-import-remediation/ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  "limits": [
+    "Builder evidence only; no certification or independent reproduction",
+    "No new mutation campaign this pass",
+    "Parent owns final pinned two-Python verification",
+    "Fresh owned PostgreSQL fixture only; shmget escalation required"
+  ]
+}

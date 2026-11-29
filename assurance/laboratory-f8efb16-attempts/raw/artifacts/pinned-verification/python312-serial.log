@@ -1,0 +1,426 @@
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 22%]
+........................................................................ [ 29%]
+........................................................................ [ 36%]
+........................................................................ [ 44%]
+........................................................................ [ 51%]
+........................................................................ [ 58%]
+........................................................................ [ 66%]
+........................................................................ [ 73%]
+........................................................................ [ 80%]
+.............................................FFFFFFFFFF................. [ 88%]
+........................................................................ [ 95%]
+............................................                             [100%]
+=================================== FAILURES ===================================
+_______ test_sigterm_stops_owned_server_and_removes_socket_alias[ready] ________
+
+phase = 'ready'
+
+    @pytest.mark.parametrize("phase", ["ready", "startup"])
+    def test_sigterm_stops_owned_server_and_removes_socket_alias(phase):
+        root = Path(__file__).resolve().parents[2]
+        binary = root / "artifacts/postgres-lab/install/bin"
+        program = f"""
+    import importlib.util,json,sys,time,os,signal
+    from pathlib import Path
+    sys.path.insert(0,{str(root / "src")!r})
+    spec=importlib.util.spec_from_file_location('cancel_lab',{str(root / "tools/postgres_lab.py")!r})
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    binary=Path({str(binary)!r})
+    artifacts=Path({str(root / "artifacts/postgres-cancellation")!r})
+    phase={phase!r}
+    original_run=module.subprocess.Popen
+    def cancel_at_start(args,**kwargs):
+        if phase=='startup' and Path(args[0]).name=='postgres':
+            run=Path(kwargs['cwd'])
+            owner=json.loads((run/'.genesis-postgres-lab.json').read_text())
+            conf=(run/'data/postgresql.conf').read_text().splitlines()
+            matches=[line for line in conf if line.startswith('unix_socket_directories =')]
+            alias=matches[0].split("'")[1]
+            print(json.dumps({{'run':str(run),'data':str(run/'data'),'alias':alias,'lab_id':owner['lab_id']}}),flush=True)
+            os.kill(os.getpid(),signal.SIGTERM)
+        return original_run(args,**kwargs)
+    module.subprocess.Popen=cancel_at_start
+    with module.owned_postgres(binary,artifact_root=artifacts) as config:
+        with config.connect() as db:
+            assert db.execute('SELECT 42').fetchone()==(42,)
+        print(json.dumps({{'run':str(config.owned_root),'data':str(config.data_dir),'alias':str(config.socket_dir),'lab_id':config.lab_id}}),flush=True)
+        time.sleep(60)
+    """
+        child = subprocess.Popen(  # noqa: S603 - trusted own-cluster helper, no shell
+            [sys.executable, "-I", "-c", program],
+            cwd=root,
+            env={"PATH": "/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1"},
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        owned = None
+        try:
+            assert child.stdout is not None
+            with selectors.DefaultSelector() as selector:
+                selector.register(child.stdout, selectors.EVENT_READ)
+                assert selector.select(timeout=30), "owned cancellation harness did not become ready"
+            line = child.stdout.readline()
+>           assert line, "owned cancellation harness exited before a live query"
+E           AssertionError: owned cancellation harness exited before a live query
+E           assert ''
+
+integration/postgres/test_harness_cancellation.py:61: AssertionError
+______ test_sigterm_stops_owned_server_and_removes_socket_alias[startup] _______
+
+phase = 'startup'
+
+    @pytest.mark.parametrize("phase", ["ready", "startup"])
+    def test_sigterm_stops_owned_server_and_removes_socket_alias(phase):
+        root = Path(__file__).resolve().parents[2]
+        binary = root / "artifacts/postgres-lab/install/bin"
+        program = f"""
+    import importlib.util,json,sys,time,os,signal
+    from pathlib import Path
+    sys.path.insert(0,{str(root / "src")!r})
+    spec=importlib.util.spec_from_file_location('cancel_lab',{str(root / "tools/postgres_lab.py")!r})
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    binary=Path({str(binary)!r})
+    artifacts=Path({str(root / "artifacts/postgres-cancellation")!r})
+    phase={phase!r}
+    original_run=module.subprocess.Popen
+    def cancel_at_start(args,**kwargs):
+        if phase=='startup' and Path(args[0]).name=='postgres':
+            run=Path(kwargs['cwd'])
+            owner=json.loads((run/'.genesis-postgres-lab.json').read_text())
+            conf=(run/'data/postgresql.conf').read_text().splitlines()
+            matches=[line for line in conf if line.startswith('unix_socket_directories =')]
+            alias=matches[0].split("'")[1]
+            print(json.dumps({{'run':str(run),'data':str(run/'data'),'alias':alias,'lab_id':owner['lab_id']}}),flush=True)
+            os.kill(os.getpid(),signal.SIGTERM)
+        return original_run(args,**kwargs)
+    module.subprocess.Popen=cancel_at_start
+    with module.owned_postgres(binary,artifact_root=artifacts) as config:
+        with config.connect() as db:
+            assert db.execute('SELECT 42').fetchone()==(42,)
+        print(json.dumps({{'run':str(config.owned_root),'data':str(config.data_dir),'alias':str(config.socket_dir),'lab_id':config.lab_id}}),flush=True)
+        time.sleep(60)
+    """
+        child = subprocess.Popen(  # noqa: S603 - trusted own-cluster helper, no shell
+            [sys.executable, "-I", "-c", program],
+            cwd=root,
+            env={"PATH": "/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1"},
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        owned = None
+        try:
+            assert child.stdout is not None
+            with selectors.DefaultSelector() as selector:
+                selector.register(child.stdout, selectors.EVENT_READ)
+                assert selector.select(timeout=30), "owned cancellation harness did not become ready"
+            line = child.stdout.readline()
+>           assert line, "owned cancellation harness exited before a live query"
+E           AssertionError: owned cancellation harness exited before a live query
+E           assert ''
+
+integration/postgres/test_harness_cancellation.py:61: AssertionError
+_____________ test_retained_child_shutdown_ignores_pid_file[none] ______________
+
+tamper = 'none'
+
+    @pytest.mark.parametrize("tamper", ["none", "delete", "helper"])
+    def test_retained_child_shutdown_ignores_pid_file(tamper):
+        helper = subprocess.Popen([sys.executable, "-I", "-c", "import time;time.sleep(90)"],
+                                  env={"PATH": "/usr/bin:/bin"}, close_fds=True)
+        try:
+>           with module.owned_postgres(ROOT / "artifacts/postgres-lab/install/bin",
+                                       artifact_root=ROOT / "artifacts/owned-process-test") as config:
+
+integration/postgres/test_harness_process.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tools/postgres_lab.py:173: in owned_postgres
+    with owned_postgres_session(pg_bin, artifact_root=artifact_root) as session:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tools/postgres_lab.py:180: in owned_postgres_session
+    with _owned_postgres(pg_bin, artifact_root=artifact_root) as session:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tools/postgres_lab.py:323: in _owned_postgres
+    command(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'initdb'
+args = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-f8efb16-execution/artifa...-one-f8efb16-execution/artifacts/owned-process-test/run-22i5vcug/data', '-U', 'genesis_lab', '--auth-local=trust', ...]
+timeout = 30
+
+    def command(
+        name: str, args: Sequence[str], timeout: int = 30
+    ) -> subprocess.CompletedProcess[str]:
+        # All executables are hash-checked above; argument vectors are generated locally.
+        result = subprocess.run(  # noqa: S603
+            list(args),
+            env=env,
+            cwd=run,
+            text=True,  # noqa: S603
+            capture_output=True,
+            timeout=timeout,
+        )
+        (run / f"{name}.stdout.log").write_text(result.stdout)
+        (run / f"{name}.stderr.log").write_text(result.stderr)
+        records.append({"name": name, "argv": list(args), "exit_code": result.returncode})
+        if result.returncode:
+>           raise RuntimeError(f"owned PostgreSQL command failed: {name}")
+E           RuntimeError: owned PostgreSQL command failed: initdb
+
+tools/postgres_lab.py:233: RuntimeError
+____________ test_retained_child_shutdown_ignores_pid_file[delete] _____________
+
+tamper = 'delete'
+
+    @pytest.mark.parametrize("tamper", ["none", "delete", "helper"])
+    def test_retained_child_shutdown_ignores_pid_file(tamper):
+        helper = subprocess.Popen([sys.executable, "-I", "-c", "import time;time.sleep(90)"],
+                                  env={"PATH": "/usr/bin:/bin"}, close_fds=True)
+        try:
+>           with module.owned_postgres(ROOT / "artifacts/postgres-lab/install/bin",
+                                       artifact_root=ROOT / "artifacts/owned-process-test") as config:
+
+integration/postgres/test_harness_process.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tools/postgres_lab.py:173: in owned_postgres
+    with owned_postgres_session(pg_bin, artifact_root=artifact_root) as session:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tools/postgres_lab.py:180: in owned_postgres_session
+    with _owned_postgres(pg_bin, artifact_root=artifact_root) as session:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tools/postgres_lab.py:323: in _owned_postgres
+    command(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'initdb'
+args = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-f8efb16-execution/artifa...-one-f8efb16-execution/artifacts/owned-process-test/run-11ajy00l/data', '-U', 'genesis_lab', '--auth-local=trust', ...]
+timeout = 30
+
+    def command(
+        name: str, args: Sequence[str], timeout: int = 30
+    ) -> subprocess.CompletedProcess[str]:
+        # All executables are hash-checked above; argument vectors are generated locally.
+        result = subprocess.run(  # noqa: S603
+            list(args),
+            env=env,
+            cwd=run,
+            text=True,  # noqa: S603
+            capture_output=True,
+            timeout=timeout,
+        )
+        (run / f"{name}.stdout.log").write_text(result.stdout)
+        (run / f"{name}.stderr.log").write_text(result.stderr)
+        records.append({"name": name, "argv": list(args), "exit_code": result.returncode})
+        if result.returncode:
+>           raise RuntimeError(f"owned PostgreSQL command failed: {name}")
+E           RuntimeError: owned PostgreSQL command failed: initdb
+
+tools/postgres_lab.py:233: RuntimeError
+____________ test_retained_child_shutdown_ignores_pid_file[helper] _____________
+
+tamper = 'helper'
+
+    @pytest.mark.parametrize("tamper", ["none", "delete", "helper"])
+    def test_retained_child_shutdown_ignores_pid_file(tamper):
+        helper = subprocess.Popen([sys.executable, "-I", "-c", "import time;time.sleep(90)"],
+                                  env={"PATH": "/usr/bin:/bin"}, close_fds=True)
+        try:
+>           with module.owned_postgres(ROOT / "artifacts/postgres-lab/install/bin",
+                                       artifact_root=ROOT / "artifacts/owned-process-test") as config:
+
+integration/postgres/test_harness_process.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tools/postgres_lab.py:173: in owned_postgres
+    with owned_postgres_session(pg_bin, artifact_root=artifact_root) as session:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tools/postgres_lab.py:180: in owned_postgres_session
+    with _owned_postgres(pg_bin, artifact_root=artifact_root) as session:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tools/postgres_lab.py:323: in _owned_postgres
+    command(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'initdb'
+args = ['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-f8efb16-execution/artifa...-one-f8efb16-execution/artifacts/owned-process-test/run-28hw8vy1/data', '-U', 'genesis_lab', '--auth-local=trust', ...]
+timeout = 30
+
+    def command(
+        name: str, args: Sequence[str], timeout: int = 30
+    ) -> subprocess.CompletedProcess[str]:
+        # All executables are hash-checked above; argument vectors are generated locally.
+        result = subprocess.run(  # noqa: S603
+            list(args),
+            env=env,
+            cwd=run,
+            text=True,  # noqa: S603
+            capture_output=True,
+            timeout=timeout,
+        )
+        (run / f"{name}.stdout.log").write_text(result.stdout)
+        (run / f"{name}.stderr.log").write_text(result.stderr)
+        records.append({"name": name, "argv": list(args), "exit_code": result.returncode})
+        if result.returncode:
+>           raise RuntimeError(f"owned PostgreSQL command failed: {name}")
+E           RuntimeError: owned PostgreSQL command failed: initdb
+
+tools/postgres_lab.py:233: RuntimeError
+____________ test_marker_corruption_still_reaps_actual_owned_child _____________
+
+    def test_marker_corruption_still_reaps_actual_owned_child():
+        run = None
+>       with pytest.raises(RuntimeError, match="marker changed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'marker changed'
+E         Actual message: 'owned PostgreSQL command failed: initdb'
+
+integration/postgres/test_harness_process.py:48: AssertionError
+____ test_marker_inspection_exception_cannot_bypass_retained_child_cleanup _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10d8c7230>
+
+    def test_marker_inspection_exception_cannot_bypass_retained_child_cleanup(monkeypatch):
+        original = module.subprocess.Popen
+        children = []
+    
+        def capture(args, **kwargs):
+            process = original(args, **kwargs)
+            if Path(args[0]).name == "postgres":
+                children.append(process)
+            return process
+    
+        monkeypatch.setattr(module.subprocess, "Popen", capture)
+        original_read = Path.read_text
+    
+        def inspection_error(path, *args, **kwargs):
+            if path.name == ".genesis-postgres-lab.json":
+                raise RecursionError("synthetic marker decoder failure")
+            return original_read(path, *args, **kwargs)
+    
+        try:
+>           with pytest.raises(RuntimeError, match="marker"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'marker'
+E             Actual message: 'owned PostgreSQL command failed: initdb'
+
+integration/postgres/test_harness_process.py:78: AssertionError
+___________ test_failed_spawn_cleans_owned_alias_and_records_failure ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10d6578c0>
+
+    def test_failed_spawn_cleans_owned_alias_and_records_failure(monkeypatch):
+        original = module.subprocess.Popen
+        aliases = []
+        original_mkdtemp = module.tempfile.mkdtemp
+    
+        def capture_alias(*args, **kwargs):
+            result = original_mkdtemp(*args, **kwargs)
+            if kwargs.get("prefix") == "genesis-pg-":
+                aliases.append(Path(result))
+            return result
+    
+        def fail_spawn(args, **kwargs):
+            if Path(args[0]).name == "postgres":
+                raise OSError("synthetic process capacity fault")
+            return original(args, **kwargs)
+    
+        monkeypatch.setattr(module.tempfile, "mkdtemp", capture_alias)
+        monkeypatch.setattr(module.subprocess, "Popen", fail_spawn)
+        root = ROOT / "artifacts/owned-spawn-failure-test"
+        try:
+>           with pytest.raises((OSError, RuntimeError), match="process capacity"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'process capacity'
+E             Actual message: 'owned PostgreSQL command failed: initdb'
+
+integration/postgres/test_harness_process.py:116: AssertionError
+_________________ test_unexpected_owned_child_exit_is_failure __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10d809d30>
+
+    def test_unexpected_owned_child_exit_is_failure(monkeypatch):
+        original = module.subprocess.Popen
+        children = []
+    
+        def capture(args, **kwargs):
+            process = original(args, **kwargs)
+            if Path(args[0]).name == "postgres":
+                children.append(process)
+            return process
+    
+        monkeypatch.setattr(module.subprocess, "Popen", capture)
+>       with pytest.raises(RuntimeError, match="did not shut down normally"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'did not shut down normally'
+E         Actual message: 'owned PostgreSQL command failed: initdb'
+
+integration/postgres/test_harness_process.py:145: AssertionError
+____________ test_forced_containment_cannot_report_clean_completion ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10d808680>
+
+    def test_forced_containment_cannot_report_clean_completion(monkeypatch):
+        original = module.subprocess.Popen
+        children = []
+    
+        def capture(args, **kwargs):
+            process = original(args, **kwargs)
+            if Path(args[0]).name == "postgres":
+                children.append(process)
+            return process
+    
+        monkeypatch.setattr(module.subprocess, "Popen", capture)
+>       with pytest.raises(RuntimeError, match="did not shut down normally"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'did not shut down normally'
+E         Actual message: 'owned PostgreSQL command failed: initdb'
+
+integration/postgres/test_harness_process.py:168: AssertionError
+=========================== short test summary info ============================
+FAILED integration/postgres/test_harness_cancellation.py::test_sigterm_stops_owned_server_and_removes_socket_alias[ready]
+FAILED integration/postgres/test_harness_cancellation.py::test_sigterm_stops_owned_server_and_removes_socket_alias[startup]
+FAILED integration/postgres/test_harness_process.py::test_retained_child_shutdown_ignores_pid_file[none]
+FAILED integration/postgres/test_harness_process.py::test_retained_child_shutdown_ignores_pid_file[delete]
+FAILED integration/postgres/test_harness_process.py::test_retained_child_shutdown_ignores_pid_file[helper]
+FAILED integration/postgres/test_harness_process.py::test_marker_corruption_still_reaps_actual_owned_child
+FAILED integration/postgres/test_harness_process.py::test_marker_inspection_exception_cannot_bypass_retained_child_cleanup
+FAILED integration/postgres/test_harness_process.py::test_failed_spawn_cleans_owned_alias_and_records_failure
+FAILED integration/postgres/test_harness_process.py::test_unexpected_owned_child_exit_is_failure
+FAILED integration/postgres/test_harness_process.py::test_forced_containment_cannot_report_clean_completion
+10 failed, 970 passed in 161.65s (0:02:41)

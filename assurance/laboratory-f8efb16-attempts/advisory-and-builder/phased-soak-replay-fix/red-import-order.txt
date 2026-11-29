@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_exact_replay_uses_typed_exports_and_fresh_grants[None] __________
+
+fault = None
+
+    @pytest.mark.parametrize("fault", [None, "head", "packet", "frozen"])
+    def test_exact_replay_uses_typed_exports_and_fresh_grants(fault):
+        import hashlib
+    
+>       from run_phased_laboratory import public_inputs
+E       ModuleNotFoundError: No module named 'run_phased_laboratory'
+
+tests/test_phased_soak.py:333: ModuleNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_phased_soak.py::test_exact_replay_uses_typed_exports_and_fresh_grants[None]
+1 failed in 0.07s

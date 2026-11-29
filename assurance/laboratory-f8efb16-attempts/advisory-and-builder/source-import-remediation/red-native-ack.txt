@@ -1,0 +1,268 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_intermediate_bad_ack_stops_at_actual_committed_prefix[tenant_id-other-1] _
+
+owner = (<zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x108aeacf0>, <zero_day.evidence.EvidenceAuthority object at 0x108a8b6a0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108b1c920>
+boundary = 1, field = 'tenant_id', value = 'other'
+
+    @pytest.mark.parametrize('boundary', [1, 2])
+    @pytest.mark.parametrize('field,value', [('tenant_id', 'other'), ('record_id', 'other'),
+        ('version', 99), ('supporting_spans', 'unexpected')])
+    def test_intermediate_bad_ack_stops_at_actual_committed_prefix(
+        owner, monkeypatch, boundary, field, value
+    ):
+        ledger, authority = owner
+        original_raw, original_transition = ledger.add_raw, ledger.transition
+        calls = 0
+    
+        def inconsistent(method, *args, **kwargs):
+            nonlocal calls
+            result = method(*args, **kwargs)
+            calls += 1
+            if calls == boundary:
+                return result.model_copy(update={field: value})
+            return result
+    
+        monkeypatch.setattr(ledger, 'add_raw', lambda *a, **k: inconsistent(original_raw, *a, **k))
+        monkeypatch.setattr(ledger, 'transition',
+                            lambda *a, **k: inconsistent(original_transition, *a, **k))
+>       with pytest.raises(SourceImportFailed, match='no receipt'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportFailed
+
+integration/postgres/test_source_import.py:252: Failed
+_ test_intermediate_bad_ack_stops_at_actual_committed_prefix[tenant_id-other-2] _
+
+owner = (<zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x108b1cb00>, <zero_day.evidence.EvidenceAuthority object at 0x108a8ba60>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108b1e960>
+boundary = 2, field = 'tenant_id', value = 'other'
+
+    @pytest.mark.parametrize('boundary', [1, 2])
+    @pytest.mark.parametrize('field,value', [('tenant_id', 'other'), ('record_id', 'other'),
+        ('version', 99), ('supporting_spans', 'unexpected')])
+    def test_intermediate_bad_ack_stops_at_actual_committed_prefix(
+        owner, monkeypatch, boundary, field, value
+    ):
+        ledger, authority = owner
+        original_raw, original_transition = ledger.add_raw, ledger.transition
+        calls = 0
+    
+        def inconsistent(method, *args, **kwargs):
+            nonlocal calls
+            result = method(*args, **kwargs)
+            calls += 1
+            if calls == boundary:
+                return result.model_copy(update={field: value})
+            return result
+    
+        monkeypatch.setattr(ledger, 'add_raw', lambda *a, **k: inconsistent(original_raw, *a, **k))
+        monkeypatch.setattr(ledger, 'transition',
+                            lambda *a, **k: inconsistent(original_transition, *a, **k))
+>       with pytest.raises(SourceImportFailed, match='no receipt'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportFailed
+
+integration/postgres/test_source_import.py:252: Failed
+_ test_intermediate_bad_ack_stops_at_actual_committed_prefix[record_id-other-1] _
+
+owner = (<zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x108b1ecf0>, <zero_day.evidence.EvidenceAuthority object at 0x108a8bf00>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108b1e360>
+boundary = 1, field = 'record_id', value = 'other'
+
+    @pytest.mark.parametrize('boundary', [1, 2])
+    @pytest.mark.parametrize('field,value', [('tenant_id', 'other'), ('record_id', 'other'),
+        ('version', 99), ('supporting_spans', 'unexpected')])
+    def test_intermediate_bad_ack_stops_at_actual_committed_prefix(
+        owner, monkeypatch, boundary, field, value
+    ):
+        ledger, authority = owner
+        original_raw, original_transition = ledger.add_raw, ledger.transition
+        calls = 0
+    
+        def inconsistent(method, *args, **kwargs):
+            nonlocal calls
+            result = method(*args, **kwargs)
+            calls += 1
+            if calls == boundary:
+                return result.model_copy(update={field: value})
+            return result
+    
+        monkeypatch.setattr(ledger, 'add_raw', lambda *a, **k: inconsistent(original_raw, *a, **k))
+        monkeypatch.setattr(ledger, 'transition',
+                            lambda *a, **k: inconsistent(original_transition, *a, **k))
+>       with pytest.raises(SourceImportFailed, match='no receipt'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportFailed
+
+integration/postgres/test_source_import.py:252: Failed
+_ test_intermediate_bad_ack_stops_at_actual_committed_prefix[record_id-other-2] _
+
+owner = (<zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x108b1ee10>, <zero_day.evidence.EvidenceAuthority object at 0x108a8bae0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108b1fdd0>
+boundary = 2, field = 'record_id', value = 'other'
+
+    @pytest.mark.parametrize('boundary', [1, 2])
+    @pytest.mark.parametrize('field,value', [('tenant_id', 'other'), ('record_id', 'other'),
+        ('version', 99), ('supporting_spans', 'unexpected')])
+    def test_intermediate_bad_ack_stops_at_actual_committed_prefix(
+        owner, monkeypatch, boundary, field, value
+    ):
+        ledger, authority = owner
+        original_raw, original_transition = ledger.add_raw, ledger.transition
+        calls = 0
+    
+        def inconsistent(method, *args, **kwargs):
+            nonlocal calls
+            result = method(*args, **kwargs)
+            calls += 1
+            if calls == boundary:
+                return result.model_copy(update={field: value})
+            return result
+    
+        monkeypatch.setattr(ledger, 'add_raw', lambda *a, **k: inconsistent(original_raw, *a, **k))
+        monkeypatch.setattr(ledger, 'transition',
+                            lambda *a, **k: inconsistent(original_transition, *a, **k))
+>       with pytest.raises(SourceImportFailed, match='no receipt'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportFailed
+
+integration/postgres/test_source_import.py:252: Failed
+___ test_intermediate_bad_ack_stops_at_actual_committed_prefix[version-99-1] ___
+
+owner = (<zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x108b7eb10>, <zero_day.evidence.EvidenceAuthority object at 0x108bc1f80>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108b7fbc0>
+boundary = 1, field = 'version', value = 99
+
+    @pytest.mark.parametrize('boundary', [1, 2])
+    @pytest.mark.parametrize('field,value', [('tenant_id', 'other'), ('record_id', 'other'),
+        ('version', 99), ('supporting_spans', 'unexpected')])
+    def test_intermediate_bad_ack_stops_at_actual_committed_prefix(
+        owner, monkeypatch, boundary, field, value
+    ):
+        ledger, authority = owner
+        original_raw, original_transition = ledger.add_raw, ledger.transition
+        calls = 0
+    
+        def inconsistent(method, *args, **kwargs):
+            nonlocal calls
+            result = method(*args, **kwargs)
+            calls += 1
+            if calls == boundary:
+                return result.model_copy(update={field: value})
+            return result
+    
+        monkeypatch.setattr(ledger, 'add_raw', lambda *a, **k: inconsistent(original_raw, *a, **k))
+        monkeypatch.setattr(ledger, 'transition',
+                            lambda *a, **k: inconsistent(original_transition, *a, **k))
+>       with pytest.raises(SourceImportFailed, match='no receipt'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportFailed
+
+integration/postgres/test_source_import.py:252: Failed
+___ test_intermediate_bad_ack_stops_at_actual_committed_prefix[version-99-2] ___
+
+owner = (<zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x108b1ef30>, <zero_day.evidence.EvidenceAuthority object at 0x108a8bfc0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108b1cad0>
+boundary = 2, field = 'version', value = 99
+
+    @pytest.mark.parametrize('boundary', [1, 2])
+    @pytest.mark.parametrize('field,value', [('tenant_id', 'other'), ('record_id', 'other'),
+        ('version', 99), ('supporting_spans', 'unexpected')])
+    def test_intermediate_bad_ack_stops_at_actual_committed_prefix(
+        owner, monkeypatch, boundary, field, value
+    ):
+        ledger, authority = owner
+        original_raw, original_transition = ledger.add_raw, ledger.transition
+        calls = 0
+    
+        def inconsistent(method, *args, **kwargs):
+            nonlocal calls
+            result = method(*args, **kwargs)
+            calls += 1
+            if calls == boundary:
+                return result.model_copy(update={field: value})
+            return result
+    
+        monkeypatch.setattr(ledger, 'add_raw', lambda *a, **k: inconsistent(original_raw, *a, **k))
+        monkeypatch.setattr(ledger, 'transition',
+                            lambda *a, **k: inconsistent(original_transition, *a, **k))
+>       with pytest.raises(SourceImportFailed, match='no receipt'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportFailed
+
+integration/postgres/test_source_import.py:252: Failed
+_ test_intermediate_bad_ack_stops_at_actual_committed_prefix[supporting_spans-unexpected-1] _
+
+owner = (<zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x108b1e360>, <zero_day.evidence.EvidenceAuthority object at 0x108a8b6a0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108b1c2c0>
+boundary = 1, field = 'supporting_spans', value = 'unexpected'
+
+    @pytest.mark.parametrize('boundary', [1, 2])
+    @pytest.mark.parametrize('field,value', [('tenant_id', 'other'), ('record_id', 'other'),
+        ('version', 99), ('supporting_spans', 'unexpected')])
+    def test_intermediate_bad_ack_stops_at_actual_committed_prefix(
+        owner, monkeypatch, boundary, field, value
+    ):
+        ledger, authority = owner
+        original_raw, original_transition = ledger.add_raw, ledger.transition
+        calls = 0
+    
+        def inconsistent(method, *args, **kwargs):
+            nonlocal calls
+            result = method(*args, **kwargs)
+            calls += 1
+            if calls == boundary:
+                return result.model_copy(update={field: value})
+            return result
+    
+        monkeypatch.setattr(ledger, 'add_raw', lambda *a, **k: inconsistent(original_raw, *a, **k))
+        monkeypatch.setattr(ledger, 'transition',
+                            lambda *a, **k: inconsistent(original_transition, *a, **k))
+>       with pytest.raises(SourceImportFailed, match='no receipt'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportFailed
+
+integration/postgres/test_source_import.py:252: Failed
+_ test_intermediate_bad_ack_stops_at_actual_committed_prefix[supporting_spans-unexpected-2] _
+
+owner = (<zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x108b1f8f0>, <zero_day.evidence.EvidenceAuthority object at 0x108bc2680>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108ae9dc0>
+boundary = 2, field = 'supporting_spans', value = 'unexpected'
+
+    @pytest.mark.parametrize('boundary', [1, 2])
+    @pytest.mark.parametrize('field,value', [('tenant_id', 'other'), ('record_id', 'other'),
+        ('version', 99), ('supporting_spans', 'unexpected')])
+    def test_intermediate_bad_ack_stops_at_actual_committed_prefix(
+        owner, monkeypatch, boundary, field, value
+    ):
+        ledger, authority = owner
+        original_raw, original_transition = ledger.add_raw, ledger.transition
+        calls = 0
+    
+        def inconsistent(method, *args, **kwargs):
+            nonlocal calls
+            result = method(*args, **kwargs)
+            calls += 1
+            if calls == boundary:
+                return result.model_copy(update={field: value})
+            return result
+    
+        monkeypatch.setattr(ledger, 'add_raw', lambda *a, **k: inconsistent(original_raw, *a, **k))
+        monkeypatch.setattr(ledger, 'transition',
+                            lambda *a, **k: inconsistent(original_transition, *a, **k))
+>       with pytest.raises(SourceImportFailed, match='no receipt'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportFailed
+
+integration/postgres/test_source_import.py:252: Failed
+=========================== short test summary info ============================
+FAILED integration/postgres/test_source_import.py::test_intermediate_bad_ack_stops_at_actual_committed_prefix[tenant_id-other-1]
+FAILED integration/postgres/test_source_import.py::test_intermediate_bad_ack_stops_at_actual_committed_prefix[tenant_id-other-2]
+FAILED integration/postgres/test_source_import.py::test_intermediate_bad_ack_stops_at_actual_committed_prefix[record_id-other-1]
+FAILED integration/postgres/test_source_import.py::test_intermediate_bad_ack_stops_at_actual_committed_prefix[record_id-other-2]
+FAILED integration/postgres/test_source_import.py::test_intermediate_bad_ack_stops_at_actual_committed_prefix[version-99-1]
+FAILED integration/postgres/test_source_import.py::test_intermediate_bad_ack_stops_at_actual_committed_prefix[version-99-2]
+FAILED integration/postgres/test_source_import.py::test_intermediate_bad_ack_stops_at_actual_committed_prefix[supporting_spans-unexpected-1]
+FAILED integration/postgres/test_source_import.py::test_intermediate_bad_ack_stops_at_actual_committed_prefix[supporting_spans-unexpected-2]
+8 failed, 24 deselected in 0.91s

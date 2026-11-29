@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.194" timestamp="2026-11-29T09:34:28.859819-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_phased_controller" name="test_future_observations_reject_before_any_new_work" time="0.076"><failure message="Failed: DID NOT RAISE LedgerConflict">pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-scb2cge2/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_6d89cb727ce3422db55e10c656d6cbd9', user='genesis_lab', port=57439, lab_id='lab-42eeeb952e1942d9ab3fb04198c93e28')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10cb41fa0&gt;
+
+    def test_future_observations_reject_before_any_new_work(pg_config, monkeypatch):
+        api, request, grants, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+        request = request.model_copy(
+            update={
+                "observations": tuple(
+                    item.model_copy(update={"observed_at": clock[0] + timedelta(seconds=30)})
+                    for item in request.observations
+                )
+            }
+        )
+        monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("future observations scouted"))
+        monkeypatch.setattr(
+            IsolatedSynthesizer,
+            "synthesize",
+            lambda *a, **k: pytest.fail("future observations dispatched"),
+        )
+        with pytest.raises(api.PhaseDenied):
+            controller.prepare(request, principals=grants)
+&gt;       with pytest.raises(LedgerConflict):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE LedgerConflict
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-_0u_9kd1/subject/integration/postgres/test_phased_controller.py:543: Failed</failure></testcase></testsuite></testsuites>

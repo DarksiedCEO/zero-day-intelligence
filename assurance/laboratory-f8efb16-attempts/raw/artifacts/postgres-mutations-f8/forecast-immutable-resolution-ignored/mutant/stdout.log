@@ -1,0 +1,28 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_identical_retry_is_idempotent_but_changes_conflict ____________
+
+book = (<zero_day.postgres_forecast_book.PostgresForecastBook object at 0x10a9e7ad0>, <zero_day.forecast_book.SubmissionAutho...ecast_book.ResolutionAuthority object at 0x10a927b80>, <zero_day.forecast_book.ScoringAuthority object at 0x10a927a40>)
+
+    def test_identical_retry_is_idempotent_but_changes_conflict(book):
+        store, submit, resolve, _ = book
+        frozen = forecast()
+        first = store.submit(frozen, authority=submit, now=CUTOFF)
+        assert store.submit(frozen, authority=submit, now=CUTOFF) == first
+        with pytest.raises(ForecastBookConflict):
+            store.submit(forecast(probability=0.9), authority=submit, now=CUTOFF)
+        resolved = outcomes(frozen)
+        first_resolution = store.resolve(resolved, authority=resolve, now=RESOLVED_AT)
+        assert store.resolve(resolved, authority=resolve, now=RESOLVED_AT) == first_resolution
+        altered = resolved.model_copy(update={"outcomes": (
+            ResolvedOutcome(case_id="a", outcome=0, resolved_at=RESOLVED_AT),
+            ResolvedOutcome(case_id="b", outcome=0, resolved_at=RESOLVED_AT),
+        )})
+>       with pytest.raises(ForecastBookConflict):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ForecastBookConflict
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-ea6l1pbp/subject/integration/postgres/test_forecast_book.py:170: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-ea6l1pbp/subject/integration/postgres/test_forecast_book.py::test_identical_retry_is_idempotent_but_changes_conflict
+1 failed in 0.14s

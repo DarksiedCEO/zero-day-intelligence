@@ -1,0 +1,79 @@
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 22%]
+........................................................................ [ 29%]
+........................................................................ [ 36%]
+........................................................................ [ 44%]
+........................................................................ [ 51%]
+........................................................................ [ 58%]
+........................................................................ [ 66%]
+........................................................................ [ 73%]
+........................................................................ [ 80%]
+..................................................F..FF................. [ 88%]
+........................................................................ [ 95%]
+............................................                             [100%]
+=================================== FAILURES ===================================
+____________ test_marker_corruption_still_reaps_actual_owned_child _____________
+
+    def test_marker_corruption_still_reaps_actual_owned_child():
+        run = None
+>       with pytest.raises(RuntimeError, match="marker changed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'marker changed'
+E         Actual message: 'owned PostgreSQL command failed: initdb'
+
+integration/postgres/test_harness_process.py:48: AssertionError
+_________________ test_unexpected_owned_child_exit_is_failure __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b2bc470>
+
+    def test_unexpected_owned_child_exit_is_failure(monkeypatch):
+        original = module.subprocess.Popen
+        children = []
+    
+        def capture(args, **kwargs):
+            process = original(args, **kwargs)
+            if Path(args[0]).name == "postgres":
+                children.append(process)
+            return process
+    
+        monkeypatch.setattr(module.subprocess, "Popen", capture)
+        with pytest.raises(RuntimeError, match="did not shut down normally"):
+            with module.owned_postgres(ROOT / "artifacts/postgres-lab/install/bin",
+                                       artifact_root=ROOT / "artifacts/owned-process-test") as config:
+                # Signal the retained child object created by this exact context.
+                children[0].send_signal(2)
+                assert children[0].wait(timeout=20) == 0
+>       record = json.loads((config.owned_root / "lifecycle.json").read_text())
+                             ^^^^^^
+E       UnboundLocalError: cannot access local variable 'config' where it is not associated with a value
+
+integration/postgres/test_harness_process.py:151: UnboundLocalError
+____________ test_forced_containment_cannot_report_clean_completion ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b33a8d0>
+
+    def test_forced_containment_cannot_report_clean_completion(monkeypatch):
+        original = module.subprocess.Popen
+        children = []
+    
+        def capture(args, **kwargs):
+            process = original(args, **kwargs)
+            if Path(args[0]).name == "postgres":
+                children.append(process)
+            return process
+    
+        monkeypatch.setattr(module.subprocess, "Popen", capture)
+>       with pytest.raises(RuntimeError, match="did not shut down normally"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'did not shut down normally'
+E         Actual message: 'owned PostgreSQL command failed: initdb'
+
+integration/postgres/test_harness_process.py:168: AssertionError
+=========================== short test summary info ============================
+FAILED integration/postgres/test_harness_process.py::test_marker_corruption_still_reaps_actual_owned_child
+FAILED integration/postgres/test_harness_process.py::test_unexpected_owned_child_exit_is_failure
+FAILED integration/postgres/test_harness_process.py::test_forced_containment_cannot_report_clean_completion
+3 failed, 977 passed in 185.24s (0:03:05)
