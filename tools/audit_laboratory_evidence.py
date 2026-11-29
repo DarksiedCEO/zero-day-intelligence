@@ -155,7 +155,7 @@ def mutation_command(
     execution_cwd: str,
     project_root: str,
     server_run: str | None,
-) -> None:
+) -> tuple[str, str]:
     command(arguments)
     require(PurePosixPath(arguments[0]).name in {"python", "python3", "python3.12", "python3.14"})
     require(
@@ -185,6 +185,83 @@ def mutation_command(
         require(arguments[12].startswith("--genesis-pg-config="))
         admitted = posixpath.normpath(arguments[12].split("=", 1)[1])
         require(server_run is not None and admitted == server_run + "/connection.json")
+    return config, execution_cwd
+
+
+def postgres_lifecycle(mutation_report: dict[str, Any], server_run: str) -> None:
+    """Compare the complete current owned-server lifecycle, without executing it."""
+    lifecycle = mutation_report["lifecycle"]
+    require(lifecycle["server_started"] is True and lifecycle["stopped"] is True)
+    entries = lifecycle["commands"]
+    names = ("initdb", "start", "create-database", "stop")
+    require(type(entries) is list and len(entries) == len(names))
+    require([entry["name"] for entry in entries] == list(names))
+    executable = PurePosixPath(mutation_report["server_manifest"]["server_binary"])
+    require(executable.is_absolute() and executable.name == "postgres")
+    binary = str(executable.parent)
+    alias = lifecycle["socket_alias"]
+    require(
+        type(alias) is str
+        and re.fullmatch(r"/private/tmp/genesis-pg-[A-Za-z0-9_-]+/socket", alias, re.ASCII)
+        is not None
+    )
+    require(lifecycle["socket_target"] == server_run + "/socket")
+    data = server_run + "/data"
+    expected = [
+        [
+            binary + "/initdb",
+            "-D",
+            data,
+            "-U",
+            "genesis_lab",
+            "--auth-local=trust",
+            "--auth-host=reject",
+            "--no-locale",
+            "--encoding=UTF8",
+        ],
+        [
+            binary + "/pg_ctl",
+            "-D",
+            data,
+            "-l",
+            server_run + "/server.log",
+            "-w",
+            "-t",
+            "20",
+            "start",
+        ],
+        [
+            binary + "/psql",
+            "-X",
+            "-w",
+            "-h",
+            alias,
+            "-p",
+            "57439",
+            "-U",
+            "genesis_lab",
+            "-d",
+            "postgres",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-c",
+        ],
+        [binary + "/pg_ctl", "-D", data, "-m", "fast", "-w", "-t", "20", "stop"],
+    ]
+    for index, entry in enumerate(entries):
+        command(entry["argv"])
+        require(type(entry["exit_code"]) is int and entry["exit_code"] == 0)
+        arguments = entry["argv"]
+        if index == 2:
+            require(
+                len(arguments) == len(expected[index]) + 1 and arguments[:-1] == expected[index]
+            )
+            require(
+                re.fullmatch(r'CREATE DATABASE "genesis_lab_[0-9a-f]{32}"', arguments[-1], re.ASCII)
+                is not None
+            )
+        else:
+            require(arguments == expected[index])
 
 
 def mutation_roster(body: bytes) -> tuple[list[dict[str, str]], int]:
@@ -596,6 +673,11 @@ def audit(repository: Path, bundle: Path) -> dict[str, Any]:
                 else "tools/postgres_mutation_check.py"
             )
             expected_roster, initial_count = mutation_roster(reader.blob(revision, tool_name))
+            if lane == "core-mutations":
+                require(
+                    hexadecimal(mutation_report["tool_sha256"])
+                    == digest(reader.blob(revision, tool_name))
+                )
             results = mutation_report["results"]
             require(type(results) is list and 1 <= len(results) <= 256)
             require([result["mutation"] for result in results] == expected_roster)
@@ -652,23 +734,26 @@ def audit(repository: Path, bundle: Path) -> dict[str, Any]:
                     digest(reader.blob(revision, test_name)) == hexadecimal(result["test_sha256"])
                 )
                 phase_cases = []
+                phase_subjects = []
                 for phase, code, classification in (
                     ("baseline", 0, "SURVIVED"),
                     ("mutant", 1, "KILLED"),
                 ):
                     execution = result[phase]
                     command(execution["command"])
-                    mutation_command(
-                        execution["command"],
-                        lane,
-                        name,
-                        phase,
-                        test_name,
-                        selection,
-                        output_root,
-                        execution["cwd"],
-                        project_root,
-                        server_run,
+                    phase_subjects.append(
+                        mutation_command(
+                            execution["command"],
+                            lane,
+                            name,
+                            phase,
+                            test_name,
+                            selection,
+                            output_root,
+                            execution["cwd"],
+                            project_root,
+                            server_run,
+                        )
                     )
                     require(execution["command"][0] == mutation_report["interpreter"])
                     require(
@@ -718,13 +803,10 @@ def audit(repository: Path, bundle: Path) -> dict[str, Any]:
                             missing_classnames += 1
                     phase_cases.append(cases)
                 require(phase_cases[0] == phase_cases[1])
+                require(phase_subjects[0] == phase_subjects[1])
             if lane == "postgres-mutations":
-                require(mutation_report["lifecycle"]["stopped"] is True)
-                lifecycle_commands = mutation_report["lifecycle"]["commands"]
-                require(type(lifecycle_commands) is list and lifecycle_commands)
-                for item in lifecycle_commands:
-                    command(item["argv"])
-                    require(type(item["exit_code"]) is int and item["exit_code"] == 0)
+                require(server_run is not None)
+                postgres_lifecycle(mutation_report, server_run)
             if missing_classnames:
                 limitation = (
                     "Historical mutation JUnit omits classname: "

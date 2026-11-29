@@ -293,6 +293,11 @@ class JobQueue:
         )
         if written.rowcount != target_count:
             raise QueueConflict("queue recovery was not confirmed")
+        self._confirm_recovery(db, tenant, mission)
+        return int(target_count)
+
+    def _confirm_recovery(self, db: Any, tenant: str, mission: str) -> None:
+        """Recheck the retained snapshot after every DML phase in its transaction."""
         db.execute("SET CONSTRAINTS ALL IMMEDIATE")
         mismatches = db.execute(
             self._sql(
@@ -311,7 +316,6 @@ class JobQueue:
         ).fetchone()
         if mismatches != (0,):
             raise QueueConflict("queue recovery state was not confirmed")
-        return int(target_count)
 
     def recover(self, tenant: str, mission: str, *, now: datetime) -> int:
         _scope(tenant, mission)
@@ -365,6 +369,9 @@ class JobQueue:
             if returned != expected:
                 raise QueueConflict("queue claim was not confirmed")
             job = self._confirmed(db, self._expected(expected, worker_id, token, expires))
+            # Claim triggers can alter rows checked by the earlier recovery.
+            # Confirm the whole compound operation after its last DML/flush.
+            self._confirm_recovery(db, tenant, mission)
             return JobLease(job, worker_id, token, job.attempts, expires)
 
     def retry(self, tenant: str, mission: str, job_id: str) -> Job:

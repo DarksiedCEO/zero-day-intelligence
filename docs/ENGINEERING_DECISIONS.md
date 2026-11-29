@@ -251,3 +251,21 @@ Recorded command strings are inert. Obvious runner/profile/output/selector
 contradictions reject. CONSISTENT means internal artifact consistency only; a
 mutable host or untrusted producer can forge all inputs, so no independent
 identity, execution truth, signing authority or certification is established.
+
+## D031 — Check compound postconditions after the last write
+
+Fresh review showed queue claim could validate recovered rowA, then a later claim
+write's bookkeeping trigger changed A.error_code while returning a valid leaseB.
+Keep the recovery snapshot through the whole transaction and recheck it after
+claim's final DML/deferred flush/readback. The original observation was metadata
+only; an additional synthetic status-rewrite control is recorded separately.
+Both changes must roll back on mismatch, with no acknowledgement or auto-retry.
+
+## D032 — Preserve defended mutation outcomes rather than forcing kill counts
+
+At f50b48a, unchanged catalogs classify14/15core and14/16PostgreSQL casesKILLED.
+Three older omissions encounter new independent postconditions. Separate baseline,
+original-fault and deliberately weakened counterfactual copies discriminate their
+fixture-specific effects. Keep INCONCLUSIVE/SURVIVED and nonzero original exits;
+never weaken production confirmation or mislabel controls as mutation kills.
+Same-family review of saved probes is not independent production assurance.

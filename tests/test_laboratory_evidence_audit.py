@@ -214,13 +214,87 @@ def subject(tmp_path, monkeypatch):
         }
         if lane == "core-mutations":
             report["git_base_identity"] = {"commit": revision, "tree": tree}
+            report["tool_sha256"] = sha((tmp_path / "tools/mutation_check.py").read_bytes())
         else:
             report["git_identity"] = [revision, tree]
             report["state"] = "PASSED"
             report["server_run"] = str(output / lane / "server/run-fixture")
+            server = report["server_run"]
+            alias = "/private/tmp/genesis-pg-fixture/socket"
+            report["server_manifest"] = {"server_binary": "/unused/bin/postgres"}
             report["lifecycle"] = {
                 "stopped": True,
-                "commands": [{"argv": ["/unused/pg_ctl", "stop"], "exit_code": 0}],
+                "server_started": True,
+                "socket_alias": alias,
+                "socket_target": server + "/socket",
+                "commands": [
+                    {
+                        "name": "initdb",
+                        "argv": [
+                            "/unused/bin/initdb",
+                            "-D",
+                            server + "/data",
+                            "-U",
+                            "genesis_lab",
+                            "--auth-local=trust",
+                            "--auth-host=reject",
+                            "--no-locale",
+                            "--encoding=UTF8",
+                        ],
+                        "exit_code": 0,
+                    },
+                    {
+                        "name": "start",
+                        "argv": [
+                            "/unused/bin/pg_ctl",
+                            "-D",
+                            server + "/data",
+                            "-l",
+                            server + "/server.log",
+                            "-w",
+                            "-t",
+                            "20",
+                            "start",
+                        ],
+                        "exit_code": 0,
+                    },
+                    {
+                        "name": "create-database",
+                        "argv": [
+                            "/unused/bin/psql",
+                            "-X",
+                            "-w",
+                            "-h",
+                            alias,
+                            "-p",
+                            "57439",
+                            "-U",
+                            "genesis_lab",
+                            "-d",
+                            "postgres",
+                            "-v",
+                            "ON_ERROR_STOP=1",
+                            "-c",
+                            'CREATE DATABASE "genesis_lab_' + "a" * 32 + '"',
+                        ],
+                        "exit_code": 0,
+                    },
+                    {
+                        "name": "stop",
+                        "argv": [
+                            "/unused/bin/pg_ctl",
+                            "-D",
+                            server + "/data",
+                            "-m",
+                            "fast",
+                            "-w",
+                            "-t",
+                            "20",
+                            "stop",
+                        ],
+                        "exit_code": 0,
+                    },
+                ],
             }
         js(bundle / lane / "report.json", report)
     inventory(tmp_path, bundle)
@@ -495,6 +569,7 @@ def rebind_source(repo, bundle):
         data = json.loads(path.read_text())
         if lane == "core-mutations":
             data["git_base_identity"] = {"commit": revision, "tree": tree}
+            data["tool_sha256"] = sha((repo / "tools/mutation_check.py").read_bytes())
         else:
             data["git_identity"] = [revision, tree]
         data["source_hashes"] = {
@@ -651,3 +726,72 @@ def test_roster_ast_supports_literal_augmentation_without_executing_source():
     ):
         with pytest.raises(ValueError):
             module.mutation_roster(bad.encode())
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "stop_only",
+        "missing_started",
+        "false_started",
+        "order",
+        "wrong_binary",
+        "wrong_data",
+        "wrong_host_auth",
+    ],
+)
+def test_pg_lifecycle_requires_complete_started_owned_command_sequence(subject, fault):
+    repo, bundle = subject
+    path = bundle / "postgres-mutations/report.json"
+    data = json.loads(path.read_text())
+    lifecycle = data["lifecycle"]
+    if fault == "stop_only":
+        lifecycle["commands"] = lifecycle["commands"][-1:]
+    elif fault == "missing_started":
+        del lifecycle["server_started"]
+    elif fault == "false_started":
+        lifecycle["server_started"] = False
+    elif fault == "order":
+        lifecycle["commands"][0], lifecycle["commands"][1] = (
+            lifecycle["commands"][1],
+            lifecycle["commands"][0],
+        )
+    elif fault == "wrong_binary":
+        lifecycle["commands"][0]["argv"][0] = "/unused/bin/psql"
+    elif fault == "wrong_data":
+        lifecycle["commands"][1]["argv"][2] = "/unrelated/data"
+    else:
+        lifecycle["commands"][0]["argv"][6] = "--auth-host=trust"
+    js(path, data)
+    inventory(repo, bundle)
+    assert load().audit(repo, bundle.relative_to(repo))["state"] == "INCONSISTENT"
+
+
+@pytest.mark.parametrize("lane", ["core-mutations", "postgres-mutations"])
+def test_baseline_and_mutant_reuse_one_snapshot_and_config(subject, lane):
+    repo, bundle = subject
+    path = bundle / lane / "report.json"
+    data = json.loads(path.read_text())
+    execution = data["results"][0]["mutant"]
+    execution["command"][9] = execution["command"][9].replace(
+        "/snapshot/subject", "/snapshot/other"
+    )
+    if lane == "core-mutations":
+        execution["cwd"] = "/snapshot/other"
+    else:
+        execution["command"][10] = execution["command"][10].replace(
+            "/snapshot/subject", "/snapshot/other"
+        )
+    js(path, data)
+    inventory(repo, bundle)
+    assert load().audit(repo, bundle.relative_to(repo))["state"] == "INCONSISTENT"
+
+
+def test_core_declared_producer_digest_matches_pinned_source(subject):
+    repo, bundle = subject
+    path = bundle / "core-mutations/report.json"
+    data = json.loads(path.read_text())
+    data["tool_sha256"] = "f" * 64
+    js(path, data)
+    inventory(repo, bundle)
+    assert load().audit(repo, bundle.relative_to(repo))["state"] == "INCONSISTENT"

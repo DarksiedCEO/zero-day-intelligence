@@ -272,3 +272,42 @@ def test_pg_append_cannot_acknowledge_trigger_widened_budget(pg_config):
         ).fetchone() == ("a" * 64, 8)
     assert ledger.history("t", "m") == before
     assert ledger.append("t", "m", "scout", Stage.SCOUTED, {}).stage is Stage.SCOUTED
+
+
+@pytest.mark.parametrize("fault", ["metadata", "status"])
+def test_pg_claim_reconfirms_recovery_after_later_claim_writes(pg_config, fault):
+    queue = queue_for(pg_config)
+    queue.enqueue("t", "m", "a", {}, 2)
+    assert queue.claim("t", "m", "first-worker", now=NOW, lease_seconds=1).job.job_id == "a"
+    queue.enqueue("t", "m", "b", {}, 2)
+    before = queue_rows(queue)
+    function = sql.Identifier(queue_schema(queue), "alter_recovered_job")
+    change = sql.SQL("error_code='housekeeping'" if fault == "metadata" else "status='QUEUED'")
+    with pg_config.connect() as db:
+        db.execute(
+            sql.SQL(
+                "CREATE FUNCTION {}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN "
+                "IF NEW.job_id='b' AND NEW.status='RUNNING' THEN "
+                "UPDATE {} SET {} WHERE tenant=NEW.tenant AND mission=NEW.mission AND job_id='a'; "
+                "END IF; RETURN NEW; END $$"
+            ).format(function, queue.table, change)
+        )
+        db.execute(
+            sql.SQL("CREATE TRIGGER alter_recovered_job AFTER UPDATE ON {} "
+                    "FOR EACH ROW EXECUTE FUNCTION {}()").format(queue.table, function)
+        )
+    try:
+        with pytest.raises(QueueConflict, match="recovery state was not confirmed"):
+            queue.claim("t", "m", "second-worker", now=NOW + timedelta(seconds=2))
+    finally:
+        with pg_config.connect() as db:
+            db.execute(sql.SQL("DROP TRIGGER alter_recovered_job ON {}").format(queue.table))
+            db.execute(sql.SQL("DROP FUNCTION {}()").format(function))
+    # Recovery and the later claim form one transaction: neither change survived.
+    assert queue_rows(queue) == before
+    lease = queue.claim("t", "m", "second-worker", now=NOW + timedelta(seconds=2))
+    assert lease is not None and lease.job.job_id == "b" and lease.attempt == 1
+    after = queue_rows(queue)
+    assert after[0][2] == "a" and after[0][6] == "HELD" and after[0][8] is None
+    assert after[0][5] == 1 and after[0][9:] == (None, None, None)
+    assert after[1][2] == "b" and after[1][6] == "RUNNING"
