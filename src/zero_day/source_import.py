@@ -326,12 +326,14 @@ class SourceImporter:
                 prepared.imported_at,
                 authority=authority,
             )
-            if (
-                type(result) is not BoundObservationReceipt
-                or result.model_dump_json() != expected.model_dump_json()
-            ):
+            if type(result) is not BoundObservationReceipt:
+                raise SourceImportFailed("bound owner acknowledgment type mismatch")
+            checked = BoundObservationReceipt.model_validate(
+                result.model_dump(mode="python", warnings="error")
+            )
+            if checked.model_dump_json() != expected.model_dump_json():
                 raise SourceImportFailed("bound owner acknowledgment mismatch")
-            return result
+            return checked
         except Exception as exc:
             raise SourceImportFailed(
                 "bound import failed or uncertain; no receipt; inspect durable binding"

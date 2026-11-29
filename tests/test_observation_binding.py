@@ -175,3 +175,61 @@ def test_binding_result_format_is_exact_integer(version):
     values.update(imported_at=NOW, observation_sha256="a" * 64, binding_format=version)
     with pytest.raises(ValidationError):
         ObservationBinding.model_validate(values)
+
+
+@pytest.mark.parametrize("fault", ["imported_at", "observed_at", "binding_format"])
+def test_bound_adapter_revalidates_actual_ack_python_types(fault):
+    from zero_day.postgres_evidence import PostgresEvidenceLedger
+    from zero_day.source_import import SourceImporter, SourceImportFailed
+
+    auth = EvidenceAuthority()
+    memory = EvidenceLedger(auth)
+
+    class FaultyAck(PostgresEvidenceLedger):
+        def __init__(self):
+            pass
+
+        def validate_authority(self, supplied):
+            memory.validate_authority(supplied)
+
+        def _import_bound_source(self, rid, tenant, raw, span, oid, at, *, authority):
+            memory.add_raw(rid, tenant, raw, authority=authority)
+            memory.transition(rid, tenant, EvidenceState.PROVENANCE_RESOLVED, authority=authority)
+            memory.transition(
+                rid, tenant, EvidenceState.SOURCE_REPORTED,
+                supporting_spans=(span,), authority=authority,
+            )
+            memory._bind_synthetic_observation(rid, tenant, SHA, oid, at, authority=authority)
+            good = memory.historical_binding(rid, tenant, authority=authority)
+            if fault == "observed_at":
+                return good.model_copy(update={
+                    "observation": good.observation.model_copy(update={
+                        "observed_at": "2026-11-29T00:00:00Z",
+                    }),
+                })
+            value = "2026-11-29T00:00:00Z" if fault == "imported_at" else True
+            return good.model_copy(update={fault: value})
+
+    with pytest.raises(SourceImportFailed):
+        SourceImporter(FaultyAck(), clock=lambda: NOW).import_bound_bytes(
+            "r", "t", "o", SOURCE, SHA, authority=auth,
+        )
+    retained = memory.historical_binding("r", "t", authority=auth)
+    assert memory.verify_current_binding("t", retained, authority=auth) == retained
+
+
+def test_binding_denies_valid_partial_source_span():
+    auth = EvidenceAuthority()
+    ledger = EvidenceLedger(auth)
+    ledger.add_raw("r", "t", SOURCE, authority=auth)
+    ledger.transition("r", "t", EvidenceState.PROVENANCE_RESOLVED, authority=auth)
+    start = SOURCE.index(b"hello")
+    partial = SourceSpan(source_sha256=SHA, start=start, end=start + 5, quote="hello")
+    ledger.transition(
+        "r", "t", EvidenceState.SOURCE_REPORTED, supporting_spans=(partial,), authority=auth,
+    )
+    with pytest.raises(EvidenceDenied, match="complete source span"):
+        ledger._bind_synthetic_observation("r", "t", SHA, "o", NOW, authority=auth)
+    assert ledger.get("r", "t").version == 3
+    with pytest.raises(EvidenceDenied):
+        ledger.historical_binding("r", "t", authority=auth)

@@ -276,3 +276,57 @@ def test_cumulative_byte_failure_preserves_preexisting_legacy_history(owner, mon
             run(owner)
     assert rows(ledger) == old
     assert ledger.get("existing", "t").version == 3
+
+
+@pytest.mark.parametrize("fault", ["imported_at", "observed_at", "binding_format"])
+def test_corrupted_ack_after_real_commit_has_no_successful_receipt(owner, monkeypatch, fault):
+    ledger, auth = owner
+    original = ledger._import_bound_source
+
+    def corrupted(*args, **kwargs):
+        good = original(*args, **kwargs)
+        if fault == "observed_at":
+            return good.model_copy(update={
+                "observation": good.observation.model_copy(update={
+                    "observed_at": "2026-11-29T12:34:56.789012Z",
+                }),
+            })
+        value = "2026-11-29T12:34:56.789012Z" if fault == "imported_at" else True
+        return good.model_copy(update={fault: value})
+
+    monkeypatch.setattr(ledger, "_import_bound_source", corrupted)
+    with pytest.raises(SourceImportFailed):
+        run(owner)
+    assert len(rows(ledger)) == 4
+    retained = ledger.historical_binding("r", "t", authority=auth)
+    assert ledger.verify_current_binding("t", retained, authority=auth) == retained
+
+
+def test_self_consistent_interleaved_prefix_denies_semantic_binding(owner):
+    ledger, auth = owner
+    run(owner)
+    ledger.add_raw("other", "t", b"other public source", authority=auth)
+    initial = rows(ledger)
+    assert len(initial) == 5
+    interleaved = [initial[0], initial[1], initial[4], initial[2], initial[3]]
+    previous, total = pg.GENESIS_HASH, 0
+    with ledger.config.connect() as db:
+        for seq, original in enumerate(interleaved, 1):
+            encoded, result = original[1:3]
+            digest = pg._event_digest("t", seq, encoded, result, previous)
+            db.execute(
+                sql.SQL(
+                    "UPDATE {} SET operation=%s,result=%s,previous_hash=%s,hash=%s "
+                    "WHERE tenant=%s AND seq=%s"
+                ).format(ledger.table),
+                (encoded, result, previous, digest, "t", seq),
+            )
+            total += len(encoded.encode()) + len(result.encode()) + pg.EVENT_DIGEST_BYTES
+            previous = digest
+        db.execute(
+            sql.SQL(
+                "UPDATE {} SET last_seq=%s,last_hash=%s,total_bytes=%s WHERE tenant=%s"
+            ).format(ledger.head_table), (5, previous, total, "t"),
+        )
+    with pytest.raises(EvidenceDenied, match="adjacent fresh source events"):
+        ledger.historical_binding("r", "t", authority=auth)
