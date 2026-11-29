@@ -1,0 +1,20 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_pg_suppressed_recovery_does_not_report_empty_expired_work ________
+
+pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-19kyy0w1/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_2323d688484e4db38a0b86ef5df35ca6', user='genesis_lab', port=57439, lab_id='lab-c301a36ad5124af8a695c2101e127c11')
+
+    def test_pg_suppressed_recovery_does_not_report_empty_expired_work(pg_config):
+        queue = queue_for(pg_config)
+        queue.enqueue("t", "m", "job", {}, 2)
+        queue.claim("t", "m", "worker", now=NOW, lease_seconds=1)
+        before = queue_rows(queue)
+        with trigger(pg_config, queue_schema(queue), "jobs", "UPDATE"):
+>           with pytest.raises(QUEUE_DENIED):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE any of (QueueConflict, PostgresUnavailable)
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-fgyp4hz7/subject/integration/postgres/test_persistence_ack.py:235: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-fgyp4hz7/subject/integration/postgres/test_persistence_ack.py::test_pg_suppressed_recovery_does_not_report_empty_expired_work
+1 failed in 0.13s

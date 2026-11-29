@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.119" timestamp="2026-11-29T11:58:41.890119-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_budget_atomic_under_concurrency" time="0.051"><failure message="zero_day.ledger.LedgerCorruption: invalid mission header">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-684/test_budget_atomic_under_concu0')
+
+    def test_budget_atomic_under_concurrency(tmp_path):
+        path = tmp_path / "run.sqlite"
+        ledger = Ledger(path)
+        register(ledger, limit=1)
+    
+        def append():
+            return Ledger(path).append("tenant", "mission", "start", Stage.STARTED, {})
+    
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = list(pool.map(lambda _: append(), range(8)))
+        assert len({event.sha256 for event in results}) == 1
+        assert len(ledger.history("tenant", "mission")) == 1
+        with pytest.raises(BudgetExhausted):
+&gt;           ledger.append("tenant", "mission", "scout", Stage.SCOUTED, {})
+
+tests/test_ledger.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-7y9u2azo/subject/src/zero_day/ledger.py:528: in append
+    return self._append(db, tenant, mission, event_id, stage, encoded)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-7y9u2azo/subject/src/zero_day/ledger.py:580: in _append
+    self._header(db, tenant, mission) != (header[0], header[1], event.sequence, digest)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;zero_day.ledger.Ledger object at 0x108b1db50&gt;
+db = &lt;sqlite3.Connection object at 0x108b27e20&gt;, tenant = 'tenant'
+mission = 'mission'
+
+    def _header(
+        self, db: LedgerConnection, tenant: str, mission: str
+    ) -&gt; tuple[str, int, int, str] | None:
+        # SQL guards the scalar transfer even when a damaged SQLite integer contains a blob.
+        fields = ",".join(
+            (
+                self._bounded_text("definition", 64),
+                self._bounded_integer("max_steps", 1),
+                self._bounded_integer("last_seq", 0),
+                self._bounded_text("last_hash", 64),
+            )
+        )
+        rows = db.execute(
+            f"SELECT {fields} FROM missions WHERE tenant=? AND mission=? LIMIT 2",  # noqa: S608
+            (tenant, mission),
+        ).fetchall()
+        if not rows:
+            return None
+        if len(rows) != 1 or type(rows[0]) is not tuple or len(rows[0]) != 4:
+            raise LedgerCorruption("invalid mission header")
+        definition, maximum, count, head = rows[0]
+        if (
+            type(maximum) is not int
+            or not 1 &lt;= maximum &lt;= MAX_STEPS
+            or type(count) is not int
+            or not 0 &lt;= count &lt;= maximum
+            or type(definition) is not str
+            or not DIGEST.fullmatch(definition)
+            or type(head) is not str
+            or not DIGEST.fullmatch(head)
+            or (count == 0 and head != ZERO)
+        ):
+&gt;           raise LedgerCorruption("invalid mission header")
+E           zero_day.ledger.LedgerCorruption: invalid mission header
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-7y9u2azo/subject/src/zero_day/ledger.py:203: LedgerCorruption</failure></testcase></testsuite></testsuites>

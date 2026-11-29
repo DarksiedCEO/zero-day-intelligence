@@ -1,0 +1,447 @@
+"""Supervisor controls use fake children; native profiles are never launched here."""
+
+import importlib.util
+import json
+import sys
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+
+
+def load():
+    path = Path(__file__).resolve().parents[1] / "tools/verify_laboratory.py"
+    assert path.is_file(), "verification supervisor not implemented"
+    spec = importlib.util.spec_from_file_location("verify_laboratory", path)
+    tool = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = tool
+    spec.loader.exec_module(tool)
+    return tool
+
+
+def setup(tmp_path, monkeypatch, *, cases=2, failures=0, skips=0, errors=0, rc=0):
+    t = load()
+    root = tmp_path / "checkout"
+    (root / "artifacts").mkdir(parents=True)
+    monkeypatch.setattr(t, "ROOT", root)
+    monkeypatch.setattr(
+        t,
+        "fingerprint",
+        lambda **kw: {"commit": "a" * 40, "tree": "b" * 40, "files": {"source": "c" * 64}},
+    )
+    monkeypatch.setattr(t, "unchanged", lambda *a, **kw: None)
+    monkeypatch.setattr(t, "tracked_clean", lambda **kw: None)
+    monkeypatch.setattr(t, "check_installed", lambda *a: {"verified": True})
+    monkeypatch.setattr(t, "source_inputs", lambda *a: t.fingerprint())
+    monkeypatch.setattr(t, "interpreter", lambda lane: root / lane / "bin/python")
+    calls = []
+
+    def child(argv, env, output, timeout_seconds, deadline_utc):
+        calls.append((argv, env))
+        body = []
+        for i in range(cases):
+            issue = (
+                "<failure/>"
+                if i < failures
+                else "<skipped/>"
+                if i < failures + skips
+                else "<error/>"
+                if i < failures + skips + errors
+                else ""
+            )
+            body.append(f'<testcase name="case{i}">{issue}</testcase>')
+        (output / "junit.xml").write_text(
+            f'<testsuites><testsuite tests="{cases}" failures="{failures}" '
+            f'skipped="{skips}" errors="{errors}">' + "".join(body) + "</testsuite></testsuites>"
+        )
+        (output / "stdout.log").write_text("actual child output")
+        (output / "stderr.log").write_text("")
+        return {
+            "returncode": rc,
+            "timed_out": False,
+            "forced": False,
+            "started_at": "start",
+            "wait_finished_at": "finish",
+            "elapsed_through_wait_seconds": 0.25,
+        }
+
+    monkeypatch.setattr(t, "execute_child", child)
+    return t, root / "artifacts/run", calls
+
+
+def test_fixed_profile_success_records_actual_argv_and_hashes(tmp_path, monkeypatch):
+    t, out, calls = setup(tmp_path, monkeypatch)
+    r = t.run(t.Options(profile="unit"), out)
+    assert r["state"] == "PASS"
+    assert r["junit"] == {"tests": 2, "failures": 0, "errors": 0, "skips": 0}
+    assert calls[0][0][1:5] == ["-I", "-m", "pytest", "tests"]
+    assert "--junitxml=" + str(out / "junit.xml") in calls[0][0]
+    assert r["child"]["returncode"] == 0 and r["child"]["elapsed_through_wait_seconds"] == 0.25
+    assert set(r["artifact_hashes"]) == {"stdout.log", "stderr.log", "junit.xml"}
+    assert json.loads((out / "summary.json").read_text()) == r
+
+
+@pytest.mark.parametrize(
+    "changes", [{"cases": 0}, {"failures": 1}, {"skips": 1}, {"errors": 1}, {"rc": 1}]
+)
+def test_exit_zero_is_insufficient_for_pass(tmp_path, monkeypatch, changes):
+    t, out, _ = setup(tmp_path, monkeypatch, **changes)
+    assert t.run(t.Options(), out)["state"] == "FAILED"
+
+
+def test_changed_source_prevents_pass(tmp_path, monkeypatch):
+    t, out, _ = setup(tmp_path, monkeypatch)
+
+    def changed(*a, **kw):
+        raise ValueError("source changed")
+
+    monkeypatch.setattr(t, "unchanged", changed)
+    r = t.run(t.Options(), out)
+    assert r["state"] == "FAILED" and "source changed" in r["error"]
+
+
+@pytest.mark.parametrize("fault", [OSError("cannot launch"), TimeoutError("expired")])
+def test_launch_and_timeout_faults_are_published(tmp_path, monkeypatch, fault):
+    t, out, _ = setup(tmp_path, monkeypatch)
+
+    def fail(*a, **kw):
+        raise fault
+
+    monkeypatch.setattr(t, "execute_child", fail)
+    r = t.run(t.Options(), out)
+    assert r["state"] == "FAILED" and str(fault) in r["error"]
+    assert (out / "summary.json").is_file()
+
+
+def test_duplicate_output_never_overwrites(tmp_path, monkeypatch):
+    t, out, _ = setup(tmp_path, monkeypatch)
+    out.mkdir()
+    (out / "sentinel").write_text("keep")
+    with pytest.raises(FileExistsError):
+        t.run(t.Options(), out)
+    assert (out / "sentinel").read_text() == "keep" and not (out / "summary.json").exists()
+
+
+def test_deadline_prevents_launch(tmp_path, monkeypatch):
+    t, out, calls = setup(tmp_path, monkeypatch)
+    r = t.run(t.Options(deadline_utc=datetime.now(UTC) - timedelta(seconds=1)), out)
+    assert r["state"] == "FAILED" and calls == []
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"profile": "arbitrary"},
+        {"lane": "../python"},
+        {"timeout_seconds": 0},
+        {"timeout_seconds": float("nan")},
+        {"timeout_seconds": True},
+        {"deadline_utc": datetime(2026, 1, 1)},
+    ],
+)
+def test_invalid_options(changes):
+    with pytest.raises(ValueError):
+        load().Options(**changes)
+
+
+def test_output_outside_artifacts_rejected(tmp_path, monkeypatch):
+    t, _, _ = setup(tmp_path, monkeypatch)
+    with pytest.raises(ValueError):
+        t.run(t.Options(), tmp_path / "outside")
+
+
+def test_publication_failure_cannot_return_success(tmp_path, monkeypatch):
+    t, out, _ = setup(tmp_path, monkeypatch)
+
+    def broken(*a):
+        raise OSError("publish failed")
+
+    monkeypatch.setattr(t, "publish", broken)
+    with pytest.raises(OSError, match="publish failed"):
+        t.run(t.Options(), out)
+
+
+def test_selected_profile_closed_and_environment_excludes_secrets(tmp_path, monkeypatch):
+    t, out, calls = setup(tmp_path, monkeypatch)
+    monkeypatch.setenv("SUPER_SECRET", "never-export")
+    monkeypatch.setenv("PYTEST_ADDOPTS", "--fake-green")
+    t.run(t.Options(profile="selected-postgres"), out)
+    argv, env = calls[0]
+    assert all(name in argv for name in t.PROFILES["selected-postgres"])
+    assert "SUPER_SECRET" not in env and "PYTEST_ADDOPTS" not in env
+    assert env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] == "1"
+
+
+def test_stale_installed_package_stops_before_child(tmp_path, monkeypatch):
+    t, out, calls = setup(tmp_path, monkeypatch)
+
+    def stale(*a):
+        raise ValueError("installed runtime does not match pinned source")
+
+    monkeypatch.setattr(t, "check_installed", stale)
+    r = t.run(t.Options(), out)
+    assert r["state"] == "FAILED" and calls == [] and "installed runtime" in r["error"]
+
+
+@pytest.mark.parametrize("fault", ["stale", "editable", "outside", "extra"])
+def test_installed_manifest_rejects_wrong_wheel(tmp_path, monkeypatch, fault):
+    t = load()
+    monkeypatch.setattr(t, "ROOT", tmp_path)
+    source = tmp_path / "src/zero_day"
+    source.mkdir(parents=True)
+    (source / "__init__.py").write_text("valid")
+    python = tmp_path / ".venv/bin/python"
+    python.parent.mkdir(parents=True)
+    python.write_text("python")
+    import hashlib
+
+    def digest(x):
+        return hashlib.sha256(x.encode()).hexdigest()
+
+    value = {
+        "package": str(tmp_path / ".venv/lib/zero_day"),
+        "editable": False,
+        "files": {"__init__.py": digest("valid")},
+        "executable_sha256": digest("python"),
+    }
+    if fault == "stale":
+        value["files"]["__init__.py"] = digest("stale")
+    elif fault == "extra":
+        value["files"]["old.py"] = digest("old")
+    elif fault == "editable":
+        value["editable"] = True
+    else:
+        value["package"] = str(source)
+    with pytest.raises(ValueError):
+        t.validate_installed(value, python)
+
+
+def test_child_deadline_fault_reaps_owned_process(tmp_path, monkeypatch):
+    t = load()
+    events = []
+
+    class Child:
+        pid = 123456
+        rc = None
+
+        def poll(self):
+            return self.rc
+
+        def wait(self, timeout):
+            events.append(("wait", timeout))
+            self.rc = -2
+            return self.rc
+
+    monkeypatch.setattr(t.subprocess, "Popen", lambda *a, **k: Child())
+    monkeypatch.setattr(t.os, "killpg", lambda pid, sig: events.append(("signal", pid, sig)))
+    checks = [0]
+
+    def clock(*a):
+        checks[0] += 1
+        if checks[0] > 1:
+            raise t.SoakFailure("absolute UTC deadline exceeded")
+
+    monkeypatch.setattr(t, "check_deadline", clock)
+    result = t.execute_child(["fixed"], {}, tmp_path, 10, None)
+    assert result["timed_out"] and result["child_reaped"] and not result["forced"]
+    assert result["returncode"] == -2 and events[0][1] == 123456
+
+
+def test_actual_launch_exception_recorded(tmp_path, monkeypatch):
+    t = load()
+
+    def missing(*a, **kw):
+        raise OSError("missing interpreter")
+
+    monkeypatch.setattr(t.subprocess, "Popen", missing)
+    r = t.execute_child(["fixed"], {}, tmp_path, 10, None)
+    assert r["returncode"] is None and "missing interpreter" in r["launch_error"]
+    assert r["elapsed_through_wait_seconds"] >= 0
+
+
+def test_junit_mismatching_totals_rejected(tmp_path):
+    t = load()
+    xml = tmp_path / "junit.xml"
+    xml.write_text(
+        '<testsuite tests="2" failures="0" errors="0" skipped="0"><testcase/></testsuite>'
+    )
+    with pytest.raises(ValueError, match="totals"):
+        t.junit_counts(xml)
+
+
+@pytest.mark.parametrize("stage", ["directory-fsync", "directory-close"])
+def test_late_publication_fault_removes_pass_summary(tmp_path, monkeypatch, stage):
+    t = load()
+    calls = [0]
+    fsync, close = t.os.fsync, t.os.close
+    if stage == "directory-fsync":
+
+        def bad_fsync(fd):
+            calls[0] += 1
+            if calls[0] == 2:
+                raise OSError("late directory fsync failure")
+            fsync(fd)
+
+        monkeypatch.setattr(t.os, "fsync", bad_fsync)
+    else:
+
+        def bad_close(fd):
+            close(fd)
+            raise OSError("late directory close failure")
+
+        monkeypatch.setattr(t.os, "close", bad_close)
+    with pytest.raises(OSError, match="late"):
+        t.publish(tmp_path, {"state": "PASS"})
+    assert not (tmp_path / "summary.json").exists()
+
+
+def test_child_wait_error_is_failed_and_cleaned_up(tmp_path, monkeypatch):
+    t = load()
+
+    class Child:
+        pid = 123457
+        rc = None
+        calls = 0
+
+        def poll(self):
+            return self.rc
+
+        def wait(self, timeout):
+            self.calls += 1
+            if self.calls == 1:
+                raise OSError("wait fault")
+            self.rc = -2
+
+    monkeypatch.setattr(t.subprocess, "Popen", lambda *a, **kw: Child())
+    monkeypatch.setattr(t.os, "killpg", lambda *a: None)
+    r = t.execute_child(["fixed"], {}, tmp_path, 10, None)
+    assert "wait fault" in r["wait_error"] and r["child_reaped"]
+
+
+def test_junit_utf16_entities_rejected(tmp_path):
+    t = load()
+    path = tmp_path / "junit.xml"
+    path.write_bytes('<!DOCTYPE a [<!ENTITY x "boom">]><testsuite/>'.encode("utf-16"))
+    with pytest.raises(ValueError):
+        t.junit_counts(path)
+
+
+def test_explicit_sdk_path_is_passed_and_recorded(tmp_path, monkeypatch):
+    t, out, calls = setup(tmp_path, monkeypatch)
+    sdk = tmp_path / "MacOSX.sdk"
+    sdk.mkdir()
+    receipt = t.run(t.Options(sdk=sdk), out)
+    assert receipt["sdk_option"] == str(sdk)
+    assert calls[0][1]["GENESIS_TEST_SDK"] == str(sdk)
+
+
+def test_sdk_alias_is_rejected(tmp_path):
+    t = load()
+    sdk = tmp_path / "real-sdk"
+    sdk.mkdir()
+    alias = tmp_path / "alias-sdk"
+    alias.symlink_to(sdk, target_is_directory=True)
+    with pytest.raises(ValueError, match="SDK"):
+        t.Options(sdk=alias)
+
+
+def test_virtual_environment_alias_is_rejected(tmp_path, monkeypatch):
+    t = load()
+    monkeypatch.setattr(t, "ROOT", tmp_path)
+    real = tmp_path / "elsewhere"
+    real.mkdir()
+    (tmp_path / ".venv").symlink_to(real, target_is_directory=True)
+    with pytest.raises(ValueError, match="regular virtual"):
+        t.interpreter(".venv")
+
+
+def test_valid_installed_manifest_matches_selected_regular_environment(tmp_path, monkeypatch):
+    t = load()
+    monkeypatch.setattr(t, "ROOT", tmp_path)
+    source = tmp_path / "src/zero_day"
+    source.mkdir(parents=True)
+    (source / "__init__.py").write_text("valid")
+    package = tmp_path / ".venv/lib/zero_day"
+    package.mkdir(parents=True)
+    python = tmp_path / ".venv/bin/python"
+    python.parent.mkdir()
+    python.write_text("python")
+    import hashlib
+
+    t.validate_installed(
+        {
+            "package": str(package),
+            "editable": False,
+            "files": {"__init__.py": hashlib.sha256(b"valid").hexdigest()},
+            "executable_sha256": hashlib.sha256(b"python").hexdigest(),
+        },
+        python,
+    )
+
+
+def test_real_ignored_conftest_cannot_replace_collection(tmp_path, monkeypatch):
+    import os
+    import subprocess
+    import time
+
+    t = load()
+    root = tmp_path / "repository"
+    root.mkdir()
+    env = {"PATH": os.defpath, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
+
+    def git(*args):
+        return subprocess.check_output(  # noqa: S603 -- fixed isolated temporary Git controls
+            ["/usr/bin/git", "-c", "core.hooksPath=/dev/null", *args],
+            cwd=root,
+            env=env,
+            stderr=subprocess.DEVNULL,
+        )
+
+    git("init")
+    (root / ".gitignore").write_text("artifacts/\n")
+    (root / "tests").mkdir()
+    (root / "integration").mkdir()
+    (root / "tests/test_regular.py").write_text("def test_regular():\n    assert True\n")
+    git("add", ".gitignore", "tests/test_regular.py")
+    git("-c", "user.name=Control", "-c", "user.email=control@invalid", "commit", "-m", "fixture")
+    commit = git("rev-parse", "HEAD").decode().strip()
+    ignored = root / "tests/artifacts"
+    ignored.mkdir()
+    (ignored / "conftest.py").write_text(
+        "def pytest_collection_modifyitems(items):\n    items.clear()\n"
+    )
+    assert git("status", "--porcelain") == b""
+    monkeypatch.setattr(t, "ROOT", root)
+    monkeypatch.setattr(t, "fingerprint", lambda **kw: {"commit": commit, "files": {}})
+
+    def forbidden(*args):
+        pytest.fail("ignored collection code must be rejected before interpreter/pytest launch")
+
+    monkeypatch.setattr(t, "interpreter", forbidden)
+    result = t.run(t.Options(), root / "artifacts/control")
+    assert result["state"] == "FAILED" and "inventory" in result["error"]
+    assert (root / "artifacts/control/summary.json").exists()
+    # Removing only the injected ignored file returns the exact committed inventory.
+    (ignored / "conftest.py").unlink()
+    assert "tests/test_regular.py" in t.source_inputs(time.monotonic() + 10)["files"]
+
+
+def test_publication_collision_preserves_preexisting_summary(tmp_path):
+    t = load()
+    final = tmp_path / "summary.json"
+    final.write_bytes(b"child-owned evidence, never overwrite")
+    with pytest.raises(FileExistsError):
+        t.publish(tmp_path, {"state": "PASS"})
+    assert final.read_bytes() == b"child-owned evidence, never overwrite"
+
+
+def test_publication_success_and_staging_collision_preserve_ownership(tmp_path):
+    t = load()
+    t.publish(tmp_path, {"state": "FAILED"})
+    assert json.loads((tmp_path / "summary.json").read_text()) == {"state": "FAILED"}
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "summary.pending").write_bytes(b"preexisting staging")
+    with pytest.raises(FileExistsError):
+        t.publish(other, {"state": "PASS"})
+    assert (other / "summary.pending").read_bytes() == b"preexisting staging"

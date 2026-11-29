@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.141" timestamp="2026-11-29T11:58:52.843071-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_requests_for_sibling_databases_have_distinct_scope_and_hashes" time="0.000"><failure message="AssertionError: assert '4e3585894a31c98e3375f10e90ed58a8fd4a8610470ca74a2a10468c4362dc22' != '4e3585894a31c98e3375f10e90ed58a8fd4a8610470ca74a2a10468c4362dc22'&#10; +  where '4e3585894a31c98e3375f10e90ed58a8fd4a8610470ca74a2a10468c4362dc22' = ObservationRef(format_version=2, scope=EvidenceScope(lab_id='lab', database='genesis_lab_one', schema_name='genesis_on...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', binding_sha256='4e3585894a31c98e3375f10e90ed58a8fd4a8610470ca74a2a10468c4362dc22').binding_sha256&#10;[+1 more line; full report in element text]">def test_requests_for_sibling_databases_have_distinct_scope_and_hashes():
+        a = EvidenceScope(lab_id="lab", schema_name="genesis_one", database="genesis_lab_one")
+        b = EvidenceScope(lab_id="lab", schema_name="genesis_one", database="genesis_lab_two")
+        ar, br = (ObservationRef.from_binding(scope, binding()) for scope in (a, b))
+        assert ar.format_version == br.format_version == 2
+&gt;       assert ar.binding_sha256 != br.binding_sha256
+E       AssertionError: assert '4e3585894a31c98e3375f10e90ed58a8fd4a8610470ca74a2a10468c4362dc22' != '4e3585894a31c98e3375f10e90ed58a8fd4a8610470ca74a2a10468c4362dc22'
+E        +  where '4e3585894a31c98e3375f10e90ed58a8fd4a8610470ca74a2a10468c4362dc22' = ObservationRef(format_version=2, scope=EvidenceScope(lab_id='lab', database='genesis_lab_one', schema_name='genesis_on...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', binding_sha256='4e3585894a31c98e3375f10e90ed58a8fd4a8610470ca74a2a10468c4362dc22').binding_sha256
+E        +  and   '4e3585894a31c98e3375f10e90ed58a8fd4a8610470ca74a2a10468c4362dc22' = ObservationRef(format_version=2, scope=EvidenceScope(lab_id='lab', database='genesis_lab_two', schema_name='genesis_on...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', binding_sha256='4e3585894a31c98e3375f10e90ed58a8fd4a8610470ca74a2a10468c4362dc22').binding_sha256
+
+tests/test_source_gate.py:161: AssertionError</failure></testcase></testsuite></testsuites>

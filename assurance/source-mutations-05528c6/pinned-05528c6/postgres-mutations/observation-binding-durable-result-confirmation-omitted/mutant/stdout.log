@@ -1,0 +1,41 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_inconsistent_persisted_binding_is_rolled_back ______________
+
+owner = (<zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x10a2ccd40>, <zero_day.evidence.EvidenceAuthority object at 0x10a193f00>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a2cce00>
+
+    def test_inconsistent_persisted_binding_is_rolled_back(owner, monkeypatch):
+        ledger, auth = owner
+        load = ledger._load
+        calls = 0
+    
+        def unconfirmed(db, tenant):
+            nonlocal calls
+            replayed, seq, head, size = load(db, tenant)
+            calls += 1
+            if calls == 2:
+                historical = replayed.historical_binding
+    
+                def mismatched(*args, **kwargs):
+                    return historical(*args, **kwargs).model_copy(
+                        update={"observation_sha256": "0" * 64}
+                    )
+    
+                monkeypatch.setattr(replayed, "historical_binding", mismatched)
+            return replayed, seq, head, size
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(ledger, "_load", unconfirmed)
+            with pytest.raises(SourceImportFailed):
+                run(owner)
+>       assert rows(ledger) == []
+E       assert [(1, '{"opera...36daab3bcba')] == []
+E         
+E         Left contains 4 more items, first extra item: (1, '{"operation":"add_raw","record_id":"r","source_base64":"eyJzeW50aGV0aWMiOnRydWUsICJmb3JtYXRfdmVyc2lvbiI6MSwic3Rhd...0000000000000000000000000000000000000000000000000', '0acfe13db0452201197844291b702c2c662f02f5d78bdca033617df99a53076c')
+E         Use -v to get more diff
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-id4h4x7a/subject/integration/postgres/test_observation_binding.py:232: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-id4h4x7a/subject/integration/postgres/test_observation_binding.py::test_inconsistent_persisted_binding_is_rolled_back
+1 failed in 0.12s

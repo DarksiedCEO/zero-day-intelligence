@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_negative_control_produces_no_discovery __________________
+
+    def test_negative_control_produces_no_discovery() -> None:
+        results = experiment(synthesize([observation(value=0.5)], mission()), sample(), CUTOFF)
+        decision = arbitrate(results, adversary(results, synthetic=True))
+>       assert decision.outcome == Outcome.NO_DISCOVERY
+E       AssertionError: assert <Outcome.HELD: 'HELD'> == <Outcome.NO_D...NO_DISCOVERY'>
+E         
+E         - NO_DISCOVERY
+E         + HELD
+
+tests/test_primitives.py:159: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-xz9ftjmp/subject::test_negative_control_produces_no_discovery
+1 failed in 0.09s

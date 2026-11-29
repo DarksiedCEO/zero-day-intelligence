@@ -1,0 +1,18 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_wrong_capabilities_and_scope_leave_book_unchanged ____________
+
+book = (<zero_day.postgres_forecast_book.PostgresForecastBook object at 0x10872cd40>, <zero_day.forecast_book.SubmissionAutho...ecast_book.ResolutionAuthority object at 0x108633d80>, <zero_day.forecast_book.ScoringAuthority object at 0x108633ca0>)
+
+    def test_wrong_capabilities_and_scope_leave_book_unchanged(book):
+        store, submit, resolve, score = book
+        frozen = forecast()
+        for token in (SubmissionAuthority(), resolve, score, object()):
+>           with pytest.raises(ForecastBookDenied):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ForecastBookDenied
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-uo2axp_1/subject/integration/postgres/test_forecast_book.py:122: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-uo2axp_1/subject/integration/postgres/test_forecast_book.py::test_wrong_capabilities_and_scope_leave_book_unchanged
+1 failed in 0.11s

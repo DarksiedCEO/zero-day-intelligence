@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.095" timestamp="2026-11-29T11:58:43.740271-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_worker_refuses_outcome_labels_and_extra_authority_fields" time="0.000"><failure message="Failed: DID NOT RAISE ValueError">def test_worker_refuses_outcome_labels_and_extra_authority_fields() -&gt; None:
+        request = worker_request()
+        request["observations"][0]["outcome"] = 1  # type: ignore[index]
+&gt;       with pytest.raises(ValueError, match="fields"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_primitives.py:192: Failed</failure></testcase></testsuite></testsuites>

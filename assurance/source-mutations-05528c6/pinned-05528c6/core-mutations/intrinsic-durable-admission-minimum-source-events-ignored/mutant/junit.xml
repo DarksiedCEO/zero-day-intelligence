@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.154" timestamp="2026-11-29T11:58:55.088094-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_durable_envelope_denies_impossible_bound_source_event_count[1]" time="0.001"><failure message="Failed: DID NOT RAISE ValidationError">refs = 1
+
+    @pytest.mark.parametrize("refs", [1, 64])
+    def test_durable_envelope_denies_impossible_bound_source_event_count(refs):
+        from pydantic import ValidationError
+    
+        from zero_day.durable_source_gate import DurableAdmission
+    
+        pair = durable_decision(refs)
+        changed = pair.receipt.model_copy(update={"evidence_head_seq": 4 * refs - 1})
+&gt;       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_durable_source_gate.py:269: Failed</failure></testcase><testcase classname="" name="test_durable_envelope_denies_impossible_bound_source_event_count[64]" time="0.003"><failure message="Failed: DID NOT RAISE ValidationError">refs = 64
+
+    @pytest.mark.parametrize("refs", [1, 64])
+    def test_durable_envelope_denies_impossible_bound_source_event_count(refs):
+        from pydantic import ValidationError
+    
+        from zero_day.durable_source_gate import DurableAdmission
+    
+        pair = durable_decision(refs)
+        changed = pair.receipt.model_copy(update={"evidence_head_seq": 4 * refs - 1})
+&gt;       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_durable_source_gate.py:269: Failed</failure></testcase></testsuite></testsuites>

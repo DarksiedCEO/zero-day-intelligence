@@ -1,0 +1,58 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_current_envelope_rejects_a_head_inconsistent_with_its_original_anchor[earlier] _
+
+fault = 'earlier'
+
+    @pytest.mark.parametrize("fault", ["earlier", "same-sequence-different-hash"])
+    def test_current_envelope_rejects_a_head_inconsistent_with_its_original_anchor(fault):
+        import json
+    
+        from pydantic import ValidationError
+    
+        from zero_day.durable_source_gate import CurrentAdmission
+    
+        pair = durable_decision()
+        original = pair.receipt
+        fields = {
+            "admission": pair.model_dump(mode="json"),
+            "current_head_seq": original.evidence_head_seq - (fault == "earlier"),
+            "current_head_sha256": (
+                original.evidence_head_sha256 if fault == "earlier" else "0" * 64
+            ),
+        }
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_durable_source_gate.py:244: Failed
+_ test_current_envelope_rejects_a_head_inconsistent_with_its_original_anchor[same-sequence-different-hash] _
+
+fault = 'same-sequence-different-hash'
+
+    @pytest.mark.parametrize("fault", ["earlier", "same-sequence-different-hash"])
+    def test_current_envelope_rejects_a_head_inconsistent_with_its_original_anchor(fault):
+        import json
+    
+        from pydantic import ValidationError
+    
+        from zero_day.durable_source_gate import CurrentAdmission
+    
+        pair = durable_decision()
+        original = pair.receipt
+        fields = {
+            "admission": pair.model_dump(mode="json"),
+            "current_head_seq": original.evidence_head_seq - (fault == "earlier"),
+            "current_head_sha256": (
+                original.evidence_head_sha256 if fault == "earlier" else "0" * 64
+            ),
+        }
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_durable_source_gate.py:244: Failed
+=========================== short test summary info ============================
+FAILED tests/test_durable_source_gate.py::test_current_envelope_rejects_a_head_inconsistent_with_its_original_anchor[earlier]
+FAILED tests/test_durable_source_gate.py::test_current_envelope_rejects_a_head_inconsistent_with_its_original_anchor[same-sequence-different-hash]
+2 failed in 0.13s

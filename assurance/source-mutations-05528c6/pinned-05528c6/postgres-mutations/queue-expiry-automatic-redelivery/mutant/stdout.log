@@ -1,0 +1,53 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_expired_is_held_then_explicit_retry_and_stale_ack_rejected ________
+
+queue = <zero_day.job_queue.JobQueue object at 0x1080e18b0>
+
+    def test_expired_is_held_then_explicit_retry_and_stale_ack_rejected(queue):
+        queue.enqueue("tenant", "mission", "job", {}, 2)
+        old = queue.claim("tenant", "mission", "worker", now=NOW, lease_seconds=1)
+        expired = NOW + timedelta(seconds=1)
+        with pytest.raises(QueueConflict):
+            queue.complete(old, result={}, now=expired)
+>       assert queue.claim("tenant", "mission", "worker", now=expired) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-ghybdcuu/subject/integration/postgres/test_queue.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-ghybdcuu/subject/src/zero_day/job_queue.py:339: in claim
+    self._recover(db, tenant, mission, now)
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-ghybdcuu/subject/src/zero_day/job_queue.py:296: in _recover
+    self._confirm_recovery(db, tenant, mission)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <zero_day.job_queue.JobQueue object at 0x1080e18b0>
+db = <psycopg.Connection [BAD] at 0x1080e1c40>, tenant = 'tenant'
+mission = 'mission'
+
+    def _confirm_recovery(self, db: Any, tenant: str, mission: str) -> None:
+        """Recheck the retained snapshot after every DML phase in its transaction."""
+        db.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        mismatches = db.execute(
+            self._sql(
+                "SELECT count(*) FROM pg_temp.genesis_recovery_targets AS target "
+                "LEFT JOIN {} AS current ON current.tenant=%s AND current.mission=%s "
+                "AND current.job_id=target.job_id WHERE current.job_id IS NULL "
+                "OR current.status!='HELD' OR current.token IS NOT NULL "
+                "OR current.worker_id IS NOT NULL OR current.expires_at IS NOT NULL "
+                "OR current.payload IS DISTINCT FROM target.payload "
+                "OR current.max_attempts IS DISTINCT FROM target.max_attempts "
+                "OR current.attempts IS DISTINCT FROM target.attempts "
+                "OR current.result IS DISTINCT FROM target.result "
+                "OR current.error_code IS DISTINCT FROM target.error_code"
+            ),
+            (tenant, mission),
+        ).fetchone()
+        if mismatches != (0,):
+>           raise QueueConflict("queue recovery state was not confirmed")
+E           zero_day.job_queue.QueueConflict: queue recovery state was not confirmed
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-ghybdcuu/subject/src/zero_day/job_queue.py:318: QueueConflict
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-ghybdcuu/subject/integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected
+1 failed in 0.10s

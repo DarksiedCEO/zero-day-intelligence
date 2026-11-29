@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.150" timestamp="2026-11-29T11:58:48.551717-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_new_request_normalizes_equivalent_instants_without_changing_legacy_models" time="0.056"><failure message="AssertionError: assert 'b011f8ab3770...42f293e223819' == 'e53930893f73...344e8416af628'&#10;  &#10;  - e53930893f7322c4beb8a8c7dad5a68906d8fef7fa50ff66d91344e8416af628&#10;  + b011f8ab3770825dfae925ad294ed561b3303d526e84cf97d3c42f293e223819">def test_new_request_normalizes_equivalent_instants_without_changing_legacy_models():
+        module = api()
+        original = request()
+        zone = timezone(timedelta(hours=2))
+        mission = original.mission.model_copy(
+            update={"cutoff": original.mission.cutoff.astimezone(zone)}
+        )
+        observations = tuple(
+            item.model_copy(update={"observed_at": item.observed_at.astimezone(zone)})
+            for item in original.observations
+        )
+        changed = module.PreparationRequest(
+            mission=mission,
+            observations=observations,
+            dataset_sha256=original.dataset_sha256,
+            baseline_name=original.baseline_name,
+            baseline=original.baseline,
+        )
+&gt;       assert module.preparation_digest(original) == module.preparation_digest(changed)
+E       AssertionError: assert 'b011f8ab3770...42f293e223819' == 'e53930893f73...344e8416af628'
+E         
+E         - e53930893f7322c4beb8a8c7dad5a68906d8fef7fa50ff66d91344e8416af628
+E         + b011f8ab3770825dfae925ad294ed561b3303d526e84cf97d3c42f293e223819
+
+tests/test_phased_controller.py:168: AssertionError</failure></testcase></testsuite></testsuites>

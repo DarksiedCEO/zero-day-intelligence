@@ -1,0 +1,36 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_reopen_checks_guard_coverage_and_exact_primary_index[extra_unique_index] _
+
+lab = namespace(gate=<zero_day.durable_source_gate.DurableSourceGate object at 0x10a3aa870>, opened=<function lab.<locals>.o...is_lab', port=57439, lab_id='lab-c301a36ad5124af8a695c2101e127c11'), schema='genesis_7e6e2973046046d28c5ba7c7021fef05')
+drift = 'extra_unique_index'
+
+    @pytest.mark.parametrize("drift", ["guard_columns", "extra_unique_index", "extra_plain_index"])
+    def test_reopen_checks_guard_coverage_and_exact_primary_index(lab, drift):
+        with lab.config.connect() as db:
+            if drift == "guard_columns":
+                db.execute(sql.SQL("DROP TRIGGER immutable ON {}").format(lab.gate._table))
+                db.execute(
+                    sql.SQL(
+                        "CREATE TRIGGER immutable BEFORE UPDATE OF version OR DELETE OR TRUNCATE "
+                        "ON {} FOR EACH STATEMENT EXECUTE FUNCTION {}()"
+                    ).format(
+                        lab.gate._table, sql.Identifier(lab.schema, "source_admissions_v1_immutable")
+                    )
+                )
+            elif drift == "extra_unique_index":
+                db.execute(
+                    sql.SQL("CREATE UNIQUE INDEX one_per_tenant ON {} (tenant)").format(lab.gate._table)
+                )
+            else:
+                db.execute(
+                    sql.SQL("CREATE INDEX extra_mission ON {} (mission)").format(lab.gate._table)
+                )
+>       with pytest.raises(PostgresScopeError, match="write guard|table shape"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PostgresScopeError
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-zqbmn6ba/subject/integration/postgres/test_durable_source_gate.py:241: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-zqbmn6ba/subject/integration/postgres/test_durable_source_gate.py::test_reopen_checks_guard_coverage_and_exact_primary_index[extra_unique_index]
+1 failed in 0.15s

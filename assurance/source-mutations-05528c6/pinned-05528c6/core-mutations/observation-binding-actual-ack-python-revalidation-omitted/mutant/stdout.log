@@ -1,0 +1,102 @@
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+_____ test_bound_adapter_revalidates_actual_ack_python_types[imported_at] ______
+
+fault = 'imported_at'
+
+    @pytest.mark.parametrize("fault", ["imported_at", "observed_at", "binding_format"])
+    def test_bound_adapter_revalidates_actual_ack_python_types(fault):
+        from zero_day.postgres_evidence import PostgresEvidenceLedger
+        from zero_day.source_import import SourceImporter, SourceImportFailed
+    
+        auth = EvidenceAuthority()
+        memory = EvidenceLedger(auth)
+    
+        class FaultyAck(PostgresEvidenceLedger):
+            def __init__(self):
+                pass
+    
+            def validate_authority(self, supplied):
+                memory.validate_authority(supplied)
+    
+            def _import_bound_source(self, rid, tenant, raw, span, oid, at, *, authority):
+                memory.add_raw(rid, tenant, raw, authority=authority)
+                memory.transition(rid, tenant, EvidenceState.PROVENANCE_RESOLVED, authority=authority)
+                memory.transition(
+                    rid, tenant, EvidenceState.SOURCE_REPORTED,
+                    supporting_spans=(span,), authority=authority,
+                )
+                memory._bind_synthetic_observation(rid, tenant, SHA, oid, at, authority=authority)
+                good = memory.historical_binding(rid, tenant, authority=authority)
+                if fault == "observed_at":
+                    return good.model_copy(update={
+                        "observation": good.observation.model_copy(update={
+                            "observed_at": "2026-11-29T00:00:00Z",
+                        }),
+                    })
+                value = "2026-11-29T00:00:00Z" if fault == "imported_at" else True
+                return good.model_copy(update={fault: value})
+    
+>       with pytest.raises(SourceImportFailed):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportFailed
+
+tests/test_observation_binding.py:213: Failed
+_____ test_bound_adapter_revalidates_actual_ack_python_types[observed_at] ______
+
+fault = 'observed_at'
+
+    @pytest.mark.parametrize("fault", ["imported_at", "observed_at", "binding_format"])
+    def test_bound_adapter_revalidates_actual_ack_python_types(fault):
+        from zero_day.postgres_evidence import PostgresEvidenceLedger
+        from zero_day.source_import import SourceImporter, SourceImportFailed
+    
+        auth = EvidenceAuthority()
+        memory = EvidenceLedger(auth)
+    
+        class FaultyAck(PostgresEvidenceLedger):
+            def __init__(self):
+                pass
+    
+            def validate_authority(self, supplied):
+                memory.validate_authority(supplied)
+    
+            def _import_bound_source(self, rid, tenant, raw, span, oid, at, *, authority):
+                memory.add_raw(rid, tenant, raw, authority=authority)
+                memory.transition(rid, tenant, EvidenceState.PROVENANCE_RESOLVED, authority=authority)
+                memory.transition(
+                    rid, tenant, EvidenceState.SOURCE_REPORTED,
+                    supporting_spans=(span,), authority=authority,
+                )
+                memory._bind_synthetic_observation(rid, tenant, SHA, oid, at, authority=authority)
+                good = memory.historical_binding(rid, tenant, authority=authority)
+                if fault == "observed_at":
+                    return good.model_copy(update={
+                        "observation": good.observation.model_copy(update={
+                            "observed_at": "2026-11-29T00:00:00Z",
+                        }),
+                    })
+                value = "2026-11-29T00:00:00Z" if fault == "imported_at" else True
+                return good.model_copy(update={fault: value})
+    
+>       with pytest.raises(SourceImportFailed):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SourceImportFailed
+
+tests/test_observation_binding.py:213: Failed
+=============================== warnings summary ===============================
+::test_bound_adapter_revalidates_actual_ack_python_types[imported_at]
+  /Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mutations-05528c6-execution/.venv/lib/python3.12/site-packages/pydantic/main.py:587: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `datetime` - serialized value may not be as expected [field_name='imported_at', input_value='2026-11-29T00:00:00Z', input_type=str])
+    return self.__pydantic_serializer__.to_json(
+
+::test_bound_adapter_revalidates_actual_ack_python_types[observed_at]
+  /Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mutations-05528c6-execution/.venv/lib/python3.12/site-packages/pydantic/main.py:587: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `datetime` - serialized value may not be as expected [field_name='observed_at', input_value='2026-11-29T00:00:00Z', input_type=str])
+    return self.__pydantic_serializer__.to_json(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-mdavolbt/subject::test_bound_adapter_revalidates_actual_ack_python_types[imported_at]
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-mdavolbt/subject::test_bound_adapter_revalidates_actual_ack_python_types[observed_at]
+2 failed, 1 passed, 2 warnings in 0.15s

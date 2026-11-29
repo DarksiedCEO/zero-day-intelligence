@@ -1,0 +1,20 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_temporal_gates_apply_even_to_idempotent_retries _____________
+
+book = (<zero_day.postgres_forecast_book.PostgresForecastBook object at 0x10a72e2d0>, <zero_day.forecast_book.SubmissionAutho...ecast_book.ResolutionAuthority object at 0x10a63ffa0>, <zero_day.forecast_book.ScoringAuthority object at 0x10a63fe60>)
+
+    def test_temporal_gates_apply_even_to_idempotent_retries(book):
+        store, submit, resolve, _ = book
+        frozen = forecast()
+        before = rows(store)
+        for now in (CUTOFF + timedelta(microseconds=1), FROZEN_AT - timedelta(microseconds=1),
+                    CUTOFF.replace(tzinfo=None)):
+>           with pytest.raises(ForecastBookDenied):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ForecastBookDenied
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-l0vntk8a/subject/integration/postgres/test_forecast_book.py:199: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-l0vntk8a/subject/integration/postgres/test_forecast_book.py::test_temporal_gates_apply_even_to_idempotent_retries
+1 failed in 0.12s

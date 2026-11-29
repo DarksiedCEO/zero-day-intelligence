@@ -1,0 +1,34 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_intrinsic_and_startup_catalog_preserves_prior_and_detects_new_guards ___
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-671/test_intrinsic_and_startup_cat0')
+
+    def test_intrinsic_and_startup_catalog_preserves_prior_and_detects_new_guards(tmp_path):
+        import hashlib
+        from dataclasses import asdict
+        from xml.etree import ElementTree
+    
+        prior = json.dumps(
+            [asdict(m) for m in checker.MUTATIONS[:28]], sort_keys=True, separators=(",", ":")
+        ).encode()
+        assert hashlib.sha256(prior).hexdigest() == (
+            "10bdb4519d5d5e48b6f6b346948edff648adb7b32eb7d3b9e0f12cde4cb23238"
+        )
+        expected = {
+            "intrinsic-current-admission-head-inconsistent-accepted": {
+                "earlier", "same-sequence-different-hash",
+            },
+            "intrinsic-durable-admission-minimum-source-events-ignored": {"1", "64"},
+            "intrinsic-guarded-score-clipped-loss-bound-ignored": {"log_loss", "baseline_log_loss"},
+            "source-preparation-post-reservation-cutoff-ignored": None,
+        }
+>       assert len(checker.MUTATIONS) == 32
+E       AssertionError: assert 28 == 32
+E        +  where 28 = len((Mutation(name='policy-default-allow', path='policy.py', old='if capability not in principal.capabilities:', new='if F...nds(cutoff):', new='if False:', test='test_evaluation.py::test_holdout_outcomes_resolved_by_cutoff_are_rejected'), ...))
+E        +    where (Mutation(name='policy-default-allow', path='policy.py', old='if capability not in principal.capabilities:', new='if F...nds(cutoff):', new='if False:', test='test_evaluation.py::test_holdout_outcomes_resolved_by_cutoff_are_rejected'), ...) = checker.MUTATIONS
+
+tests/test_mutation_runner.py:286: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_mutation_runner.py::test_intrinsic_and_startup_catalog_preserves_prior_and_detects_new_guards
+1 failed in 0.08s
