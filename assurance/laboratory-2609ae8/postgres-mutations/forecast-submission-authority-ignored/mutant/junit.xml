@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.121" timestamp="2026-11-28T23:40:33.252063-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_forecast_book" name="test_wrong_capabilities_and_scope_leave_book_unchanged" time="0.016"><failure message="Failed: DID NOT RAISE ForecastBookDenied">book = (&lt;zero_day.postgres_forecast_book.PostgresForecastBook object at 0x10870bc50&gt;, &lt;zero_day.forecast_book.SubmissionAutho...ecast_book.ResolutionAuthority object at 0x10863aa40&gt;, &lt;zero_day.forecast_book.ScoringAuthority object at 0x10863a9e0&gt;)
+
+    def test_wrong_capabilities_and_scope_leave_book_unchanged(book):
+        store, submit, resolve, score = book
+        frozen = forecast()
+        for token in (SubmissionAuthority(), resolve, score, object()):
+&gt;           with pytest.raises(ForecastBookDenied):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ForecastBookDenied
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-y8rp0odm/subject/integration/postgres/test_forecast_book.py:122: Failed</failure></testcase></testsuite></testsuites>

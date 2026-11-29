@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.142" timestamp="2026-11-28T23:36:22.243271-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="" name="test_zero_affected_rows_cannot_report_success[submit]" time="0.021"><failure message="AssertionError: returned success digest fddab4560a362afbda7ce1f368bedde094a53f4b6b508cec0ba98ee53ef3bc7f despite zero rows written&#10;assert 'fddab4560a362afbda7ce1f368bedde094a53f4b6b508cec0ba98ee53ef3bc7f' is None">book = (&lt;zero_day.postgres_forecast_book.PostgresForecastBook object at 0x10a59df40&gt;, &lt;zero_day.forecast_book.SubmissionAutho...ecast_book.ResolutionAuthority object at 0x10a56a560&gt;, &lt;zero_day.forecast_book.ScoringAuthority object at 0x10a5699c0&gt;)
+operation = 'submit'
+
+    @pytest.mark.parametrize("operation",["submit","resolve"])
+    def test_zero_affected_rows_cannot_report_success(book,operation):
+        store,submit,resolve,score=book
+        frozen=forecast()
+        if operation=="resolve":
+            store.submit(frozen,authority=submit,now=CUTOFF)
+        before=rows(store)
+        with store.config.connect() as db:
+            name=sql.Identifier(store.schema,"skip_this_write")
+            table=sql.Identifier(store.schema,"forecast_books")
+            db.execute(sql.SQL("CREATE FUNCTION {}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NULL; END $$").format(name))
+            event=sql.SQL("INSERT" if operation=="submit" else "UPDATE")
+            db.execute(sql.SQL("CREATE TRIGGER review_skip BEFORE {} ON {} FOR EACH ROW EXECUTE FUNCTION {}()").format(event,table,name))
+        receipt=None
+        try:
+            if operation=="submit":
+                receipt=store.submit(frozen,authority=submit,now=CUTOFF)
+            else:
+                receipt=store.resolve(outcomes(frozen),authority=resolve,now=RESOLVED_AT)
+        except (ForecastBookDenied,PostgresUnavailable):
+            pass
+        assert rows(store)==before
+&gt;       assert receipt is None, f"returned success digest {receipt} despite zero rows written"
+E       AssertionError: returned success digest fddab4560a362afbda7ce1f368bedde094a53f4b6b508cec0ba98ee53ef3bc7f despite zero rows written
+E       assert 'fddab4560a362afbda7ce1f368bedde094a53f4b6b508cec0ba98ee53ef3bc7f' is None
+
+artifacts/review-aa235ef/test_review_write_confirmation.py:31: AssertionError</failure></testcase><testcase classname="" name="test_zero_affected_rows_cannot_report_success[resolve]" time="0.020"><failure message="AssertionError: returned success digest f89058a662eb460407198989a3c5f214fd161d543bbad3e73da7993780ada568 despite zero rows written&#10;assert 'f89058a662eb460407198989a3c5f214fd161d543bbad3e73da7993780ada568' is None">book = (&lt;zero_day.postgres_forecast_book.PostgresForecastBook object at 0x10a59d5b0&gt;, &lt;zero_day.forecast_book.SubmissionAutho...ecast_book.ResolutionAuthority object at 0x10a56bbe0&gt;, &lt;zero_day.forecast_book.ScoringAuthority object at 0x10a56bba0&gt;)
+operation = 'resolve'
+
+    @pytest.mark.parametrize("operation",["submit","resolve"])
+    def test_zero_affected_rows_cannot_report_success(book,operation):
+        store,submit,resolve,score=book
+        frozen=forecast()
+        if operation=="resolve":
+            store.submit(frozen,authority=submit,now=CUTOFF)
+        before=rows(store)
+        with store.config.connect() as db:
+            name=sql.Identifier(store.schema,"skip_this_write")
+            table=sql.Identifier(store.schema,"forecast_books")
+            db.execute(sql.SQL("CREATE FUNCTION {}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NULL; END $$").format(name))
+            event=sql.SQL("INSERT" if operation=="submit" else "UPDATE")
+            db.execute(sql.SQL("CREATE TRIGGER review_skip BEFORE {} ON {} FOR EACH ROW EXECUTE FUNCTION {}()").format(event,table,name))
+        receipt=None
+        try:
+            if operation=="submit":
+                receipt=store.submit(frozen,authority=submit,now=CUTOFF)
+            else:
+                receipt=store.resolve(outcomes(frozen),authority=resolve,now=RESOLVED_AT)
+        except (ForecastBookDenied,PostgresUnavailable):
+            pass
+        assert rows(store)==before
+&gt;       assert receipt is None, f"returned success digest {receipt} despite zero rows written"
+E       AssertionError: returned success digest f89058a662eb460407198989a3c5f214fd161d543bbad3e73da7993780ada568 despite zero rows written
+E       assert 'f89058a662eb460407198989a3c5f214fd161d543bbad3e73da7993780ada568' is None
+
+artifacts/review-aa235ef/test_review_write_confirmation.py:31: AssertionError</failure></testcase></testsuite></testsuites>

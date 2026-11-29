@@ -1,0 +1,52 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_failed_startup_proof_blocks_cognitive_dispatch ______________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-319/test_failed_startup_proof_bloc0')
+
+    def test_failed_startup_proof_blocks_cognitive_dispatch(tmp_path):
+        mission, observations, cases = synthetic_fixture("positive")
+    
+        class UnsafeBackend(SandboxRunner):
+            def self_test(self, protected_paths):
+                return IsolationReport(
+                    "deliberate-test-backend",
+                    (IsolationCheck("deny-read", False, "control deliberately failed"),),
+                )
+    
+            def run(self, *args, **kwargs):
+                pytest.fail("failed startup proof must prevent cognitive dispatch")
+    
+        controller = Controller(Ledger(tmp_path / "ledger.sqlite"), UnsafeBackend())
+>       packet = controller.run(
+            mission,
+            observations,
+            cases,
+            principals=laboratory_principals(mission, now=mission.cutoff),
+            now=mission.cutoff,
+        )
+
+tests/test_controller.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-702p6b6_/subject/src/zero_day/controller.py:162: in run
+    return self._run(mission, observations, cases, principals=principals, now=now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-702p6b6_/subject/src/zero_day/controller.py:307: in _run
+    hypotheses = self._synthesize(mission, selected)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-702p6b6_/subject/src/zero_day/controller.py:125: in _synthesize
+    response = self.sandbox.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <private.var.folders.2_.q80gd3fn3f50pcmk1qlw7gnh0000gn.T.genesis-mutation-702p6b6_.subject.tests.test_controller.test_failed_startup_proof_blocks_cognitive_dispatch.<locals>.UnsafeBackend object at 0x108f59790>
+args = (['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python', '-I', '/private/var/fol...so_ypq7/worker.py', '/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-cognitive-eso_ypq7/input.json'],)
+kwargs = {'read_roots': [], 'write_root': PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-cognitive-eso_ypq7'), 'timeout_seconds': 5, 'max_output_bytes': 65536}
+
+    def run(self, *args, **kwargs):
+>       pytest.fail("failed startup proof must prevent cognitive dispatch")
+E       Failed: failed startup proof must prevent cognitive dispatch
+
+tests/test_controller.py:147: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-mutation-702p6b6_/subject::test_failed_startup_proof_blocks_cognitive_dispatch
+1 failed in 0.11s

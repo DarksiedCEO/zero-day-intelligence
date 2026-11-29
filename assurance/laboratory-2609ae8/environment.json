@@ -1,0 +1,176 @@
+{
+  "git_head": "2609ae86bd9de5e8215523196e07d93a9298d06d",
+  "git_tree": "f77473b356cd54bc6d524096ec59f3641b25f269",
+  "working_tree_status": "",
+  "python": "3.12.14 (main, Sep 24 2026, 17:46:32) [Clang 22.1.3 ]",
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "executable_sha256": "042454a41d6c32f2be126c4bbae2a4b8a54488c66f4b07379cd24dee75f93abb",
+  "lock_sha256": "bbf102db10790496576405f4429f7adb9eef638d0433712b1f773ba60ca4c35c",
+  "files": {
+    "integration/postgres/conftest.py": "23d6e7ad3689b17b59e95e3702a0ede607cf41ffb81c50bf586bc18a5a406f08",
+    "integration/postgres/test_controller.py": "9ac08d4d6f16804f331dd6f9d5e3ace8875d5ec8e9ed9a140f482d09fc23dc00",
+    "integration/postgres/test_evidence.py": "314295f1da66dd292c6c63a2fe570ccab4acdcc9d6d56ae33d2b976e7de7928d",
+    "integration/postgres/test_forecast_book.py": "9776e82ad7dd2317103923ce79bb4dff487edef88753e14d55c020b2ee5471c4",
+    "integration/postgres/test_harness_cancellation.py": "7e3220897f35fe9801c29f22774d674147b7e598239963a099dc6a6d7fc87ee4",
+    "integration/postgres/test_isolation.py": "45032fe70500b44b3c59f8f7171a256b12d0ad7eaaa3242433bf23357c7ea6fe",
+    "integration/postgres/test_ledger.py": "900d485f6361aef124fd751ea5f5b146fa230f35de8539c722cdb9fe6b435ff0",
+    "integration/postgres/test_queue.py": "c65a545a9121b4fd32d9a7bf6d8741b162a72cdacf21e01701af0571fff36af7",
+    "integration/postgres/test_recovery.py": "6ab2e2af55367b7a56588b03668ed5648e9f172069f3e6010c13d0fc380b5264",
+    "src/zero_day/__init__.py": "c0a145053ed183fca6ec940413d046facd6aeca5eb60056e390a9f633438971d",
+    "src/zero_day/__main__.py": "fa420f3f9b7aa9569e37966652bedf5bcb24dcbdb7428f7d98414d479f76778d",
+    "src/zero_day/cli.py": "3351d6614edbc3c64a62783f3a87b753885ae2dc93148d55435e46d7ee5737f1",
+    "src/zero_day/cognitive_worker.py": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428",
+    "src/zero_day/contracts.py": "956d1ad76a99fd96fbb49a9cfcc99ea2c1927ecfdfa059f7e3adce7a706d03f0",
+    "src/zero_day/controller.py": "bf82b2180ed9e54788ffa6500d4fcfed868d877b0da248d19caf82545ccd8f5a",
+    "src/zero_day/evaluation.py": "3221666ed9de9d7a264c32b811c1bc5ea1a2b7790ab3c95336944babf899a012",
+    "src/zero_day/evidence.py": "a5a48d092aff2864d53dc71132105a21978d3272d24b28ccf51fcfb1017e3a5e",
+    "src/zero_day/fixtures.py": "7b0a64e9dbcc41371107568adc0563bdf1e6f7c254e1f810ab9c1abb95d07b1f",
+    "src/zero_day/forecast_book.py": "4060ccf9b8246036ee475ae25a61f4bcf57a0d1a89ad5041797785fb59c187f7",
+    "src/zero_day/isolation.py": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc",
+    "src/zero_day/job_queue.py": "0488fe076df740d6733225c1c50dd20f499ae3692d84cc8d1ef4229e93a91405",
+    "src/zero_day/ledger.py": "c1e402f894ade8ce1c166da05ce28246d621cd265f3d55c7cf850bf112342837",
+    "src/zero_day/policy.py": "90d8946c781aabb3420900ce41bee28f993d2bbaec0ae823ab2f8c026746a0c8",
+    "src/zero_day/postgres.py": "6406f5c80878b409efcad8bd55c2e2df079261b7c5261037345d90d428b0a3fd",
+    "src/zero_day/postgres_evidence.py": "17b62d2885aec27c13808a4f7cbc658d1c8c266ad5430f5742493a3d650dbdb6",
+    "src/zero_day/postgres_forecast_book.py": "4ff09f1180d22c6fa963e2099cb599b11b5e489c717c69bd421d218b53590e73",
+    "src/zero_day/primitives.py": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+    "src/zero_day/registry.py": "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb",
+    "src/zero_day/temporal.py": "6b4280b5afd79975d222af4795944c02b0c9e8837265b4a9448a54c7bda08450",
+    "tests/test_aegis_mutation_gaps.py": "8573ec35153aff0605358861911dd12eaf3a7111f320a6647dbdd58d7c2c6e2e",
+    "tests/test_cli.py": "24e0a34fcd83ed96018ba968087c1db99a97f074d62c99e5876d82616f0d33b7",
+    "tests/test_contracts.py": "9e88e7da10bb9434792bf3dedab671f6a0c1ff8922cc95d3faea65f40aa0b464",
+    "tests/test_controller.py": "de66c3d2d5ee0984b9d932235067eb5696a4900d0b8d66655458d00f1d190e17",
+    "tests/test_evaluation.py": "e9a8c081fc1c76e9864643bd61b2642cc1cab40293c2127c06cfdbc907d6f233",
+    "tests/test_evidence.py": "3ce4bdee48d04b6b6d8b1ee4bc96677e48d5b05adcef44b09654adae999f84a0",
+    "tests/test_final_fix_wave.py": "dbadda7192451f104928567d1a84ab8bf1d3ece6c2c4ebcc8e18e1318e51e34c",
+    "tests/test_forecast_book_contracts.py": "78d19c91569d065c7895ae524907e02eb36192a65f71ab8959158d4a56d1ef91",
+    "tests/test_isolation.py": "834375dce6bcc1a6505c32cf8418bb6dc45de4d6d8dabfc8938dd52d51982941",
+    "tests/test_job_queue_contracts.py": "4322fdbf68d3ba8b47837f8b48a6d32044e0813d2c7da564e27133093ee120c3",
+    "tests/test_ledger.py": "d804f933b1cabdc226ac4dc9b95691304d68523e0e6042824597e1b855ffed7d",
+    "tests/test_mutation_runner.py": "471e1e836f7f33c0adcb2ccfc64bd81290cea5757b21b70a42a9c28743a1da12",
+    "tests/test_policy.py": "0930e0efc5efc81f11d56ff6ff75535d868a2d7f7e4d902dd954b194db334ffa",
+    "tests/test_postgres_config.py": "f1b77b536213906a3fd5f799f41a31379108f81b45e78376f91f4d01b484db0b",
+    "tests/test_postgres_evidence_contracts.py": "10422bc47cc45fc0a77e7ef6a67ddcb1754449b9643df50b3ddc088f78a7947c",
+    "tests/test_postgres_forecast_book_contracts.py": "93712f00473597e6e35a36eff5ec952a2ec17da6e8a575b725b43fbdccc10a1e",
+    "tests/test_postgres_harness.py": "356fa9174f4fdb10b973d26406b31f9f65632d93d06bcf0828f0dc56abfffae2",
+    "tests/test_postgres_mutation_runner.py": "e278944bde52d801bad8ad770142021b4170de6e62684eb3fe3abf9a3842ea32",
+    "tests/test_primitives.py": "7e0be0ebdbee028075b3771632bdb30c5cec266fbc99b311f477e2774c9079b3",
+    "tests/test_registry.py": "96421be8ff66059afd2ff39e3087c61f0037711ad1eaee55f87e7ebb8b94d344",
+    "tools/aegis_mutation_gaps.py": "abcdc2682149641222dbc00a2f489541439ee013ec8a596b7563cfab62957f90",
+    "tools/environment_manifest.py": "d3818f58ce33df65314614366cd668889dfe8ff3fddaa40c013a528d4849d9f8",
+    "tools/mutation_check.py": "029cfdd0c34de7cb95dcc1205750aa44cd09aff6749f1bf280c7f14f09855287",
+    "tools/postgres_lab.py": "9b658cad6eb8a9db28def68b17bdc7cad10bac7ed9977a44fda11426bc3b7892",
+    "tools/postgres_mutation_check.py": "9bd586c582af083b387e20375f0b612ecee8174181a842868c11f51a048c02f3"
+  },
+  "dependencies": [
+    {
+      "name": "Pygments",
+      "version": "2.21.0",
+      "declared_license": "BSD-2-Clause"
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "ast_serialize",
+      "version": "0.13.1",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "hypothesis",
+      "version": "6.170.23",
+      "declared_license": "MPL-2.0"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "librt",
+      "version": "0.17.0",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "mypy",
+      "version": "2.4.1",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "mypy_extensions",
+      "version": "1.2.0",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "declared_license": "Apache-2.0 OR BSD-2-Clause"
+    },
+    {
+      "name": "pathspec",
+      "version": "1.1.1",
+      "declared_license": null
+    },
+    {
+      "name": "pluggy",
+      "version": "1.7.0",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "psycopg",
+      "version": "3.3.9",
+      "declared_license": "LGPL-3.0-only"
+    },
+    {
+      "name": "psycopg-binary",
+      "version": "3.3.9",
+      "declared_license": "LGPL-3.0-only"
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "pydantic_core",
+      "version": "2.50.5",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "pytest",
+      "version": "9.2.0",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "ruff",
+      "version": "0.16.7",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "sortedcontainers",
+      "version": "2.4.0",
+      "declared_license": "Apache 2.0"
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "declared_license": "MIT"
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "declared_license": "PSF-2.0"
+    },
+    {
+      "name": "zero-day-intelligence",
+      "version": "0.1.0",
+      "declared_license": null
+    }
+  ],
+  "limits": [
+    "Local metadata only; licenses not independently adjudicated.",
+    "No signature, certification or comprehensive vulnerability scan."
+  ]
+}

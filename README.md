@@ -113,7 +113,7 @@ deployments are part of this laboratory.
 
 ## Requirements and decisions
 
-- [Latest implementation and evidence checkpoint](docs/GENESIS_ENGINEERING_REPORT.md)
+- [Latest implementation and evidence checkpoint](docs/FORECAST_BOOK_REPORT.md)
 
 - [Mission](docs/GENESIS_MISSION.md)
 - [Master architecture](docs/ARCHITECTURE_DECISIONS.md)
@@ -125,5 +125,6 @@ deployments are part of this laboratory.
 - [Evaluation conventions](docs/EVALUATION.md)
 - [Evidence lifecycle](docs/EVIDENCE_LIFECYCLE.md)
 - [Durable laboratory evidence](docs/POSTGRES_EVIDENCE.md)
+- [Frozen forecast book](docs/FROZEN_FORECAST_BOOK.md)
 - [Versioned primitive registry](docs/PRIMITIVE_REGISTRY.md)
 - [AEGIS mutation supplement](docs/AEGIS_MUTATION_GAPS.md)

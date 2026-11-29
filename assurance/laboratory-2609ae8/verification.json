@@ -1,0 +1,163 @@
+{
+  "code_commit": "2609ae86bd9de5e8215523196e07d93a9298d06d",
+  "code_tree": "f77473b356cd54bc6d524096ec59f3641b25f269",
+  "git_clean_after": true,
+  "commands": {
+    "python312": {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "-m",
+        "pytest",
+        "tests",
+        "integration/postgres",
+        "-q",
+        "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-2609ae8/python312.xml"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 10.96464490890503,
+      "tests": {
+        "total": 470,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      }
+    },
+    "python314": {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "-m",
+        "pytest",
+        "tests",
+        "integration/postgres",
+        "-q",
+        "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-2609ae8/python314.xml"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 13.1774160861969,
+      "tests": {
+        "total": 470,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      }
+    },
+    "core-mutations": {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "tools/mutation_check.py",
+        "--output",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-2609ae8/core-mutations"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 8.447009086608887
+    },
+    "postgres-mutations": {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "tools/postgres_mutation_check.py",
+        "--output",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-2609ae8/postgres-mutations"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 10.978049039840698
+    },
+    "ruff": {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/ruff",
+        "check",
+        "src",
+        "tests",
+        "integration",
+        "tools"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.010497093200683594
+    },
+    "mypy": {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/mypy"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.13232827186584473
+    },
+    "postgres-demo": {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "tools/postgres_lab.py",
+        "--pg-bin",
+        "artifacts/postgres-lab/install/bin",
+        "--artifacts",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-2609ae8/demo",
+        "--discover"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.6336019039154053
+    },
+    "environment314": {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "tools/environment_manifest.py",
+        "--output",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-2609ae8/environment314.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.1775057315826416
+    },
+    "environment": {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "tools/environment_manifest.py",
+        "--output",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/final-2609ae8/environment.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.1769428253173828
+    }
+  },
+  "installed_matches": {
+    ".venv": {
+      "zero_day/isolation.py": true,
+      "zero_day/temporal.py": true,
+      "zero_day/postgres_forecast_book.py": true,
+      "zero_day/controller.py": true,
+      "zero_day/primitives.py": true,
+      "zero_day/registry.py": true,
+      "zero_day/evaluation.py": true,
+      "zero_day/policy.py": true,
+      "zero_day/ledger.py": true,
+      "zero_day/__init__.py": true,
+      "zero_day/postgres_evidence.py": true,
+      "zero_day/cli.py": true,
+      "zero_day/forecast_book.py": true,
+      "zero_day/postgres.py": true,
+      "zero_day/contracts.py": true,
+      "zero_day/cognitive_worker.py": true,
+      "zero_day/job_queue.py": true,
+      "zero_day/evidence.py": true,
+      "zero_day/__main__.py": true,
+      "zero_day/fixtures.py": true
+    },
+    ".venv314": {
+      "zero_day/isolation.py": true,
+      "zero_day/temporal.py": true,
+      "zero_day/postgres_forecast_book.py": true,
+      "zero_day/controller.py": true,
+      "zero_day/primitives.py": true,
+      "zero_day/registry.py": true,
+      "zero_day/evaluation.py": true,
+      "zero_day/policy.py": true,
+      "zero_day/ledger.py": true,
+      "zero_day/__init__.py": true,
+      "zero_day/postgres_evidence.py": true,
+      "zero_day/cli.py": true,
+      "zero_day/forecast_book.py": true,
+      "zero_day/postgres.py": true,
+      "zero_day/contracts.py": true,
+      "zero_day/cognitive_worker.py": true,
+      "zero_day/job_queue.py": true,
+      "zero_day/evidence.py": true,
+      "zero_day/__main__.py": true,
+      "zero_day/fixtures.py": true
+    }
+  }
+}

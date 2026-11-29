@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.131" timestamp="2026-11-28T23:40:32.707463-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_evidence" name="test_replay_and_append_enforce_event_and_byte_limits" time="0.024"><failure message="Failed: DID NOT RAISE EvidenceDenied">evidence = (&lt;zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x109d372c0&gt;, &lt;zero_day.evidence.EvidenceAuthority object at 0x109d0f4e0&gt;)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x109d36ae0&gt;
+
+    def test_replay_and_append_enforce_event_and_byte_limits(evidence, monkeypatch):
+        import zero_day.postgres_evidence as module
+    
+        ledger, authority = evidence
+        ledger.add_raw("source", "tenant", b"registered", authority=authority)
+        before = journal_rows(ledger)
+        with monkeypatch.context() as patch:
+            patch.setattr(module, "MAX_EVENTS", 1)
+            assert ledger.get("source", "tenant").state is EvidenceState.RAW
+&gt;           with pytest.raises(EvidenceDenied):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE EvidenceDenied
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-kq48snki/subject/integration/postgres/test_evidence.py:195: Failed</failure></testcase></testsuite></testsuites>

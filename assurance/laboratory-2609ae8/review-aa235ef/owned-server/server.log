@@ -1,0 +1,16 @@
+2026-11-28 23:36:20.942 PST [1571] LOG:  starting PostgreSQL 18.7 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-11-28 23:36:20.942 PST [1571] LOG:  listening on Unix socket "/private/tmp/genesis-pg-xmbpykva/socket/.s.PGSQL.57439"
+2026-11-28 23:36:20.946 PST [1583] LOG:  database system was shut down at 2026-11-28 23:36:20 PST
+2026-11-28 23:36:20.947 PST [1571] LOG:  database system is ready to accept connections
+2026-11-28 23:36:21.604 PST [1769] ERROR:  relation "genesis_8abf1635cc584f9fb4f4060b22deef8a._genesis_owner" does not exist at character 27
+2026-11-28 23:36:21.604 PST [1769] STATEMENT:  SELECT owner,version FROM "genesis_8abf1635cc584f9fb4f4060b22deef8a"."_genesis_owner"
+2026-11-28 23:36:21.623 PST [1781] ERROR:  synthetic resolution failure
+2026-11-28 23:36:21.623 PST [1781] CONTEXT:  PL/pgSQL function genesis_daf83cce08e34fbfa076b0548e637cfe.reject_resolution() line 1 at RAISE
+2026-11-28 23:36:21.623 PST [1781] STATEMENT:  UPDATE "genesis_daf83cce08e34fbfa076b0548e637cfe"."forecast_books" SET outcomes=$1,outcomes_sha256=$2 WHERE tenant=$3 AND mission=$4
+2026-11-28 23:36:22.472 PST [1571] LOG:  received fast shutdown request
+2026-11-28 23:36:22.472 PST [1571] LOG:  aborting any active transactions
+2026-11-28 23:36:22.473 PST [1571] LOG:  background worker "logical replication launcher" (PID 1589) exited with exit code 1
+2026-11-28 23:36:22.473 PST [1577] LOG:  shutting down
+2026-11-28 23:36:22.473 PST [1577] LOG:  checkpoint starting: shutdown immediate
+2026-11-28 23:36:22.518 PST [1577] LOG:  checkpoint complete: wrote 1117 buffers (6.8%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.034 s, sync=0.011 s, total=0.045 s; sync files=494, longest=0.001 s, average=0.001 s; distance=5369 kB, estimate=5369 kB; lsn=0/1C62918, redo lsn=0/1C62918
+2026-11-28 23:36:22.521 PST [1571] LOG:  database system is shut down

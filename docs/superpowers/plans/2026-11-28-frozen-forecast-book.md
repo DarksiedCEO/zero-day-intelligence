@@ -47,8 +47,8 @@ Independent test worker owns integration/postgres/test_forecast_book.py. Tests f
 
 ## Execution
 
-- [ ] Root: contract tests red, strict contracts/helpers green and property boundaries.
-- [ ] Worker: persistence tests red, bounded transactional book green.
-- [ ] Test worker: actual private PostgreSQL integration, corruption/race/negative controls.
-- [ ] Root: controlled mutants, source pin, fresh advisory review and remediation.
-- [ ] Root: both Python suites, installed package hashes and preserved raw evidence.
+- [x] Root: contract tests red, strict contracts/helpers green and property boundaries.
+- [x] Worker: persistence tests red, bounded transactional book green.
+- [x] Test worker: actual private PostgreSQL integration, corruption/race/negative controls.
+- [x] Root: controlled mutants, source pin, fresh advisory review and remediation.
+- [x] Root: both Python suites, installed package hashes and preserved raw evidence.

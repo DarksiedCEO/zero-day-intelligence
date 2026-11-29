@@ -1,0 +1,24 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_replay_and_append_enforce_event_and_byte_limits _____________
+
+evidence = (<zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x109d372c0>, <zero_day.evidence.EvidenceAuthority object at 0x109d0f4e0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109d36ae0>
+
+    def test_replay_and_append_enforce_event_and_byte_limits(evidence, monkeypatch):
+        import zero_day.postgres_evidence as module
+    
+        ledger, authority = evidence
+        ledger.add_raw("source", "tenant", b"registered", authority=authority)
+        before = journal_rows(ledger)
+        with monkeypatch.context() as patch:
+            patch.setattr(module, "MAX_EVENTS", 1)
+            assert ledger.get("source", "tenant").state is EvidenceState.RAW
+>           with pytest.raises(EvidenceDenied):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE EvidenceDenied
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-kq48snki/subject/integration/postgres/test_evidence.py:195: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-kq48snki/subject/integration/postgres/test_evidence.py::test_replay_and_append_enforce_event_and_byte_limits
+1 failed in 0.13s

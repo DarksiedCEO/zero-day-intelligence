@@ -1,4 +1,6 @@
-# Operation Genesis — current engineering report
+# Operation Genesis — engineering checkpoint
+
+Historical checkpoint. The [forecast-freezing report](FORECAST_BOOK_REPORT.md) records subsequent work during the next authorized window.
 
 Restricted offline laboratory implementation is working and tested. Production remains **NOT_CERTIFIED**. This checkpoint does not claim eight uninterrupted hours elapsed, completion of the 40-block platform, predictive skill or independent assurance.
 

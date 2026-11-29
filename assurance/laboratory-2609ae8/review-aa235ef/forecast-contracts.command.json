@@ -1,0 +1,22 @@
+{
+  "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+  "argv": [
+    "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "-c",
+    "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/forecast-review/pyproject.toml",
+    "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/forecast-review/tests/test_forecast_book_contracts.py",
+    "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/forecast-review/tests/test_postgres_forecast_book_contracts.py",
+    "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/review-aa235ef/forecast-contracts.xml"
+  ],
+  "exit": 0,
+  "environment": {
+    "PYTHONPATH": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/forecast-review/src:/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/forecast-review",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "HYPOTHESIS_STORAGE_DIRECTORY": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/review-aa235ef/hypothesis"
+  }
+}

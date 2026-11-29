@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.099" timestamp="2026-11-28T23:40:31.128276-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_queue" name="test_expired_is_held_then_explicit_retry_and_stale_ack_rejected" time="0.028"><failure message="AssertionError: assert JobLease(job=Job(tenant='tenant', mission='mission', job_id='job', payload_json='{}', max_attempts=2, attempts=2, stat...3ff5dadc74f75341de20e12c', attempt=2, expires_at=datetime.datetime(2026, 1, 1, 0, 0, 31, tzinfo=datetime.timezone.utc)) is None&#10;[+2 more lines; full report in element text]">queue = &lt;zero_day.job_queue.JobQueue object at 0x1089d7c80&gt;
+
+    def test_expired_is_held_then_explicit_retry_and_stale_ack_rejected(queue):
+        queue.enqueue("tenant", "mission", "job", {}, 2)
+        old = queue.claim("tenant", "mission", "worker", now=NOW, lease_seconds=1)
+        expired = NOW + timedelta(seconds=1)
+        with pytest.raises(QueueConflict):
+            queue.complete(old, result={}, now=expired)
+&gt;       assert queue.claim("tenant", "mission", "worker", now=expired) is None
+E       AssertionError: assert JobLease(job=Job(tenant='tenant', mission='mission', job_id='job', payload_json='{}', max_attempts=2, attempts=2, stat...3ff5dadc74f75341de20e12c', attempt=2, expires_at=datetime.datetime(2026, 1, 1, 0, 0, 31, tzinfo=datetime.timezone.utc)) is None
+E        +  where JobLease(job=Job(tenant='tenant', mission='mission', job_id='job', payload_json='{}', max_attempts=2, attempts=2, stat...3ff5dadc74f75341de20e12c', attempt=2, expires_at=datetime.datetime(2026, 1, 1, 0, 0, 31, tzinfo=datetime.timezone.utc)) = claim('tenant', 'mission', 'worker', now=datetime.datetime(2026, 1, 1, 0, 0, 1, tzinfo=datetime.timezone.utc))
+E        +    where claim = &lt;zero_day.job_queue.JobQueue object at 0x1089d7c80&gt;.claim
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg-mutation-f39_e0j3/subject/integration/postgres/test_queue.py:60: AssertionError</failure></testcase></testsuite></testsuites>

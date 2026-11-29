@@ -1,0 +1,50 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+______________ test_valid_offset_seconds_survive_canonicalization ______________
+
+    def test_valid_offset_seconds_survive_canonicalization():
+        cutoff = shifted_cutoff()
+        f = FrozenForecastBundle.model_validate(dict(forecast().model_dump(),cutoff=cutoff))
+        restored = FrozenForecastBundle.model_validate_json(canonical(f.model_dump(mode="json")))
+>       assert instant_microseconds(restored.cutoff) == instant_microseconds(cutoff)
+E       AssertionError: assert 63931550400000000 == 63931550429000000
+E        +  where 63931550400000000 = instant_microseconds(datetime.datetime(2026, 11, 28, 11, 0, tzinfo=TzInfo(-3600)))
+E        +    where datetime.datetime(2026, 11, 28, 11, 0, tzinfo=TzInfo(-3600)) = FrozenForecastBundle(format_version=1, tenant_id='tenant', mission_id='mission', cutoff=datetime.datetime(2026, 11, 28...tions=(CaseProbability(case_id='a', probability=0.8), CaseProbability(case_id='b', probability=0.19999999999999996))))).cutoff
+E        +  and   63931550429000000 = instant_microseconds(datetime.datetime(2026, 11, 28, 11, 0, tzinfo=datetime.timezone(datetime.timedelta(days=-1, seconds=82771))))
+
+artifacts/review-aa235ef/test_review_chronology.py:16: AssertionError
+_________________ test_distinct_cutoffs_have_distinct_identity _________________
+
+    def test_distinct_cutoffs_have_distinct_identity():
+        f = forecast().model_copy(update={"cutoff":shifted_cutoff()})
+        rounded = f.model_copy(update={"cutoff":f.cutoff.replace(tzinfo=timezone(-timedelta(hours=1)))})
+>       assert forecast_digest(f) != forecast_digest(rounded)
+E       AssertionError: assert 'd9c2fdff0bac3fb84690af2049c86aa9fbf3ea5be5b38fd639fb12640bfac186' != 'd9c2fdff0bac3fb84690af2049c86aa9fbf3ea5be5b38fd639fb12640bfac186'
+E        +  where 'd9c2fdff0bac3fb84690af2049c86aa9fbf3ea5be5b38fd639fb12640bfac186' = forecast_digest(FrozenForecastBundle(format_version=1, tenant_id='tenant', mission_id='mission', cutoff=datetime.datetime(2026, 11, 28...tions=(CaseProbability(case_id='a', probability=0.8), CaseProbability(case_id='b', probability=0.19999999999999996))))))
+E        +  and   'd9c2fdff0bac3fb84690af2049c86aa9fbf3ea5be5b38fd639fb12640bfac186' = forecast_digest(FrozenForecastBundle(format_version=1, tenant_id='tenant', mission_id='mission', cutoff=datetime.datetime(2026, 11, 28...tions=(CaseProbability(case_id='a', probability=0.8), CaseProbability(case_id='b', probability=0.19999999999999996))))))
+
+artifacts/review-aa235ef/test_review_chronology.py:21: AssertionError
+______________ test_pre_cutoff_labels_rejected_after_persistence _______________
+
+book = (<zero_day.postgres_forecast_book.PostgresForecastBook object at 0x10a8cf860>, <zero_day.forecast_book.SubmissionAutho...ecast_book.ResolutionAuthority object at 0x10a8b15e0>, <zero_day.forecast_book.ScoringAuthority object at 0x10a8b34e0>)
+
+    def test_pre_cutoff_labels_rejected_after_persistence(book):
+        store, submit, resolve, score = book
+        f = forecast().model_copy(update={"cutoff":shifted_cutoff()})
+        now = datetime(2026,11,28,12,1,tzinfo=UTC)
+        early = datetime(2026,11,28,12,0,10,tzinfo=UTC)
+        incoming = outcomes(f)
+        incoming = incoming.model_copy(update={"outcomes":tuple(item.model_copy(update={"resolved_at":early}) for item in incoming.outcomes)})
+        with pytest.raises(ForecastBookDenied):
+            validate_resolution(f,incoming,now=now)
+        store.submit(f,authority=submit,now=f.forecast_at)
+>       with pytest.raises(ForecastBookDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ForecastBookDenied
+
+artifacts/review-aa235ef/test_review_chronology.py:33: Failed
+=========================== short test summary info ============================
+FAILED artifacts/forecast-review::test_valid_offset_seconds_survive_canonicalization
+FAILED artifacts/forecast-review::test_distinct_cutoffs_have_distinct_identity
+FAILED artifacts/forecast-review::test_pre_cutoff_labels_rejected_after_persistence
+3 failed in 0.17s
