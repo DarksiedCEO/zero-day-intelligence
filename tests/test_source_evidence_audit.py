@@ -1,0 +1,268 @@
+"""The retained public source controls are the golden input on a clean checkout."""
+
+import hashlib
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import audit_source_laboratory as auditor  # noqa: E402
+
+GOLD = ROOT / "assurance/source-cli-91fd9fa/raw/cli/source-final314"
+COMMIT = "91fd9fabeb5334e9087f767c45d9d9c074c2f051"
+TREE = "2877d4d37296aba08e2f61ca57c2ae720a38fce5"
+
+
+def test_original_producer_version_is_admitted():
+    result = auditor.audit(GOLD, COMMIT, TREE)
+    assert result["state"] == "CONSISTENT", result
+    assert result["profile"] == "finite" and result["cycles"] == 2
+
+
+@pytest.fixture
+def bundle(tmp_path):
+    output = tmp_path / "bundle"
+    output.mkdir()
+    for name in ("summary.json", "heartbeat.json", "cycles.jsonl", "server/lifecycle.json"):
+        (output / name).parent.mkdir(exist_ok=True)
+        shutil.copyfile(GOLD / name, output / name)
+    return output
+
+
+def publish(bundle, summary, records):
+    def wire(value):
+        return (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+    events = b"".join(wire(r) for r in records)
+    summary["cycle_stream"] = {
+        "bytes": len(events),
+        "records": len(records),
+        "sha256": hashlib.sha256(events).hexdigest(),
+    }
+    summary_wire = wire(summary)
+    hb = json.loads((bundle / "heartbeat.json").read_bytes())
+    hb["summary_sha256"] = hashlib.sha256(summary_wire).hexdigest()
+    for name, value in (
+        ("summary.json", summary_wire),
+        ("cycles.jsonl", events),
+        ("heartbeat.json", wire(hb)),
+    ):
+        (bundle / name).write_bytes(value)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "expected_tree",
+        "expected_commit",
+        "source_hash",
+        "missing_source",
+        "installed_hash",
+        "wrong_pg_bin",
+        "wrong_output",
+        "late_utc",
+        "disposition",
+        "wrong_build",
+        "model_hash",
+        "reply",
+        "manifest",
+        "replay",
+        "zero",
+        "stream",
+        "heartbeat",
+        "lifecycle",
+        "hardlink",
+        "symlink",
+    ],
+)
+def test_inconsistent_reports(bundle, fault):
+    summary = json.loads((bundle / "summary.json").read_bytes())
+    records = [json.loads(line) for line in (bundle / "cycles.jsonl").read_bytes().splitlines()]
+    record = records[0]
+    commit, tree = COMMIT, TREE
+    if fault == "expected_commit":
+        commit = "0" * 40
+    elif fault == "expected_tree":
+        tree = "0" * 40
+    elif fault in {"wrong_pg_bin", "wrong_output"}:
+        flag = "--pg-bin" if fault == "wrong_pg_bin" else "--output"
+        summary["argv"][summary["argv"].index(flag) + 1] = "/unexpected"
+    elif fault == "source_hash":
+        summary["source"]["files"]["tools/run_source_laboratory.py"] = "0" * 64
+    elif fault == "missing_source":
+        del summary["source"]["files"]["tools/run_source_laboratory.py"]
+    elif fault == "installed_hash":
+        summary["installed"]["files"]["ledger.py"] = "0" * 64
+    elif fault == "late_utc":
+        record["completed_at"] = "2099-11-29T00:00:00Z"
+    elif fault == "disposition":
+        record["outcomes"]["outcomes"][0]["outcome"] = 0
+    elif fault == "wrong_build":
+        record["origin_build"]["runtime_id"] = "CPython-3.12.2"
+    elif fault == "model_hash":
+        record["model_sha256"]["prepared"] = "0" * 64
+    elif fault == "reply":
+        record["worker_capture"]["workers"][0]["result"]["stdout"] = "{}"
+    elif fault == "manifest":
+        record["sources"][0]["binding"]["observation"]["statement"] = "different"
+    elif fault == "replay":
+        record["historical_packet"]["runtime_id"] = "CPython-3.12.2"
+    elif fault == "zero":
+        records.clear()
+        summary["cycles"] = 0
+    publish(bundle, summary, records)
+    if fault in ("stream", "heartbeat", "lifecycle"):
+        name = {
+            "stream": "cycles.jsonl",
+            "heartbeat": "heartbeat.json",
+            "lifecycle": "server/lifecycle.json",
+        }[fault]
+        (bundle / name).write_bytes(b"{}\n")
+    if fault == "hardlink":
+        os.link(bundle / "cycles.jsonl", bundle / "alias")
+    if fault == "symlink":
+        (bundle / "cycles.jsonl").unlink()
+        (bundle / "cycles.jsonl").symlink_to(GOLD / "cycles.jsonl")
+    result = auditor.audit(bundle, commit, tree)
+    assert result["state"] == "INCONSISTENT" and result["error"]["stage"]
+
+
+@pytest.fixture(scope="module")
+def compact_data():
+    """Deterministic projection of two tracked finite rows for compact-format controls."""
+    from datetime import timedelta
+
+    summary = json.loads((GOLD / "summary.json").read_bytes())
+    records = [json.loads(line) for line in (GOLD / "cycles.jsonl").read_bytes().splitlines()]
+    # 5e added the compact producer. Build a test-only source map from real Git objects.
+    commit, tree = (
+        "5e6f4cc9df9d7d6957181432444d2388902d8987",
+        "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+    )
+    git = auditor.GitReader(ROOT)
+    paths = summary["source"]["files"] | {"tools/soak_source_laboratory.py": ""}
+    summary["source"].update(
+        commit=commit, tree=tree, files={p: auditor.digest(git.blob(commit, p)) for p in paths}
+    )
+    started = auditor.utc(summary["started_at"])
+    deadline = (started + timedelta(seconds=120)).isoformat()
+    summary["argv"][0] = "tools/soak_source_laboratory.py"
+    summary["argv"][-1] = deadline
+    summary["argv"].extend(["--max-cycles", "2"])
+    summary.update(
+        requested_duration_seconds=summary.pop("requested_work_seconds"),
+        deadline_utc=deadline,
+        requested_max_cycles=2,
+        window_seconds=10,
+        source_interval=25,
+        reason="cycle_limit",
+        loop_stop_reason="cycle_limit",
+        sampled_database_limit_bytes=auditor.MAX_DATABASE_BYTES,
+        diagnostic_limit_bytes=auditor.MAX_OUTPUT_BYTES,
+        exact_replay_checks=2,
+        elapsed_through_loop_return_seconds=21,
+        fixtures_observed=["negative", "positive"],
+        schema=records[0]["preparation"]["manifest"]["refs"][0]["scope"]["schema_name"],
+    )
+    summary["heartbeat_before_final"].update(attempts=4, sent=4)
+    samples = []
+    previous = summary["started_at"]
+    for i, r in enumerate(records):
+        projected = auditor.compact.project(r, i, r["fixture"])
+        observed = r["completed_at"]
+        entry = (
+            dict(ordinal=i + 1, phase="cycle", observed_at=observed, bytes=12345)
+            if i == 0
+            else None
+        )
+        if entry:
+            samples.append(entry)
+        projected.update(
+            cycle_ordinal=i + 1,
+            cycle_started_at=previous,
+            cycle_completed_at=observed,
+            cycle_elapsed_before_emission_seconds=10,
+            case_deadline_utc=deadline,
+            database_sample=entry,
+        )
+        records[i] = projected
+        previous = observed
+    samples.append(
+        dict(ordinal=2, phase="final", bytes=12346, observed_at=summary["execution_finished_at"])
+    )
+    summary.update(
+        database_samples=samples,
+        last={
+            k: records[-1][k] for k in ("cycle_ordinal", "fixture", "outcome", "ledger_head_sha256")
+        },
+    )
+    return commit, tree, summary, records
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        None,
+        "unsampled_hash",
+        "unsampled_bytes",
+        "replay_hash",
+        "wrong_final_sample",
+        "case_deadline",
+        "source_scope",
+        "wrong_last",
+        "zero_label_rehashed",
+        "source_body_rehashed",
+        "wrong_reason",
+        "late_worker",
+        "wrong_startup_type",
+    ],
+)
+def test_compact_projection(bundle, compact_data, fault):
+    from copy import deepcopy
+
+    commit, tree, summary, records = deepcopy(compact_data)
+    if fault == "unsampled_hash":
+        records[1]["sources_sha256"] = "0" * 64
+    elif fault == "unsampled_bytes":
+        records[1]["sources"] = records[0]["sources"]
+    elif fault == "replay_hash":
+        records[1]["historical_packet_sha256"] = "0" * 64
+    elif fault == "wrong_final_sample":
+        summary["database_samples"][-1]["phase"] = "cycle"
+    elif fault == "case_deadline":
+        records[0]["case_deadline_utc"] = summary["started_at"]
+    elif fault == "source_scope":
+        summary["schema"] = "other_schema"
+    elif fault == "wrong_last":
+        summary["last"]["outcome"] = "HELD"
+    elif fault == "wrong_reason":
+        summary["reason"] = summary["loop_stop_reason"] = "insufficient_cycle_window"
+    elif fault == "late_worker":
+        records[1]["worker_capture"]["workers"][0]["returned_at"] = summary["deadline_utc"]
+    elif fault == "wrong_startup_type":
+        records[1]["worker_capture"]["startups"][0]["checks"][0]["passed"] = 1
+    elif fault == "zero_label_rehashed":
+        r = records[0]
+        r["outcomes"]["outcomes"][0]["outcome"] = 0
+        wire = auditor.OutcomeBundle.model_validate_json(
+            auditor.canonical(r["outcomes"])
+        ).model_dump_json()
+        r["model_sha256"]["outcomes"] = auditor.digest(wire.encode())
+    elif fault == "source_body_rehashed":
+        source = records[0]["sources"][0]
+        source["raw_utf8"] += " "
+        source["sha256"] = auditor.digest(source["raw_utf8"].encode())
+        records[0]["sources_sha256"] = auditor.digest(
+            auditor.canonical(records[0]["sources"]).encode()
+        )
+    hb = json.loads((bundle / "heartbeat.json").read_bytes())
+    hb["heartbeat"] = summary["heartbeat_before_final"]
+    (bundle / "heartbeat.json").write_text(json.dumps(hb))
+    publish(bundle, summary, records)
+    result = auditor.audit(bundle, commit, tree)
+    assert result["state"] == ("INCONSISTENT" if fault else "CONSISTENT"), result
