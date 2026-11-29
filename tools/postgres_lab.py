@@ -9,6 +9,7 @@ import signal
 import subprocess
 import tempfile
 import threading
+import time
 import uuid
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
@@ -16,6 +17,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from zero_day.postgres import PostgresConfig
+
+LIFECYCLE_VERSION = 2
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_SHA256 = "441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd"
@@ -49,11 +52,11 @@ def _defer_cleanup_signals() -> Iterator[None]:
 
 @contextmanager
 def _defer_startup_cancellation() -> Iterator[None]:
-    """Finish resource registration or make a detached postmaster discoverable.
+    """Finish resource registration and retain a child ready for shutdown.
 
     Handler deferral, rather than a blocked signal mask, lets the exec'd server
     retain ordinary SIGTERM behavior. A pending cancellation is delivered only
-    after setup or the bounded start command returns, inside the owned cleanup.
+    after setup or bounded readiness returns, inside the owned cleanup.
     """
     pending: list[int] = []
 
@@ -127,15 +130,35 @@ def require_complete_discovery(packet: object, fixture: str) -> None:
         raise RuntimeError("requested PostgreSQL discovery profile did not complete all stages")
 
 
+class OwnedPostgresSession:
+    """Explicit restart authority retained by the creator, never serialized."""
+
+    def __init__(self, config: PostgresConfig, restart):
+        self.config = config
+        self._restart = restart
+        self._active = True
+
+    def restart(self) -> None:
+        if not self._active:
+            raise RuntimeError("owned PostgreSQL session is closed")
+        self._restart()
+
+
 @contextmanager
 def owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[PostgresConfig]:
-    with _cancellation_guard():
-        with _owned_postgres(pg_bin, artifact_root=artifact_root) as config:
-            yield config
+    with owned_postgres_session(pg_bin, artifact_root=artifact_root) as session:
+        yield session.config
 
 
 @contextmanager
-def _owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[PostgresConfig]:
+def owned_postgres_session(pg_bin: Path, *, artifact_root: Path) -> Iterator[OwnedPostgresSession]:
+    with _cancellation_guard():
+        with _owned_postgres(pg_bin, artifact_root=artifact_root) as session:
+            yield session
+
+
+@contextmanager
+def _owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[OwnedPostgresSession]:
     artifact_root = validate_artifact_root(artifact_root)
     pg_bin = validate_server_binaries(pg_bin)
     artifact_root.mkdir(parents=True, exist_ok=True)
@@ -160,6 +183,7 @@ def _owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[PostgresCo
         "LC_ALL": "C",
         "PGPASSFILE": str(passfile),
         "PGSERVICEFILE": "/dev/null",
+        "PGCONNECT_TIMEOUT": "1",
     }
     user = "genesis_lab"
     database = "genesis_lab_" + uuid.uuid4().hex
@@ -184,6 +208,76 @@ def _owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[PostgresCo
         if result.returncode:
             raise RuntimeError(f"owned PostgreSQL command failed: {name}")
         return result
+
+    processes: list[dict[str, object]] = []
+    child: subprocess.Popen | None = None
+    active: dict[str, object] | None = None
+
+    def stop() -> None:
+        nonlocal child
+        if child is None:
+            return
+        assert active is not None
+        shutdown = {"method": "Popen.send_signal", "signal": 2,
+                    "attempted": False, "forced": False}
+        active["shutdown"] = shutdown
+        unexpected = child.poll() is not None
+        if not unexpected:
+            shutdown["attempted"] = True
+            child.send_signal(signal.SIGINT)
+        try:
+            code = child.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            shutdown["forced"] = True
+            child.kill()
+            try:
+                code = child.wait(timeout=5)
+            except subprocess.TimeoutExpired as exc:
+                active.update(reaped=False, returncode=None)
+                raise RuntimeError(
+                    "owned PostgreSQL forced containment did not reap child"
+                ) from exc
+        active.update(reaped=True, returncode=code)
+        child = None
+        if unexpected or code != 0 or shutdown["forced"]:
+            raise RuntimeError("owned PostgreSQL child did not shut down normally")
+
+    def start_uninterrupted() -> None:
+        nonlocal child, active
+        active = {"argv": [str(pg_bin / "postgres"), "-D", str(data)],
+                  "parent_owned": True, "started": False, "ready": False,
+                  "readiness_attempts": [], "reaped": False, "returncode": None}
+        processes.append(active)
+        with (run / "server.log").open("ab") as log:
+            child = subprocess.Popen(  # noqa: S603 -- verified own executable
+                active["argv"], env=env, cwd=run, stdin=subprocess.DEVNULL,
+                stdout=log, stderr=log, close_fds=True, start_new_session=True,
+            )
+        active.update(pid=child.pid, started=True)
+        deadline = time.monotonic() + 20
+        attempts = active["readiness_attempts"]
+        while time.monotonic() < deadline and len(attempts) < 200:
+            if child.poll() is not None:
+                raise RuntimeError("owned PostgreSQL child exited before readiness")
+            args = [str(pg_bin / "psql"), "-X", "-w", "-h", str(link),
+                    "-p", str(port), "-U", user, "-d", "postgres",
+                    "-v", "ON_ERROR_STOP=1", "-c", "SELECT 1"]
+            result = subprocess.run(args, env=env, cwd=run, text=True,  # noqa: S603
+                                    capture_output=True, timeout=2)
+            name = f"readiness-{len(processes)}-{len(attempts)}"
+            (run / f"{name}.stdout.log").write_text(result.stdout)
+            (run / f"{name}.stderr.log").write_text(result.stderr)
+            attempts.append({"name": name, "argv": args, "exit_code": result.returncode})
+            if result.returncode == 0:
+                active["ready"] = True
+                return
+            time.sleep(0.05)
+        raise RuntimeError("owned PostgreSQL readiness deadline exceeded")
+
+    def start() -> None:
+        # Deliver cancellation only after the child can handle fast shutdown.
+        with _defer_startup_cancellation():
+            start_uninterrupted()
 
     stopped = False
     try:
@@ -217,22 +311,7 @@ def _owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[PostgresCo
             stream.write(f"\nlisten_addresses = ''\nport = {port}\n")
             stream.write("unix_socket_directories = '" + str(link).replace("'", "''") + "'\n")
             stream.write("unix_socket_permissions = 0700\nmax_connections = 24\n")
-        with _defer_startup_cancellation():
-            command(
-                "start",
-                [
-                    str(pg_bin / "pg_ctl"),
-                    "-D",
-                    str(data),
-                    "-l",
-                    str(run / "server.log"),
-                    "-w",
-                    "-t",
-                    "20",
-                    "start",
-                ],
-                timeout=25,
-            )
+        start()
         command(
             "create-database",
             [
@@ -282,59 +361,60 @@ def _owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[PostgresCo
             )
             + "\n"
         )
-        yield config
+        def restart() -> None:
+            with _defer_cleanup_signals():
+                if json.loads(marker_path.read_text()) != marker:
+                    raise RuntimeError("owned database marker changed")
+                stop()
+            start()
+            with config.connect() as connection:
+                if connection.execute("SELECT 1").fetchone() != (1,):
+                    raise RuntimeError("owned restart identity query failed")
+
+        session = OwnedPostgresSession(config, restart)
+        try:
+            yield session
+        finally:
+            session._active = False
     finally:
         with _defer_cleanup_signals():
+            faults = []
             try:
-                if (data / "postmaster.pid").exists():
-                    if json.loads(marker_path.read_text()) != marker:
-                        raise RuntimeError("owned database marker changed; refusing shutdown")
-                    command(
-                        "stop",
-                        [
-                            str(pg_bin / "pg_ctl"),
-                            "-D",
-                            str(data),
-                            "-m",
-                            "fast",
-                            "-w",
-                            "-t",
-                            "20",
-                            "stop",
-                        ],
-                        timeout=25,
-                    )
-                stopped = not (data / "postmaster.pid").exists()
-            finally:
-                # Only unlink the alias we created; retain data and logs as evidence.
-                if stopped and alias is not None:
-                    if link is not None and link.is_symlink() and link.resolve() == socket:
-                        link.unlink()
-                    if alias_marker is not None and alias_marker.exists():
-                        if json.loads(alias_marker.read_text()) != {
-                            "lab_id": lab_id,
-                            "target": str(socket),
-                        }:
-                            raise RuntimeError("owned socket marker changed; refusing cleanup")
-                        alias_marker.unlink()
-                    alias.rmdir()
-                (run / "lifecycle.json").write_text(
-                    json.dumps(
-                        {
-                            "lab_id": lab_id,
-                            "commands": records,
-                            "server_started": any(
-                                record["name"] == "start" and record["exit_code"] == 0
-                                for record in records
-                            ),
-                            "stopped": stopped,
-                            "socket_alias": str(link) if link is not None else None,
-                            "socket_target": str(socket),
-                        },
-                        indent=2,
-                    )
-                    + "\n"
+                if json.loads(marker_path.read_text()) != marker:
+                    faults.append("owned database marker changed")
+            except (OSError, ValueError):
+                faults.append("owned database marker unreadable")
+            try:
+                stop()
+                stopped = all(entry.get("reaped") is True for entry in processes)
+            except RuntimeError as exc:
+                faults.append(str(exc))
+                stopped = bool(processes) and all(
+                    entry.get("reaped") is True for entry in processes
                 )
+            try:
+                if stopped and alias is not None:
+                    expected = {"lab_id": lab_id, "target": str(socket)}
+                    if (alias_marker is None or not alias_marker.is_file()
+                            or json.loads(alias_marker.read_text()) != expected
+                            or link is None or not link.is_symlink() or link.resolve() != socket):
+                        faults.append("owned socket identity changed; refusing cleanup")
+                    else:
+                        link.unlink()
+                        alias_marker.unlink()
+                        alias.rmdir()
+            except (OSError, ValueError) as exc:
+                faults.append(str(exc))
+            (run / "lifecycle.json").write_text(json.dumps({
+                "lifecycle_version": LIFECYCLE_VERSION, "lab_id": lab_id,
+                "commands": records, "processes": processes,
+                "server_started": any(entry["started"] for entry in processes),
+                "stopped": stopped, "faults": faults,
+                "socket_alias": str(link) if link is not None else None,
+                "socket_target": str(socket),
+            }, indent=2) + "\n")
+            if faults:
+                raise RuntimeError("; ".join(faults))
 
 
 def main() -> int:

@@ -60,7 +60,7 @@ def inventory(root, bundle):
 
 
 @pytest.fixture
-def subject(tmp_path, monkeypatch):
+def subject(tmp_path, monkeypatch, request):
     monkeypatch.chdir(tmp_path)
     git(tmp_path, "init", "-q")
     mutation = {
@@ -77,6 +77,9 @@ def subject(tmp_path, monkeypatch):
         "uv.lock": "# fixture lock\n",
         "tools/mutation_check.py": producer,
         "tools/postgres_mutation_check.py": producer,
+        "tools/postgres_lab.py": "LIFECYCLE_VERSION = 2\n"
+        if getattr(request, "param", 1) == 2
+        else "# legacy\n",
     }.items():
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -91,6 +94,7 @@ def subject(tmp_path, monkeypatch):
             tmp_path / "tests/test_example.py",
             tmp_path / "tools/mutation_check.py",
             tmp_path / "tools/postgres_mutation_check.py",
+            tmp_path / "tools/postgres_lab.py",
         )
     }
     bundle = tmp_path / "assurance/example"
@@ -296,6 +300,34 @@ def subject(tmp_path, monkeypatch):
                     },
                 ],
             }
+        if lane == "postgres-mutations" and getattr(request, "param", 1) == 2:
+            life = report["lifecycle"]
+            life["faults"] = []
+            life["lifecycle_version"] = 2
+            life["commands"] = [life["commands"][0], life["commands"][2]]
+            life["processes"] = [
+                {
+                    "argv": ["/unused/bin/postgres", "-D", server + "/data"],
+                    "pid": 123,
+                    "parent_owned": True,
+                    "started": True,
+                    "ready": True,
+                    "readiness_attempts": [
+                        {
+                            "argv": life["commands"][1]["argv"][:-1] + ["SELECT 1"],
+                            "exit_code": 0,
+                        }
+                    ],
+                    "shutdown": {
+                        "method": "Popen.send_signal",
+                        "signal": 2,
+                        "attempted": True,
+                        "forced": False,
+                    },
+                    "reaped": True,
+                    "returncode": 0,
+                }
+            ]
         js(bundle / lane / "report.json", report)
     inventory(tmp_path, bundle)
     return tmp_path, bundle
@@ -795,3 +827,117 @@ def test_core_declared_producer_digest_matches_pinned_source(subject):
     js(path, data)
     inventory(repo, bundle)
     assert load().audit(repo, bundle.relative_to(repo))["state"] == "INCONSISTENT"
+
+
+@pytest.mark.parametrize("subject", [2], indirect=True)
+def test_v2_source_bound_owned_lifecycle_is_consistent(subject):
+    repo, bundle = subject
+    assert load().audit(repo, bundle.relative_to(repo))["state"] == "CONSISTENT"
+
+
+@pytest.mark.parametrize("subject", [2], indirect=True)
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "faults",
+        "downgrade",
+        "bool_version",
+        "empty",
+        "pid",
+        "bool_pid",
+        "argv",
+        "parent_owned",
+        "started",
+        "ready",
+        "reaped",
+        "returncode",
+        "bool_returncode",
+        "method",
+        "signal",
+        "bool_signal",
+        "attempted",
+        "forced",
+        "empty_ready",
+        "ready_argv",
+        "ready_failure",
+        "bool_ready",
+        "early_success",
+        "duplicate_pid",
+        "legacy_commands",
+    ],
+)
+def test_v2_rejects_false_owned_process_evidence(subject, fault):
+    repo, bundle = subject
+    path = bundle / "postgres-mutations/report.json"
+    report = json.loads(path.read_text())
+    life = report["lifecycle"]
+    process = life["processes"][0]
+    if fault == "faults":
+        life["faults"] = ["owner marker changed"]
+    elif fault == "downgrade":
+        del life["lifecycle_version"]
+    elif fault == "bool_version":
+        life["lifecycle_version"] = True
+    elif fault == "empty":
+        life["processes"] = []
+    elif fault in {"pid", "bool_pid", "returncode", "bool_returncode"}:
+        process[fault.removeprefix("bool_")] = True if fault.startswith("bool_") else -1
+    elif fault == "argv":
+        process["argv"][-1] = "/foreign/data"
+    elif fault in {"parent_owned", "started", "ready", "reaped"}:
+        process[fault] = False
+    elif fault in {"method", "signal", "bool_signal", "attempted", "forced"}:
+        process["shutdown"][fault.removeprefix("bool_")] = {
+            "method": "pg_ctl",
+            "signal": 9,
+            "bool_signal": True,
+            "attempted": False,
+            "forced": True,
+        }[fault]
+    elif fault == "empty_ready":
+        process["readiness_attempts"] = []
+    elif fault == "ready_argv":
+        process["readiness_attempts"][0]["argv"][-1] = "SELECT 42"
+    elif fault in {"ready_failure", "bool_ready"}:
+        process["readiness_attempts"][0]["exit_code"] = True if fault == "bool_ready" else 1
+    elif fault == "early_success":
+        process["readiness_attempts"] *= 2
+    elif fault == "duplicate_pid":
+        life["processes"] *= 2
+    else:
+        life["commands"].append({"name": "stop", "argv": ["pg_ctl"], "exit_code": 0})
+    js(path, report)
+    inventory(repo, bundle)
+    assert load().audit(repo, bundle.relative_to(repo))["state"] == "INCONSISTENT"
+
+
+def test_lifecycle_version_is_literal_and_not_executed():
+    module = load()
+    assert module.lifecycle_version(b"# historical") == 1
+    assert module.lifecycle_version(b"LIFECYCLE_VERSION = 2") == 2
+    for body in (
+        b"LIFECYCLE_VERSION = True",
+        b"LIFECYCLE_VERSION = 1",
+        b"LIFECYCLE_VERSION = int('2')",
+        b"LIFECYCLE_VERSION = 2\nLIFECYCLE_VERSION = 2",
+        b"def f():\n LIFECYCLE_VERSION = 2",
+    ):
+        with pytest.raises(ValueError):
+            module.lifecycle_version(body)
+
+
+@pytest.mark.parametrize("subject", [2], indirect=True)
+def test_v2_restart_and_retry_records_are_consistent(subject):
+    repo, bundle = subject
+    path = bundle / "postgres-mutations/report.json"
+    report = json.loads(path.read_text())
+    first = report["lifecycle"]["processes"][0]
+    retry = json.loads(json.dumps(first["readiness_attempts"][0]))
+    retry["exit_code"] = 2
+    first["readiness_attempts"].insert(0, retry)
+    second = json.loads(json.dumps(first))
+    second["pid"] += 1
+    report["lifecycle"]["processes"].append(second)
+    js(path, report)
+    inventory(repo, bundle)
+    assert load().audit(repo, bundle.relative_to(repo))["state"] == "CONSISTENT"

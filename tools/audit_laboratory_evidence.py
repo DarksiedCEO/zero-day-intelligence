@@ -188,12 +188,40 @@ def mutation_command(
     return config, execution_cwd
 
 
-def postgres_lifecycle(mutation_report: dict[str, Any], server_run: str) -> None:
+def lifecycle_version(body: bytes) -> int:
+    """Read a closed literal version declaration, without importing the producer."""
+    module = ast.parse(body.decode("utf-8"))
+    require(sum(1 for _ in ast.walk(module)) <= MAX_XML_ELEMENTS)
+    declarations = [
+        node
+        for node in ast.walk(module)
+        if isinstance(node, ast.Name)
+        and node.id == "LIFECYCLE_VERSION"
+        and isinstance(node.ctx, ast.Store)
+    ]
+    if not declarations:
+        return 1
+    require(len(declarations) == 1)
+    for statement in module.body:
+        if isinstance(statement, ast.Assign) and declarations[0] in statement.targets:
+            require(len(statement.targets) == 1 and isinstance(statement.value, ast.Constant))
+            require(type(statement.value.value) is int and statement.value.value == 2)
+            return 2
+    raise ValueError("nonliteral lifecycle version")
+
+
+def postgres_lifecycle(mutation_report: dict[str, Any], server_run: str, version: int = 1) -> None:
     """Compare the complete current owned-server lifecycle, without executing it."""
     lifecycle = mutation_report["lifecycle"]
     require(lifecycle["server_started"] is True and lifecycle["stopped"] is True)
     entries = lifecycle["commands"]
-    names = ("initdb", "start", "create-database", "stop")
+    require(type(lifecycle.get("lifecycle_version", 1)) is int)
+    require(lifecycle.get("lifecycle_version", 1) == version)
+    names = (
+        ("initdb", "start", "create-database", "stop")
+        if version == 1
+        else ("initdb", "create-database")
+    )
     require(type(entries) is list and len(entries) == len(names))
     require([entry["name"] for entry in entries] == list(names))
     executable = PurePosixPath(mutation_report["server_manifest"]["server_binary"])
@@ -248,11 +276,37 @@ def postgres_lifecycle(mutation_report: dict[str, Any], server_run: str) -> None
         ],
         [binary + "/pg_ctl", "-D", data, "-m", "fast", "-w", "-t", "20", "stop"],
     ]
+    if version == 2:
+        require(lifecycle["faults"] == [])
+        expected = [expected[0], expected[2]]
+        processes = lifecycle["processes"]
+        require(type(processes) is list and 1 <= len(processes) <= 100)
+        pids = set()
+        for process in processes:
+            require(process["argv"] == [str(executable), "-D", data])
+            pid = process["pid"]
+            require(type(pid) is int and pid > 1 and pid not in pids)
+            pids.add(pid)
+            for field in ("parent_owned", "started", "ready", "reaped"):
+                require(process[field] is True)
+            require(type(process["returncode"]) is int and process["returncode"] == 0)
+            shutdown = process["shutdown"]
+            require(shutdown["method"] == "Popen.send_signal")
+            require(type(shutdown["signal"]) is int and shutdown["signal"] == 2)
+            require(shutdown["attempted"] is True and shutdown["forced"] is False)
+            attempts = process["readiness_attempts"]
+            require(type(attempts) is list and 1 <= len(attempts) <= 200)
+            for attempt_index, attempt in enumerate(attempts):
+                command(attempt["argv"])
+                require(attempt["argv"] == expected[1] + ["SELECT 1"])
+                code = attempt["exit_code"]
+                require(type(code) is int)
+                require(code == 0 if attempt_index == len(attempts) - 1 else code != 0)
     for index, entry in enumerate(entries):
         command(entry["argv"])
         require(type(entry["exit_code"]) is int and entry["exit_code"] == 0)
         arguments = entry["argv"]
-        if index == 2:
+        if index == (2 if version == 1 else 1):
             require(
                 len(arguments) == len(expected[index]) + 1 and arguments[:-1] == expected[index]
             )
@@ -806,7 +860,14 @@ def audit(repository: Path, bundle: Path) -> dict[str, Any]:
                 require(phase_subjects[0] == phase_subjects[1])
             if lane == "postgres-mutations":
                 require(server_run is not None)
-                postgres_lifecycle(mutation_report, server_run)
+                producer_path = "tools/postgres_lab.py"
+                # A producer absent from old pinned source has the historical protocol.
+                version = (
+                    lifecycle_version(reader.blob(revision, producer_path))
+                    if producer_path in mutation_report["source_hashes"]
+                    else 1
+                )
+                postgres_lifecycle(mutation_report, server_run, version)
             if missing_classnames:
                 limitation = (
                     "Historical mutation JUnit omits classname: "

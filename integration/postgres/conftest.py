@@ -46,7 +46,7 @@ def requested_config(config):
 
 
 @pytest.fixture(scope="session")
-def pg_config(request):
+def pg_owner(request):
     requested = requested_config(request.config)
     if requested is not None:
         from zero_day.postgres import PostgresConfig
@@ -65,7 +65,7 @@ def pg_config(request):
         config = PostgresConfig(**value)
         with config.connect() as db:
             assert db.execute("SELECT 1").fetchone() == (1,)
-        yield config
+        yield (config, None)
         return
     root = Path(__file__).resolve().parents[2]
     spec = importlib.util.spec_from_file_location(
@@ -77,7 +77,21 @@ def pg_config(request):
     pg_bin = Path(
         os.environ.get("GENESIS_PG_BIN", str(root / "artifacts/postgres-lab/install/bin"))
     )
-    with module.owned_postgres(
+    with module.owned_postgres_session(
         pg_bin, artifact_root=root / "artifacts/postgres-integration"
-    ) as config:
-        yield config
+    ) as session:
+        yield (session.config, session)
+
+
+@pytest.fixture(scope="session")
+def pg_config(pg_owner):
+    return pg_owner[0]
+
+
+@pytest.fixture(scope="session")
+def pg_restart(pg_owner):
+    def restart():
+        if pg_owner[1] is None:
+            raise RuntimeError("injected configuration has no owned restart authority")
+        pg_owner[1].restart()
+    return restart

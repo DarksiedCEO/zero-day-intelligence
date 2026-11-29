@@ -25,9 +25,9 @@ spec.loader.exec_module(module)
 binary=Path({str(binary)!r})
 artifacts=Path({str(root / "artifacts/postgres-cancellation")!r})
 phase={phase!r}
-original_run=module.subprocess.run
+original_run=module.subprocess.Popen
 def cancel_at_start(args,**kwargs):
-    if phase=='startup' and args[-1]=='start':
+    if phase=='startup' and Path(args[0]).name=='postgres':
         run=Path(kwargs['cwd'])
         owner=json.loads((run/'.genesis-postgres-lab.json').read_text())
         conf=(run/'data/postgresql.conf').read_text().splitlines()
@@ -36,7 +36,7 @@ def cancel_at_start(args,**kwargs):
         print(json.dumps({{'run':str(run),'data':str(run/'data'),'alias':alias,'lab_id':owner['lab_id']}}),flush=True)
         os.kill(os.getpid(),signal.SIGTERM)
     return original_run(args,**kwargs)
-module.subprocess.run=cancel_at_start
+module.subprocess.Popen=cancel_at_start
 with module.owned_postgres(binary,artifact_root=artifacts) as config:
     with config.connect() as db:
         assert db.execute('SELECT 42').fetchone()==(42,)
@@ -69,43 +69,14 @@ with module.owned_postgres(binary,artifact_root=artifacts) as config:
         assert lifecycle["stopped"] is True
         assert not (data / "postmaster.pid").exists()
         assert not alias.parent.exists()
-        assert any(c["name"] == "start" and c["exit_code"] == 0 for c in lifecycle["commands"])
-        assert any(c["name"] == "stop" and c["exit_code"] == 0 for c in lifecycle["commands"])
+        process = lifecycle["processes"][0]
+        assert process["started"] and process["reaped"]
+        assert process["returncode"] == 0
+        assert process["shutdown"]["forced"] is False
     finally:
         if child.poll() is None:
             child.kill()
             child.wait(timeout=5)
-        # Red-test safety: only the exact freshly returned owned cluster.
-        if owned is not None:
-            run, data, alias = (Path(owned[key]) for key in ("run", "data", "alias"))
-            marker = json.loads((run / ".genesis-postgres-lab.json").read_text())
-            assert marker == {
-                "kind": "zero-day-postgres-lab",
-                "lab_id": owned["lab_id"],
-                "data_dir": str(data),
-            }
-            if (data / "postmaster.pid").exists():
-                subprocess.run(  # noqa: S603 - exact fresh owned cluster only
-                    [
-                        str(binary / "pg_ctl"),
-                        "-D",
-                        str(data),
-                        "-m",
-                        "fast",
-                        "-w",
-                        "-t",
-                        "20",
-                        "stop",
-                    ],
-                    env={"PATH": "/usr/bin:/bin"},
-                    check=True,
-                    capture_output=True,
-                    timeout=25,
-                )
-            if alias.is_symlink() and alias.resolve() == run / "socket":
-                alias.unlink()
-                (alias.parent / "owner.json").unlink()
-                alias.parent.rmdir()
         if child.stdout:
             child.stdout.close()
         if child.stderr:

@@ -128,6 +128,37 @@ MUTATIONS = (
         "                return digest\n",
         "../integration/postgres/test_forecast_book.py::test_trigger_suppressed_write_cannot_report_acknowledgement[resolve]",
     ),
+    Mutation(
+        "evidence-head-confirmation-omitted",
+        "postgres_evidence.py",
+        '                if head_written.rowcount != 1:\n'
+        '                    raise EvidenceDenied("evidence journal head was not confirmed")\n',
+        "                return record\n",
+        "../integration/postgres/test_persistence_ack.py::test_pg_suppressed_evidence_write_does_not_acknowledge_record[evidence_heads]",
+    ),
+    Mutation(
+        "queue-retained-row-confirmation-omitted",
+        "job_queue.py",
+        '    def _confirmed(self, db: Any, expected: tuple[object, ...]) -> Job:\n',
+        '    def _confirmed(self, db: Any, expected: tuple[object, ...]) -> Job:\n'
+        '        return _job(expected)\n',
+        "../integration/postgres/test_persistence_ack.py::test_pg_deleted_claim_cannot_return_execution_lease[False]",
+    ),
+    Mutation(
+        "queue-recovery-confirmation-omitted",
+        "job_queue.py",
+        '        if written.rowcount != target_count:\n'
+        '            raise QueueConflict("queue recovery was not confirmed")\n',
+        "        return int(target_count)\n",
+        "../integration/postgres/test_persistence_ack.py::test_pg_suppressed_recovery_does_not_report_empty_expired_work",
+    ),
+    Mutation(
+        "queue-compound-recovery-confirmation-omitted",
+        "job_queue.py",
+        "            self._confirm_recovery(db, tenant, mission)\n",
+        "",
+        "../integration/postgres/test_persistence_ack.py::test_pg_claim_reconfirms_recovery_after_later_claim_writes[metadata]",
+    ),
 )
 
 

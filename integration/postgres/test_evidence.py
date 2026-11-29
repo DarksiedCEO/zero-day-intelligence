@@ -239,52 +239,10 @@ def test_failed_journal_append_rolls_back_authoritative_state(evidence):
     assert ledger.retract("source", "tenant", authority=authority).state is EvidenceState.RETRACTED
 
 
-def test_owned_server_restart_preserves_evidence_journal(pg_config, evidence):
-    import importlib.util
-    import subprocess
-    from pathlib import Path
-
+def test_owned_server_restart_preserves_evidence_journal(pg_config, evidence, pg_restart):
     ledger, authority = evidence
     original = ledger.add_raw("source", "tenant", b"survives owned restart", authority=authority)
-    root = Path(__file__).resolve().parents[2]
-    spec = importlib.util.spec_from_file_location(
-        "evidence_restart_harness", root / "tools/postgres_lab.py"
-    )
-    assert spec and spec.loader
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    binary = module.validate_server_binaries(root / "artifacts/postgres-lab/install/bin")
-    # This fixture created the cluster for this invocation. Revalidate ownership
-    # before exact-directory restart; never search for or signal another server.
-    pg_config._validate()
-    result = subprocess.run(  # noqa: S603 -- verified binary, exact newly owned data directory
-        [
-            str(binary / "pg_ctl"),
-            "-D",
-            str(pg_config.data_dir),
-            "-l",
-            str(pg_config.owned_root / "server.log"),
-            "-m",
-            "fast",
-            "-w",
-            "-t",
-            "20",
-            "restart",
-        ],
-        env={
-            "PATH": "/usr/bin:/bin",
-            "LANG": "C",
-            "LC_ALL": "C",
-            "PGPASSFILE": str(pg_config.owned_root / ".genesis-empty-pgpass"),
-            "PGSERVICEFILE": "/dev/null",
-        },
-        capture_output=True,
-        text=True,
-        timeout=25,
-    )
-    (pg_config.owned_root / "evidence-restart.stdout.log").write_text(result.stdout)
-    (pg_config.owned_root / "evidence-restart.stderr.log").write_text(result.stderr)
-    assert result.returncode == 0, result.stderr
+    pg_restart()
     reopened = PostgresEvidenceLedger(
         pg_config, schema=ledger.schema, authority=EvidenceAuthority()
     )

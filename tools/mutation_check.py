@@ -141,6 +141,45 @@ MUTATIONS += (
     ),
 )
 
+MUTATIONS += (
+    Mutation(
+        "reservation-durable-confirmation-omitted",
+        "ledger.py",
+        '            self._written(\n'
+        '                db.execute(\n'
+        '                    "INSERT INTO pending VALUES (?,?,?,?)", '
+        '(tenant, mission, event_id, stage.value)\n'
+        '                )\n'
+        '            )\n',
+        '            db.execute(\n'
+        '                "INSERT INTO pending VALUES (?,?,?,?)", '
+        '(tenant, mission, event_id, stage.value)\n'
+        '            )\n'
+        '            return\n',
+        "test_persistence_ack.py::test_sqlite_suppressed_reservation_is_not_acknowledged",
+    ),
+    Mutation(
+        "event-persistence-confirmation-omitted",
+        "ledger.py",
+        '        self._written(\n'
+        '            db.execute(\n'
+        '                "UPDATE missions SET last_seq=?,last_hash=? '
+        'WHERE tenant=? AND mission=?",\n'
+        '                (event.sequence, digest, tenant, mission),\n'
+        '            )\n'
+        '        )\n',
+        '        self._written(\n'
+        '            db.execute(\n'
+        '                "UPDATE missions SET last_seq=?,last_hash=? '
+        'WHERE tenant=? AND mission=?",\n'
+        '                (event.sequence, digest, tenant, mission),\n'
+        '            )\n'
+        '        )\n'
+        '        return event\n',
+        "test_persistence_ack.py::test_sqlite_append_cannot_acknowledge_trigger_widened_budget",
+    ),
+)
+
 
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
