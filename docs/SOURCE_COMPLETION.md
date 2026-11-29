@@ -28,6 +28,8 @@ When replaying a terminal mission, the controller rechecks the required live gra
 
 The terminal hash comes from the stored event chain. It appears in the returned packet. Each event payload binds earlier data via the ledger predecessor and excludes its own hash. The packet includes the ordered source manifest, guarded score and both evidence anchors. During parsing, the ledger digest function reconstructs sequences 4 through 7 from the SYNTHESIZED checkpoint, definition, tenant, mission and canonical event payloads. The reconstructed terminal hash must match the packet. This verifies consistency within the supplied packet. Recovery additionally checks the owning journal, admission and book.
 
+The packet declares the producer's CPython release, code digest and primitive-registry digest. Parsing checks their formats and permits a different reader runtime. The four terminal events bind the definition digest, which alone cannot verify those three declarations. To verify build provenance, compare the declarations with the retained producer build and recompute the definition digest from that build and the exact original preparation request.
+
 | Durable state | Behavior |
 | --- | --- |
 | Matching preparation and unresolved forecast | Explicit completion can proceed when source eligibility, grants, chronology and budget allow it. |

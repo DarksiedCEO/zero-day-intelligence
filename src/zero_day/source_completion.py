@@ -84,7 +84,9 @@ class SourceCompletionPacket(_Experimented):
     arbitration: Arbitration
     stage_history: Annotated[tuple[Stage, ...], Field(min_length=7, max_length=7)]
     ledger_head_sha256: Digest
-    runtime_id: str = Field(min_length=1, max_length=128)
+    runtime_id: str = Field(
+        max_length=128, pattern=r"^CPython-[1-9][0-9]*(?:\.(?:0|[1-9][0-9]*)){2}$"
+    )
     code_sha256: Digest
     primitive_registry_sha256: Digest
     source_sha256: Annotated[tuple[Digest, ...], Field(min_length=1, max_length=64)]

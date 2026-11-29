@@ -143,7 +143,7 @@ def packet():
         stage_history=(*ORDER, Stage.NO_DISCOVERY),
         # Canonical ledger digest of the four fixture events at sequences 4 through 7.
         ledger_head_sha256="72fa896d9f546ba159694fca48cb15a64404949af2fe7c3a39bbad3cbc8505ab",
-        runtime_id="local",
+        runtime_id="CPython-3.12.14",
         code_sha256="4" * 64,
         primitive_registry_sha256="5" * 64,
         source_sha256=("a" * 64,),
@@ -316,3 +316,60 @@ def test_expiry_before_protected_replay_work(monkeypatch, operation, expiring, b
         service._evaluator._score_locked.assert_not_called()
         if boundary == "state":
             owner._current_locked.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "runtime",
+    [
+        "local",
+        "cpython-3.12.14",
+        "CPython-03.12.14",
+        "CPython-3.012.14",
+        "CPython-3.12",
+        "CPython-3.12.14rc1",
+        "CPython-3.12.14\n",
+        " CPython-3.12.14",
+        "CPython-3.12.\t14",
+        "CPython-3.１２.14",
+    ],
+)
+def test_exported_packet_requires_canonical_cpython_release(runtime):
+    from zero_day.source_completion import SourceCompletionPacket
+
+    with pytest.raises(ValidationError, match="runtime_id"):
+        SourceCompletionPacket.model_validate(packet().model_dump() | {"runtime_id": runtime})
+
+
+@pytest.mark.parametrize(
+    "field,other",
+    [
+        ("runtime_id", "CPython-3.14.4"),
+        ("code_sha256", "6" * 64),
+        ("primitive_registry_sha256", "7" * 64),
+    ],
+)
+def test_build_declarations_need_the_original_preparation_to_check_identity(field, other):
+    import json
+
+    from zero_day.source_completion import SourceCompletionPacket, _Decision
+    from zero_day.source_controller import _definition
+
+    original = packet()
+    prep = request().preparation
+    build = {
+        name: getattr(original, name)
+        for name in ("runtime_id", "code_sha256", "primitive_registry_sha256")
+    }
+    definition = _definition(prep, build)
+    d = decision()
+    experiment = d.experiment.model_copy(update={"definition_sha256": definition})
+    head = _Decision(experiment, d.challenge, d.arbitration).terminal_head()
+    wire = original.model_dump(mode="json") | {
+        "definition_sha256": definition,
+        "ledger_head_sha256": head,
+    }
+    valid = SourceCompletionPacket.model_validate_json(json.dumps(wire))
+    declared = SourceCompletionPacket.model_validate_json(json.dumps(wire | {field: other}))
+    assert valid.ledger_head_sha256 == declared.ledger_head_sha256
+    assert valid.definition_sha256 == declared.definition_sha256 == _definition(prep, build)
+    assert _definition(prep, build | {field: other}) != declared.definition_sha256
