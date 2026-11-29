@@ -79,9 +79,33 @@ preexisting objects.
 `tests/test_owned_sysv_shm.py` compiles the actual C source against the SDK with a
 test-only fake kernel. It checks strict parsing, no-private-key/no-syscall behavior,
 identity drift, attachments, exact action selection and uncertain removal states.
+The test SDK defaults to `xcrun --sdk macosx --show-sdk-path`; a deliberately
+declared `GENESIS_TEST_SDK` may select a compatible installed local SDK. The exact
+resolved SDK path, selection source, compiler argv and source/shim/binary hashes
+are retained in each test's `build-manifest.json`. Missing or incompatible SDKs
+fail the check; there is no silent skip or fallback. The shim verifies the exact
+lookup key42, size56, flags0 and exact IPC_STAT counts for normal check/removal.
+On the current local host, the default SDK resolves to MacOSX27.0 but the existing
+linker rejects its `arm64e.x1` libSystem metadata. That default-profile failure is
+retained. The explicitly selected installed MacOSX15.4 SDK passes the guard tests:
+
+```sh
+GENESIS_TEST_SDK=/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk \
+  .venv/bin/python -m pytest tests/test_owned_sysv_shm.py -q
+```
+
+This is a declared compatibility profile, not an automatic fallback or evidence
+that the incompatible default SDK passed.
+
 Mocked IPC_RMID calls are not actual native cleanup proof. No real segment is
-created by that pytest file. A separately authorized isolated native test may
-create exactly one owned synthetic segment and must remove only that object with
-retained creator proof. Such a test, and any cleanup of previously evidenced
-orphans, remain pending explicit root execution after review. Existing unrelated
+created by that pytest file. Separately authorized native control evidence is
+retained under `artifacts/ipc-guard-stage1/native-control`: one fresh positive-key
+IPC_EXCL0600 segment was created by a specific retained fixture Popen. Actual
+attached check/removal attempts were denied; wrong ID/key/PID/start checks were
+denied; the detached object passed check. After the creator was reaped, only that
+exact synthetic segment was removed and its exact ID confirmed absent. Compiler,
+SDK, helper/fixture hashes and command/exit/raw-output receipts are retained.
+This is same-host helper calibration, not PostgreSQL lifecycle integration or
+independent assurance. It removed no preexisting segment. Historical orphan
+cleanup remains a separate root action after fresh proof/guard checks; unrelated
 or attached segments must remain untouched.
