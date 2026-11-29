@@ -252,17 +252,18 @@ class SourceController:
                 return events, bool(pending), None
             if admission is None:
                 raise PhaseDenied("source checkpoint has no durable forecast and admission")
+            cap = Capability.EXPERIMENT if current else Capability.OBSERVE
             event = events[2]
             _validate_checkpoint(request, definition, event, admission)
             if len(events) == 7:
                 from zero_day.source_completion import _read_tail
 
+                authorize(grants[cap], request.mission, cap, clock.now())
                 _read_tail(events, definition, admission)
             if current:
                 live, _ = gate._current_locked(db, t, m)
                 if live.admission.model_dump_json() != admission.model_dump_json():
                     raise PhaseDenied("current source admission differs")
-            cap = Capability.EXPERIMENT if current else Capability.OBSERVE
             authorize(grants[cap], request.mission, cap, clock.now())
             return (
                 events,

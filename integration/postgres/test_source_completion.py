@@ -608,3 +608,70 @@ def test_guarded_receipt_must_match_locked_decision_time_and_head(build, monkeyp
     with pytest.raises(PhaseDenied):
         complete(lab)
     unchanged(lab)
+
+
+@pytest.mark.parametrize(
+    "operation,cap",
+    [
+        ("complete", Capability.EXPERIMENT),
+        ("complete", Capability.CHALLENGE),
+        ("complete", Capability.ARBITRATE),
+        ("historical_completion", Capability.OBSERVE),
+        ("prepare", Capability.EXPERIMENT),
+        ("historical", Capability.OBSERVE),
+    ],
+)
+def test_expired_while_reading_terminal_state_denied_before_tail(
+    build, monkeypatch, operation, cap
+):
+    import zero_day.source_completion as completion
+
+    lab = build()
+    original_packet = complete(lab)
+    state = lab.preparation._state
+    expires = lab.clock[0] + timedelta(seconds=1)
+    lab.grants[cap] = lab.grants[cap].model_copy(update={"expires_at": expires})
+
+    def waited(*args):
+        result = state(*args)
+        assert lab.clock[0] < expires and result[0][-1].sha256 == original_packet.ledger_head_sha256
+        lab.clock[0] = expires
+        return result
+
+    monkeypatch.setattr(lab.preparation, "_state", waited)
+    monkeypatch.setattr(completion, "_read_tail", lambda *a: pytest.fail("expired terminal replay"))
+    monkeypatch.setattr(lab.evaluator, "_score_locked", lambda *a: pytest.fail("expired score"))
+    if operation in ("prepare", "historical"):
+        service, req = lab.preparation, lab.request.preparation
+    else:
+        service, req = lab.service, lab.request
+    with pytest.raises(PolicyDenied, match="expired"):
+        getattr(service, operation)(req, principals=lab.grants)
+    assert lab.ledger.history("t", "m")[-1].sha256 == original_packet.ledger_head_sha256
+
+
+@pytest.mark.parametrize(
+    "operation,cap",
+    [("complete", Capability.EXPERIMENT), ("historical_completion", Capability.OBSERVE)],
+)
+def test_expiry_after_terminal_tail_denies_before_original_score(
+    build, monkeypatch, operation, cap
+):
+    import zero_day.source_completion as completion
+
+    lab = build()
+    original = complete(lab)
+    expires = lab.clock[0] + timedelta(seconds=1)
+    lab.grants[cap] = lab.grants[cap].model_copy(update={"expires_at": expires})
+    read = completion._read_tail
+
+    def slow(*args):
+        result = read(*args)
+        lab.clock[0] = expires
+        return result
+
+    monkeypatch.setattr(completion, "_read_tail", slow)
+    monkeypatch.setattr(lab.evaluator, "_score_locked", lambda *a: pytest.fail("expired score"))
+    with pytest.raises(PolicyDenied, match="expired"):
+        getattr(lab.service, operation)(lab.request, principals=lab.grants)
+    assert lab.ledger.history("t", "m")[-1].sha256 == original.ledger_head_sha256

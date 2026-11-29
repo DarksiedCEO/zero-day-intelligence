@@ -228,11 +228,13 @@ class _Access:
     grants: dict[Capability, Principal]
     clock: _PhaseClock
 
-    def check(self, capability: Capability) -> datetime:
-        if capability not in self.grants:
+    def check(self, capability: Capability, *also: Capability) -> datetime:
+        required = (capability, *also)
+        if any(cap not in self.grants for cap in required):
             raise PolicyDenied("required source completion capability missing")
         now = self.clock.now()
-        authorize(self.grants[capability], self.request.preparation.mission, capability, now)
+        for cap in required:
+            authorize(self.grants[cap], self.request.preparation.mission, cap, now)
         return now
 
 
@@ -290,6 +292,8 @@ class SourceCompletion:
                 events, pending = self._preparation._state(adapter, prep, request.definition_sha256)
                 if len(events) < 3 or pending:
                     raise PhaseDenied("exact source preparation required for completion")
+                if len(events) == 7:
+                    access.check(*capabilities)
                 _validate_checkpoint(prep, request.definition_sha256, events[2], admission)
                 if (
                     request.checkpoint_sha256 != events[2].sha256
@@ -308,9 +312,16 @@ class SourceCompletion:
                     if len(events) + 4 > prep.mission.max_steps:
                         raise BudgetExhausted("four source completion slots required")
                     events = self._write(db, adapter, access, current, events)
+                # Source verification or a fresh write may outlast a grant.
+                access.check(*capabilities)
                 decision = _read_tail(events, request.definition_sha256, admission)
                 self._verify_original(
-                    db, access, admission, decision.experiment.evaluation, check_anchors=not fresh
+                    db,
+                    access,
+                    admission,
+                    decision.experiment.evaluation,
+                    check_anchors=not fresh,
+                    score_grant=Capability.OBSERVE if historical else Capability.EXPERIMENT,
                 )
                 if fresh:
                     self._evaluator._confirm_evidence(db, current, size)
@@ -408,6 +419,7 @@ class SourceCompletion:
         receipt: GuardedEvaluationReceipt,
         *,
         check_anchors: bool,
+        score_grant: Capability,
     ) -> None:
         outcomes = access.request.outcomes
         digest = outcome_digest(outcomes)
@@ -423,6 +435,7 @@ class SourceCompletion:
                 if seq > len(rows) or rows[seq - 1][4] != anchor:
                     raise PhaseDenied("original source completion evidence anchor missing")
         original = _original_snapshot(admission, receipt)
+        access.check(score_grant)
         score = self._evaluator._score_locked(db, original, outcomes, digest)
         if score.model_dump_json() != receipt.score.model_dump_json():
             raise PhaseDenied("stored guarded evaluation differs from the original scoring inputs")

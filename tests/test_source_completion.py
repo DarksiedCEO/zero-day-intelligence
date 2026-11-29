@@ -227,3 +227,92 @@ def test_exported_packet_binds_terminal_chain(field):
     changed = original.model_dump(mode="json") | {field: "3" * 64}
     with pytest.raises(ValidationError, match="terminal head"):
         SourceCompletionPacket.model_validate_json(json.dumps(changed))
+
+
+@pytest.mark.parametrize(
+    "operation,expiring,boundary",
+    [
+        ("complete", "EXPERIMENT", "state"),
+        ("complete", "CHALLENGE", "state"),
+        ("complete", "ARBITRATE", "state"),
+        ("historical_completion", "OBSERVE", "state"),
+        ("prepare", "EXPERIMENT", "state"),
+        ("historical", "OBSERVE", "state"),
+        ("complete", "CHALLENGE", "current_sources"),
+        ("complete", "EXPERIMENT", "anchors"),
+        ("historical_completion", "OBSERVE", "anchors"),
+    ],
+)
+def test_expiry_before_protected_replay_work(monkeypatch, operation, expiring, boundary):
+    from contextlib import nullcontext
+    from unittest.mock import Mock
+
+    import zero_day.source_completion as completion
+    import zero_day.source_controller as preparation
+    from zero_day.controller import laboratory_principals
+    from zero_day.policy import Capability, PolicyDenied
+
+    req = request()
+    clock = [NOW]
+    grants = laboratory_principals(req.preparation.mission, now=NOW)
+    cap = Capability(expiring)
+    expires = NOW + timedelta(seconds=1)
+    grants[cap] = grants[cap].model_copy(update={"expires_at": expires})
+    controller = object.__new__(preparation.SourceController)
+    ledger, owner, admission = Mock(), Mock(), Mock()
+    controller._ledger, controller._admissions = ledger, owner
+    ledger.exclusive.return_value = nullcontext()
+    ledger.config.connect.return_value = nullcontext()
+    owner.scope = req.preparation.manifest.refs[0].scope
+    owner._gate._now.side_effect = lambda: clock[0]
+    owner._read_pair.return_value = admission
+    admission.admission_sha256 = req.admission_sha256
+    admission.receipt.forecast_sha256 = req.outcomes.forecast_sha256
+
+    def state(*args):
+        assert clock[0] < expires
+        if boundary == "state":
+            clock[0] = expires
+        return [Mock(sha256=req.checkpoint_sha256)] * 7, []
+
+    def current_sources(*args):
+        if boundary == "current_sources":
+            clock[0] = expires
+        return Mock(admission=admission), 4
+
+    owner._current_locked.side_effect = current_sources
+    monkeypatch.setattr(controller, "_state", state)
+    monkeypatch.setattr(completion, "_definition", lambda *args: req.definition_sha256)
+    monkeypatch.setattr(completion, "_validate_checkpoint", lambda *args: None)
+    monkeypatch.setattr(preparation, "_validate_checkpoint", lambda *args: None)
+    saved = decision()
+
+    def read_tail(*args):
+        if boundary in ("state", "current_sources"):
+            pytest.fail("expired tail work")
+        return saved
+
+    def read_anchors(*args):
+        clock[0] = expires
+        return [(0, "", "", "", saved.experiment.evaluation.evaluation_head_sha256)] * 4, 4
+
+    owner._evidence._verified_rows.side_effect = read_anchors
+    monkeypatch.setattr(completion, "_read_tail", read_tail)
+    monkeypatch.setattr(
+        completion, "outcome_digest", lambda *_: saved.experiment.evaluation.outcomes_sha256
+    )
+    monkeypatch.setattr(completion, "validate_resolution", lambda *args, **kw: None)
+    monkeypatch.setattr(completion, "_original_snapshot", lambda *args: Mock())
+    if operation in ("prepare", "historical"):
+        action = getattr(controller, operation)
+        with pytest.raises(PolicyDenied, match="expired"):
+            action(req.preparation, principals=grants)
+    else:
+        service = object.__new__(SourceCompletion)
+        service._evaluator, service._preparation = Mock(), controller
+        service._evaluator._score_locked.side_effect = lambda *args: pytest.fail("expired score")
+        with pytest.raises(PolicyDenied, match="expired"):
+            getattr(service, operation)(req, principals=grants)
+        service._evaluator._score_locked.assert_not_called()
+        if boundary == "state":
+            owner._current_locked.assert_not_called()
