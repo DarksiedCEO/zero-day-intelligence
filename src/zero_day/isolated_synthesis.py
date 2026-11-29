@@ -5,13 +5,16 @@ from __future__ import annotations
 import json
 import sys
 import tempfile
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from datetime import datetime
 from pathlib import Path
 
 from zero_day.contracts import Hypothesis, Mission, Observation
 from zero_day.isolation import SandboxRunner, SandboxViolation
 from zero_day.ledger import canonical
+from zero_day.policy import Capability, PolicyDenied, Principal, authorize
 from zero_day.primitives import scout
+from zero_day.temporal import instant_microseconds
 
 
 class StartupProofFailed(RuntimeError):
@@ -32,6 +35,15 @@ class IsolatedSynthesizer:
 
     def synthesize(
         self, mission: Mission, selected: Sequence[Observation]
+    ) -> tuple[Hypothesis, ...]:
+        return self._synthesize(mission, selected, dispatch=None)
+
+    def _synthesize(
+        self,
+        mission: Mission,
+        selected: Sequence[Observation],
+        *,
+        dispatch: tuple[Principal, Callable[[], datetime]] | None,
     ) -> tuple[Hypothesis, ...]:
         if not isinstance(mission, Mission):
             raise ValueError("validated Mission required")
@@ -56,6 +68,12 @@ class IsolatedSynthesizer:
             input_path.write_text(self.last_input)
             isolated_worker = work / "worker.py"
             isolated_worker.write_bytes(worker.read_bytes())
+            if dispatch is not None:
+                principal, clock = dispatch
+                now = clock()
+                authorize(principal, mission, Capability.SYNTHESIZE, now)
+                if instant_microseconds(now) > instant_microseconds(mission.cutoff):
+                    raise PolicyDenied("source synthesis cutoff expired before dispatch")
             response = self.sandbox.run(
                 [str(Path(sys.executable).absolute()), "-I", str(isolated_worker), str(input_path)],
                 read_roots=[],

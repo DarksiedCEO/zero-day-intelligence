@@ -405,10 +405,10 @@ MUTATIONS += (
     Mutation(
         "durable-admission-final-evidence-check-omitted",
         "durable_source_gate.py",
-        "                rows, byte_count = self._evidence._verified_rows(db, tenant)\n"
-        "                if not rows or (len(rows), rows[-1][4], byte_count)"
+        "        rows, byte_count = self._evidence._verified_rows(db, tenant)\n"
+        "        if not rows or (len(rows), rows[-1][4], byte_count)"
         " != (seq, head, total):\n"
-        '                    raise SourceGateDenied("evidence changed during admission")\n',
+        '            raise SourceGateDenied("evidence changed during admission")\n',
         "",
         "../integration/postgres/test_durable_source_gate.py::"
         "test_no_receipt_or_forecast_survives_write_side_effect[late_source]",

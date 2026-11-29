@@ -234,6 +234,33 @@ class _SavedSynthesis(_Contract):
         return _utc(value)
 
 
+def _forecast_bundle(
+    mission: Mission,
+    baseline_name: str,
+    baseline: tuple[CaseProbability, ...],
+    dataset_sha256: str,
+    saved: _SavedSynthesis,
+) -> FrozenForecastBundle:
+    return FrozenForecastBundle(
+        tenant_id=mission.tenant_id,
+        mission_id=mission.mission_id,
+        cutoff=mission.cutoff,
+        forecast_at=saved.forecast_at,
+        dataset_sha256=dataset_sha256,
+        baseline_name=baseline_name,
+        baseline=baseline,
+        candidates=tuple(
+            CandidateForecast(
+                candidate_id=h.hypothesis_id,
+                predictions=tuple(
+                    CaseProbability(case_id=p.case_id, probability=h.probability) for p in baseline
+                ),
+            )
+            for h in saved.hypotheses
+        ),
+    )
+
+
 class _SavedExperiment(_Contract):
     forecast_sha256: Digest
     outcomes_sha256: Digest
@@ -467,24 +494,8 @@ class PhasedController:
 
     @staticmethod
     def _bundle(request: PreparationRequest, saved: _SavedSynthesis) -> FrozenForecastBundle:
-        return FrozenForecastBundle(
-            tenant_id=request.mission.tenant_id,
-            mission_id=request.mission.mission_id,
-            cutoff=request.mission.cutoff,
-            forecast_at=saved.forecast_at,
-            dataset_sha256=request.dataset_sha256,
-            baseline_name=request.baseline_name,
-            baseline=request.baseline,
-            candidates=tuple(
-                CandidateForecast(
-                    candidate_id=h.hypothesis_id,
-                    predictions=tuple(
-                        CaseProbability(case_id=p.case_id, probability=h.probability)
-                        for p in request.baseline
-                    ),
-                )
-                for h in saved.hypotheses
-            ),
+        return _forecast_bundle(
+            request.mission, request.baseline_name, request.baseline, request.dataset_sha256, saved
         )
 
     def _frozen(self, request: PreparationRequest, expected: FrozenForecastBundle) -> str | None:

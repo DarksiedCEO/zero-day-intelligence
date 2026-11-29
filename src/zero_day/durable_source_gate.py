@@ -2,6 +2,7 @@
 
 import hashlib
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Annotated, Any, Literal, Self
 
@@ -180,6 +181,17 @@ def _shape(db: Any, relation: int) -> tuple[Any, Any, Any]:
         (relation,),
     ).fetchall()
     return columns, rules, indexes
+
+
+@dataclass(frozen=True)
+class _AdmissionWrite:
+    frozen: FrozenForecastBundle
+    receipt: GuardedForecastReceipt
+    encoded: str
+    digest: str
+    before: dict[str, tuple[str, GuardedForecastReceipt]]
+    prior_bytes: int
+    evidence_bytes: int
 
 
 class DurableSourceGate:
@@ -383,45 +395,88 @@ class DurableSourceGate:
             raise SourceGateDenied("stored forecast differs from admission")
         return DurableAdmission(forecast=frozen, receipt=receipt, admission_sha256=admission_digest)
 
+    def _lock_inventory(self, db: Any, tenant: str) -> None:
+        """Take existing admission row locks before coordinating with a mission header."""
+        rows = db.execute(
+            sql.SQL("SELECT 1 FROM {} WHERE tenant=%s ORDER BY mission LIMIT %s FOR UPDATE").format(
+                self._table
+            ),
+            (tenant, MAX_ADMISSIONS),
+        ).fetchall()
+        if len(rows) >= MAX_ADMISSIONS:
+            raise SourceGateDenied("admission row capacity exceeded")
+
+    def _eligible_locked(
+        self, db: Any, frozen: FrozenForecastBundle, manifest: SourceManifest
+    ) -> tuple[int, str, int]:
+        owner, seq, head, total = self._evidence._load(db, frozen.tenant_id)
+        self._gate._check_fresh(db, frozen, manifest, owner)
+        return seq, head, total
+
+    def _plan_locked(
+        self,
+        db: Any,
+        frozen: FrozenForecastBundle,
+        manifest: SourceManifest,
+        snapshot: tuple[int, str, int],
+    ) -> _AdmissionWrite:
+        seq, head, total = snapshot
+        tenant = frozen.tenant_id
+        receipt = self._gate._draft_locked(frozen, manifest, seq, head)
+        encoded, digest = _encode(receipt)
+        receipt_bytes = len(encoded.encode())
+        before, prior_bytes = self._rows(db, tenant, reserve_bytes=receipt_bytes)
+        if frozen.mission_id in before:
+            raise SourceGateDenied("admission identity occupied")
+        return _AdmissionWrite(frozen, receipt, encoded, digest, before, prior_bytes, total)
+
+    def _write_locked(self, db: Any, plan: _AdmissionWrite) -> None:
+        frozen, receipt = plan.frozen, plan.receipt
+        self._gate._freeze_locked(db, frozen, receipt)
+        written = db.execute(
+            sql.SQL(
+                "INSERT INTO {} (tenant,mission,version,receipt,digest) VALUES (%s,%s,1,%s,%s)"
+            ).format(self._table),
+            (frozen.tenant_id, frozen.mission_id, plan.encoded, plan.digest),
+        )
+        if written.rowcount != 1:
+            raise SourceGateDenied("durable admission insert unconfirmed")
+
+    def _confirm_locked(self, db: Any, plan: _AdmissionWrite) -> DurableAdmission:
+        frozen, receipt = plan.frozen, plan.receipt
+        tenant, mission = frozen.tenant_id, frozen.mission_id
+        before = plan.before
+        db.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        after, final_bytes = self._rows(db, tenant)
+        if (
+            final_bytes != plan.prior_bytes + len(plan.encoded.encode())
+            or after.keys() != before.keys() | {mission}
+            or any(after[k][0] != old[0] for k, old in before.items())
+            or _encode(after[mission][1]) != (plan.encoded, plan.digest)
+        ):
+            raise SourceGateDenied("durable admission inventory mismatch")
+        confirmed = self._book._confirm_fresh(
+            db, frozen, self._book._encoded(frozen), receipt.forecast_sha256
+        )
+        decision = self._pair(confirmed, receipt.forecast_sha256, after[mission])
+        seq, head, total = (
+            receipt.evidence_head_seq,
+            receipt.evidence_head_sha256,
+            plan.evidence_bytes,
+        )
+        rows, byte_count = self._evidence._verified_rows(db, tenant)
+        if not rows or (len(rows), rows[-1][4], byte_count) != (seq, head, total):
+            raise SourceGateDenied("evidence changed during admission")
+        return decision
+
     def submit(self, bundle: FrozenForecastBundle, manifest: SourceManifest) -> DurableAdmission:
         frozen, manifest = self._gate._request(bundle, manifest)
-        tenant, mission = frozen.tenant_id, frozen.mission_id
         try:
             with self._evidence.config.connect() as db:
-                owner, seq, head, total = self._evidence._load(db, tenant)
-                self._gate._check_fresh(db, frozen, manifest, owner)
-                receipt = self._gate._draft_locked(frozen, manifest, seq, head)
-                encoded, digest = _encode(receipt)
-                receipt_bytes = len(encoded.encode())
-                before, prior_bytes = self._rows(db, tenant, reserve_bytes=receipt_bytes)
-                if mission in before:
-                    raise SourceGateDenied("admission identity occupied")
-                self._gate._freeze_locked(db, frozen, receipt)
-                written = db.execute(
-                    sql.SQL(
-                        "INSERT INTO {} (tenant,mission,version,receipt,digest) "
-                        "VALUES (%s,%s,1,%s,%s)"
-                    ).format(self._table),
-                    (tenant, mission, encoded, digest),
-                )
-                if written.rowcount != 1:
-                    raise SourceGateDenied("durable admission insert unconfirmed")
-                db.execute("SET CONSTRAINTS ALL IMMEDIATE")
-                after, final_bytes = self._rows(db, tenant)
-                if (
-                    final_bytes != prior_bytes + receipt_bytes
-                    or after.keys() != before.keys() | {mission}
-                    or any(after[k][0] != old[0] for k, old in before.items())
-                    or _encode(after[mission][1]) != (encoded, digest)
-                ):
-                    raise SourceGateDenied("durable admission inventory mismatch")
-                confirmed = self._book._confirm_fresh(
-                    db, frozen, self._book._encoded(frozen), receipt.forecast_sha256
-                )
-                decision = self._pair(confirmed, receipt.forecast_sha256, after[mission])
-                rows, byte_count = self._evidence._verified_rows(db, tenant)
-                if not rows or (len(rows), rows[-1][4], byte_count) != (seq, head, total):
-                    raise SourceGateDenied("evidence changed during admission")
+                snapshot = self._eligible_locked(db, frozen, manifest)
+                plan = self._plan_locked(db, frozen, manifest, snapshot)
+                self._write_locked(db, plan)
+                decision = self._confirm_locked(db, plan)
             return decision
         except psycopg.Error as exc:
             raise PostgresUnavailable("durable admission unavailable or uncertain") from exc
