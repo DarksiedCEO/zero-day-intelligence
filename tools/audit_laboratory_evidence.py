@@ -7,6 +7,7 @@ not execution truth, independent reproduction, a signature, or certification.
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import math
@@ -59,7 +60,7 @@ def safe_path(value: object) -> str:
     require("\\" not in value and "\x00" not in value)
     require(unicodedata.normalize("NFC", value) == value)
     path = PurePosixPath(value)
-    require(not path.is_absolute() and str(path) == value)
+    require(path.parts and not path.is_absolute() and str(path) == value)
     require(all(part not in (".", "..") and len(part) <= 255 for part in path.parts))
     return value
 
@@ -134,7 +135,8 @@ def junit_argument(arguments: list[str]) -> tuple[str, list[str]]:
 
 def python_tests(arguments: list[str], name: str) -> None:
     command(arguments)
-    require(PurePosixPath(arguments[0]).name in {"python", "python3", "python3.12", "python3.14"})
+    minor = "3.12" if name == "python312" else "3.14"
+    require(PurePosixPath(arguments[0]).name in {"python", "python3", "python" + minor})
     require(arguments[1:3] == ["-m", "pytest"])
     output, remainder = junit_argument(arguments[3:])
     require(PurePosixPath(output).name == name + ".xml")
@@ -149,30 +151,120 @@ def mutation_command(
     phase: str,
     expected_path: str,
     selection: str,
+    output_root: str,
+    execution_cwd: str,
+    project_root: str,
+    server_run: str | None,
 ) -> None:
     command(arguments)
     require(PurePosixPath(arguments[0]).name in {"python", "python3", "python3.12", "python3.14"})
-    if arguments[1:3] == ["-m", "pytest"]:
-        pytest_args = arguments[3:]
-    else:
-        require(
-            arguments[1:3] == ["-I", "-c"]
-            and len(arguments) >= 5
-            and arguments[3] == PYTEST_BOOTSTRAP
-        )
-        pytest_args = arguments[5:]
-    output, remainder = junit_argument(pytest_args)
-    require(PurePosixPath(output).parts[-4:] == (lane, name, phase, "junit.xml"))
-    selectors = [item for item in remainder if "::" in item]
-    require(len(selectors) == 1)
-    recorded = selectors[0].split("::")
+    require(
+        arguments[1:3] == ["-I", "-c"] and len(arguments) >= 12 and arguments[3] == PYTEST_BOOTSTRAP
+    )
+    directory = posixpath.join(output_root, name, phase)
+    require(posixpath.normpath(arguments[4]) == directory)
+    require(arguments[5:9] == ["-q", "-p", "mutation_exception_plugin", "-c"])
+    config = posixpath.normpath(arguments[9])
+    require(config.startswith("/") and PurePosixPath(config).name == "pyproject.toml")
+    snapshot = posixpath.dirname(config)
+    recorded = arguments[10].split("::")
     require(recorded[1:] == selection.split("::")[1:] and "\\" not in recorded[0])
     filename = posixpath.normpath(recorded[0])
     require(
-        filename == expected_path
-        or filename.startswith("/")
-        and filename.endswith("/" + expected_path)
+        arguments[11].startswith("--junitxml=")
+        and posixpath.normpath(arguments[11].split("=", 1)[1]) == directory + "/junit.xml"
     )
+    if lane == "core-mutations":
+        require(len(arguments) == 12 and execution_cwd == snapshot and filename == expected_path)
+    else:
+        require(
+            len(arguments) == 13
+            and execution_cwd == project_root
+            and filename == posixpath.join(snapshot, expected_path)
+        )
+        require(arguments[12].startswith("--genesis-pg-config="))
+        admitted = posixpath.normpath(arguments[12].split("=", 1)[1])
+        require(server_run is not None and admitted == server_run + "/connection.json")
+
+
+def mutation_roster(body: bytes) -> tuple[list[dict[str, str]], int]:
+    """Read only closed literal constructor tuples; never evaluate source code."""
+    module = ast.parse(body.decode("utf-8"))
+    require(sum(1 for _ in ast.walk(module)) <= MAX_XML_ELEMENTS)
+    roster: list[dict[str, str]] = []
+    allowed_stores: set[int] = set()
+    initial = 0
+    for statement in module.body:
+        target = None
+        if isinstance(statement, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == "MUTATIONS" for t in statement.targets
+        ):
+            require(not roster and len(statement.targets) == 1)
+            target = statement.targets[0]
+        elif (
+            isinstance(statement, ast.AugAssign)
+            and isinstance(statement.target, ast.Name)
+            and statement.target.id == "MUTATIONS"
+        ):
+            require(roster and isinstance(statement.op, ast.Add))
+            target = statement.target
+        if target is None:
+            continue
+        allowed_stores.add(id(target))
+        require(isinstance(statement.value, ast.Tuple) and statement.value.elts)
+        for entry in statement.value.elts:
+            require(
+                isinstance(entry, ast.Call)
+                and isinstance(entry.func, ast.Name)
+                and entry.func.id == "Mutation"
+                and len(entry.args) == 5
+                and not entry.keywords
+            )
+            require(
+                all(isinstance(arg, ast.Constant) and type(arg.value) is str for arg in entry.args)
+            )
+            roster.append(
+                dict(
+                    zip(
+                        ("name", "path", "old", "new", "test"),
+                        (arg.value for arg in entry.args),
+                        strict=True,
+                    )
+                )
+            )
+        if not initial:
+            initial = len(roster)
+    for node in ast.walk(module):
+        if (
+            isinstance(node, ast.Name)
+            and node.id == "MUTATIONS"
+            and isinstance(node.ctx, ast.Store)
+        ):
+            require(id(node) in allowed_stores)
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "MUTATIONS"
+        ):
+            require(False)
+    require(1 <= len(roster) <= 256 and len({m["name"] for m in roster}) == len(roster))
+    return roster, initial
+
+
+def mutation_invocation(arguments: list[str], lane: str, interpreter: str) -> tuple[str, str]:
+    command(arguments)
+    tool = (
+        "tools/mutation_check.py"
+        if lane == "core-mutations"
+        else "tools/postgres_mutation_check.py"
+    )
+    require(len(arguments) == 4 and arguments[:3] == [interpreter, tool, "--output"])
+    output = posixpath.normpath(arguments[3])
+    require(output.startswith("/") and PurePosixPath(output).name == lane)
+    path = PurePosixPath(interpreter)
+    require(path.is_absolute() and len(path.parents) >= 3)
+    return output, str(path.parents[2])
 
 
 class Reader:
@@ -436,6 +528,7 @@ def audit(repository: Path, bundle: Path) -> dict[str, Any]:
         report["checks"].append({"name": stage, "commands": len(commands)})
         stage = "test_results"
         identities = []
+        require(commands["python312"]["argv"][0] != commands["python314"]["argv"][0])
         for name in ("python312", "python314"):
             python_tests(commands[name]["argv"], name)
             counts, cases, _ = junit(read(name + ".xml"))
@@ -461,10 +554,15 @@ def audit(repository: Path, bundle: Path) -> dict[str, Any]:
             require(
                 digest(reader.blob(revision, "uv.lock")) == hexadecimal(environment["lock_sha256"])
             )
+        require(executables["environment.json"] != executables["environment314.json"])
         report["checks"].append({"name": stage, "environments": 2})
         for lane in ("core-mutations", "postgres-mutations"):
             stage = lane
             mutation_report = structured(lane + "/report.json")
+            require("error" not in mutation_report)
+            require(mutation_report.get("state", "PASSED") == "PASSED")
+            if lane == "postgres-mutations":
+                require(mutation_report["state"] == "PASSED")
             identity = mutation_report.get("git_identity")
             if identity is None:
                 value = mutation_report["git_base_identity"]
@@ -480,13 +578,52 @@ def audit(repository: Path, bundle: Path) -> dict[str, Any]:
                 and mutation_report["source_unchanged"] is True
             )
             source_hashes(reader, revision, mutation_report["source_hashes"], include_config=True)
+            output_root, project_root = mutation_invocation(
+                commands[lane]["argv"], lane, mutation_report["interpreter"]
+            )
+            server_run = None
+            if lane == "postgres-mutations":
+                server_run = posixpath.normpath(mutation_report["server_run"])
+                relative_run = PurePosixPath(server_run).relative_to(output_root).parts
+                require(
+                    len(relative_run) == 2
+                    and relative_run[0] == "server"
+                    and re.fullmatch(r"run-[A-Za-z0-9_-]+", relative_run[1], re.ASCII) is not None
+                )
+            tool_name = (
+                "tools/mutation_check.py"
+                if lane == "core-mutations"
+                else "tools/postgres_mutation_check.py"
+            )
+            expected_roster, initial_count = mutation_roster(reader.blob(revision, tool_name))
             results = mutation_report["results"]
             require(type(results) is list and 1 <= len(results) <= 256)
+            require([result["mutation"] for result in results] == expected_roster)
             require(
-                integer(mutation_report["total"], 1) == len(results)
-                and integer(mutation_report["killed"], 1) == len(results)
+                integer(mutation_report["total"], 1) == len(expected_roster)
+                and integer(mutation_report["killed"], 1) == len(expected_roster)
+            )
+            if "original_mutations" in mutation_report:
+                require(
+                    integer(mutation_report["original_mutations"]["total"], 1) == initial_count
+                    and integer(mutation_report["original_mutations"]["killed"], 1) == initial_count
+                )
+            folders = set()
+            for item in inventory:
+                parts = PurePosixPath(item).parts
+                if parts[0] == lane and item != lane + "/report.json":
+                    require(len(parts) >= 4)
+                    folders.add((parts[1], parts[2]))
+            require(
+                folders
+                == {
+                    (entry["name"], phase)
+                    for entry in expected_roster
+                    for phase in ("baseline", "mutant")
+                }
             )
             names: set[str] = set()
+            missing_classnames = 0
             for result in results:
                 require(result["state"] == "KILLED")
                 mutation = result["mutation"]
@@ -521,7 +658,18 @@ def audit(repository: Path, bundle: Path) -> dict[str, Any]:
                 ):
                     execution = result[phase]
                     command(execution["command"])
-                    mutation_command(execution["command"], lane, name, phase, test_name, selection)
+                    mutation_command(
+                        execution["command"],
+                        lane,
+                        name,
+                        phase,
+                        test_name,
+                        selection,
+                        output_root,
+                        execution["cwd"],
+                        project_root,
+                        server_run,
+                    )
                     require(execution["command"][0] == mutation_report["interpreter"])
                     require(
                         type(execution["returncode"]) is int
@@ -554,16 +702,44 @@ def audit(repository: Path, bundle: Path) -> dict[str, Any]:
                             )
                         )
                     selector = selection.split("::")[-1]
+                    expected_class = test_name.removesuffix(".py").replace("/", ".")
+                    containers = selection.split("::")[1:-1]
+                    if containers:
+                        expected_class += "." + ".".join(containers)
                     require(
                         all(
                             case == selector or case.startswith(selector + "[") for _, case in cases
                         )
                     )
+                    for classname, _case in cases:
+                        if classname:
+                            require(classname == expected_class)
+                        else:
+                            missing_classnames += 1
                     phase_cases.append(cases)
                 require(phase_cases[0] == phase_cases[1])
             if lane == "postgres-mutations":
                 require(mutation_report["lifecycle"]["stopped"] is True)
-            report["checks"].append({"name": stage, "detected": len(results)})
+                lifecycle_commands = mutation_report["lifecycle"]["commands"]
+                require(type(lifecycle_commands) is list and lifecycle_commands)
+                for item in lifecycle_commands:
+                    command(item["argv"])
+                    require(type(item["exit_code"]) is int and item["exit_code"] == 0)
+            if missing_classnames:
+                limitation = (
+                    "Historical mutation JUnit omits classname: "
+                    "source/test-name binding is checked; "
+                    "but module/class attribution is unavailable for these cases."
+                )
+                if limitation not in report["limitations"]:
+                    report["limitations"].append(limitation)
+            report["checks"].append(
+                {
+                    "name": stage,
+                    "detected": len(results),
+                    "missing_classname_cases": missing_classnames,
+                }
+            )
         report["state"] = "CONSISTENT"
     except (
         AuditError,
@@ -571,6 +747,8 @@ def audit(repository: Path, bundle: Path) -> dict[str, Any]:
         ValueError,
         TypeError,
         KeyError,
+        IndexError,
+        SyntaxError,
         AttributeError,
         UnicodeError,
         RecursionError,

@@ -63,10 +63,20 @@ def inventory(root, bundle):
 def subject(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     git(tmp_path, "init", "-q")
+    mutation = {
+        "name": "example-defect",
+        "path": "example.py",
+        "old": "value = 1",
+        "new": "value = 2",
+        "test": "test_example.py::test_case",
+    }
+    producer = "MUTATIONS = (Mutation(" + ",".join(repr(v) for v in mutation.values()) + "),)\n"
     for name, value in {
         "src/zero_day/example.py": "value = 1\n",
         "tests/test_example.py": "def test_case(): assert True\n",
         "uv.lock": "# fixture lock\n",
+        "tools/mutation_check.py": producer,
+        "tools/postgres_mutation_check.py": producer,
     }.items():
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -76,30 +86,46 @@ def subject(tmp_path, monkeypatch):
     tree = git(tmp_path, "rev-parse", "HEAD^{tree}")
     source = {
         str(p.relative_to(tmp_path)): sha(p.read_bytes())
-        for p in (tmp_path / "src/zero_day/example.py", tmp_path / "tests/test_example.py")
+        for p in (
+            tmp_path / "src/zero_day/example.py",
+            tmp_path / "tests/test_example.py",
+            tmp_path / "tools/mutation_check.py",
+            tmp_path / "tools/postgres_mutation_check.py",
+        )
     }
     bundle = tmp_path / "assurance/example"
     bundle.mkdir(parents=True)
     clean = (
-        '<testsuites><testsuite tests="1"><testcase classname="test_example" '
+        '<testsuites><testsuite tests="1"><testcase classname="tests.test_example" '
         'name="test_case"/></testsuite></testsuites>'
     )
     killed = clean.replace("/></testsuite>", "><failure>assertion</failure></testcase></testsuite>")
     commands = {}
+    primary = str(tmp_path / ".venv/bin/python")
+    secondary = str(tmp_path / ".venv314/bin/python")
+    output = tmp_path / "artifacts/fixture"
     for name in ("python312", "python314"):
         (bundle / f"{name}.xml").write_text(clean)
         commands[name] = {
             "argv": [
-                "/unused/python",
+                primary if name == "python312" else secondary,
                 "-m",
                 "pytest",
                 "tests",
                 "integration/postgres",
                 "-q",
-                f"--junitxml=/discarded/{name}.xml",
+                f"--junitxml={output}/{name}.xml",
             ],
             "exit_code": 0,
             "tests": {"total": 1, "failures": 0, "errors": 0, "skips": 0},
+        }
+    for lane, tool in (
+        ("core-mutations", "mutation_check.py"),
+        ("postgres-mutations", "postgres_mutation_check.py"),
+    ):
+        commands[lane] = {
+            "argv": [primary, "tools/" + tool, "--output", str(output / lane)],
+            "exit_code": 0,
         }
     js(
         bundle / "verification.json",
@@ -113,19 +139,12 @@ def subject(tmp_path, monkeypatch):
                 "git_tree": tree,
                 "working_tree_status": "",
                 "python": version + " fixture",
-                "executable_sha256": "a" * 64,
+                "executable_sha256": ("a" if filename == "environment.json" else "b") * 64,
                 "lock_sha256": sha((tmp_path / "uv.lock").read_bytes()),
                 "files": source,
             },
         )
     for lane in ("core-mutations", "postgres-mutations"):
-        mutation = {
-            "name": "example-defect",
-            "path": "example.py",
-            "old": "value = 1",
-            "new": "value = 2",
-            "test": "test_example.py::test_case",
-        }
         record = {
             "mutation": mutation,
             "state": "KILLED",
@@ -150,15 +169,31 @@ def subject(tmp_path, monkeypatch):
             js(folder / "junit.classes.json", classes)
             record[phase] = {
                 "command": [
-                    "/unused/python",
-                    "-m",
-                    "pytest",
-                    "tests/test_example.py::test_case",
-                    f"--junitxml=/discarded/{lane}/example-defect/{phase}/junit.xml",
+                    primary,
+                    "-I",
+                    "-c",
+                    load().PYTEST_BOOTSTRAP,
+                    str(output / lane / "example-defect" / phase),
+                    "-q",
+                    "-p",
+                    "mutation_exception_plugin",
+                    "-c",
+                    "/snapshot/subject/pyproject.toml",
+                    (
+                        "tests/test_example.py::test_case"
+                        if lane == "core-mutations"
+                        else "/snapshot/subject/tests/test_example.py::test_case"
+                    ),
+                    f"--junitxml={output}/{lane}/example-defect/{phase}/junit.xml",
                 ],
+                "cwd": "/snapshot/subject" if lane == "core-mutations" else str(tmp_path),
                 "returncode": 0 if phase == "baseline" else 1,
                 "classification": "SURVIVED" if phase == "baseline" else "KILLED",
             }
+            if lane == "postgres-mutations":
+                record[phase]["command"].append(
+                    f"--genesis-pg-config={output}/{lane}/server/run-fixture/connection.json"
+                )
             for field, filename in (
                 ("junit", "junit.xml"),
                 ("stdout", "stdout.log"),
@@ -175,13 +210,18 @@ def subject(tmp_path, monkeypatch):
             "killed": 1,
             "total": 1,
             "interpreter_binary_sha256": "a" * 64,
-            "interpreter": "/unused/python",
+            "interpreter": primary,
         }
         if lane == "core-mutations":
             report["git_base_identity"] = {"commit": revision, "tree": tree}
         else:
             report["git_identity"] = [revision, tree]
-            report["lifecycle"] = {"stopped": True}
+            report["state"] = "PASSED"
+            report["server_run"] = str(output / lane / "server/run-fixture")
+            report["lifecycle"] = {
+                "stopped": True,
+                "commands": [{"argv": ["/unused/pg_ctl", "stop"], "exit_code": 0}],
+            }
         js(bundle / lane / "report.json", report)
     inventory(tmp_path, bundle)
     return tmp_path, bundle
@@ -410,7 +450,7 @@ def test_command_attribution_contradictions_are_rejected(subject, fault):
         data = json.loads(path.read_text())
         argv = data["results"][0]["mutant"]["command"]
         if fault == "wrong_mutation_test":
-            argv[3] = "tests/wrong.py::test_case"
+            argv[10] = "tests/wrong.py::test_case"
         elif fault == "wrong_mutation_phase":
             argv[-1] = "--junitxml=/discarded/core-mutations/example-defect/baseline/junit.xml"
         else:
@@ -433,3 +473,181 @@ def test_lazy_git_fetch_is_disabled_in_read_only_child(tmp_path, monkeypatch):
     monkeypatch.setattr(module.subprocess, "Popen", capture)
     assert module.Reader(tmp_path).git("rev-parse", "--is-inside-work-tree").strip() == b"true"
     assert calls[-1]["GIT_NO_LAZY_FETCH"] == "1"
+
+
+def rebind_source(repo, bundle):
+    """Commit changed inert producer text and rebind all fixture metadata."""
+    commit(repo)
+    revision = git(repo, "rev-parse", "HEAD")
+    tree = git(repo, "rev-parse", "HEAD^{tree}")
+    path = bundle / "verification.json"
+    data = json.loads(path.read_text())
+    data.update(code_commit=revision, code_tree=tree)
+    js(path, data)
+    for name in ("environment.json", "environment314.json"):
+        path = bundle / name
+        data = json.loads(path.read_text())
+        data.update(git_head=revision, git_tree=tree)
+        data["files"] = {name: sha((repo / name).read_bytes()) for name in data["files"]}
+        js(path, data)
+    for lane in ("core-mutations", "postgres-mutations"):
+        path = bundle / lane / "report.json"
+        data = json.loads(path.read_text())
+        if lane == "core-mutations":
+            data["git_base_identity"] = {"commit": revision, "tree": tree}
+        else:
+            data["git_identity"] = [revision, tree]
+        data["source_hashes"] = {
+            name: sha((repo / name).read_bytes()) for name in data["source_hashes"]
+        }
+        js(path, data)
+    inventory(repo, bundle)
+
+
+def test_pinned_literal_roster_cannot_be_reduced_by_report_totals(subject):
+    repo, bundle = subject
+    path = repo / "tools/mutation_check.py"
+    path.write_text(
+        path.read_text()
+        + "MUTATIONS += (Mutation('omitted-defect','example.py','value = 1','value = 3',"
+        "'test_example.py::test_case'),)\n"
+    )
+    rebind_source(repo, bundle)
+    assert load().audit(repo, bundle.relative_to(repo))["state"] == "INCONSISTENT"
+
+
+def test_inventoried_unreported_phase_folders_are_rejected(subject):
+    import shutil
+
+    repo, bundle = subject
+    shutil.copytree(bundle / "core-mutations/example-defect", bundle / "core-mutations/unreported")
+    inventory(repo, bundle)
+    assert load().audit(repo, bundle.relative_to(repo))["state"] == "INCONSISTENT"
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "pg_state",
+        "pg_error",
+        "pg_command",
+        "pg_bool_command",
+        "core_state",
+        "core_error",
+        "missing_lane",
+        "wrong_lane",
+    ],
+)
+def test_mutation_status_and_lane_acknowledgements_cannot_contradict_success(subject, fault):
+    repo, bundle = subject
+    lane = "core-mutations" if fault.startswith("core") else "postgres-mutations"
+    path = bundle / lane / "report.json"
+    data = json.loads(path.read_text())
+    if fault in ("pg_state", "core_state"):
+        data["state"] = "INCONCLUSIVE"
+    elif fault in ("pg_error", "core_error"):
+        data["error"] = {"message": "fixture"}
+    elif fault in ("pg_command", "pg_bool_command"):
+        data["lifecycle"]["commands"][0]["exit_code"] = 1 if fault == "pg_command" else False
+    else:
+        path = bundle / "verification.json"
+        data = json.loads(path.read_text())
+        if fault == "missing_lane":
+            del data["commands"]["postgres-mutations"]
+        else:
+            data["commands"]["postgres-mutations"]["argv"][1] = "tools/unrelated.py"
+    js(path, data)
+    inventory(repo, bundle)
+    assert load().audit(repo, bundle.relative_to(repo))["state"] == "INCONSISTENT"
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "trailing_k",
+        "trailing_plugin",
+        "trailing_config",
+        "bootstrap_directory",
+        "config_directory",
+        "pg_admission",
+        "pg_other_run",
+    ],
+)
+def test_conflicting_or_stale_mutation_argv_is_rejected(subject, fault):
+    repo, bundle = subject
+    lane = "postgres-mutations" if fault.startswith("pg_") else "core-mutations"
+    path = bundle / lane / "report.json"
+    data = json.loads(path.read_text())
+    argv = data["results"][0]["mutant"]["command"]
+    if fault == "trailing_k":
+        argv.extend(["-k", "unrelated"])
+    elif fault == "trailing_plugin":
+        argv.extend(["-p", "unrelated_plugin"])
+    elif fault == "trailing_config":
+        argv.extend(["-c", "/unrelated/pyproject.toml"])
+    elif fault == "bootstrap_directory":
+        argv[4] = argv[4].replace("/mutant", "/baseline")
+    elif fault == "config_directory":
+        argv[9] = "/unrelated/pyproject.toml"
+    elif fault == "pg_admission":
+        argv[12] = "--genesis-pg-config=/unrelated/connection.json"
+    else:
+        argv[12] = argv[12].replace("run-fixture", "run-other")
+    js(path, data)
+    inventory(repo, bundle)
+    assert load().audit(repo, bundle.relative_to(repo))["state"] == "INCONSISTENT"
+
+
+@pytest.mark.parametrize("classname", ["unrelated.module", "tests.test_example.WrongClass", ""])
+def test_junit_module_attribution_is_checked_or_explicitly_limited(subject, classname):
+    repo, bundle = subject
+    path = bundle / "core-mutations/report.json"
+    data = json.loads(path.read_text())
+    for phase in ("baseline", "mutant"):
+        xml = bundle / "core-mutations/example-defect" / phase / "junit.xml"
+        xml.write_text(
+            xml.read_text().replace('classname="tests.test_example"', f'classname="{classname}"')
+        )
+        data["results"][0][phase]["junit_sha256"] = sha(xml.read_bytes())
+    js(path, data)
+    inventory(repo, bundle)
+    result = load().audit(repo, bundle.relative_to(repo))
+    if classname:
+        assert result["state"] == "INCONSISTENT"
+    else:
+        assert result["state"] == "CONSISTENT"
+        assert any(
+            "module/class attribution is unavailable" in text for text in result["limitations"]
+        )
+        assert (
+            next(c for c in result["checks"] if c["name"] == "core-mutations")[
+                "missing_classname_cases"
+            ]
+            == 2
+        )
+
+
+def test_dot_bundle_yields_structured_failure_without_traceback(subject, capsys):
+    repo, _bundle = subject
+    assert load().main(["--repository", str(repo), "--bundle", "."]) == 1
+    captured = capsys.readouterr()
+    assert json.loads(captured.out)["state"] == "INCONSISTENT"
+    assert captured.err == ""
+
+
+def test_roster_ast_supports_literal_augmentation_without_executing_source():
+    module = load()
+    text = (
+        "raise RuntimeError('must never execute')\n"
+        "MUTATIONS=(Mutation('one','x.py','a','b','test_x.py::test_one'),)\n"
+        "MUTATIONS+=(Mutation('two','x.py','b','c','test_x.py::test_two'),)\n"
+    )
+    entries, initial = module.mutation_roster(text.encode())
+    assert initial == 1 and [entry["name"] for entry in entries] == ["one", "two"]
+    for bad in (
+        "MUTATIONS=make_roster()",
+        "MUTATIONS=(Mutation('one','x','a','b',get_test()),)",
+        "MUTATIONS=(Mutation('one','x','a','b','test_x.py::test_x'),)\nMUTATIONS=[]",
+    ):
+        with pytest.raises(ValueError):
+            module.mutation_roster(bad.encode())
