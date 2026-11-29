@@ -243,3 +243,33 @@ def test_bound_observation_pg_catalog_preserves_prior_and_collects_detectors(tmp
         (tmp_path / (mutation.name + ".collect.txt")).write_text(result.stdout + result.stderr)
         assert result.returncode == 0, result.stdout + result.stderr
         assert "test_observation_binding.py::" in result.stdout
+
+
+def test_source_gate_pg_catalog_preserves_prior_and_collects_native_detectors(tmp_path):
+    from dataclasses import asdict
+
+    module = load()
+    prior = json.dumps([asdict(m) for m in module.MUTATIONS[:39]],
+                       sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(prior).hexdigest() == (
+        "4ef32baf3e5603cc892389973d4fc7737344a3c4dfe36669b44ef5533ce35064"
+    )
+    additions = [m for m in module.MUTATIONS if m.name.startswith("source-gate-")]
+    assert {m.name for m in additions} == {
+        "source-gate-current-record-status-ignored",
+        "source-gate-final-canonical-fresh-check-ignored",
+    }
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        target = tmp_path / mutation.name
+        target.write_text((root / "src/zero_day" / mutation.path).read_text())
+        module.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        detector = root / "tests" / mutation.test
+        result = subprocess.run(  # noqa: S603 -- native test collection only
+            [sys.executable, "-I", "-B", "-m", "pytest", "--collect-only", "-q", str(detector)],
+            cwd=root, capture_output=True, text=True, timeout=30,
+        )
+        (tmp_path / (mutation.name + ".collect.txt")).write_text(result.stdout + result.stderr)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert "test_source_gate.py::" in result.stdout

@@ -191,3 +191,32 @@ def test_bound_observation_core_catalog_preserves_prior_entries_and_distinguishe
         mutated = checker.run_tests(Path(sys.executable), snapshot, mutation.test,
                                     tmp_path / (mutation.name + "-mutant"), 30)
         assert mutated["classification"] == "KILLED", mutated
+
+
+def test_source_gate_core_catalog_preserves_prior_and_distinguishes_scope_defects(tmp_path):
+    import hashlib
+    from dataclasses import asdict
+
+    prior = json.dumps([asdict(m) for m in checker.MUTATIONS[:24]],
+                       sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(prior).hexdigest() == (
+        "676b14c2e7754a8f301af728e15be573608d1523ee3c021e6e9ec0c4a93b35a2"
+    )
+    additions = [m for m in checker.MUTATIONS if m.name.startswith("source-gate-")]
+    assert {m.name for m in additions} == {
+        "source-gate-overlong-schema-admitted",
+        "source-gate-binding-reference-database-omitted",
+    }
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        snapshot = tmp_path / mutation.name
+        checker.copy_snapshot(root, snapshot)
+        baseline = checker.run_tests(Path(sys.executable), snapshot, mutation.test,
+                                     tmp_path / (mutation.name + "-baseline"), 30)
+        assert baseline["classification"] == "SURVIVED", baseline
+        target = snapshot / "src/zero_day" / mutation.path
+        checker.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        mutant = checker.run_tests(Path(sys.executable), snapshot, mutation.test,
+                                   tmp_path / (mutation.name + "-mutant"), 30)
+        assert mutant["classification"] == "KILLED", mutant

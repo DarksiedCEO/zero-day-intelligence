@@ -247,6 +247,25 @@ MUTATIONS += (
 )
 
 
+# Source-gated forecast admission: exact schema and database-bound reference.
+MUTATIONS += (
+    Mutation(
+        'source-gate-overlong-schema-admitted',
+        'postgres.py',
+        'r"genesis_[a-z0-9_]{1,55}"',
+        'r"genesis_[a-z0-9_]{1,56}"',
+        'test_lab_schema_scope.py::test_invalid_schema_precedes_all_owner_io',
+    ),
+    Mutation(
+        'source-gate-binding-reference-database-omitted',
+        'source_gate.py',
+        '            "scope": scope.model_dump(mode="json"),\n',
+        '            "scope": scope.model_dump(mode="json", exclude={"database"}),\n',
+        'test_source_gate.py::test_requests_for_sibling_databases_have_distinct_scope_and_hashes',
+    ),
+)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

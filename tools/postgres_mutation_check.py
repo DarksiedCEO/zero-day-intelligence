@@ -364,6 +364,27 @@ MUTATIONS += (
 )
 
 
+# Native source-gate security: current evidence and final canonical freshness.
+MUTATIONS += (
+    Mutation(
+        'source-gate-current-record-status-ignored',
+        'evidence.py',
+        '                record.state is not EvidenceState.SOURCE_REPORTED\n'
+        '                or record.version != expected.record_version\n'
+        '                or checked.model_dump_json() != expected.model_dump_json()\n',
+        '                checked.model_dump_json() != expected.model_dump_json()\n',
+        '../integration/postgres/test_source_gate.py::test_real_transactions_order_retraction_and_freeze[retraction]',
+    ),
+    Mutation(
+        'source-gate-final-canonical-fresh-check-ignored',
+        'postgres_forecast_book.py',
+        '                    if require_fresh:\n',
+        '                    if False and require_fresh:\n',
+        '../integration/postgres/test_source_gate.py::test_final_actual_insert_before_canonical_lookup_cannot_receive_guarded_receipt',
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):
