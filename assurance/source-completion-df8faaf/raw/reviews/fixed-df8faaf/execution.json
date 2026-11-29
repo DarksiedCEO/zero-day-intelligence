@@ -1,0 +1,43 @@
+{
+  "subject": "df8faaf3ff384329e3fe47c9719cc537accb095d",
+  "tree": "11c7ddb9601e27865671d861fe5199fdef076d81",
+  "binding": {
+    "src/zero_day/source_completion.py": "b5f2d786be62282e71f6b50aacf77159336ac9ba274373354a5292485ba8bfea",
+    "src/zero_day/source_controller.py": "b3dd62f6c64bcb334966d7d30cb62f125ceb1412a55b731191c1b9e08528a934",
+    "tests/test_source_completion.py": "97e19560eee43648e643c82545b1934adc5a571d92dc93458db93ba7d913da84",
+    "integration/postgres/test_source_completion.py": "a74a7598e3c1c353a679a6e8575af16ba52e6beeadce612c5dac6b0d9e015a72",
+    "docs/SOURCE_COMPLETION.md": "77c0fb822d21790cc74e8ab915bcb989264289538cd5e77e8e75eaca935aa91a"
+  },
+  "commands": [
+    {
+      "argv": [
+        ".venv/bin/python",
+        "-I",
+        "-B",
+        "artifacts/source-completion-df8faaf-review/closure.py",
+        "positive"
+      ],
+      "exit": 0,
+      "tool_chunk": "440f92",
+      "raw": "positives.json"
+    },
+    {
+      "argv": [
+        ".venv/bin/python",
+        "-I",
+        "-B",
+        "artifacts/source-completion-df8faaf-review/closure.py",
+        "pytest"
+      ],
+      "environment_override": {
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"
+      },
+      "exit": 0,
+      "tool_chunk": "a2e8c9",
+      "raw": "pytest.log",
+      "junit": "tests.xml",
+      "tests": 40
+    }
+  ],
+  "attribution": "Executing reviewer recorded actual command completion. No native database actions."
+}

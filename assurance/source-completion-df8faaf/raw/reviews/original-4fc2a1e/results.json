@@ -1,0 +1,31 @@
+{
+  "commit": "4fc2a1efc217bcefc24a503cbf855dfd2bc143e0",
+  "tree": "1220b1430da0c6c593238e8958df3621ac222da2",
+  "runtime_files": 28,
+  "completion_blob_sha256": "9191199a7af590af81bf5156ceda585ca58bb76047110cec29426997a40d7572",
+  "public_fixture_wire_round_trip_accepted": true,
+  "fixture_declared_head": "3333333333333333333333333333333333333333333333333333333333333333",
+  "canonical_four_event_head": "72fa896d9f546ba159694fca48cb15a64404949af2fe7c3a39bbad3cbc8505ab",
+  "corrected_positive_round_trip": true,
+  "terminal_positive_read_traces": {
+    "live": [
+      "grant EXPERIMENT at +0s",
+      "grant CHALLENGE at +0s",
+      "grant ARBITRATE at +0s",
+      "mission state returned",
+      "terminal decision rechecked",
+      "scoring owner called",
+      "grant EXPERIMENT at +1s",
+      "grant CHALLENGE at +1s",
+      "grant ARBITRATE at +1s"
+    ],
+    "historical": [
+      "grant OBSERVE at +0s",
+      "mission state returned",
+      "terminal decision rechecked",
+      "scoring owner called",
+      "grant OBSERVE at +1s"
+    ]
+  },
+  "native_database_executed": false
+}

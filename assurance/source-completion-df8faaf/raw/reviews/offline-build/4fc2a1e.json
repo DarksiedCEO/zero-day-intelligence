@@ -1,0 +1,41 @@
+{
+  "commit": "4fc2a1efc217bcefc24a503cbf855dfd2bc143e0",
+  "build_used_in_positive_fixture": {
+    "runtime_id": "CPython-3.12.14",
+    "code_sha256": "88d6ac5205706d0f4f8ee2c55b788f88fa6aa485c03024136b2c26e31e3694b6",
+    "primitive_registry_sha256": "130c7252516ec0afabd896717ce11700ff150b07deb2c7d86903e19e90bf4ff6"
+  },
+  "original_definition": "39cbdbc4d5ccec8de272c6829c14c8b94bd556576ba98436defbd976361e0424",
+  "original_suffix_head": "d83d82e6f45227eacd3a7ec762c9b9a279adae8bf83ef3e449666f522df77a97",
+  "checks": [
+    {
+      "field": "runtime_id",
+      "case": "other plausible interpreter",
+      "wire_accepted": true,
+      "suffix_head_unchanged": true,
+      "original_preparation_detected_difference": true
+    },
+    {
+      "field": "runtime_id",
+      "case": "outside producer runtime spelling",
+      "wire_accepted": true,
+      "suffix_head_unchanged": true,
+      "original_preparation_detected_difference": true
+    },
+    {
+      "field": "code_sha256",
+      "case": "different well-formed code digest",
+      "wire_accepted": true,
+      "suffix_head_unchanged": true,
+      "original_preparation_detected_difference": true
+    },
+    {
+      "field": "primitive_registry_sha256",
+      "case": "different well-formed registry digest",
+      "wire_accepted": true,
+      "suffix_head_unchanged": true,
+      "original_preparation_detected_difference": true
+    }
+  ],
+  "database_executed": false
+}

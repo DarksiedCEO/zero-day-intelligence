@@ -1,0 +1,370 @@
+{
+  "environment_entries_per_run": {
+    "4fc2a1e": {
+      "312": 100,
+      "314": 100
+    },
+    "df8faaf": {
+      "312": 100,
+      "314": 100
+    }
+  },
+  "fixed_static_parent_observed_exit": 0,
+  "fixed_static_session_attribution": "original direct command completion reported by parent; no session ID assigned here",
+  "initial_native_run": {
+    "junit": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 39
+    },
+    "original_installed_modules_checked": 28,
+    "parent_observed_exit": 0,
+    "parent_observed_session": 35195
+  },
+  "initial_static_parent_observed_exit": 0,
+  "initial_static_parent_observed_session": 1031,
+  "native_lifecycles": {
+    "original-native-312": {
+      "actual_server_binary": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/completion-4fc2a1e-execution/artifacts/postgres-lab/install/bin/postgres",
+      "attribution": "native child interval, or original JUnit test window for the initial run",
+      "lifecycle_file_mtime_utc": "2026-11-29T20:01:36.743969+00:00",
+      "owned_reaped_postmasters": 1,
+      "run": "run-4hx1fd33"
+    },
+    "selected-postgres-312": {
+      "actual_server_binary": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/completion-4fc2a1e-execution/artifacts/postgres-lab/install/bin/postgres",
+      "attribution": "native child interval, or original JUnit test window for the initial run",
+      "lifecycle_file_mtime_utc": "2026-11-29T20:12:46.500004+00:00",
+      "owned_reaped_postmasters": 2,
+      "run": "run-ymt0d2mn"
+    },
+    "selected-postgres-314": {
+      "actual_server_binary": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/completion-4fc2a1e-execution/artifacts/postgres-lab/install/bin/postgres",
+      "attribution": "native child interval, or original JUnit test window for the initial run",
+      "lifecycle_file_mtime_utc": "2026-11-29T20:16:32.107205+00:00",
+      "owned_reaped_postmasters": 2,
+      "run": "run-nnehlkih"
+    }
+  },
+  "original_and_fixed_runtime_sha256": {
+    "4fc2a1e": {
+      "__init__.py": "c0a145053ed183fca6ec940413d046facd6aeca5eb60056e390a9f633438971d",
+      "__main__.py": "fa420f3f9b7aa9569e37966652bedf5bcb24dcbdb7428f7d98414d479f76778d",
+      "cli.py": "3351d6614edbc3c64a62783f3a87b753885ae2dc93148d55435e46d7ee5737f1",
+      "cognitive_worker.py": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428",
+      "contracts.py": "eee5414edf6b40eb09bfea44e0ec3e4c7a7ca1e40589a18417f5d06d89b29b30",
+      "controller.py": "9832359dedabc7687508c2359d8f9329135b154f3a9ef639583b1ac951e9e986",
+      "durable_source_gate.py": "e8847e0145a23470df19ccdf1c1dfcd02b1f5bb3c586efd2ba1c8d3ff408e5b0",
+      "evaluation.py": "982a103f2de34aa61554d1c4d1afb62f834a4d1bdda0f3aba33cf914f8b5c033",
+      "evidence.py": "8f29540db7a71a3eb48fc462ee78c974a5a91f377cc98aad6cc5b1084ccff465",
+      "fixtures.py": "7b0a64e9dbcc41371107568adc0563bdf1e6f7c254e1f810ab9c1abb95d07b1f",
+      "forecast_book.py": "71cf6a488a240c52069d195d885ab698cac82a45728e62a48389c6f4f4c15c26",
+      "isolated_synthesis.py": "a1572d0485c3325650ad9119b0cf0ad1bafa936e85cd618d339d7e954ef320f4",
+      "isolation.py": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc",
+      "job_queue.py": "b05b9fc1d8adff5617b52ed11132d286c2817492e53494b98d381088acb659ff",
+      "ledger.py": "0a7393c3b8f02805fef4a8f1a0df56817f09910b805605882b22d259083ad16c",
+      "phased_controller.py": "3b41534bb4814cf90dc2e17fd46f0f48965af310238f4884bd56bd4f112e5d17",
+      "policy.py": "b0dd2a3d39438309a0c3795d3d94c131c5255c9d40b3ef3629ee6a8feed5d659",
+      "postgres.py": "aedb997dec4f71b23052fb472852fa5fcdf1ca4b2e0fcc401ed89c5152bd9802",
+      "postgres_evidence.py": "37d9b6e01503bdda3f9db3dee8840116ec7a16456346f2e22d2fb53538a368fb",
+      "postgres_forecast_book.py": "66a6fcc0d78cd27a7a62091a2d592837a3e57db38658090380e91e02f01faef5",
+      "primitives.py": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+      "registry.py": "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb",
+      "source_completion.py": "9191199a7af590af81bf5156ceda585ca58bb76047110cec29426997a40d7572",
+      "source_controller.py": "5e4edba8fce13c5f72df3892e5039134ecb054b99dd2decab6f4e7048f96b811",
+      "source_evaluation.py": "1f4c1be764f0411624e3a7e9c2800b801da60a1e1ad8348eeef1a7785588a030",
+      "source_gate.py": "2210cc21e814f1d85258af3b64d42d62229a2d932b41a69d8051415a68d5bd40",
+      "source_import.py": "132ba75693792ed116a49258f98866062e71a292f5fbc3e402abbaa3ea7c31d5",
+      "temporal.py": "7e038f392da8153d28dc4eaf74d590812495277f256b5c3caab50a9d2fbe344f"
+    },
+    "df8faaf": {
+      "__init__.py": "c0a145053ed183fca6ec940413d046facd6aeca5eb60056e390a9f633438971d",
+      "__main__.py": "fa420f3f9b7aa9569e37966652bedf5bcb24dcbdb7428f7d98414d479f76778d",
+      "cli.py": "3351d6614edbc3c64a62783f3a87b753885ae2dc93148d55435e46d7ee5737f1",
+      "cognitive_worker.py": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428",
+      "contracts.py": "eee5414edf6b40eb09bfea44e0ec3e4c7a7ca1e40589a18417f5d06d89b29b30",
+      "controller.py": "9832359dedabc7687508c2359d8f9329135b154f3a9ef639583b1ac951e9e986",
+      "durable_source_gate.py": "e8847e0145a23470df19ccdf1c1dfcd02b1f5bb3c586efd2ba1c8d3ff408e5b0",
+      "evaluation.py": "982a103f2de34aa61554d1c4d1afb62f834a4d1bdda0f3aba33cf914f8b5c033",
+      "evidence.py": "8f29540db7a71a3eb48fc462ee78c974a5a91f377cc98aad6cc5b1084ccff465",
+      "fixtures.py": "7b0a64e9dbcc41371107568adc0563bdf1e6f7c254e1f810ab9c1abb95d07b1f",
+      "forecast_book.py": "71cf6a488a240c52069d195d885ab698cac82a45728e62a48389c6f4f4c15c26",
+      "isolated_synthesis.py": "a1572d0485c3325650ad9119b0cf0ad1bafa936e85cd618d339d7e954ef320f4",
+      "isolation.py": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc",
+      "job_queue.py": "b05b9fc1d8adff5617b52ed11132d286c2817492e53494b98d381088acb659ff",
+      "ledger.py": "0a7393c3b8f02805fef4a8f1a0df56817f09910b805605882b22d259083ad16c",
+      "phased_controller.py": "3b41534bb4814cf90dc2e17fd46f0f48965af310238f4884bd56bd4f112e5d17",
+      "policy.py": "b0dd2a3d39438309a0c3795d3d94c131c5255c9d40b3ef3629ee6a8feed5d659",
+      "postgres.py": "aedb997dec4f71b23052fb472852fa5fcdf1ca4b2e0fcc401ed89c5152bd9802",
+      "postgres_evidence.py": "37d9b6e01503bdda3f9db3dee8840116ec7a16456346f2e22d2fb53538a368fb",
+      "postgres_forecast_book.py": "66a6fcc0d78cd27a7a62091a2d592837a3e57db38658090380e91e02f01faef5",
+      "primitives.py": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+      "registry.py": "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb",
+      "source_completion.py": "b5f2d786be62282e71f6b50aacf77159336ac9ba274373354a5292485ba8bfea",
+      "source_controller.py": "b3dd62f6c64bcb334966d7d30cb62f125ceb1412a55b731191c1b9e08528a934",
+      "source_evaluation.py": "1f4c1be764f0411624e3a7e9c2800b801da60a1e1ad8348eeef1a7785588a030",
+      "source_gate.py": "2210cc21e814f1d85258af3b64d42d62229a2d932b41a69d8051415a68d5bd40",
+      "source_import.py": "132ba75693792ed116a49258f98866062e71a292f5fbc3e402abbaa3ea7c31d5",
+      "temporal.py": "7e038f392da8153d28dc4eaf74d590812495277f256b5c3caab50a9d2fbe344f"
+    }
+  },
+  "pins": {
+    "3b7ab46": {
+      "commit": "3b7ab46c295ada4e27176e4e964bf2e3bf6babab",
+      "tree": "0f113bf94a1db11d659380a5e0f8603d0b464d0e"
+    },
+    "4fc2a1e": {
+      "commit": "4fc2a1efc217bcefc24a503cbf855dfd2bc143e0",
+      "tree": "1220b1430da0c6c593238e8958df3621ac222da2"
+    },
+    "df8faaf": {
+      "commit": "df8faaf3ff384329e3fe47c9719cc537accb095d",
+      "tree": "11c7ddb9601e27865671d861fe5199fdef076d81"
+    }
+  },
+  "postgres_binary_provenance": {
+    "actual_binary_hashes_matching_manifest": {
+      "initdb": "8e558896a0efdafa900bba5402d35dc5b1052f19055677dc29436d63a8fef6d6",
+      "pg_ctl": "1b09346770e9d5369217649b8c115c38a77d28fd6ae0e2bae88d0703bf8838f6",
+      "postgres": "75d5a0d7371c125bfac0cec40d1585562481d9265577b8a1459963f63db757b4",
+      "psql": "eee9c0df5c7716bda6932f2d4978da3e65b6d68055f9fd90392708fef178f613"
+    },
+    "as_found_manifest_sha256": "6213b6eca8d2cd185308dbf05d6f1633998818c4d7c2a410425ef5abb00eb7ef",
+    "as_found_server_path": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/evaluation-e798a9b-execution/artifacts/postgres-lab/install/bin/postgres",
+    "server_version": "18.7"
+  },
+  "profile_3_runs": {
+    "selected-postgres-312": {
+      "cases_by_file": {
+        "integration/postgres/test_durable_source_gate.py": 28,
+        "integration/postgres/test_evidence.py": 22,
+        "integration/postgres/test_forecast_book.py": 34,
+        "integration/postgres/test_ledger_read_limits.py": 6,
+        "integration/postgres/test_observation_binding.py": 23,
+        "integration/postgres/test_persistence_ack.py": 18,
+        "integration/postgres/test_source_bound_discovery.py": 2,
+        "integration/postgres/test_source_completion.py": 47,
+        "integration/postgres/test_source_controller.py": 21,
+        "integration/postgres/test_source_evaluation.py": 24,
+        "integration/postgres/test_source_gate.py": 24,
+        "integration/postgres/test_source_import.py": 38
+      },
+      "child_exit": 0,
+      "child_reaped": true,
+      "child_started_utc": "2026-11-29T20:12:27.642410+00:00",
+      "child_wait_finished_utc": "2026-11-29T20:12:46.593779+00:00",
+      "elapsed_through_child_wait_seconds": 18.951054999997723,
+      "junit": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 287
+      },
+      "parent_observed_session": 48561,
+      "parent_observed_supervisor_exit": 0,
+      "profile_version": 3,
+      "publication_finished_utc": "2026-11-29T20:12:48.344133+00:00",
+      "selectors": [
+        "integration/postgres/test_source_bound_discovery.py",
+        "integration/postgres/test_source_evaluation.py",
+        "integration/postgres/test_durable_source_gate.py",
+        "integration/postgres/test_source_gate.py",
+        "integration/postgres/test_forecast_book.py",
+        "integration/postgres/test_observation_binding.py",
+        "integration/postgres/test_source_import.py",
+        "integration/postgres/test_evidence.py",
+        "integration/postgres/test_persistence_ack.py",
+        "integration/postgres/test_source_controller.py",
+        "integration/postgres/test_ledger_read_limits.py",
+        "integration/postgres/test_source_completion.py"
+      ],
+      "summary": "raw/runs/selected-postgres-312/summary.json",
+      "verified_installed_entries": 28,
+      "verified_source_entries": 102
+    },
+    "selected-postgres-314": {
+      "cases_by_file": {
+        "integration/postgres/test_durable_source_gate.py": 28,
+        "integration/postgres/test_evidence.py": 22,
+        "integration/postgres/test_forecast_book.py": 34,
+        "integration/postgres/test_ledger_read_limits.py": 6,
+        "integration/postgres/test_observation_binding.py": 23,
+        "integration/postgres/test_persistence_ack.py": 18,
+        "integration/postgres/test_source_bound_discovery.py": 2,
+        "integration/postgres/test_source_completion.py": 47,
+        "integration/postgres/test_source_controller.py": 21,
+        "integration/postgres/test_source_evaluation.py": 24,
+        "integration/postgres/test_source_gate.py": 24,
+        "integration/postgres/test_source_import.py": 38
+      },
+      "child_exit": 0,
+      "child_reaped": true,
+      "child_started_utc": "2026-11-29T20:16:14.406454+00:00",
+      "child_wait_finished_utc": "2026-11-29T20:16:32.204722+00:00",
+      "elapsed_through_child_wait_seconds": 17.797973249995266,
+      "junit": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 287
+      },
+      "parent_observed_session": 84476,
+      "parent_observed_supervisor_exit": 0,
+      "profile_version": 3,
+      "publication_finished_utc": "2026-11-29T20:16:33.681458+00:00",
+      "selectors": [
+        "integration/postgres/test_source_bound_discovery.py",
+        "integration/postgres/test_source_evaluation.py",
+        "integration/postgres/test_durable_source_gate.py",
+        "integration/postgres/test_source_gate.py",
+        "integration/postgres/test_forecast_book.py",
+        "integration/postgres/test_observation_binding.py",
+        "integration/postgres/test_source_import.py",
+        "integration/postgres/test_evidence.py",
+        "integration/postgres/test_persistence_ack.py",
+        "integration/postgres/test_source_controller.py",
+        "integration/postgres/test_ledger_read_limits.py",
+        "integration/postgres/test_source_completion.py"
+      ],
+      "summary": "raw/runs/selected-postgres-314/summary.json",
+      "verified_installed_entries": 28,
+      "verified_source_entries": 102
+    },
+    "unit-312": {
+      "cases_by_file": {
+        "tests/test_aegis_mutation_gaps.py": 5,
+        "tests/test_cli.py": 4,
+        "tests/test_contracts.py": 46,
+        "tests/test_controller.py": 11,
+        "tests/test_durable_source_gate.py": 35,
+        "tests/test_evaluation.py": 52,
+        "tests/test_evidence.py": 31,
+        "tests/test_final_fix_wave.py": 37,
+        "tests/test_forecast_book_contracts.py": 17,
+        "tests/test_isolated_synthesis.py": 6,
+        "tests/test_isolation.py": 26,
+        "tests/test_job_queue_contracts.py": 6,
+        "tests/test_lab_schema_scope.py": 26,
+        "tests/test_laboratory_evidence_audit.py": 121,
+        "tests/test_laboratory_soak.py": 62,
+        "tests/test_ledger.py": 46,
+        "tests/test_lossless_timestamps.py": 15,
+        "tests/test_mutation_runner.py": 19,
+        "tests/test_native_source_inventory.py": 5,
+        "tests/test_observation_binding.py": 22,
+        "tests/test_owned_sysv_shm.py": 31,
+        "tests/test_persistence_ack.py": 8,
+        "tests/test_phased_controller.py": 31,
+        "tests/test_phased_laboratory_cli.py": 52,
+        "tests/test_phased_properties.py": 1,
+        "tests/test_phased_soak.py": 35,
+        "tests/test_policy.py": 29,
+        "tests/test_postgres_config.py": 22,
+        "tests/test_postgres_evidence_contracts.py": 6,
+        "tests/test_postgres_forecast_book_contracts.py": 10,
+        "tests/test_postgres_harness.py": 16,
+        "tests/test_postgres_mutation_runner.py": 16,
+        "tests/test_primitives.py": 28,
+        "tests/test_registry.py": 16,
+        "tests/test_source_completion.py": 40,
+        "tests/test_source_controller.py": 17,
+        "tests/test_source_evaluation.py": 33,
+        "tests/test_source_gate.py": 15,
+        "tests/test_source_import.py": 50,
+        "tests/test_verification_runner.py": 39
+      },
+      "child_exit": 0,
+      "child_reaped": true,
+      "child_started_utc": "2026-11-29T20:12:27.594840+00:00",
+      "child_wait_finished_utc": "2026-11-29T20:14:59.467958+00:00",
+      "elapsed_through_child_wait_seconds": 151.87050762498984,
+      "junit": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 1087
+      },
+      "parent_observed_session": 24573,
+      "parent_observed_supervisor_exit": 0,
+      "profile_version": 3,
+      "publication_finished_utc": "2026-11-29T20:15:01.400400+00:00",
+      "selectors": [
+        "tests"
+      ],
+      "summary": "raw/runs/unit-312/summary.json",
+      "verified_installed_entries": 28,
+      "verified_source_entries": 102
+    },
+    "unit-314": {
+      "cases_by_file": {
+        "tests/test_aegis_mutation_gaps.py": 5,
+        "tests/test_cli.py": 4,
+        "tests/test_contracts.py": 46,
+        "tests/test_controller.py": 11,
+        "tests/test_durable_source_gate.py": 35,
+        "tests/test_evaluation.py": 52,
+        "tests/test_evidence.py": 31,
+        "tests/test_final_fix_wave.py": 37,
+        "tests/test_forecast_book_contracts.py": 17,
+        "tests/test_isolated_synthesis.py": 6,
+        "tests/test_isolation.py": 26,
+        "tests/test_job_queue_contracts.py": 6,
+        "tests/test_lab_schema_scope.py": 26,
+        "tests/test_laboratory_evidence_audit.py": 121,
+        "tests/test_laboratory_soak.py": 62,
+        "tests/test_ledger.py": 46,
+        "tests/test_lossless_timestamps.py": 15,
+        "tests/test_mutation_runner.py": 19,
+        "tests/test_native_source_inventory.py": 5,
+        "tests/test_observation_binding.py": 22,
+        "tests/test_owned_sysv_shm.py": 31,
+        "tests/test_persistence_ack.py": 8,
+        "tests/test_phased_controller.py": 31,
+        "tests/test_phased_laboratory_cli.py": 52,
+        "tests/test_phased_properties.py": 1,
+        "tests/test_phased_soak.py": 35,
+        "tests/test_policy.py": 29,
+        "tests/test_postgres_config.py": 22,
+        "tests/test_postgres_evidence_contracts.py": 6,
+        "tests/test_postgres_forecast_book_contracts.py": 10,
+        "tests/test_postgres_harness.py": 16,
+        "tests/test_postgres_mutation_runner.py": 16,
+        "tests/test_primitives.py": 28,
+        "tests/test_registry.py": 16,
+        "tests/test_source_completion.py": 40,
+        "tests/test_source_controller.py": 17,
+        "tests/test_source_evaluation.py": 33,
+        "tests/test_source_gate.py": 15,
+        "tests/test_source_import.py": 50,
+        "tests/test_verification_runner.py": 39
+      },
+      "child_exit": 0,
+      "child_reaped": true,
+      "child_started_utc": "2026-11-29T20:12:28.485913+00:00",
+      "child_wait_finished_utc": "2026-11-29T20:15:03.301820+00:00",
+      "elapsed_through_child_wait_seconds": 154.813233125009,
+      "junit": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 1087
+      },
+      "parent_observed_session": 16221,
+      "parent_observed_supervisor_exit": 0,
+      "profile_version": 3,
+      "publication_finished_utc": "2026-11-29T20:15:04.812812+00:00",
+      "selectors": [
+        "tests"
+      ],
+      "summary": "raw/runs/unit-314/summary.json",
+      "verified_installed_entries": 28,
+      "verified_source_entries": 102
+    }
+  },
+  "review_inventories_verified": {
+    "fixed-df8faaf": 6,
+    "offline-build": 4,
+    "original-4fc2a1e": 4
+  }
+}

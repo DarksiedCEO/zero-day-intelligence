@@ -1,0 +1,75 @@
+{
+  "commit": "df8faaf3ff384329e3fe47c9719cc537accb095d",
+  "tree": "11c7ddb9601e27865671d861fe5199fdef076d81",
+  "cases": [
+    {
+      "disposition": "HELD",
+      "canonical_score": {
+        "format_version": 2,
+        "tenant_id": "t",
+        "mission_id": "m",
+        "forecast_sha256": "d8c03e7766894ec471bd26227bd71488a0102d78849c1098323295d24181f0f1",
+        "outcomes_sha256": "164664d00aaf44e16f83ff79fe6a1338590d83b3586621fa9e84eb765f542395",
+        "baseline_name": "half",
+        "scores": [
+          {
+            "candidate_id": "h",
+            "summary": {
+              "count": 1,
+              "brier": 0.03999999999999998,
+              "baseline_brier": 0.25,
+              "log_loss": 0.2231435513142097,
+              "baseline_log_loss": 0.6931471805599453,
+              "brier_improvement": 0.21000000000000002
+            }
+          }
+        ],
+        "qualification": "UNQUALIFIED_LABORATORY",
+        "certification": "HELD"
+      },
+      "positive_head": "276a14603e1673a4dd3927a978caead9a564292c5920139bab8047774ef5d057",
+      "changed_anchors_rejected": [
+        "definition_sha256",
+        "checkpoint_sha256",
+        "ledger_head_sha256"
+      ],
+      "invalid_runtime_spellings_rejected": 4,
+      "externally_checkable_declarations": 3
+    },
+    {
+      "disposition": "NO_DISCOVERY",
+      "canonical_score": {
+        "format_version": 2,
+        "tenant_id": "t",
+        "mission_id": "m",
+        "forecast_sha256": "422320ce2c68f027c26ca6c1862553a72cb236e90fb5a5632f60cc904e14833c",
+        "outcomes_sha256": "459bb5c24758c9f4bf7827691e05d4a6550e9711cd3a7900632ba1827b6fd432",
+        "baseline_name": "half",
+        "scores": [
+          {
+            "candidate_id": "h",
+            "summary": {
+              "count": 1,
+              "brier": 0.25,
+              "baseline_brier": 0.25,
+              "log_loss": 0.6931471805599453,
+              "baseline_log_loss": 0.6931471805599453,
+              "brier_improvement": 0.0
+            }
+          }
+        ],
+        "qualification": "UNQUALIFIED_LABORATORY",
+        "certification": "HELD"
+      },
+      "positive_head": "edfdb44457e13dadc902f9b0ced231420b3fb2cdede935b630808a4d75298803",
+      "changed_anchors_rejected": [
+        "definition_sha256",
+        "checkpoint_sha256",
+        "ledger_head_sha256"
+      ],
+      "invalid_runtime_spellings_rejected": 4,
+      "externally_checkable_declarations": 3
+    }
+  ],
+  "native_executed": false
+}
