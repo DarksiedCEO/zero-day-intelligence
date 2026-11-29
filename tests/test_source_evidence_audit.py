@@ -266,3 +266,38 @@ def test_compact_projection(bundle, compact_data, fault):
     publish(bundle, summary, records)
     result = auditor.audit(bundle, commit, tree)
     assert result["state"] == ("INCONSISTENT" if fault else "CONSISTENT"), result
+
+
+@pytest.mark.parametrize("identity", ["healthy", "foreign", "null", "missing", "boolean"])
+def test_recorded_lifecycle_lab_matches_cycle_scope(bundle, identity):
+    lifecycle = bundle / "server/lifecycle.json"
+    summary = bundle / "summary.json"
+    heartbeat = bundle / "heartbeat.json"
+
+    def rebind(path, record):
+        body = (json.dumps(record, indent=2) + "\n").encode()
+        path.write_bytes(body)
+        return hashlib.sha256(body).hexdigest()
+
+    record = json.loads(lifecycle.read_bytes())
+    if identity == "missing":
+        del record["lab_id"]
+    elif identity == "foreign":
+        foreign = "lab-" + "0" * 32
+        assert record["lab_id"] != foreign
+        record["lab_id"] = foreign
+    elif identity == "boolean":
+        record["lab_id"] = True
+    elif identity == "null":
+        record["lab_id"] = None
+    meta = json.loads(summary.read_bytes())
+    meta["lifecycle_sha256"] = rebind(lifecycle, record)
+    hb = json.loads(heartbeat.read_bytes())
+    hb["summary_sha256"] = rebind(summary, meta)
+    rebind(heartbeat, hb)
+    result = auditor.audit(bundle, COMMIT, TREE)
+    if identity == "healthy":
+        assert result["state"] == "CONSISTENT"
+    else:
+        assert result["state"] == "INCONSISTENT"
+        assert result["error"]["stage"] == ("cycle" if identity == "foreign" else "lifecycle")

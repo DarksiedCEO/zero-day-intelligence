@@ -236,7 +236,7 @@ def metadata(root: int, name: str, limit: int) -> bytes:
         return body
 
 
-def lifecycle(root: int, s: dict[str, Any]) -> str:
+def lifecycle(root: int, s: dict[str, Any]) -> tuple[str, str]:
     run = Path(s["server_run"])
     require(
         run.is_absolute()
@@ -251,6 +251,8 @@ def lifecycle(root: int, s: dict[str, Any]) -> str:
         raw = metadata(root, "server/lifecycle.json", MAX_LINE)
     require(digest(raw) == hexadecimal(s["lifecycle_sha256"]))
     life = parse_json(raw)
+    lab_id = life["lab_id"]
+    require(type(lab_id) is str and re.fullmatch(r"lab-[0-9a-f]{32}", lab_id))
     require(len(life["processes"]) == 1)
     executable = life["processes"][0]["argv"][0]
     argv = s["argv"]
@@ -263,7 +265,7 @@ def lifecycle(root: int, s: dict[str, Any]) -> str:
         {"lifecycle": life, "server_manifest": {"server_binary": executable}}, str(run), 2
     )
     database: str = life["commands"][1]["argv"][-1].split('"')[1]
-    return database
+    return lab_id, database
 
 
 def worker_sources(r: dict[str, Any], prep: SourcePreparationRequest, frozen: FrozenForecastBundle,
@@ -338,7 +340,7 @@ def worker_sources(r: dict[str, Any], prep: SourcePreparationRequest, frozen: Fr
 
 
 def verify_cycle(
-    r: dict[str, Any], i: int, soak: bool, build: _PacketBuild, database: str,
+    r: dict[str, Any], i: int, soak: bool, build: _PacketBuild, lab_id: str, database: str,
     installed_exe: str, schema: str | None,
 ) -> tuple[datetime, datetime, EvidenceScope]:
     sampled = not soak or compact.source_sample(i)
@@ -378,7 +380,7 @@ def verify_cycle(
     )
     ref_scope = prep.manifest.refs[0].scope
     require(
-        ref_scope.database == database
+        ref_scope.lab_id == lab_id and ref_scope.database == database
         and re.fullmatch("genesis_source_cli_[0-9a-f]{32}", ref_scope.schema_name)
     )
     if schema is not None:
@@ -602,7 +604,7 @@ def audit(bundle: Path, expected_commit: str, expected_tree: str) -> dict[str, A
             build: _PacketBuild = {"runtime_id":runtime, "code_sha256":code,
                                    "primitive_registry_sha256":registry_digest()}
             stage = "lifecycle"
-            database = lifecycle(directory, s)
+            lab_id, database = lifecycle(directory, s)
             stage = "cycle_stream"
             fingerprint = hashlib.sha256()
             samples = []
@@ -627,7 +629,7 @@ def audit(bundle: Path, expected_commit: str, expected_tree: str) -> dict[str, A
                     r = parse_json(line)
                     require(line == (canonical(r) + "\n").encode())
                     start, completed, this_scope = verify_cycle(
-                        r, count, soak, build, database, s["installed"]["executable"],
+                        r, count, soak, build, lab_id, database, s["installed"]["executable"],
                         s["schema"] if soak else None,
                     )
                     require(scope is None or this_scope == scope)
