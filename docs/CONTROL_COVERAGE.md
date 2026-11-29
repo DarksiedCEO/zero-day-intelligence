@@ -58,7 +58,7 @@ separate verification record, not this static matrix.
 | 12 | Authenticated messages and replay protection | DEFERRED | Definition-bound stage idempotency; queue scoped random leases, stale/duplicate acknowledgement rejection; ledger/queue tests | Lease claims are not execution evidence; no signed messages, authenticated worker identities or distributed exactly-once side effects. |
 | 13 | Signed artifacts and SBOM | DEFERRED | Code/source/binary hashes, local PostgreSQL build manifest and stage chain | Hashes and pinned candidate driver are not independent signatures; no release signer, signed SBOM or attested build provenance. |
 | 14 | Behavioral monitoring | DEFERRED | Stage events/packet counts, queue statuses, private server lifecycle/identity logs and basic failure logging | No production anomaly monitors, alert delivery or independent telemetry backend. |
-| 15 | Containment and revocation | DEFERRED | Worker limits/cleanup; queue expired leases HELD with explicit retry; marker-bound shutdown of exact fresh PostgreSQL cluster | No distributed credential revocation; same UID remains trusted; sampled RSS and unbounded private disk caveats apply. |
+| 15 | Containment and revocation | DEFERRED | Worker limits/cleanup; queue expired leases HELD with explicit retry; retained-child shutdown/reaping of exact fresh PostgreSQL cluster, bounded marker checks for alias cleanup | No distributed credential revocation; same UID remains trusted; sampled RSS and unbounded private disk caveats apply. |
 | 16 | Independent assurance | DEFERRED | Canonical AEGIS source/tests available outside implementation checkout | No claim full specialist activation/calibration, isolated independent reviewer ownership or certification. |
 
 ## Explicit promotion holds

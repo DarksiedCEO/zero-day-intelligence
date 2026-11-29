@@ -1,0 +1,328 @@
+{
+  "subject": {
+    "commit": "d9f95171ffc528ac08f29e0a60419f33776e034d",
+    "tree": "e401ab0be218eee11c7fbc93c8ffd5144be47d30",
+    "clone": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-d9f9517-mutations/subject"
+  },
+  "independence": "Builder-side same-host execution, no E4/E5 or certification",
+  "commands": [
+    {
+      "lane": "core",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-d9f9517-mutations/subject/.venv/bin/python",
+        "tools/mutation_check.py",
+        "--output",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-d9f9517-mutations/subject/artifacts/mutations/core",
+        "--timeout",
+        "60"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-d9f9517-mutations/subject",
+      "started_at": "2026-11-29T15:56:30.613272+00:00",
+      "ended_at": "2026-11-29T15:56:42.419472+00:00",
+      "exit_code": 1
+    },
+    {
+      "lane": "postgres",
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-d9f9517-mutations/subject/.venv/bin/python",
+        "tools/postgres_mutation_check.py",
+        "--output",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-d9f9517-mutations/subject/artifacts/mutations/postgres",
+        "--timeout",
+        "60"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-d9f9517-mutations/subject",
+      "started_at": "2026-11-29T15:56:42.420016+00:00",
+      "ended_at": "2026-11-29T15:56:57.744363+00:00",
+      "exit_code": 1
+    }
+  ],
+  "new_mutations": [
+    {
+      "lane": "core",
+      "mutation": {
+        "name": "reservation-durable-confirmation-omitted",
+        "new": "            db.execute(\n                \"INSERT INTO pending VALUES (?,?,?,?)\", (tenant, mission, event_id, stage.value)\n            )\n            return\n",
+        "old": "            self._written(\n                db.execute(\n                    \"INSERT INTO pending VALUES (?,?,?,?)\", (tenant, mission, event_id, stage.value)\n                )\n            )\n",
+        "path": "ledger.py",
+        "test": "test_persistence_ack.py::test_sqlite_suppressed_reservation_is_not_acknowledged"
+      },
+      "state": "KILLED",
+      "phases": {
+        "baseline": {
+          "classification": "SURVIVED",
+          "returncode": 0,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "exception_classes": []
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "returncode": 1,
+          "tests": 1,
+          "failures": 1,
+          "errors": 0,
+          "skips": 0,
+          "exception_classes": [
+            "pytest.fail"
+          ]
+        }
+      }
+    },
+    {
+      "lane": "core",
+      "mutation": {
+        "name": "event-persistence-confirmation-omitted",
+        "new": "        self._written(\n            db.execute(\n                \"UPDATE missions SET last_seq=?,last_hash=? WHERE tenant=? AND mission=?\",\n                (event.sequence, digest, tenant, mission),\n            )\n        )\n        return event\n",
+        "old": "        self._written(\n            db.execute(\n                \"UPDATE missions SET last_seq=?,last_hash=? WHERE tenant=? AND mission=?\",\n                (event.sequence, digest, tenant, mission),\n            )\n        )\n",
+        "path": "ledger.py",
+        "test": "test_persistence_ack.py::test_sqlite_append_cannot_acknowledge_trigger_widened_budget"
+      },
+      "state": "KILLED",
+      "phases": {
+        "baseline": {
+          "classification": "SURVIVED",
+          "returncode": 0,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "exception_classes": []
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "returncode": 1,
+          "tests": 1,
+          "failures": 1,
+          "errors": 0,
+          "skips": 0,
+          "exception_classes": [
+            "pytest.fail"
+          ]
+        }
+      }
+    },
+    {
+      "lane": "postgres",
+      "mutation": {
+        "name": "evidence-head-confirmation-omitted",
+        "new": "                return record\n",
+        "old": "                if head_written.rowcount != 1:\n                    raise EvidenceDenied(\"evidence journal head was not confirmed\")\n",
+        "path": "postgres_evidence.py",
+        "test": "../integration/postgres/test_persistence_ack.py::test_pg_suppressed_evidence_write_does_not_acknowledge_record[evidence_heads]"
+      },
+      "state": "KILLED",
+      "phases": {
+        "baseline": {
+          "classification": "SURVIVED",
+          "returncode": 0,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "exception_classes": []
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "returncode": 1,
+          "tests": 1,
+          "failures": 1,
+          "errors": 0,
+          "skips": 0,
+          "exception_classes": [
+            "pytest.fail"
+          ]
+        }
+      }
+    },
+    {
+      "lane": "postgres",
+      "mutation": {
+        "name": "queue-retained-row-confirmation-omitted",
+        "new": "    def _confirmed(self, db: Any, expected: tuple[object, ...]) -> Job:\n        return _job(expected)\n",
+        "old": "    def _confirmed(self, db: Any, expected: tuple[object, ...]) -> Job:\n",
+        "path": "job_queue.py",
+        "test": "../integration/postgres/test_persistence_ack.py::test_pg_deleted_claim_cannot_return_execution_lease[False]"
+      },
+      "state": "KILLED",
+      "phases": {
+        "baseline": {
+          "classification": "SURVIVED",
+          "returncode": 0,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "exception_classes": []
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "returncode": 1,
+          "tests": 1,
+          "failures": 1,
+          "errors": 0,
+          "skips": 0,
+          "exception_classes": [
+            "pytest.fail"
+          ]
+        }
+      }
+    },
+    {
+      "lane": "postgres",
+      "mutation": {
+        "name": "queue-recovery-confirmation-omitted",
+        "new": "        return int(target_count)\n",
+        "old": "        if written.rowcount != target_count:\n            raise QueueConflict(\"queue recovery was not confirmed\")\n",
+        "path": "job_queue.py",
+        "test": "../integration/postgres/test_persistence_ack.py::test_pg_suppressed_recovery_does_not_report_empty_expired_work"
+      },
+      "state": "KILLED",
+      "phases": {
+        "baseline": {
+          "classification": "SURVIVED",
+          "returncode": 0,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "exception_classes": []
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "returncode": 1,
+          "tests": 1,
+          "failures": 1,
+          "errors": 0,
+          "skips": 0,
+          "exception_classes": [
+            "pytest.fail"
+          ]
+        }
+      }
+    },
+    {
+      "lane": "postgres",
+      "mutation": {
+        "name": "queue-compound-recovery-confirmation-omitted",
+        "new": "",
+        "old": "            self._confirm_recovery(db, tenant, mission)\n",
+        "path": "job_queue.py",
+        "test": "../integration/postgres/test_persistence_ack.py::test_pg_claim_reconfirms_recovery_after_later_claim_writes[metadata]"
+      },
+      "state": "KILLED",
+      "phases": {
+        "baseline": {
+          "classification": "SURVIVED",
+          "returncode": 0,
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "exception_classes": []
+        },
+        "mutant": {
+          "classification": "KILLED",
+          "returncode": 1,
+          "tests": 1,
+          "failures": 1,
+          "errors": 0,
+          "skips": 0,
+          "exception_classes": [
+            "pytest.fail"
+          ]
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "core": {
+      "killed": 16,
+      "total": 17,
+      "source_binding": "PINNED_CLEAN",
+      "source_unchanged": true
+    },
+    "postgres": {
+      "state": "INCONCLUSIVE",
+      "killed": 18,
+      "total": 20,
+      "source_binding": "PINNED_CLEAN",
+      "source_unchanged": true
+    }
+  },
+  "remaining_controls": [
+    {
+      "lane": "core",
+      "name": "ledger-budget-ignored",
+      "state": "INCONCLUSIVE"
+    },
+    {
+      "lane": "postgres",
+      "name": "queue-expiry-automatic-redelivery",
+      "state": "INCONCLUSIVE"
+    },
+    {
+      "lane": "postgres",
+      "name": "evidence-append-event-cap-ignored",
+      "state": "SURVIVED"
+    }
+  ],
+  "runtime": {
+    "version": "3.12.14 (main, Sep 24 2026, 17:46:32) [Clang 22.1.3 ]",
+    "executable": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/week-one-d9f9517-mutations/subject/.venv/bin/python",
+    "resolved_executable": "/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/bin/python3.12",
+    "binary_sha256": "042454a41d6c32f2be126c4bbae2a4b8a54488c66f4b07379cd24dee75f93abb",
+    "packages": {
+      "pytest": "9.2.0",
+      "pydantic": "2.14.4",
+      "psycopg": "3.3.9",
+      "hypothesis": "6.170.23"
+    },
+    "installed_source_matches": {
+      "src/zero_day/isolation.py": true,
+      "src/zero_day/temporal.py": true,
+      "src/zero_day/postgres_forecast_book.py": true,
+      "src/zero_day/controller.py": true,
+      "src/zero_day/primitives.py": true,
+      "src/zero_day/registry.py": true,
+      "src/zero_day/evaluation.py": true,
+      "src/zero_day/policy.py": true,
+      "src/zero_day/ledger.py": true,
+      "src/zero_day/__init__.py": true,
+      "src/zero_day/postgres_evidence.py": true,
+      "src/zero_day/cli.py": true,
+      "src/zero_day/isolated_synthesis.py": true,
+      "src/zero_day/forecast_book.py": true,
+      "src/zero_day/postgres.py": true,
+      "src/zero_day/contracts.py": true,
+      "src/zero_day/cognitive_worker.py": true,
+      "src/zero_day/job_queue.py": true,
+      "src/zero_day/evidence.py": true,
+      "src/zero_day/__main__.py": true,
+      "src/zero_day/fixtures.py": true
+    }
+  },
+  "lifecycle": {
+    "version": 2,
+    "stopped": true,
+    "faults": [],
+    "processes": [
+      {
+        "pid": 94837,
+        "reaped": true,
+        "returncode": 0,
+        "shutdown": {
+          "attempted": true,
+          "forced": false,
+          "method": "Popen.send_signal",
+          "signal": 2
+        }
+      }
+    ],
+    "socket_alias_removed": true
+  },
+  "source_status_after": "",
+  "report_generation_note": "An initial summary-only assertion expected builtins.AssertionError, but raw phase sidecars correctly record pytest.fail for all six new mutants. Summary assertion corrected to the observed allowed explicit pytest.fail class; mutation executions unchanged."
+}

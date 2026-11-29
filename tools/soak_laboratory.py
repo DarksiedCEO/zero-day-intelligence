@@ -13,6 +13,7 @@ import io
 import json
 import math
 import os
+import re
 import selectors
 import signal
 import stat
@@ -75,6 +76,25 @@ def require(value: object, message: str) -> None:
         raise SoakFailure(message)
 
 
+def normalize_deadline(value: datetime) -> datetime:
+    try:
+        if type(value) is not datetime or value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError
+        return value.astimezone(UTC)
+    except (ValueError, OverflowError, TypeError) as exc:
+        raise ValueError("deadline must be a representable timezone-aware datetime") from exc
+
+
+def parse_deadline_utc(value: str) -> datetime:
+    if not re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+        r"(?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])",
+        value,
+    ):
+        raise ValueError("deadline requires a full timezone-aware RFC3339 timestamp")
+    return normalize_deadline(datetime.fromisoformat(value))
+
+
 @dataclass(frozen=True)
 class Options:
     duration_seconds: float
@@ -82,6 +102,7 @@ class Options:
     seed: int
     window_seconds: int = 10
     crash_every: int = 25
+    deadline_utc: datetime | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -99,6 +120,8 @@ class Options:
                 raise ValueError("integer outside soak boundary")
         if type(self.seed) is not int or not -(2**63) <= self.seed < 2**63:
             raise ValueError("seed must be a signed64 integer")
+        if self.deadline_utc is not None:
+            object.__setattr__(self, "deadline_utc", normalize_deadline(self.deadline_utc))
 
 
 class BoundedHeartbeat:
@@ -263,6 +286,9 @@ class ReportSink:
             <= MAX_OUTPUT_BYTES,
             "final output capacity exceeded",
         )
+        # The summary is the final durable publication. A failed mandatory
+        # metadata write must never leave a successful summary behind.
+        self.finish_heartbeat(encoded)
         fd = os.open(
             self.output / "summary.json",
             os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
@@ -273,12 +299,11 @@ class ReportSink:
             stream.flush()
             os.fsync(stream.fileno())
 
-    def finish_heartbeat(self) -> None:
+    def finish_heartbeat(self, summary: bytes) -> None:
         value = {
             "heartbeat": self.heartbeat.snapshot(),
-            "summary_sha256": hashlib.sha256(
-                (self.output / "summary.json").read_bytes()
-            ).hexdigest(),
+            "summary_sha256": hashlib.sha256(summary).hexdigest(),
+            "snapshot_phase": "before_terminal_stdout",
             "authoritative_results": "summary.json and cycles.jsonl; stdout is optional",
         }
         encoded = (canonical(value) + "\n").encode()
@@ -303,18 +328,32 @@ def utc_now() -> datetime:
     return datetime.now(UTC)
 
 
+def check_deadline(
+    deadline: float | None,
+    deadline_utc: datetime | None,
+    *,
+    monotonic: Callable[[], float] | None = None,
+    wall_now: Callable[[], datetime] | None = None,
+) -> None:
+    require(deadline is None or (monotonic or time.monotonic)() < deadline,
+            "monotonic deadline exceeded")
+    require(deadline_utc is None or (wall_now or utc_now)() < deadline_utc,
+            "absolute UTC deadline exceeded")
+
+
 def wait_after(
     target: datetime,
     deadline: float,
     *,
+    deadline_utc: datetime | None = None,
     utc_now: Callable[[], datetime] = utc_now,
     monotonic: Callable[[], float] = time.monotonic,
     sleep: Callable[[float], None] = time.sleep,
 ) -> datetime:
     previous = utc_now()
     while True:
-        require(monotonic() < deadline, "monotonic deadline exceeded")
         current = utc_now()
+        check_deadline(deadline, deadline_utc, monotonic=monotonic, wall_now=lambda t=current: t)
         require(current >= previous, "controller clock moved backwards")
         if current > target:
             return current
@@ -356,8 +395,10 @@ def public_inputs(index: int, kind: str, now: datetime, window: int, seed: int):
     return mission, observations, baseline, source
 
 
-def git(*arguments: str, deadline: float | None = None) -> bytes:
-    require(deadline is None or time.monotonic() < deadline, "source inspection deadline exceeded")
+def git(
+    *arguments: str, deadline: float | None = None, deadline_utc: datetime | None = None
+) -> bytes:
+    check_deadline(deadline, deadline_utc)
     process = subprocess.Popen(  # noqa: S603 -- fixed local read-only Git argv
         ["/usr/bin/git", "--no-optional-locks", "-c", "core.fsmonitor=false", *arguments],
         cwd=ROOT,
@@ -381,7 +422,7 @@ def git(*arguments: str, deadline: float | None = None) -> bytes:
                 os.set_blocking(stream.fileno(), False)
                 selector.register(stream, selectors.EVENT_READ, index)
             while selector.get_map():
-                require(time.monotonic() < deadline, "Git deadline exceeded")
+                check_deadline(deadline, deadline_utc)
                 for key, _ in selector.select(min(0.1, max(0, deadline - time.monotonic()))):
                     block = os.read(key.fileobj.fileno(), 65536)
                     if not block:
@@ -392,6 +433,7 @@ def git(*arguments: str, deadline: float | None = None) -> bytes:
                             len(collected[key.data]) <= 2 * 1024 * 1024,
                             "Git output capacity exceeded",
                         )
+        check_deadline(deadline, deadline_utc)
         require(
             process.wait(timeout=max(0.001, deadline - time.monotonic())) == 0,
             "Git source inspection failed",
@@ -406,9 +448,11 @@ def git(*arguments: str, deadline: float | None = None) -> bytes:
                 stream.close()
 
 
-def fingerprint(deadline: float | None = None) -> dict[str, Any]:
+def fingerprint(
+    deadline: float | None = None, deadline_utc: datetime | None = None
+) -> dict[str, Any]:
     def inspect(*arguments: str) -> bytes:
-        return git(*arguments, deadline=deadline)
+        return git(*arguments, deadline=deadline, deadline_utc=deadline_utc)
 
     require(Path.cwd().resolve() == ROOT, "run from the pinned checkout root")
     require(
@@ -441,9 +485,7 @@ def fingerprint(deadline: float | None = None) -> dict[str, Any]:
     files = {}
     source_bytes = 0
     for raw in paths:
-        require(
-            deadline is None or time.monotonic() < deadline, "source inspection deadline exceeded"
-        )
+        check_deadline(deadline, deadline_utc)
         if not raw:
             continue
         name = raw.decode()
@@ -470,6 +512,7 @@ def fingerprint(deadline: float | None = None) -> dict[str, Any]:
         files[name] = hashlib.sha256(content).hexdigest()
     require(1 <= len(files) <= 512, "source inventory capacity")
     imported_source_matches()
+    check_deadline(deadline, deadline_utc)
     return {
         "commit": identity[0],
         "tree": identity[1],
@@ -500,9 +543,12 @@ def imported_source_matches() -> None:
     )
 
 
-def unchanged(record: dict[str, Any]) -> None:
+def unchanged(
+    record: dict[str, Any], deadline: float | None = None, deadline_utc: datetime | None = None
+) -> None:
     imported_source_matches()
     for name, digest in record["files"].items():
+        check_deadline(deadline, deadline_utc)
         path = ROOT / name
         require(
             path.resolve() == path and hashlib.sha256(path.read_bytes()).hexdigest() == digest,
@@ -517,8 +563,11 @@ def unchanged(record: dict[str, Any]) -> None:
         require(importlib.metadata.version(name) == version, "dependency changed during soak")
 
 
-def crash_control(config: PostgresConfig, schema: str, index: int, deadline: float) -> None:
-    require(time.monotonic() < deadline, "crash control deadline exceeded")
+def crash_control(
+    config: PostgresConfig, schema: str, index: int, deadline: float,
+    *, deadline_utc: datetime | None = None,
+) -> None:
+    check_deadline(deadline, deadline_utc)
     tenant = f"crash-{index}"
     envelope = {
         name: str(getattr(config, name))
@@ -560,6 +609,7 @@ with ledger.exclusive(sys.argv[3],'mission'):
                 os.set_blocking(stream.fileno(), False)
                 selector.register(stream, selectors.EVENT_READ, target)
             while b"\n" not in stdout:
+                check_deadline(helper_deadline, deadline_utc)
                 require(
                     time.monotonic() < helper_deadline and selector.get_map(),
                     "owned crash helper did not commit",
@@ -574,6 +624,7 @@ with ledger.exclusive(sys.argv[3],'mission'):
         require(
             stdout.decode().strip() == "RESERVATION_COMMITTED", "unexpected crash helper marker"
         )
+        check_deadline(deadline, deadline_utc)
         os.kill(child.pid, signal.SIGKILL)
         require(child.wait(timeout=5) == -signal.SIGKILL, "owned helper not killed")
     finally:
@@ -583,7 +634,7 @@ with ledger.exclusive(sys.argv[3],'mission'):
         for stream in (child.stdout, child.stderr):
             if stream:
                 stream.close()
-    require(time.monotonic() < deadline, "crash readback deadline exceeded")
+    check_deadline(deadline, deadline_utc)
     ledger = PostgresLedger(config, schema=schema)
     with ledger.exclusive(tenant, "mission"):
         require(ledger.has_pending(tenant, "mission"), "committed reservation lost after SIGKILL")
@@ -609,10 +660,11 @@ def cycle(
     started = time.monotonic()
 
     def checkpoint() -> None:
-        require(time.monotonic() < deadline, "cycle work deadline exceeded")
+        check_deadline(deadline, options.deadline_utc)
 
     checkpoint()
-    unchanged(pinned)
+    unchanged(pinned, deadline, options.deadline_utc)
+    checkpoint()
     now = utc_now()
     kind = "positive" if (index + options.seed) % 2 == 0 else "negative"
     mission, observations, baseline, source = public_inputs(
@@ -658,6 +710,7 @@ def cycle(
     stale = queue.claim(tenant, "expiry", "expiry-worker", now=utc_now(), lease_seconds=1)
     require(stale is not None, "expiry control was not claimed")
     with ledger.exclusive(tenant, identity):
+        checkpoint()
         definition = hashlib.sha256(
             canonical(
                 {
@@ -684,9 +737,11 @@ def cycle(
                 "public_source": source.decode(),
             },
         )
+        checkpoint()
         authorize(principals[Capability.OBSERVE], mission, Capability.OBSERVE, utc_now())
         selected = scout(observations, mission)
         ledger.append(tenant, identity, "scout", Stage.SCOUTED, {"count": len(selected)})
+        checkpoint()
         authorize(principals[Capability.SYNTHESIZE], mission, Capability.SYNTHESIZE, utc_now())
         ledger.reserve_execution(tenant, identity, "synthesized", Stage.SYNTHESIZED)
         checkpoint()
@@ -729,7 +784,8 @@ def cycle(
         digest = book.submit(frozen, authority=submission, now=utc_now())
         require(digest == forecast_digest(frozen), "frozen digest mismatch")
         resolved_at = wait_after(
-            mission.cutoff, min(deadline, started + options.window_seconds + 15)
+            mission.cutoff, min(deadline, started + options.window_seconds + 15),
+            deadline_utc=options.deadline_utc,
         )
         resolved = OutcomeBundle(
             tenant_id=tenant,
@@ -747,6 +803,7 @@ def cycle(
         authorize(principals[Capability.EXPERIMENT], mission, Capability.EXPERIMENT, utc_now())
         checkpoint()
         book.resolve(resolved, authority=resolution, now=utc_now())
+        checkpoint()
         receipt = book.score(tenant, identity, authority=scoring)
         require(receipt.certification == "HELD", "laboratory certification escaped")
         results = tuple(
@@ -763,6 +820,7 @@ def cycle(
                 "results": [item.model_dump(mode="json") for item in results],
             },
         )
+        checkpoint()
         authorize(principals[Capability.CHALLENGE], mission, Capability.CHALLENGE, utc_now())
         challenges = adversary(results, synthetic=True)
         ledger.append(
@@ -772,6 +830,7 @@ def cycle(
             Stage.CHALLENGED,
             {"concerns": list(challenges.concerns)},
         )
+        checkpoint()
         authorize(principals[Capability.ARBITRATE], mission, Capability.ARBITRATE, utc_now())
         disposition = arbitrate(results, challenges)
         expected = Outcome.HELD if kind == "positive" else Outcome.NO_DISCOVERY
@@ -795,7 +854,7 @@ def cycle(
         lease, result={"forecast_sha256": digest, "outcome": expected.value}, now=utc_now()
     )
     require(completed.status is JobStatus.SUCCEEDED, "delivery acknowledgement missing")
-    wait_after(stale.expires_at, deadline)
+    wait_after(stale.expires_at, deadline, deadline_utc=options.deadline_utc)
     try:
         queue.complete(stale, result={}, now=utc_now())
     except QueueConflict:
@@ -832,7 +891,7 @@ def cycle(
         else:
             raise SoakFailure("exhausted budget reserved work")
         require(not ledger.has_pending(tenant, "budget"), "budget denial left pending work")
-        crash_control(config, schema, index, deadline)
+        crash_control(config, schema, index, deadline, deadline_utc=options.deadline_utc)
     db_size = None
     if index % 10 == 0:
         with config.connect() as db:
@@ -841,7 +900,8 @@ def cycle(
             type(db_size) is int and db_size <= MAX_DATABASE_BYTES, "database capacity exceeded"
         )
     checkpoint()
-    unchanged(pinned)
+    unchanged(pinned, deadline, options.deadline_utc)
+    checkpoint()
     return {
         "index": index,
         "fixture": kind,
@@ -869,6 +929,7 @@ def run_loop(
     emit: Callable[[dict[str, Any]], None],
     *,
     started_at: float | None = None,
+    wall_now: Callable[[], datetime] | None = None,
 ) -> dict[str, Any]:
     started = monotonic() if started_at is None else started_at
     deadline = started + options.duration_seconds
@@ -878,10 +939,16 @@ def run_loop(
     last = None
     try:
         while completed < options.max_cycles:
+            if (options.deadline_utc is not None
+                    and (options.deadline_utc - (wall_now or utc_now)()).total_seconds()
+                    < options.window_seconds + 6):
+                reason = "insufficient_wall_cycle_window"
+                break
             if deadline - monotonic() < options.window_seconds + 6:
                 reason = "insufficient_cycle_window"
                 break
             last = execute(completed, deadline)
+            check_deadline(deadline, options.deadline_utc, monotonic=monotonic, wall_now=wall_now)
             emit(last)
             completed += 1
         else:
@@ -901,6 +968,8 @@ def run_loop(
         }
         if isinstance(exc, SoakFailure):
             last["invariant"] = str(exc)
+            if str(exc) == "absolute UTC deadline exceeded":
+                reason = "absolute_deadline_exceeded"
     if not completed and state == "COMPLETED":
         state = "FAILED"
     return {
@@ -910,6 +979,7 @@ def run_loop(
         "elapsed_seconds": monotonic() - started,
         "requested_duration_seconds": options.duration_seconds,
         "requested_max_cycles": options.max_cycles,
+        "deadline_utc": options.deadline_utc.isoformat() if options.deadline_utc else None,
         "last": last,
     }
 
@@ -921,11 +991,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--window-seconds", type=int, default=10)
     parser.add_argument("--crash-every", type=int, default=25)
+    parser.add_argument("--deadline-utc", type=parse_deadline_utc)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--pg-bin", type=Path, required=True)
     args = parser.parse_args(argv)
     heartbeat = BoundedHeartbeat()
     started = time.monotonic()
+    started_wall = utc_now()
     report: dict[str, Any] = {"state": "FAILED", "reason": "setup_failed", "cycles": 0}
     sink = None
     pinned = None
@@ -934,17 +1006,27 @@ def main(argv: list[str] | None = None) -> int:
     schema = "genesis_soak_" + uuid.uuid4().hex
     try:
         options = Options(
-            args.duration_seconds, args.max_cycles, args.seed, args.window_seconds, args.crash_every
+            args.duration_seconds, args.max_cycles, args.seed,
+            args.window_seconds, args.crash_every,
+            deadline_utc=args.deadline_utc,
         )
         output = validate_artifact_root(args.output)
         output.mkdir(parents=True, exist_ok=False)
         output.chmod(0o700)
         sink = ReportSink(output, heartbeat)
         require(LIFECYCLE_VERSION == 2, "reviewed lifecycle version 2 required")
-        pinned = fingerprint(deadline=started + options.duration_seconds)
+        check_deadline(started + options.duration_seconds, options.deadline_utc)
+        pinned = fingerprint(
+            deadline=started + options.duration_seconds, deadline_utc=options.deadline_utc
+        )
         require(
             started + options.duration_seconds - time.monotonic() >= options.window_seconds + 6,
             "insufficient work window after source inspection",
+        )
+        require(
+            options.deadline_utc is None
+            or (options.deadline_utc - utc_now()).total_seconds() >= options.window_seconds + 6,
+            "insufficient absolute UTC work window before server startup",
         )
         with owned_postgres(args.pg_bin, artifact_root=output / "server") as config:
             server_run = config.owned_root
@@ -965,6 +1047,7 @@ def main(argv: list[str] | None = None) -> int:
             reason="setup_or_shutdown_failed",
             error_type=type(exc).__module__ + "." + type(exc).__qualname__,
         )
+    ended_wall = utc_now()
     report.update(
         {
             "source": pinned,
@@ -972,6 +1055,11 @@ def main(argv: list[str] | None = None) -> int:
             "seed": args.seed,
             "argv": sys.argv if argv is None else [str(Path(__file__)), *argv],
             "actual_elapsed_seconds": time.monotonic() - started,
+            "started_at": started_wall.isoformat(),
+            "ended_at": ended_wall.isoformat(),
+            "wall_elapsed_seconds": (ended_wall - started_wall).total_seconds(),
+            "deadline_utc": options.deadline_utc.isoformat()
+            if options and options.deadline_utc else None,
             "qualification": "UNQUALIFIED_LABORATORY",
             "certification": "HELD",
             "lifecycle_version": LIFECYCLE_VERSION,
@@ -1011,11 +1099,6 @@ def main(argv: list[str] | None = None) -> int:
                 error_type=type(exc).__module__ + "." + type(exc).__qualname__,
             )
     heartbeat.emit({key: report[key] for key in ("state", "reason", "cycles", "certification")})
-    if sink is not None and (sink.output / "summary.json").is_file():
-        try:
-            sink.finish_heartbeat()
-        except Exception:
-            report.update(state="FAILED", reason="heartbeat_metadata_finalization_failed")
     return (
         0
         if (

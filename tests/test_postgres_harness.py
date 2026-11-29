@@ -3,9 +3,31 @@
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 
 import pytest
+
+
+@pytest.mark.parametrize("kind", ["valid", "changed", "large", "symlink", "fifo", "hardlink"])
+def test_marker_inspection_is_bounded_regular_and_exact(tmp_path, kind):
+    tool = load_tool()
+    path = tmp_path / "marker"
+    expected = {"kind": "owned-test", "id": "synthetic"}
+    body = json.dumps(expected)
+    if kind == "symlink":
+        target = tmp_path / "target"
+        target.write_text(body)
+        path.symlink_to(target)
+    elif kind == "fifo":
+        os.mkfifo(path)
+    elif kind == "hardlink":
+        target = tmp_path / "target"
+        target.write_text(body)
+        os.link(target, path)
+    else:
+        path.write_text(body if kind == "valid" else "x" * (8192 if kind == "large" else 1))
+    assert tool.marker_matches(path, expected) is (kind == "valid")
 
 
 def load_tool():

@@ -9,6 +9,18 @@ from pathlib import Path
 
 import pytest
 
+FIXTURE_RELEASE_SHA256 = "9" * 64
+FIXTURE_PG_VERSION = "18.7"
+FIXTURE_PG_SOURCE = f"""
+LIFECYCLE_VERSION = 2
+SOURCE_SHA256 = {FIXTURE_RELEASE_SHA256!r}
+
+def validate_server_binaries(pg_bin):
+    manifest = {{}}
+    if manifest["sha256"] != SOURCE_SHA256 or manifest["version"] != {FIXTURE_PG_VERSION!r}:
+        raise ValueError
+"""
+
 
 def load():
     path = Path(__file__).resolve().parents[1] / "tools/audit_laboratory_evidence.py"
@@ -77,7 +89,7 @@ def subject(tmp_path, monkeypatch, request):
         "uv.lock": "# fixture lock\n",
         "tools/mutation_check.py": producer,
         "tools/postgres_mutation_check.py": producer,
-        "tools/postgres_lab.py": "LIFECYCLE_VERSION = 2\n"
+        "tools/postgres_lab.py": FIXTURE_PG_SOURCE
         if getattr(request, "param", 1) == 2
         else "# legacy\n",
     }.items():
@@ -301,6 +313,15 @@ def subject(tmp_path, monkeypatch, request):
                 ],
             }
         if lane == "postgres-mutations" and getattr(request, "param", 1) == 2:
+            report["server_manifest"].update(
+                version=FIXTURE_PG_VERSION,
+                sha256=FIXTURE_RELEASE_SHA256,
+                server_binary_sha256="1" * 64,
+                binaries_sha256={
+                    tool: str(index) * 64
+                    for index, tool in enumerate(("postgres", "initdb", "pg_ctl", "psql"), start=1)
+                },
+            )
             life = report["lifecycle"]
             life["faults"] = []
             life["lifecycle_version"] = 2
@@ -837,6 +858,45 @@ def test_v2_source_bound_owned_lifecycle_is_consistent(subject):
 
 @pytest.mark.parametrize("subject", [2], indirect=True)
 @pytest.mark.parametrize(
+    "field,value",
+    [
+        ("version", None),
+        ("version", "18.8"),
+        ("sha256", None),
+        ("sha256", "a" * 64),
+        ("server_binary_sha256", None),
+        ("server_binary_sha256", "b" * 64),
+        ("binaries_sha256", None),
+        ("binaries_sha256.postgres", None),
+        ("binaries_sha256.initdb", None),
+        ("binaries_sha256.pg_ctl", None),
+        ("binaries_sha256.psql", None),
+        ("binaries_sha256.initdb", "x" * 64),
+        ("binaries_sha256.pg_ctl", True),
+        ("binaries_sha256.psql", "a" * 63),
+    ],
+)
+def test_v2_requires_consistent_release_and_binary_manifest(subject, field, value):
+    repo, bundle = subject
+    path = bundle / "postgres-mutations/report.json"
+    report = json.loads(path.read_text())
+    record = report["server_manifest"]
+    parts = field.split(".")
+    if len(parts) == 2:
+        record = record[parts[0]]
+    if value is None:
+        del record[parts[-1]]
+    else:
+        record[parts[-1]] = value
+    js(path, report)
+    inventory(repo, bundle)
+    result = load().audit(repo, bundle.relative_to(repo))
+    assert result["state"] == "INCONSISTENT"
+    assert result["checks"][-1]["name"] == "postgres-mutations"
+
+
+@pytest.mark.parametrize("subject", [2], indirect=True)
+@pytest.mark.parametrize(
     "fault",
     [
         "faults",
@@ -916,6 +976,7 @@ def test_lifecycle_version_is_literal_and_not_executed():
     assert module.lifecycle_version(b"# historical") == 1
     assert module.lifecycle_version(b"LIFECYCLE_VERSION = 2") == 2
     for body in (
+        b"LIFECYCLE_VERSION = None",
         b"LIFECYCLE_VERSION = True",
         b"LIFECYCLE_VERSION = 1",
         b"LIFECYCLE_VERSION = int('2')",
@@ -924,6 +985,27 @@ def test_lifecycle_version_is_literal_and_not_executed():
     ):
         with pytest.raises(ValueError):
             module.lifecycle_version(body)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        FIXTURE_PG_SOURCE.replace(repr(FIXTURE_RELEASE_SHA256), "compute_hash()"),
+        FIXTURE_PG_SOURCE + "\nSOURCE_SHA256 = " + repr(FIXTURE_RELEASE_SHA256),
+        FIXTURE_PG_SOURCE.replace(repr(FIXTURE_PG_VERSION), "read_version()"),
+        FIXTURE_PG_SOURCE.replace("raise ValueError", "pass"),
+    ],
+)
+def test_v2_manifest_rejects_unrecognized_pinned_release_guards(body):
+    # All fields are internally consistent. Only the pinned declaration differs.
+    manifest = {
+        "version": FIXTURE_PG_VERSION,
+        "sha256": FIXTURE_RELEASE_SHA256,
+        "server_binary_sha256": "f" * 64,
+        "binaries_sha256": dict.fromkeys(("postgres", "initdb", "pg_ctl", "psql"), "f" * 64),
+    }
+    with pytest.raises(ValueError):
+        load().postgres_manifest(manifest, body.encode())
 
 
 @pytest.mark.parametrize("subject", [2], indirect=True)

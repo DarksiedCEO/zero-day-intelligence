@@ -188,26 +188,69 @@ def mutation_command(
     return config, execution_cwd
 
 
-def lifecycle_version(body: bytes) -> int:
-    """Read a closed literal version declaration, without importing the producer."""
+def producer_module(body: bytes) -> ast.Module:
     module = ast.parse(body.decode("utf-8"))
     require(sum(1 for _ in ast.walk(module)) <= MAX_XML_ELEMENTS)
+    return module
+
+
+def producer_literal(module: ast.Module, name: str, *, default: object) -> object:
     declarations = [
         node
         for node in ast.walk(module)
-        if isinstance(node, ast.Name)
-        and node.id == "LIFECYCLE_VERSION"
-        and isinstance(node.ctx, ast.Store)
+        if isinstance(node, ast.Name) and node.id == name and isinstance(node.ctx, ast.Store)
     ]
     if not declarations:
-        return 1
+        return default
     require(len(declarations) == 1)
     for statement in module.body:
         if isinstance(statement, ast.Assign) and declarations[0] in statement.targets:
             require(len(statement.targets) == 1 and isinstance(statement.value, ast.Constant))
-            require(type(statement.value.value) is int and statement.value.value == 2)
-            return 2
-    raise ValueError("nonliteral lifecycle version")
+            return statement.value.value
+    raise AuditError("nonliteral producer declaration")
+
+
+def lifecycle_version(body: bytes) -> int:
+    """Historical producers omit the version. The supported declaration is literal 2."""
+    absent = object()
+    version = producer_literal(producer_module(body), "LIFECYCLE_VERSION", default=absent)
+    if version is absent:
+        return 1
+    require(type(version) is int and version == 2)
+    return 2
+
+
+def postgres_manifest(manifest: dict[str, Any], producer: bytes) -> None:
+    """Check recorded digests and the pinned v2 producer's literal release guard."""
+    module = producer_module(producer)
+    release_hash = producer_literal(module, "SOURCE_SHA256", default=None)
+    require(hexadecimal(manifest["sha256"]) == hexadecimal(release_hash))
+    version = manifest["version"]
+    require(type(version) is str and re.fullmatch(r"[0-9]{1,3}\.[0-9]{1,3}", version))
+    validators = [
+        node
+        for node in module.body
+        if isinstance(node, ast.FunctionDef) and node.name == "validate_server_binaries"
+    ]
+    require(len(validators) == 1)
+    # A changed guard requires explicit auditor support. Compare ASTs so whitespace
+    # and quote style do not affect release binding. Never evaluate the producer.
+    guard = (
+        f"if manifest['sha256'] != SOURCE_SHA256 or manifest['version'] != {version!r}:\n"
+        "    raise ValueError"
+    )
+    expected = ast.dump(ast.parse(guard).body[0])
+    statements = [
+        statement
+        for top in validators[0].body
+        for statement in (top.body if isinstance(top, ast.Try) else [top])
+    ]
+    require(sum(ast.dump(node) == expected for node in statements if isinstance(node, ast.If)) == 1)
+    digests = manifest["binaries_sha256"]
+    require(type(digests) is dict)
+    for name in ("postgres", "initdb", "pg_ctl", "psql"):
+        hexadecimal(digests[name])
+    require(hexadecimal(manifest["server_binary_sha256"]) == digests["postgres"])
 
 
 def postgres_lifecycle(mutation_report: dict[str, Any], server_run: str, version: int = 1) -> None:
@@ -862,11 +905,16 @@ def audit(repository: Path, bundle: Path) -> dict[str, Any]:
                 require(server_run is not None)
                 producer_path = "tools/postgres_lab.py"
                 # A producer absent from old pinned source has the historical protocol.
-                version = (
-                    lifecycle_version(reader.blob(revision, producer_path))
-                    if producer_path in mutation_report["source_hashes"]
-                    else 1
-                )
+                version = 1
+                if producer_path in mutation_report["source_hashes"]:
+                    producer = reader.blob(revision, producer_path)
+                    version = lifecycle_version(producer)
+                    if version == 2:
+                        postgres_manifest(mutation_report["server_manifest"], producer)
+                        report["limitations"].append(
+                            "PostgreSQL binary digests are producer records. The audit checks "
+                            "their consistency without reading the original executable bytes."
+                        )
                 postgres_lifecycle(mutation_report, server_run, version)
             if missing_classnames:
                 limitation = (

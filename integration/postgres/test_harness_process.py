@@ -56,6 +56,81 @@ def test_marker_corruption_still_reaps_actual_owned_child():
     assert record["faults"] == ["owned database marker changed"]
 
 
+def test_marker_inspection_exception_cannot_bypass_retained_child_cleanup(monkeypatch):
+    original = module.subprocess.Popen
+    children = []
+
+    def capture(args, **kwargs):
+        process = original(args, **kwargs)
+        if Path(args[0]).name == "postgres":
+            children.append(process)
+        return process
+
+    monkeypatch.setattr(module.subprocess, "Popen", capture)
+    original_read = Path.read_text
+
+    def inspection_error(path, *args, **kwargs):
+        if path.name == ".genesis-postgres-lab.json":
+            raise RecursionError("synthetic marker decoder failure")
+        return original_read(path, *args, **kwargs)
+
+    try:
+        with pytest.raises(RuntimeError, match="marker"):
+            with module.owned_postgres(
+                ROOT / "artifacts/postgres-lab/install/bin",
+                artifact_root=ROOT / "artifacts/owned-process-test",
+            ) as config:
+                (config.owned_root / ".genesis-postgres-lab.json").write_text("{}")
+                monkeypatch.setattr(Path, "read_text", inspection_error)
+        assert children[0].poll() == 0
+        record = json.loads((config.owned_root / "lifecycle.json").read_text())
+        assert record["stopped"] is True and record["faults"]
+    finally:
+        # The regression's old code leaks here; contain only our retained child.
+        for child in children:
+            if child.poll() is None:
+                child.send_signal(2)
+                child.wait(timeout=20)
+
+
+def test_failed_spawn_cleans_owned_alias_and_records_failure(monkeypatch):
+    original = module.subprocess.Popen
+    aliases = []
+    original_mkdtemp = module.tempfile.mkdtemp
+
+    def capture_alias(*args, **kwargs):
+        result = original_mkdtemp(*args, **kwargs)
+        if kwargs.get("prefix") == "genesis-pg-":
+            aliases.append(Path(result))
+        return result
+
+    def fail_spawn(args, **kwargs):
+        if Path(args[0]).name == "postgres":
+            raise OSError("synthetic process capacity fault")
+        return original(args, **kwargs)
+
+    monkeypatch.setattr(module.tempfile, "mkdtemp", capture_alias)
+    monkeypatch.setattr(module.subprocess, "Popen", fail_spawn)
+    root = ROOT / "artifacts/owned-spawn-failure-test"
+    try:
+        with pytest.raises((OSError, RuntimeError), match="process capacity"):
+            with module.owned_postgres(ROOT / "artifacts/postgres-lab/install/bin",
+                                       artifact_root=root):
+                pytest.fail("failed spawn cannot yield")
+        assert aliases and not aliases[0].exists()
+        records = sorted(root.glob("run-*/lifecycle.json"), key=lambda p: p.stat().st_mtime_ns)
+        record = json.loads(records[-1].read_text())
+        assert record["server_started"] is False and record["stopped"] is True
+        assert record["faults"]
+    finally:
+        # Red implementation leaves our own alias; remove only its known contents.
+        for alias in aliases:
+            if alias.exists():
+                (alias / "socket").unlink(missing_ok=True)
+                (alias / "owner.json").unlink(missing_ok=True)
+                alias.rmdir()
+
+
 def test_unexpected_owned_child_exit_is_failure(monkeypatch):
     original = module.subprocess.Popen
     children = []

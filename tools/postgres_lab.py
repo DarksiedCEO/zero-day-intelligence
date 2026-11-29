@@ -5,7 +5,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import signal
+import stat
 import subprocess
 import tempfile
 import threading
@@ -22,6 +24,28 @@ LIFECYCLE_VERSION = 2
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_SHA256 = "441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd"
+
+
+def marker_matches(path: Path, expected: dict[str, str]) -> bool:
+    """Inspect only the exact small regular marker created by this owner.
+
+    No JSON decoding, symlink traversal or blocking FIFO open is necessary to
+    compare a closed controller-generated marker. Shutdown never depends on it.
+    """
+    body = json.dumps(expected).encode()
+    if len(body) > 4096:
+        return False
+    try:
+        descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            info = os.fstat(descriptor)
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size != len(body):
+                return False
+            return os.read(descriptor, len(body) + 1) == body
+        finally:
+            os.close(descriptor)
+    except OSError:
+        return False
 
 
 @contextmanager
@@ -249,10 +273,14 @@ def _owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[OwnedPostg
                   "readiness_attempts": [], "reaped": False, "returncode": None}
         processes.append(active)
         with (run / "server.log").open("ab") as log:
-            child = subprocess.Popen(  # noqa: S603 -- verified own executable
-                active["argv"], env=env, cwd=run, stdin=subprocess.DEVNULL,
-                stdout=log, stderr=log, close_fds=True, start_new_session=True,
-            )
+            try:
+                child = subprocess.Popen(  # noqa: S603 -- verified own executable
+                    active["argv"], env=env, cwd=run, stdin=subprocess.DEVNULL,
+                    stdout=log, stderr=log, close_fds=True, start_new_session=True,
+                )
+            except OSError as exc:
+                active["launch_failure"] = type(exc).__name__
+                raise
         active.update(pid=child.pid, started=True)
         deadline = time.monotonic() + 20
         attempts = active["readiness_attempts"]
@@ -363,7 +391,7 @@ def _owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[OwnedPostg
         )
         def restart() -> None:
             with _defer_cleanup_signals():
-                if json.loads(marker_path.read_text()) != marker:
+                if not marker_matches(marker_path, marker):
                     raise RuntimeError("owned database marker changed")
                 stop()
             start()
@@ -380,23 +408,23 @@ def _owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[OwnedPostg
         with _defer_cleanup_signals():
             faults = []
             try:
-                if json.loads(marker_path.read_text()) != marker:
-                    faults.append("owned database marker changed")
-            except (OSError, ValueError):
-                faults.append("owned database marker unreadable")
-            try:
                 stop()
-                stopped = all(entry.get("reaped") is True for entry in processes)
             except RuntimeError as exc:
                 faults.append(str(exc))
-                stopped = bool(processes) and all(
-                    entry.get("reaped") is True for entry in processes
+            finally:
+                stopped = all(
+                    entry.get("started") is False or entry.get("reaped") is True
+                    for entry in processes
                 )
+            for entry in processes:
+                if "launch_failure" in entry:
+                    faults.append("owned PostgreSQL process capacity or launch failure")
+            if not marker_matches(marker_path, marker):
+                faults.append("owned database marker changed")
             try:
                 if stopped and alias is not None:
                     expected = {"lab_id": lab_id, "target": str(socket)}
-                    if (alias_marker is None or not alias_marker.is_file()
-                            or json.loads(alias_marker.read_text()) != expected
+                    if (alias_marker is None or not marker_matches(alias_marker, expected)
                             or link is None or not link.is_symlink() or link.resolve() != socket):
                         faults.append("owned socket identity changed; refusing cleanup")
                     else:

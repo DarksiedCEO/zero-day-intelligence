@@ -271,12 +271,12 @@ def test_backpressured_heartbeat_cannot_block_or_drop_authoritative_result_files
         assert record == {"index": 0, "fixture": "positive", "outcome": "HELD"}
         sink.finish({"state": "COMPLETED", "cycles": 1, "certification": "HELD"})
         heartbeat.emit({"state": "COMPLETED", "cycles": 1})
-        sink.finish_heartbeat()
         summary = json.loads((tmp_path / "summary.json").read_text())
         telemetry = json.loads((tmp_path / "heartbeat.json").read_text())
         assert summary["cycles"] == 1 and summary["heartbeat_before_final"]["dropped"] == 1
-        assert telemetry["heartbeat"]["attempts"] == 2
-        assert telemetry["heartbeat"]["dropped"] == 2
+        assert telemetry["heartbeat"]["attempts"] == 1
+        assert telemetry["heartbeat"]["dropped"] == 1
+        assert telemetry["snapshot_phase"] == "before_terminal_stdout"
     finally:
         if read_fd is not None:
             os.close(read_fd)
@@ -298,3 +298,241 @@ def test_broken_pipe_is_optional_and_descriptor_flags_are_restored():
         assert os.get_blocking(write_fd) is True
     finally:
         os.close(write_fd)
+
+
+def test_mandatory_metadata_failure_cannot_publish_success(tmp_path, monkeypatch):
+    tool = load()
+    sink = tool.ReportSink(tmp_path)
+
+    def unavailable(*args, **kwargs):
+        raise OSError("synthetic metadata disk fault")
+
+    monkeypatch.setattr(sink, "finish_heartbeat", unavailable)
+    with pytest.raises(OSError, match="metadata"):
+        sink.finish({"state": "COMPLETED", "cycles": 1, "certification": "HELD"})
+    assert not (tmp_path / "summary.json").exists()
+
+
+@pytest.mark.parametrize("deadline", [True, "2026-11-30T02:00:00Z", datetime(2026, 11, 30)])
+def test_absolute_deadline_options_reject_non_aware_datetime(deadline):
+    tool = load()
+    with pytest.raises(ValueError, match="deadline"):
+        tool.Options(30, 2, 7, deadline_utc=deadline)
+
+
+def test_absolute_deadline_normalizes_timezone():
+    from datetime import timezone
+
+    tool = load()
+    value = datetime(2026, 11, 29, 18, tzinfo=timezone(timedelta(hours=-8)))
+    options = tool.Options(30, 2, 7, deadline_utc=value)
+    assert options.deadline_utc == datetime(2026, 11, 30, 2, tzinfo=UTC)
+    assert options.deadline_utc.tzinfo is UTC
+
+
+def test_absolute_deadline_stops_next_cycle_after_wall_clock_jump():
+    tool = load()
+    start = datetime(2026, 11, 29, 18, tzinfo=UTC)
+    now = [start]
+    calls = []
+
+    def execute(index, deadline):
+        calls.append(index)
+        return {"index": index}
+
+    def emit(result):
+        # A suspended host may advance UTC while its monotonic clock barely moves.
+        now[0] = start + timedelta(hours=1)
+
+    result = tool.run_loop(
+        tool.Options(300, 10, 7, deadline_utc=start + timedelta(minutes=1)),
+        execute,
+        lambda: 0,
+        emit,
+        wall_now=lambda: now[0],
+    )
+    assert calls == [0]
+    assert result["cycles"] == 1 and result["state"] == "COMPLETED"
+    assert result["reason"] == "insufficient_wall_cycle_window"
+    assert result["elapsed_seconds"] == 0
+
+
+def test_absolute_deadline_denies_initial_dispatch_with_inadequate_wall_window():
+    tool = load()
+    now = datetime(2026, 11, 29, 18, tzinfo=UTC)
+    result = tool.run_loop(
+        tool.Options(300, 10, 7, deadline_utc=now + timedelta(seconds=15)),
+        lambda *_: pytest.fail("inadequate wall window dispatched"),
+        lambda: 0,
+        lambda *_: None,
+        wall_now=lambda: now,
+    )
+    assert result["cycles"] == 0 and result["state"] == "FAILED"
+    assert result["reason"] == "insufficient_wall_cycle_window"
+
+
+def test_absolute_deadline_jump_during_wait_never_returns_resolution_time():
+    tool = load()
+    start = datetime(2026, 11, 29, 18, tzinfo=UTC)
+    wall = iter([start, start, start + timedelta(hours=1)])
+    with pytest.raises(tool.SoakFailure, match="absolute UTC deadline"):
+        tool.wait_after(
+            start + timedelta(seconds=1),
+            100,
+            deadline_utc=start + timedelta(seconds=30),
+            utc_now=lambda: next(wall),
+            monotonic=lambda: 0,
+            sleep=lambda _: None,
+        )
+
+
+def test_absolute_deadline_does_not_replace_monotonic_bound():
+    tool = load()
+    start = datetime(2026, 11, 29, 18, tzinfo=UTC)
+    with pytest.raises(tool.SoakFailure, match="monotonic"):
+        tool.wait_after(
+            start,
+            1,
+            deadline_utc=start + timedelta(hours=1),
+            utc_now=lambda: start,
+            monotonic=lambda: 1,
+            sleep=lambda _: pytest.fail("monotonic deadline ignored"),
+        )
+
+
+def test_absolute_deadline_expired_before_crash_helper_never_spawns(monkeypatch):
+    tool = load()
+    start = datetime(2026, 11, 29, 18, tzinfo=UTC)
+    monkeypatch.setattr(tool, "utc_now", lambda: start)
+    monkeypatch.setattr(tool.subprocess, "Popen", lambda *_a, **_kw: pytest.fail("helper spawned"))
+    with pytest.raises(tool.SoakFailure, match="absolute UTC deadline"):
+        tool.crash_control(None, "unused", 0, float("inf"), deadline_utc=start)
+
+
+def test_absolute_deadline_expired_before_cycle_never_touches_database(monkeypatch):
+    tool = load()
+    start = datetime(2026, 11, 29, 18, tzinfo=UTC)
+    monkeypatch.setattr(tool, "utc_now", lambda: start)
+    monkeypatch.setattr(tool, "unchanged", lambda *_a, **_kw: pytest.fail("work began"))
+    with pytest.raises(tool.SoakFailure, match="absolute UTC deadline"):
+        tool.cycle(None, "unused", 0, float("inf"), tool.Options(30, 1, 7, deadline_utc=start), {})
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "2026-11-30", "2026-11-30T02:00:00", "nan", "2026-13-01T00:00:00Z",
+        "2026-11-30T02:00Z", "2026-11-30T02:00:00+00:60", "2026-11-30T02:00:00+01:99",
+    ],
+)
+def test_deadline_cli_requires_full_aware_rfc3339(text):
+    tool = load()
+    with pytest.raises(ValueError):
+        tool.parse_deadline_utc(text)
+
+
+def test_deadline_cli_accepts_z_and_numeric_timezone():
+    tool = load()
+    expected = datetime(2026, 11, 30, 2, tzinfo=UTC)
+    assert tool.parse_deadline_utc("2026-11-30T02:00:00Z") == expected
+    assert tool.parse_deadline_utc("2026-11-29T18:00:00-08:00") == expected
+
+
+def test_expired_cli_deadline_never_starts_source_inspection_or_server(
+    tmp_path, monkeypatch, capsys
+):
+    tool = load()
+    now = datetime(2026, 11, 29, 18, tzinfo=UTC)
+    monkeypatch.setattr(tool, "utc_now", lambda: now)
+    monkeypatch.setattr(tool, "validate_artifact_root", lambda _: tmp_path / "run")
+    monkeypatch.setattr(tool, "fingerprint", lambda **_: pytest.fail("inspection began"))
+    monkeypatch.setattr(tool, "owned_postgres", lambda *_a, **_kw: pytest.fail("server began"))
+    code = tool.main([
+        "--duration-seconds", "30", "--max-cycles", "1", "--seed", "7",
+        "--deadline-utc", now.isoformat(), "--output", "unused", "--pg-bin", "unused",
+    ])
+    assert code == 1
+    assert json.loads(capsys.readouterr().out)["state"] == "FAILED"
+
+
+def test_absolute_deadline_after_source_inspection_prevents_server_start(
+    tmp_path, monkeypatch, capsys
+):
+    tool = load()
+    start = datetime(2026, 11, 29, 18, tzinfo=UTC)
+    now = [start]
+    monkeypatch.setattr(tool, "utc_now", lambda: now[0])
+    monkeypatch.setattr(tool, "validate_artifact_root", lambda _: tmp_path / "run")
+
+    def inspect(**kwargs):
+        now[0] = start + timedelta(hours=1)
+        return {"fixture": True}
+
+    monkeypatch.setattr(tool, "fingerprint", inspect)
+    monkeypatch.setattr(tool, "owned_postgres", lambda *_a, **_kw: pytest.fail("server began"))
+    code = tool.main([
+        "--duration-seconds", "300", "--max-cycles", "1", "--seed", "7",
+        "--deadline-utc", (start + timedelta(minutes=1)).isoformat(),
+        "--output", "unused", "--pg-bin", "unused",
+    ])
+    assert code == 1
+    assert json.loads(capsys.readouterr().out)["state"] == "FAILED"
+    report = json.loads((tmp_path / "run/summary.json").read_text())
+    assert report["cycles"] == 0
+    assert report["wall_elapsed_seconds"] == 3600
+
+
+def test_absolute_deadline_during_helper_wait_contains_only_owned_child(tmp_path, monkeypatch):
+    import os
+    from types import SimpleNamespace
+
+    tool = load()
+    start = datetime(2026, 11, 29, 18, tzinfo=UTC)
+    wall = iter([start, start + timedelta(hours=1)])
+    monkeypatch.setattr(tool, "utc_now", lambda: next(wall))
+    monkeypatch.setattr(tool.time, "monotonic", lambda: 0)
+    read_out, write_out = os.pipe()
+    read_err, write_err = os.pipe()
+
+    class Child:
+        stdout = os.fdopen(read_out, "rb")
+        stderr = os.fdopen(read_err, "rb")
+        killed = False
+        reaped = False
+
+        def poll(self):
+            return -9 if self.killed else None
+
+        def kill(self):
+            self.killed = True
+
+        def wait(self, *, timeout):
+            assert timeout == 5
+            self.reaped = True
+            return -9
+
+    child = Child()
+    monkeypatch.setattr(tool.subprocess, "Popen", lambda *_a, **_kw: child)
+    config = SimpleNamespace(
+        socket_dir=tmp_path, data_dir=tmp_path, owned_root=tmp_path,
+        database="genesis", user="genesis", port=57439, lab_id="lab-control",
+    )
+    try:
+        with pytest.raises(tool.SoakFailure, match="absolute UTC deadline"):
+            tool.crash_control(config, "unused", 0, 100, deadline_utc=start + timedelta(minutes=1))
+        assert child.killed and child.reaped
+        assert child.stdout.closed and child.stderr.closed
+    finally:
+        child.stdout.close()
+        child.stderr.close()
+        os.close(write_out)
+        os.close(write_err)
+
+
+def test_expired_source_inspection_never_spawns_git(monkeypatch):
+    tool = load()
+    start = datetime(2026, 11, 29, 18, tzinfo=UTC)
+    monkeypatch.setattr(tool, "utc_now", lambda: start)
+    monkeypatch.setattr(tool.subprocess, "Popen", lambda *_a, **_kw: pytest.fail("Git began"))
+    with pytest.raises(tool.SoakFailure, match="absolute UTC deadline"):
+        tool.fingerprint(deadline_utc=start)
