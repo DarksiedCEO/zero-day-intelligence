@@ -237,27 +237,34 @@ class SourceGate:
         if existing is not None:
             raise ForecastBookConflict("guarded submission requires a fresh forecast identity")
 
-    def _freeze_locked(
-        self, db: Any, frozen: FrozenForecastBundle, manifest: SourceManifest, seq: int, head: str
+    def _draft_locked(
+        self, frozen: FrozenForecastBundle, manifest: SourceManifest, seq: int, head: str
     ) -> GuardedForecastReceipt:
-        expected = forecast_digest(frozen)
-        now = self._now()
-        digest = self._book._submit(
-            frozen, authority=self._submission, now=now, connection=db, require_fresh=True
-        )
-        if digest != expected:
-            raise SourceGateDenied("forecast owner did not acknowledge the exact bundle")
+        """Prepare the exact private receipt after acquiring both owner locks."""
         return GuardedForecastReceipt(
             tenant_id=frozen.tenant_id,
             mission_id=frozen.mission_id,
             scope=self.scope,
             manifest=manifest,
             manifest_sha256=frozen.dataset_sha256,
-            forecast_sha256=digest,
+            forecast_sha256=forecast_digest(frozen),
             evidence_head_seq=seq,
             evidence_head_sha256=head,
-            admitted_at=now,
+            admitted_at=self._now(),
         )
+
+    def _freeze_locked(
+        self, db: Any, frozen: FrozenForecastBundle, draft: GuardedForecastReceipt
+    ) -> None:
+        digest = self._book._submit(
+            frozen,
+            authority=self._submission,
+            now=draft.admitted_at,
+            connection=db,
+            require_fresh=True,
+        )
+        if digest != draft.forecast_sha256:
+            raise SourceGateDenied("forecast owner did not acknowledge the exact bundle")
 
     def submit(
         self, bundle: FrozenForecastBundle, manifest: SourceManifest
@@ -268,7 +275,8 @@ class SourceGate:
             with self._evidence.config.connect() as db:
                 owner, seq, head, _ = self._evidence._load(db, frozen.tenant_id)
                 self._check_fresh(db, frozen, manifest, owner)
-                receipt = self._freeze_locked(db, frozen, manifest, seq, head)
+                receipt = self._draft_locked(frozen, manifest, seq, head)
+                self._freeze_locked(db, frozen, receipt)
             return receipt
         except psycopg.Error as exc:
             raise PostgresUnavailable(

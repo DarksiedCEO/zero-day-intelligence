@@ -214,3 +214,107 @@ def test_exported_durable_envelope_checks_the_forecast_and_original_decision():
     ):
         with pytest.raises(ValidationError):
             DurableAdmission.model_validate(decision.model_dump() | changes)
+
+
+@pytest.mark.parametrize("capacity", ["full_count", "full_bytes", "one_byte_short"])
+def test_submit_reserves_exact_receipt_before_body_fetch_or_forecast_write(monkeypatch, capacity):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    from psycopg import sql
+
+    import zero_day.durable_source_gate as durable
+    from zero_day.forecast_book import (
+        CandidateForecast,
+        CaseProbability,
+        FrozenForecastBundle,
+        forecast_digest,
+    )
+    from zero_day.source_gate import SourceGate
+
+    r = receipt()
+    sample = (CaseProbability(case_id="one", probability=0.5),)
+    frozen = FrozenForecastBundle(
+        tenant_id=r.tenant_id,
+        mission_id=r.mission_id,
+        forecast_at=r.admitted_at,
+        cutoff=r.admitted_at,
+        baseline_name="half",
+        baseline=sample,
+        candidates=(CandidateForecast(candidate_id="h", predictions=sample),),
+        dataset_sha256=r.manifest_sha256,
+    )
+    intended = r.model_copy(update={"forecast_sha256": forecast_digest(frozen)})
+    wire_size = len(_encode(intended)[0].encode())
+    existing_size = 4096
+    monkeypatch.setattr(durable, "MAX_ADMISSIONS", 1 if capacity == "full_count" else 10)
+    byte_cap = {
+        "full_count": existing_size + wire_size,
+        "full_bytes": existing_size,
+        "one_byte_short": existing_size + wire_size - 1,
+    }[capacity]
+    monkeypatch.setattr(durable, "MAX_TENANT_BYTES", byte_cap)
+
+    queries, clock_calls, locks = [], [], []
+
+    def execute(query, args):
+        assert "octet_length(receipt)" in query.as_string(), "receipt bodies or DML reached"
+        queries.append(query)
+        return SimpleNamespace(fetchall=lambda: [("other", 1, existing_size, 64)])
+
+    db = SimpleNamespace(execute=execute)
+    synthetic_owner = object()
+    gate = object.__new__(DurableSourceGate)
+    gate._table = sql.Identifier(r.scope.schema_name, "source_admissions_v1")
+    gate._evidence = SimpleNamespace(
+        config=SimpleNamespace(connect=lambda: nullcontext(db)),
+        _load=lambda *args: (synthetic_owner, r.evidence_head_seq, r.evidence_head_sha256, 100),
+    )
+    gate._gate = object.__new__(SourceGate)
+    gate._gate._scope = r.scope
+    gate._gate._submission = object()
+    gate._book = gate._gate._book = SimpleNamespace(
+        _submit=lambda *a, **kw: pytest.fail("forecast write reached on exhausted capacity")
+    )
+    gate._gate._request = lambda bundle, manifest: (bundle, manifest)
+    gate._gate._check_fresh = lambda *args: locks.append("both")
+
+    def clock():
+        assert locks == ["both"]
+        clock_calls.append(1)
+        return r.admitted_at
+
+    gate._gate._clock = clock
+    with pytest.raises(SourceGateDenied, match="capacity"):
+        gate.submit(frozen, r.manifest)
+    assert len(queries) == 1
+    assert clock_calls == [1]
+
+
+@pytest.mark.parametrize("reserve", [0, 1])
+def test_full_read_and_exact_fit_reservation_allow_bounded_body(monkeypatch, reserve):
+    from types import SimpleNamespace
+
+    from psycopg import sql
+
+    import zero_day.durable_source_gate as durable
+
+    r = receipt()
+    encoded, digest = _encode(r)
+    size = len(encoded.encode())
+    monkeypatch.setattr(durable, "MAX_ADMISSIONS", 1 + reserve)
+    monkeypatch.setattr(durable, "MAX_TENANT_BYTES", size + reserve)
+    gate = object.__new__(DurableSourceGate)
+    gate._gate = SimpleNamespace(scope=r.scope)
+    gate._table = sql.Identifier(r.scope.schema_name, "source_admissions_v1")
+    responses = iter(([(r.mission_id, 1, size, 64)], [(r.mission_id, 1, encoded, digest)]))
+
+    def execute(*args):
+        return SimpleNamespace(fetchall=lambda: next(responses))
+
+    rows, prior_size = gate._rows(
+        SimpleNamespace(execute=execute), r.tenant_id, reserve_bytes=reserve
+    )
+    assert rows == {r.mission_id: (digest, r)}
+    assert prior_size == size
+    assert next(responses, None) is None

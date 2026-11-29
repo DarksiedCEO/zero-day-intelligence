@@ -217,6 +217,47 @@ def test_reopen_rejects_modified_installed_shape(lab, change):
         lab.opened()
 
 
+@pytest.mark.parametrize("drift", ["guard_columns", "extra_unique_index", "extra_plain_index"])
+def test_reopen_checks_guard_coverage_and_exact_primary_index(lab, drift):
+    with lab.config.connect() as db:
+        if drift == "guard_columns":
+            db.execute(sql.SQL("DROP TRIGGER immutable ON {}").format(lab.gate._table))
+            db.execute(
+                sql.SQL(
+                    "CREATE TRIGGER immutable BEFORE UPDATE OF version OR DELETE OR TRUNCATE "
+                    "ON {} FOR EACH STATEMENT EXECUTE FUNCTION {}()"
+                ).format(
+                    lab.gate._table, sql.Identifier(lab.schema, "source_admissions_v1_immutable")
+                )
+            )
+        elif drift == "extra_unique_index":
+            db.execute(
+                sql.SQL("CREATE UNIQUE INDEX one_per_tenant ON {} (tenant)").format(lab.gate._table)
+            )
+        else:
+            db.execute(
+                sql.SQL("CREATE INDEX extra_mission ON {} (mission)").format(lab.gate._table)
+            )
+    with pytest.raises(PostgresScopeError, match="write guard|table shape"):
+        lab.opened()
+
+
+def test_canonical_reopen_accepts_multiple_missions_for_one_tenant(lab, monkeypatch):
+    import zero_day.durable_source_gate as durable
+
+    monkeypatch.setattr(durable, "MAX_ADMISSIONS", 2)
+    reopened = lab.opened()
+    first = reopened.submit(lab.bundle, lab.manifest)
+    # Same-length mission IDs, identical evidence head and identical clock instant.
+    exact_total = 2 * len(_encode(first.receipt)[0].encode())
+    monkeypatch.setattr(durable, "MAX_TENANT_BYTES", exact_total)
+    another = lab.bundle.model_copy(update={"mission_id": "n"})
+    second = reopened.submit(another, lab.manifest)
+    assert len(_encode(first.receipt)[0]) + len(_encode(second.receipt)[0]) == exact_total
+    assert first == reopened.historical("t", "m")
+    assert second == reopened.historical("t", "n")
+
+
 @pytest.mark.parametrize(
     "fault", ["suppress", "late_source", "late_resolution", "changed_receipt", "bad_forecast"]
 )
@@ -410,8 +451,8 @@ def test_rejects_prior_receipt_substitution_with_same_row_count_and_lengths(lab,
     assert len(encoded) == len(_encode(prior.receipt)[0])
     original = lab.gate._rows
 
-    def read(db, tenant, mission=None):
-        rows, total = original(db, tenant, mission)
+    def read(db, tenant, mission=None, *, reserve_bytes=0):
+        rows, total = original(db, tenant, mission, reserve_bytes=reserve_bytes)
         if "n" in rows:
             rows["m"] = digest, changed
         return rows, total

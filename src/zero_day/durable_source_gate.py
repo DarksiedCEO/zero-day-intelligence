@@ -146,7 +146,7 @@ _FK = sql.SQL(
 )
 
 
-def _shape(db: Any, relation: int) -> tuple[Any, Any]:
+def _shape(db: Any, relation: int) -> tuple[Any, Any, Any]:
     columns = db.execute(
         """
         SELECT attnum,attname,atttypid,atttypmod,attnotnull,attcollation,
@@ -164,7 +164,22 @@ def _shape(db: Any, relation: int) -> tuple[Any, Any]:
     """,
         (relation,),
     ).fetchall()
-    return columns, rules
+    # The template has one index. A second row is enough to reject an extra index.
+    # Names, OIDs of individual indexes, and maintenance state vary across relations.
+    indexes = db.execute(
+        """
+        SELECT i.indnatts,i.indnkeyatts,i.indisunique,i.indnullsnotdistinct,i.indisprimary,
+               i.indisexclusion,i.indimmediate,i.indisvalid,i.indisready,i.indislive,
+               i.indkey::smallint[],i.indclass::oid[],i.indcollation::oid[],i.indoption::smallint[],
+               pg_get_expr(i.indexprs,i.indrelid),pg_get_expr(i.indpred,i.indrelid),c.relam,
+               EXISTS(SELECT 1 FROM pg_constraint k WHERE k.conrelid=i.indrelid
+                      AND k.contype='p' AND k.conindid=i.indexrelid)
+        FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
+        WHERE i.indrelid=%s ORDER BY i.indisprimary DESC,i.indexrelid LIMIT 2
+    """,
+        (relation,),
+    ).fetchall()
+    return columns, rules, indexes
 
 
 class DurableSourceGate:
@@ -273,6 +288,7 @@ class DurableSourceGate:
         guards = db.execute(
             """
             SELECT t.tgname,t.tgtype,t.tgenabled::text,t.tgnargs,t.tgqual IS NULL,t.tgconstraint,
+                   cardinality(t.tgattr::smallint[])=0,
                    n.nspname,p.proname,l.lanname,p.prosrc,p.proowner=current_user::regrole,
                    p.pronargs,p.prorettype='trigger'::regtype,p.prosecdef,p.proconfig IS NULL
             FROM pg_trigger t JOIN pg_proc p ON p.oid=t.tgfoid
@@ -289,6 +305,7 @@ class DurableSourceGate:
                 0,
                 True,
                 0,
+                True,
                 schema,
                 _GUARD,
                 "plpgsql",
@@ -303,7 +320,7 @@ class DurableSourceGate:
             raise PostgresScopeError("unexpected durable admission write guard")
 
     def _rows(
-        self, db: Any, tenant: str, mission: str | None = None
+        self, db: Any, tenant: str, mission: str | None = None, *, reserve_bytes: int = 0
     ) -> tuple[dict[str, tuple[str, GuardedForecastReceipt]], int]:
         """Read locked, size-bounded entries for an inventory or one indexed identity."""
         predicate = sql.SQL("tenant=%s") if mission is None else sql.SQL("tenant=%s AND mission=%s")
@@ -317,7 +334,7 @@ class DurableSourceGate:
             ).format(self._table, predicate),
             (*params, limit),
         ).fetchall()
-        if len(sizes) >= limit:
+        if len(sizes) >= limit or (reserve_bytes and len(sizes) >= MAX_ADMISSIONS):
             raise SourceGateDenied("admission row capacity exceeded")
         total = 0
         expected = {}
@@ -334,7 +351,7 @@ class DurableSourceGate:
                 raise SourceGateDenied("invalid admission row bounds")
             total += size
             expected[key] = size
-        if total > MAX_TENANT_BYTES:
+        if total + reserve_bytes > MAX_TENANT_BYTES:
             raise SourceGateDenied("admission tenant byte capacity exceeded")
         if not expected:
             return {}, 0
@@ -373,13 +390,13 @@ class DurableSourceGate:
             with self._evidence.config.connect() as db:
                 owner, seq, head, total = self._evidence._load(db, tenant)
                 self._gate._check_fresh(db, frozen, manifest, owner)
-                before, prior_bytes = self._rows(db, tenant)
-                if mission in before or len(before) >= MAX_ADMISSIONS:
-                    raise SourceGateDenied("admission occupied or tenant capacity reached")
-                receipt = self._gate._freeze_locked(db, frozen, manifest, seq, head)
+                receipt = self._gate._draft_locked(frozen, manifest, seq, head)
                 encoded, digest = _encode(receipt)
-                if prior_bytes + len(encoded.encode()) > MAX_TENANT_BYTES:
-                    raise SourceGateDenied("admission tenant byte capacity exceeded")
+                receipt_bytes = len(encoded.encode())
+                before, prior_bytes = self._rows(db, tenant, reserve_bytes=receipt_bytes)
+                if mission in before:
+                    raise SourceGateDenied("admission identity occupied")
+                self._gate._freeze_locked(db, frozen, receipt)
                 written = db.execute(
                     sql.SQL(
                         "INSERT INTO {} (tenant,mission,version,receipt,digest) "
@@ -392,7 +409,7 @@ class DurableSourceGate:
                 db.execute("SET CONSTRAINTS ALL IMMEDIATE")
                 after, final_bytes = self._rows(db, tenant)
                 if (
-                    final_bytes != prior_bytes + len(encoded.encode())
+                    final_bytes != prior_bytes + receipt_bytes
                     or after.keys() != before.keys() | {mission}
                     or any(after[k][0] != old[0] for k, old in before.items())
                     or _encode(after[mission][1]) != (encoded, digest)
