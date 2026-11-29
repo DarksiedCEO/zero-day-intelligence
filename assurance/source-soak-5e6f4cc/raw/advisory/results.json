@@ -1,0 +1,95 @@
+{
+  "pin": "5e6f4cc9df9d7d6957181432444d2388902d8987",
+  "tree": "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+  "python": "3.12.14 (main, Sep 24 2026, 17:46:32) [Clang 22.1.3 ]",
+  "archive_sha256": "6f80f84cfe6b96da99d710cf7ce47b782209a36a1e7652a5146f699fab65feaf",
+  "native_database_executed": false,
+  "input_export": {
+    "path": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-cli-6accfbf-execution/artifacts/source-final312/cycles.jsonl",
+    "sha256": "7b03c7bd03dcda9751d204752056501563ab6fb50356b2f7c5caf91123a8ac82",
+    "status": "Previously completed finite-run export; this probe only revalidates its bytes against the new projection, not a new driver/native run."
+  },
+  "projection_controls": [
+    {
+      "name": "projection-0",
+      "denied": false,
+      "expected_denial": false,
+      "result": {
+        "fixture": "positive",
+        "sources_retained": true,
+        "replay": 1,
+        "source_count": 24,
+        "phase_time": "2026-11-29T20:37:16.091434+00:00"
+      }
+    },
+    {
+      "name": "projection-1",
+      "denied": false,
+      "expected_denial": false,
+      "result": {
+        "fixture": "negative",
+        "sources_retained": false,
+        "replay": 1,
+        "source_count": 24,
+        "phase_time": "2026-11-29T20:37:26.316228+00:00"
+      }
+    },
+    {
+      "name": "denial-modelhash",
+      "denied": true,
+      "type": "SoakFailure",
+      "message": "typed export or digest differs",
+      "expected_denial": true
+    },
+    {
+      "name": "denial-rawsource",
+      "denied": true,
+      "type": "SoakFailure",
+      "message": "source export differs from admission binding",
+      "expected_denial": true
+    },
+    {
+      "name": "denial-historicalbuild",
+      "denied": true,
+      "type": "SoakFailure",
+      "message": "historical replay changed the retained packet",
+      "expected_denial": true
+    },
+    {
+      "name": "denial-workerclaim",
+      "denied": true,
+      "type": "SoakFailure",
+      "message": "raw worker claims differ from canonical synthesis checkpoint",
+      "expected_denial": true
+    },
+    {
+      "name": "denial-workerallowedsubset",
+      "denied": true,
+      "type": "SoakFailure",
+      "message": "raw worker claims differ from canonical synthesis checkpoint",
+      "expected_denial": true
+    },
+    {
+      "name": "denial-ledgerhead",
+      "denied": true,
+      "type": "SoakFailure",
+      "message": "mission event chain differs",
+      "expected_denial": true
+    },
+    {
+      "name": "denial-sourcebinding",
+      "denied": true,
+      "type": "SoakFailure",
+      "message": "source export differs from admission binding",
+      "expected_denial": true
+    },
+    {
+      "name": "denial-score",
+      "denied": true,
+      "type": "ValidationError",
+      "message": "1 validation error for SourceCompletionPacket\nevaluation.score.scores.0.summary\n  Value error, brier_improvement does not match the reported losses [type=value_error, input_value={'baseline_brier': 0.25, ...s': 0.22314355131420957}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "expected_denial": true
+    }
+  ],
+  "pinned_test_exit": 0
+}

@@ -1,0 +1,37 @@
+{
+  "smoke312": {
+    "evidence": "raw/verification/source-smoke312.stdout.log",
+    "exit_code": 0,
+    "observation": "parent observed actual tool exit",
+    "scope": "Original finite two-cycle child. Elapsed terminal stdout observation only. External through-wait timing not supplied.",
+    "session": 63406
+  },
+  "smoke314": {
+    "evidence": "raw/verification/source-smoke314.stdout.log",
+    "exit_code": 0,
+    "observation": "parent observed actual tool exit",
+    "scope": "Original finite two-cycle child. Elapsed terminal stdout observation only. External through-wait timing not supplied.",
+    "session": 90958
+  },
+  "static": {
+    "evidence": "raw/verification",
+    "exit_code": 0,
+    "observation": "parent observed actual tool exit",
+    "scope": "One original command session for the two environment inventories, 28-module mypy, scoped strict driver mypy and Ruff.",
+    "session": 68858
+  },
+  "unit312": {
+    "evidence": "raw/units/source-soak-unit-venv/summary.json",
+    "exit_code": 0,
+    "observation": "parent observed actual tool exit",
+    "scope": "Original unit supervisor. Structured child wait, reaping and timing recorded.",
+    "session": 10200
+  },
+  "unit314": {
+    "evidence": "raw/units/source-soak-unit-venv314/summary.json",
+    "exit_code": 0,
+    "observation": "parent observed actual tool exit",
+    "scope": "Original unit supervisor. Structured child wait, reaping and timing recorded.",
+    "session": 85830
+  }
+}

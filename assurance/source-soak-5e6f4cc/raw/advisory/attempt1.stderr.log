@@ -1,0 +1,11 @@
+fatal: pathspec 'tests/conftest.py' did not match any files
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-soak-5e6f4cc-review/probe.py", line 9, in <module>
+    archive=subprocess.check_output(['/usr/bin/git','archive',P,*SCOPE],cwd=R)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/git', 'archive', '5e6f4cc9df9d7d6957181432444d2388902d8987', 'src', 'tools', 'tests/test_source_soak.py', 'tests/test_source_completion.py', 'tests/test_source_laboratory_cli.py', 'tests/conftest.py', 'pyproject.toml']' returned non-zero exit status 128.
