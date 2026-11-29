@@ -1,0 +1,17 @@
+2026-11-29 12:44:34.247 PST [59403] LOG:  starting PostgreSQL 18.7 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit
+2026-11-29 12:44:34.247 PST [59403] LOG:  listening on Unix socket "/private/tmp/genesis-pg-1axf26la/socket/.s.PGSQL.57439"
+2026-11-29 12:44:34.252 PST [59411] LOG:  database system was shut down at 2026-11-29 12:44:34 PST
+2026-11-29 12:44:34.253 PST [59403] LOG:  database system is ready to accept connections
+2026-11-29 12:49:34.259 PST [59409] LOG:  checkpoint starting: time
+2026-11-29 12:51:58.099 PST [59409] LOG:  checkpoint complete: wrote 1413 buffers (8.6%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=143.833 s, sync=0.005 s, total=143.839 s; sync files=351, longest=0.001 s, average=0.001 s; distance=8381 kB, estimate=8381 kB; lsn=0/2268250, redo lsn=0/1F53808
+2026-11-29 12:54:34.104 PST [59409] LOG:  checkpoint starting: time
+2026-11-29 12:55:17.500 PST [59409] LOG:  checkpoint complete: wrote 426 buffers (2.6%), wrote 2 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=43.394 s, sync=0.002 s, total=43.397 s; sync files=36, longest=0.001 s, average=0.001 s; distance=5109 kB, estimate=8054 kB; lsn=0/24DECE0, redo lsn=0/2450D20
+2026-11-29 12:59:34.506 PST [59409] LOG:  checkpoint starting: time
+2026-11-29 13:00:22.794 PST [59409] LOG:  checkpoint complete: wrote 474 buffers (2.9%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=48.285 s, sync=0.002 s, total=48.289 s; sync files=33, longest=0.001 s, average=0.001 s; distance=4058 kB, estimate=7654 kB; lsn=0/2929910, redo lsn=0/28475D0
+2026-11-29 13:04:22.680 PST [59403] LOG:  received fast shutdown request
+2026-11-29 13:04:22.681 PST [59403] LOG:  aborting any active transactions
+2026-11-29 13:04:22.697 PST [59403] LOG:  background worker "logical replication launcher" (PID 59418) exited with exit code 1
+2026-11-29 13:04:22.697 PST [59409] LOG:  shutting down
+2026-11-29 13:04:22.698 PST [59409] LOG:  checkpoint starting: shutdown immediate
+2026-11-29 13:04:22.716 PST [59409] LOG:  checkpoint complete: wrote 523 buffers (3.2%), wrote 2 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.017 s, sync=0.002 s, total=0.020 s; sync files=35, longest=0.001 s, average=0.001 s; distance=4553 kB, estimate=7344 kB; lsn=0/2CB9D00, redo lsn=0/2CB9D00
+2026-11-29 13:04:22.719 PST [59403] LOG:  database system is shut down

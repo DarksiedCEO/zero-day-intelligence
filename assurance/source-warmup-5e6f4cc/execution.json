@@ -1,0 +1,41 @@
+{
+  "completed_file_copies": 19,
+  "original_offline_audit": {
+    "completion_chunk": "2dc092",
+    "exit_code": 0,
+    "file": "raw/operations/root-audit828.json",
+    "session": 85084,
+    "tool_commit": "828a3421b8b09f503260afa3fd34e6ee749ee648"
+  },
+  "producer": {
+    "completion_chunk": "776da8",
+    "exit_code": 0,
+    "recorded_application_argv": [
+      "tools/soak_source_laboratory.py",
+      "--output",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-soak-5e6f4cc-execution/artifacts/source-soak-warmup",
+      "--pg-bin",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-soak-5e6f4cc-execution/artifacts/postgres-lab/install/bin",
+      "--duration-seconds",
+      "1200",
+      "--window-seconds",
+      "10",
+      "--max-cycles",
+      "120",
+      "--deadline-utc",
+      "2026-11-30T01:45:00Z"
+    ],
+    "session": 65517,
+    "structured_supervisor_elapsed": null,
+    "terminal_stdout": {
+      "cycles": 116,
+      "elapsed_before_terminal_stdout_seconds": 1190.3053906249988,
+      "published": true,
+      "reason": "insufficient_wall_cycle_window",
+      "recorded_after_publication_attempt_at": "2026-11-29T21:04:23.382093+00:00",
+      "state": "COMPLETED"
+    }
+  },
+  "raw_bytes": 11274290,
+  "reported_by": "Parent observed the original process waits on this host. Curation reread the completed files."
+}
