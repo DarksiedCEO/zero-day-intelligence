@@ -192,8 +192,20 @@ def test_replay_and_append_enforce_event_and_byte_limits(evidence, monkeypatch):
     with monkeypatch.context() as patch:
         patch.setattr(module, "MAX_EVENTS", 1)
         assert ledger.get("source", "tenant").state is EvidenceState.RAW
+        original_apply = ledger._apply
+        new_operations = []
+
+        def observe_new_work(memory, operation):
+            # Existing source replay is legitimate; only the new over-cap operation is forbidden.
+            if operation.record_id == "next":
+                new_operations.append(operation.record_id)
+                pytest.fail("event cap must deny before applying the new operation")
+            return original_apply(memory, operation)
+
+        patch.setattr(ledger, "_apply", observe_new_work)
         with pytest.raises(EvidenceDenied):
             ledger.add_raw("next", "tenant", b"next", authority=authority)
+        assert new_operations == []
     with monkeypatch.context() as patch:
         patch.setattr(module, "MAX_JOURNAL_BYTES", 1)
         with pytest.raises(EvidenceDenied):

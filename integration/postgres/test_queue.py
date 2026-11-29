@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
+from psycopg import sql
 
 from zero_day.job_queue import JobQueue, JobStatus, QueueConflict
 
@@ -51,13 +52,38 @@ def test_concurrent_claims_charge_once(queue):
     assert queue.claim("tenant", "mission", "worker", now=NOW) is None
 
 
-def test_expired_is_held_then_explicit_retry_and_stale_ack_rejected(queue):
+def test_expired_is_held_then_explicit_retry_and_stale_ack_rejected(queue, monkeypatch):
     queue.enqueue("tenant", "mission", "job", {}, 2)
     old = queue.claim("tenant", "mission", "worker", now=NOW, lease_seconds=1)
     expired = NOW + timedelta(seconds=1)
     with pytest.raises(QueueConflict):
         queue.complete(old, result={}, now=expired)
+    original_confirmation = queue._confirm_recovery
+    observed_recoveries = []
+
+    def confirm_actual_recovery_state(db, tenant, mission):
+        rows = db.execute(
+            sql.SQL(
+                "SELECT target.job_id,current.status,current.token,current.worker_id,"
+                "current.expires_at,current.payload,current.max_attempts,current.attempts,"
+                "current.result,current.error_code FROM pg_temp.genesis_recovery_targets AS target "
+                "LEFT JOIN {} AS current ON current.tenant=%s AND current.mission=%s "
+                "AND current.job_id=target.job_id ORDER BY target.job_id"
+            ).format(queue.table),
+            (tenant, mission),
+        ).fetchall()
+        if rows:
+            # Inspect real transaction-visible rows before the retained fallback guard.
+            assert rows == [
+                (old.job.job_id, "HELD", None, None, None, old.job.payload_json,
+                 old.job.max_attempts, old.attempt, old.job.result_json, old.job.error_code)
+            ], "expired jobs must become HELD without transient automatic redelivery"
+            observed_recoveries.append(rows)
+        original_confirmation(db, tenant, mission)
+
+    monkeypatch.setattr(queue, "_confirm_recovery", confirm_actual_recovery_state)
     assert queue.claim("tenant", "mission", "worker", now=expired) is None
+    assert observed_recoveries
     held = queue.enqueue("tenant", "mission", "job", {}, 2)
     assert held.status == JobStatus.HELD
     assert held.attempts == 1

@@ -43,7 +43,7 @@ def test_transition_and_definition_conflicts(tmp_path):
         ledger.history("other-tenant", "mission")
 
 
-def test_budget_atomic_under_concurrency(tmp_path):
+def test_budget_atomic_under_concurrency(tmp_path, monkeypatch):
     path = tmp_path / "run.sqlite"
     ledger = Ledger(path)
     register(ledger, limit=1)
@@ -55,8 +55,28 @@ def test_budget_atomic_under_concurrency(tmp_path):
         results = list(pool.map(lambda _: append(), range(8)))
     assert len({event.sha256 for event in results}) == 1
     assert len(ledger.history("tenant", "mission")) == 1
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+
+    original_db = ledger._db
+    write_attempts = []
+
+    @contextmanager
+    def observe_exhausted_append():
+        with original_db() as db:
+            def execute(query, parameters=()):
+                # Observe the real SQLite DML boundary, not a fallback exception class.
+                if query.startswith("INSERT INTO events "):
+                    write_attempts.append(query)
+                    pytest.fail("exhausted mission attempted an event INSERT before denial")
+                return db.execute(query, parameters)
+            yield SimpleNamespace(execute=execute)
+
+    monkeypatch.setattr(ledger, "_db", observe_exhausted_append)
     with pytest.raises(BudgetExhausted):
         ledger.append("tenant", "mission", "scout", Stage.SCOUTED, {})
+    assert write_attempts == []
+    assert len(ledger.history("tenant", "mission")) == 1
 
 
 def test_corrupt_payload_or_truncated_chain_fails_on_reopen(tmp_path):
