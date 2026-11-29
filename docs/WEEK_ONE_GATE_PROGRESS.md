@@ -142,3 +142,34 @@ Historical elapsed fields sampled before mandatory publication are not full
 invocation measurements. New summaries name that boundary explicitly; external
 supervisors can measure child execution through exit. No hard filesystem latency
 bound, signed attestation or independent certification is claimed.
+
+
+## Publication evidence and current source-import checkpoint
+
+The158b474 publication run is now retained in assurance/laboratory-158b474:
+860 cases per Python with zero failures/errors/skips in saved JUnit; both actual
+CLI parent supervisors observed exit0. All four exported controls recompute
+exactly using the matching interpreter. Fresh lint/type checks passed. Original
+pytest command lines are explicitly reconstructed and their exit codes are
+parent-reported from the continuation record, not newly fabricated receipts.
+
+Source-import validation and a sustained actual-PhasedController driver were
+committed atf8efb16. Its native two-control smoke exited0 with48 resolved public
+synthetic cases, one exact replay, unchanged source and normal owned-server reap.
+Both initial broad suites and the subsequent serial3.12 retry failed; native
+shared-memory exhaustion is being investigated and repaired. These failures
+remain actual failed attempts, not a passing verification result. Core17/18 and
+PostgreSQL31/33 mutation campaigns exited1, retaining the original three non-kills.
+
+Later7aa1da3 tightens replay identity/type checks and corrects timing labels.
+Commit37e4025 adds four source-import mutations to each catalog, preserving all
+original18/33 entries. Its28 focused catalog tests passed; new core controls
+executed genuinely failing mutants, while PostgreSQL additions await actual native
+execution after resource recovery. The extended58b972a component soak remains a
+separate running historical measurement and does not cover this new API.
+
+Current GitHub606413f CI independently reports731 unit tests passing but the job
+failed on the existing ledger-budget mutation INCONCLUSIVE result. Remote CI
+success is not claimed. Full Crew activation, independent reviewer isolation,
+sealed evaluator ownership, live data/provider authority and certification remain
+held. These limits do not block the authorized restricted laboratory work.

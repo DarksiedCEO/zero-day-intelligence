@@ -345,3 +345,36 @@ Defer stricter standalone lifecycle-JSON identity validation, startup receipt
 discovery and a separate two-control demo database-size sampler: actual manager
 closure remains mandatory, failure remains conservative, and no independent
 attestation or database quota is claimed. Those limits must remain documented.
+
+
+## D041 — Exact source admission and owner acknowledgments
+
+The public-synthetic importer validates the exact Decimal probability domain
+before conversion to the existing float contract, rejects nested containers
+before recursive JSON decoding, and verifies each actual RAW/provenance/source-
+reported acknowledgment before another mutation or receipt. The legacy import
+remains three individually atomic calls; no rollback or retry success is inferred.
+The source checkpoint is f8efb1666d4ebe355bb6949f90833dacb498e41a.
+
+## D042 — Native test resource exhaustion remains a failure
+
+The first f8efb16 native suites exited1: Python3.12 recorded977 passes/3 failures;
+Python3.14 recorded789 passes/191 setup errors. A separate serial3.12 rerun also
+exited1 with970 passes/10 failures. Logs and receipts are retained separately.
+Native diagnostics found the macOS32-segment SysV limit exhausted, including
+unattached56-byte segments traceable to retained forced-stop laboratory children.
+Serializing starts alone did not repair the exhausted state. No kernel limit or
+security setting is changed. Cleanup must target only freshly revalidated owned
+resources and must preserve forced-stop failure status. No passing broad proof
+for this revision is inferred from environment diagnosis or focused tests.
+
+## D043 — Exact replay scope and measured timing boundaries
+
+The phased soak requires a typed preparation receipt with the original tenant
+and mission as well as matching hashes/history, then exact completion and frozen
+forecast replays. Each replay test executes correctly in a fresh process. Cycle
+latency is explicitly measured before event emission; directory inspection,
+fsync and heartbeat emission are outside that sample. A cancellation after a
+durable JSONL write may leave an event beyond the failed summary counter and
+requires reconciliation. Neither exact replay nor a requested duration is a
+provider-dispatch or uninterrupted-execution claim.
