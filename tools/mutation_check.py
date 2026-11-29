@@ -285,6 +285,47 @@ MUTATIONS += (
 )
 
 
+# Intrinsic source envelopes and the post-reservation pre-startup deadline.
+MUTATIONS += (
+    Mutation(
+        "intrinsic-current-admission-head-inconsistent-accepted",
+        "durable_source_gate.py",
+        "        if self.current_head_seq < original.evidence_head_seq or (\n"
+        "            self.current_head_seq == original.evidence_head_seq\n"
+        "            and self.current_head_sha256 != original.evidence_head_sha256\n"
+        "        ):\n",
+        "        if False:\n",
+        "test_durable_source_gate.py::test_current_envelope_rejects_a_head_inconsistent_with_its_original_anchor",
+    ),
+    Mutation(
+        "intrinsic-durable-admission-minimum-source-events-ignored",
+        "durable_source_gate.py",
+        "        or receipt.evidence_head_seq < 4 * len(receipt.manifest.refs)\n",
+        "        or False\n",
+        "test_durable_source_gate.py::test_durable_envelope_denies_impossible_bound_source_event_count",
+    ),
+    Mutation(
+        "intrinsic-guarded-score-clipped-loss-bound-ignored",
+        "source_evaluation.py",
+        "    if any(\n"
+        "        item.summary.log_loss > _MAX_GUARDED_LOG_LOSS\n"
+        "        or item.summary.baseline_log_loss > _MAX_GUARDED_LOG_LOSS\n"
+        "        for item in candidates\n"
+        "    ):\n",
+        "    if False:\n",
+        "test_source_evaluation.py::test_guarded_receipt_denies_loss_outside_canonical_clipping_range",
+    ),
+    Mutation(
+        "source-preparation-post-reservation-cutoff-ignored",
+        "source_controller.py",
+        "            if now > mission.cutoff:\n"
+        '                raise PhaseDenied("source synthesis deadline expired before startup")\n',
+        "",
+        "test_source_controller.py::test_cutoff_crossed_while_charging_prevents_startup",
+    ),
+)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

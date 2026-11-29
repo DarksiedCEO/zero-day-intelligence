@@ -262,3 +262,49 @@ def test_durable_admission_core_catalog_preserves_prior_and_detects_defects(tmp_
         failed = {case.attrib["name"] for case in cases if case.find("failure") is not None}
         method = mutation.test.split("::")[1]
         assert failed == {f"{method}[{param}]" for param in expected[mutation.name]}
+
+
+def test_intrinsic_and_startup_catalog_preserves_prior_and_detects_new_guards(tmp_path):
+    import hashlib
+    from dataclasses import asdict
+    from xml.etree import ElementTree
+
+    prior = json.dumps(
+        [asdict(m) for m in checker.MUTATIONS[:28]], sort_keys=True, separators=(",", ":")
+    ).encode()
+    assert hashlib.sha256(prior).hexdigest() == (
+        "10bdb4519d5d5e48b6f6b346948edff648adb7b32eb7d3b9e0f12cde4cb23238"
+    )
+    expected = {
+        "intrinsic-current-admission-head-inconsistent-accepted": {
+            "earlier", "same-sequence-different-hash",
+        },
+        "intrinsic-durable-admission-minimum-source-events-ignored": {"1", "64"},
+        "intrinsic-guarded-score-clipped-loss-bound-ignored": {"log_loss", "baseline_log_loss"},
+        "source-preparation-post-reservation-cutoff-ignored": None,
+    }
+    assert len(checker.MUTATIONS) == 32
+    additions = checker.MUTATIONS[28:]
+    assert {m.name for m in additions} == expected.keys()
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        snapshot = tmp_path / mutation.name
+        checker.copy_snapshot(root, snapshot)
+        baseline = checker.run_tests(
+            Path(sys.executable), snapshot, mutation.test,
+            tmp_path / (mutation.name + "-baseline"), 30,
+        )
+        assert baseline["classification"] == "SURVIVED", baseline
+        target = snapshot / "src/zero_day" / mutation.path
+        checker.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        evidence = tmp_path / (mutation.name + "-mutant")
+        mutant = checker.run_tests(Path(sys.executable), snapshot, mutation.test, evidence, 30)
+        assert mutant["classification"] == "KILLED", mutant
+        classes = json.loads((evidence / "junit.classes.json").read_text())
+        assert classes and set(classes) <= {"builtins.AssertionError", "pytest.fail"}
+        cases = ElementTree.parse(evidence / "junit.xml").iter("testcase")  # noqa: S314
+        failed = {case.attrib["name"] for case in cases if case.find("failure") is not None}
+        method = mutation.test.split("::")[1]
+        params = expected[mutation.name]
+        assert failed == ({method} if params is None else {f"{method}[{p}]" for p in params})
