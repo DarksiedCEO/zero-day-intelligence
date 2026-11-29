@@ -385,6 +385,37 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "durable-admission-update-coverage-ignored",
+        "durable_source_gate.py",
+        "cardinality(t.tgattr::smallint[])=0,",
+        "TRUE,",
+        "../integration/postgres/test_durable_source_gate.py::"
+        "test_reopen_checks_guard_coverage_and_exact_primary_index[guard_columns]",
+    ),
+    Mutation(
+        "durable-admission-index-shape-ignored",
+        "durable_source_gate.py",
+        "return columns, rules, indexes",
+        "return columns, rules, []",
+        "../integration/postgres/test_durable_source_gate.py::"
+        "test_reopen_checks_guard_coverage_and_exact_primary_index[extra_unique_index]",
+    ),
+    Mutation(
+        "durable-admission-final-evidence-check-omitted",
+        "durable_source_gate.py",
+        "                rows, byte_count = self._evidence._verified_rows(db, tenant)\n"
+        "                if not rows or (len(rows), rows[-1][4], byte_count)"
+        " != (seq, head, total):\n"
+        '                    raise SourceGateDenied("evidence changed during admission")\n',
+        "",
+        "../integration/postgres/test_durable_source_gate.py::"
+        "test_no_receipt_or_forecast_survives_write_side_effect[late_source]",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):

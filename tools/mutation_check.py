@@ -266,6 +266,25 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "durable-admission-capacity-reservation-omitted",
+        "durable_source_gate.py",
+        "self._rows(db, tenant, reserve_bytes=receipt_bytes)",
+        "self._rows(db, tenant)",
+        "test_durable_source_gate.py::test_submit_reserves_exact_receipt_before_body_fetch_or_forecast_write",
+    ),
+    Mutation(
+        "durable-admission-canonical-receipt-check-omitted",
+        "durable_source_gate.py",
+        "        if _encode(receipt) != (encoded, digest):\n"
+        "            raise ValueError\n",
+        "",
+        "test_durable_source_gate.py::test_strict_stored_shape_and_scope",
+    ),
+)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

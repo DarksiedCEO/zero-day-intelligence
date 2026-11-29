@@ -273,3 +273,35 @@ def test_source_gate_pg_catalog_preserves_prior_and_collects_native_detectors(tm
         (tmp_path / (mutation.name + ".collect.txt")).write_text(result.stdout + result.stderr)
         assert result.returncode == 0, result.stdout + result.stderr
         assert "test_source_gate.py::" in result.stdout
+
+
+def test_durable_admission_pg_catalog_preserves_prior_and_collects_exact_cases(tmp_path):
+    from dataclasses import asdict
+
+    module = load()
+    prior = json.dumps(
+        [asdict(m) for m in module.MUTATIONS[:41]], sort_keys=True, separators=(",", ":")
+    ).encode()
+    assert hashlib.sha256(prior).hexdigest() == (
+        "76044c3f0194bf7b5bcd56861365dc2c6f2b187a1cce272e933ff8903f42df8e"
+    )
+    additions = [m for m in module.MUTATIONS if m.name.startswith("durable-admission-")]
+    assert {m.name for m in additions} == {
+        "durable-admission-update-coverage-ignored",
+        "durable-admission-index-shape-ignored",
+        "durable-admission-final-evidence-check-omitted",
+    }
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        target = tmp_path / mutation.name
+        target.write_text((root / "src/zero_day" / mutation.path).read_text())
+        module.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        detector = root / "tests" / mutation.test
+        result = subprocess.run(  # noqa: S603 -- fixed pytest collection without fixture execution
+            [sys.executable, "-I", "-B", "-m", "pytest", "--collect-only", "-q", str(detector)],
+            cwd=root, capture_output=True, text=True, timeout=30,
+        )
+        (tmp_path / (mutation.name + ".collect.txt")).write_text(result.stdout + result.stderr)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert mutation.test.removeprefix("../") in result.stdout.splitlines()

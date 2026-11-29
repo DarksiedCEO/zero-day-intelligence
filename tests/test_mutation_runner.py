@@ -220,3 +220,45 @@ def test_source_gate_core_catalog_preserves_prior_and_distinguishes_scope_defect
         mutant = checker.run_tests(Path(sys.executable), snapshot, mutation.test,
                                    tmp_path / (mutation.name + "-mutant"), 30)
         assert mutant["classification"] == "KILLED", mutant
+
+
+def test_durable_admission_core_catalog_preserves_prior_and_detects_defects(tmp_path):
+    import hashlib
+    from dataclasses import asdict
+    from xml.etree import ElementTree
+
+    prior = json.dumps(
+        [asdict(m) for m in checker.MUTATIONS[:26]], sort_keys=True, separators=(",", ":")
+    ).encode()
+    assert hashlib.sha256(prior).hexdigest() == (
+        "cce3a4defa47459ab0df1a8afab0114197331ea64639bd39704cf70ce78feead"
+    )
+    expected = {
+        "durable-admission-capacity-reservation-omitted": {
+            "full_count", "full_bytes", "one_byte_short",
+        },
+        "durable-admission-canonical-receipt-check-omitted": {
+            "space", "missing", "duplicate", "hash",
+        },
+    }
+    additions = [m for m in checker.MUTATIONS if m.name.startswith("durable-admission-")]
+    assert {m.name for m in additions} == expected.keys()
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        snapshot = tmp_path / mutation.name
+        checker.copy_snapshot(root, snapshot)
+        baseline_dir = tmp_path / (mutation.name + "-baseline")
+        baseline = checker.run_tests(
+            Path(sys.executable), snapshot, mutation.test, baseline_dir, 30
+        )
+        assert baseline["classification"] == "SURVIVED", baseline
+        target = snapshot / "src/zero_day" / mutation.path
+        checker.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        evidence = tmp_path / (mutation.name + "-mutant")
+        mutant = checker.run_tests(Path(sys.executable), snapshot, mutation.test, evidence, 30)
+        assert mutant["classification"] == "KILLED", mutant
+        cases = ElementTree.parse(evidence / "junit.xml").iter("testcase")  # noqa: S314
+        failed = {case.attrib["name"] for case in cases if case.find("failure") is not None}
+        method = mutation.test.split("::")[1]
+        assert failed == {f"{method}[{param}]" for param in expected[mutation.name]}
