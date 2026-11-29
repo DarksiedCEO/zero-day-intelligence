@@ -1,0 +1,34 @@
+{
+  "postrun_fingerprint": {
+    "cwd": "artifacts/week-one-58b972a-execution",
+    "argv": [
+      ".venv/bin/python",
+      "-I",
+      "-B",
+      "-c",
+      "import json,sys; sys.path.insert(0,\"tools\"); import soak_laboratory; print(json.dumps(soak_laboratory.fingerprint(), indent=2))"
+    ],
+    "exit_code": 0,
+    "stdout": "raw/postrun/fingerprint.json",
+    "stderr": "raw/postrun/fingerprint.stderr.log"
+  },
+  "installed_source_probe": {
+    "cwd": "artifacts/week-one-58b972a-execution",
+    "interpreter": ".venv/bin/python -I -B",
+    "action": "import installed zero_day without adding checkout paths; hash its .py files and compare every checkout runtime .py",
+    "exit_code": 0,
+    "stdout": "raw/postrun/installed-sources.json",
+    "stderr": "raw/postrun/installed-sources.stderr.log"
+  },
+  "curation": {
+    "argv": [
+      ".venv/bin/python",
+      "-I",
+      "-B",
+      "assurance/component-soak-58b972a/curate.py"
+    ],
+    "exit_code": 0,
+    "stdout": "curation.stdout.log",
+    "stderr": "curation.stderr.log"
+  }
+}

@@ -1,0 +1,279 @@
+"""Conservative controller-owned evidence lifecycle for the offline laboratory."""
+
+import hashlib
+from typing import Annotated
+
+from pydantic import Field, ValidationError, field_validator, model_validator
+
+from zero_day.contracts import EvidenceState, Identifier, StrictModel
+
+Digest = Annotated[str, Field(min_length=64, max_length=64, pattern=r"^[a-f0-9]+$")]
+
+
+class EvidenceDenied(ValueError):
+    """The requested evidence operation lacks prerequisites or authority."""
+
+
+class EvidenceAuthority:
+    """Opaque in-process capability, retained by the trusted controller only."""
+
+    __slots__ = ()
+
+
+class SourceSpan(StrictModel):
+    """Half-open UTF-8 byte offsets into a registered source, not character offsets."""
+
+    source_sha256: Digest
+    start: Annotated[int, Field(ge=0)]
+    end: Annotated[int, Field(gt=0)]
+    quote: Annotated[str, Field(min_length=1, max_length=1024 * 1024)]
+
+    @model_validator(mode="after")
+    def ordered_offsets(self) -> "SourceSpan":
+        if self.end <= self.start:
+            raise ValueError("source span must have positive byte length")
+        return self
+
+
+class EvidenceRecord(StrictModel):
+    record_id: Identifier
+    tenant_id: Identifier
+    state: EvidenceState
+    source_sha256: Digest | None
+    parents: Annotated[tuple[Identifier, ...], Field(max_length=64)]
+    supporting_spans: Annotated[tuple[SourceSpan, ...], Field(max_length=64)]
+    version: Annotated[int, Field(ge=1)]
+
+    @field_validator("parents")
+    @classmethod
+    def unique_parents(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        if len(set(value)) != len(value):
+            raise ValueError("parent references must be unique")
+        return value
+
+
+class EvidenceLedger:
+    """Single-controller memory store; not durable storage or a process boundary.
+
+    There is deliberately no API accepting caller-built EvidenceRecords. Each
+    registered source enters through add_raw, which hashes the actual bytes.
+    """
+
+    def __init__(self, authority: EvidenceAuthority) -> None:
+        if type(authority) is not EvidenceAuthority:
+            raise EvidenceDenied("explicit controller authority required")
+        self.__authority = authority
+        self.__records: dict[str, EvidenceRecord] = {}
+        self.__sources: dict[tuple[str, str], bytes] = {}
+
+    def _authorize(self, authority: EvidenceAuthority) -> None:
+        if type(authority) is not EvidenceAuthority or authority is not self.__authority:
+            raise EvidenceDenied("controller authority required")
+
+    def get(self, record_id: str, tenant_id: str) -> EvidenceRecord:
+        record = self.__records.get(record_id)
+        if record is None or record.tenant_id != tenant_id:
+            raise EvidenceDenied("record unavailable in tenant scope")
+        return record
+
+    def _new_id(self, record_id: str) -> None:
+        if record_id in self.__records:
+            raise EvidenceDenied("record id already exists")
+
+    def add_raw(
+        self,
+        record_id: str,
+        tenant_id: str,
+        source: bytes,
+        *,
+        authority: EvidenceAuthority,
+    ) -> EvidenceRecord:
+        self._authorize(authority)
+        self._new_id(record_id)
+        if not isinstance(source, bytes) or not 1 <= len(source) <= 1024 * 1024:
+            raise EvidenceDenied("source must contain 1..1048576 bytes")
+        digest = hashlib.sha256(source).hexdigest()
+        record = EvidenceRecord(
+            record_id=record_id,
+            tenant_id=tenant_id,
+            state=EvidenceState.RAW,
+            source_sha256=digest,
+            parents=(),
+            supporting_spans=(),
+            version=1,
+        )
+        self.__sources[(tenant_id, digest)] = source
+        self.__records[record_id] = record
+        return record
+
+    def _derive(
+        self,
+        record_id: str,
+        tenant_id: str,
+        parents: tuple[str, ...],
+        state: EvidenceState,
+        authority: EvidenceAuthority,
+    ) -> EvidenceRecord:
+        self._authorize(authority)
+        self._new_id(record_id)
+        if (
+            not isinstance(parents, tuple)
+            or not 1 <= len(parents) <= 64
+            or any(type(parent) is not str for parent in parents)
+        ):
+            raise EvidenceDenied("derived records require bounded parent lineage")
+        if len(set(parents)) != len(parents):
+            raise EvidenceDenied("parent references must be unique")
+        for parent in parents:
+            ancestor = self.get(parent, tenant_id)
+            if ancestor.state in {
+                EvidenceState.RETRACTED,
+                EvidenceState.CONTESTED,
+                EvidenceState.UNKNOWN,
+                EvidenceState.REJECTED,
+            }:
+                raise EvidenceDenied("parent evidence is unavailable or disputed")
+        # Parents must already exist, and record IDs are append-only. No new
+        # record can point to itself or to a descendant, so cycles cannot form.
+        record = EvidenceRecord(
+            record_id=record_id,
+            tenant_id=tenant_id,
+            state=state,
+            source_sha256=None,
+            parents=parents,
+            supporting_spans=(),
+            version=1,
+        )
+        self.__records[record_id] = record
+        return record
+
+    def add_hypothesis(
+        self,
+        record_id: str,
+        tenant_id: str,
+        parents: tuple[str, ...],
+        *,
+        authority: EvidenceAuthority,
+    ) -> EvidenceRecord:
+        return self._derive(record_id, tenant_id, parents, EvidenceState.HYPOTHESIS, authority)
+
+    def add_creative(
+        self,
+        record_id: str,
+        tenant_id: str,
+        parents: tuple[str, ...],
+        *,
+        authority: EvidenceAuthority,
+    ) -> EvidenceRecord:
+        return self._derive(record_id, tenant_id, parents, EvidenceState.CREATIVE, authority)
+
+    def _registered_source(self, record: EvidenceRecord) -> bytes:
+        if record.source_sha256 is None or record.parents:
+            raise EvidenceDenied("fresh external source registration required")
+        source = self.__sources.get((record.tenant_id, record.source_sha256))
+        if source is None or hashlib.sha256(source).hexdigest() != record.source_sha256:
+            raise EvidenceDenied("registered source provenance is unavailable")
+        return source
+
+    def _validate_spans(self, record: EvidenceRecord, spans: tuple[SourceSpan, ...]) -> None:
+        source = self._registered_source(record)
+        if not isinstance(spans, tuple) or not 1 <= len(spans) <= 64:
+            raise EvidenceDenied("one or more exact source spans required")
+        for span in spans:
+            if not isinstance(span, SourceSpan) or span.source_sha256 != record.source_sha256:
+                raise EvidenceDenied("span must identify this registered source")
+            try:
+                SourceSpan.model_validate(span.model_dump())
+            except ValidationError as exc:
+                raise EvidenceDenied("span contract validation failed") from exc
+            try:
+                quoted = span.quote.encode("utf-8")
+            except UnicodeEncodeError as exc:
+                raise EvidenceDenied("source quote must be UTF-8") from exc
+            if span.end > len(source) or source[span.start : span.end] != quoted:
+                raise EvidenceDenied("quote does not match exact source bytes")
+
+    def _invalidate(self, record: EvidenceRecord, state: EvidenceState) -> EvidenceRecord:
+        self.__records[record.record_id] = record.model_copy(
+            update={
+                "state": state,
+                "version": record.version + 1,
+            }
+        )
+        invalidated = {record.record_id}
+        while True:
+            descendants = [
+                r
+                for r in self.__records.values()
+                if r.record_id not in invalidated and invalidated.intersection(r.parents)
+            ]
+            if not descendants:
+                break
+            for descendant in descendants:
+                if descendant.tenant_id != record.tenant_id:
+                    raise EvidenceDenied("invalid cross-tenant lineage")
+                invalidated.add(descendant.record_id)
+                if descendant.state not in {EvidenceState.REJECTED, EvidenceState.RETRACTED}:
+                    self.__records[descendant.record_id] = descendant.model_copy(
+                        update={
+                            "state": EvidenceState.CONTESTED,
+                            "version": descendant.version + 1,
+                        }
+                    )
+        return self.__records[record.record_id]
+
+    def transition(
+        self,
+        record_id: str,
+        tenant_id: str,
+        target: EvidenceState,
+        *,
+        authority: EvidenceAuthority,
+        supporting_spans: tuple[SourceSpan, ...] = (),
+    ) -> EvidenceRecord:
+        self._authorize(authority)
+        if type(target) is not EvidenceState:
+            raise EvidenceDenied("typed evidence transition required")
+        record = self.get(record_id, tenant_id)
+        if record.state in {EvidenceState.RETRACTED, EvidenceState.REJECTED}:
+            raise EvidenceDenied("terminal evidence cannot be promoted")
+        if target in {EvidenceState.CONTESTED, EvidenceState.RETRACTED}:
+            if supporting_spans:
+                raise EvidenceDenied("invalidation does not accept source spans")
+            return self._invalidate(record, target)
+        if record.state in {EvidenceState.CONTESTED, EvidenceState.UNKNOWN}:
+            if target is not EvidenceState.REJECTED:
+                raise EvidenceDenied("disputed evidence requires fresh external support")
+        if target is EvidenceState.PROVENANCE_RESOLVED and record.state is EvidenceState.RAW:
+            self._registered_source(record)
+            if supporting_spans:
+                raise EvidenceDenied("provenance transition does not accept source spans")
+        elif (
+            target is EvidenceState.SOURCE_REPORTED
+            and record.state is EvidenceState.PROVENANCE_RESOLVED
+        ):
+            self._validate_spans(record, supporting_spans)
+        elif target in {EvidenceState.UNKNOWN, EvidenceState.REJECTED}:
+            if supporting_spans:
+                raise EvidenceDenied("nonfactual transition does not accept source spans")
+            return self._invalidate(record, target)
+        else:
+            raise EvidenceDenied("unsupported evidence promotion is held")
+        updated = record.model_copy(
+            update={
+                "state": target,
+                "supporting_spans": supporting_spans,
+                "version": record.version + 1,
+            }
+        )
+        self.__records[record_id] = updated
+        return updated
+
+    def retract(
+        self,
+        record_id: str,
+        tenant_id: str,
+        *,
+        authority: EvidenceAuthority,
+    ) -> EvidenceRecord:
+        return self.transition(record_id, tenant_id, EvidenceState.RETRACTED, authority=authority)

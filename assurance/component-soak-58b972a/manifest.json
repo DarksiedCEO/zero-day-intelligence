@@ -1,0 +1,100 @@
+{
+  "bundle_kind": "BUILDER_SIDE_HISTORICAL_COMPONENT_SOAK",
+  "certification": "HELD",
+  "commit": "58b972aaed24347be37d6c13b2a81ef717e4d705",
+  "counts": {
+    "case_total": 17064,
+    "cases_per_record": 24,
+    "crash_control_indices": [
+      0,
+      24,
+      49,
+      74,
+      99,
+      124,
+      149,
+      174,
+      199,
+      224,
+      249,
+      274,
+      299,
+      324,
+      349,
+      374,
+      399,
+      424,
+      449,
+      474,
+      499,
+      524,
+      549,
+      574,
+      599,
+      624,
+      649,
+      674,
+      699
+    ],
+    "crash_control_true_count": 29,
+    "database_sample_count": 72,
+    "fixtures": {
+      "negative": 356,
+      "positive": 355
+    },
+    "max_sampled_database_bytes": 15849151,
+    "outcomes": {
+      "HELD": 355,
+      "NO_DISCOVERY": 356
+    },
+    "records": 711
+  },
+  "curated_at": "2026-11-29T18:18:09.919127+00:00",
+  "cycles_sha256": "5b4ddf43eb89de630274fec330672d55997ca4ab52b2a8202b69f4df43a51bcd",
+  "heartbeat_sha256": "2588cb236e4371bcdf8d212664dae6f61163eb85831a4c4543c966d175b2b908",
+  "installed_runtime_sources_equal_to_checkout": true,
+  "lifecycle_sha256_observed_during_curation": "35b7a14a648b2f32e0710e21a358d51478e817d3cd2ccbeff524c799b701bb76",
+  "limitations": [
+    "Component composition, not actual PhasedController execution",
+    "No full FrozenForecastBundle or independent score recomputation from this bundle",
+    "Known public synthetic fixtures; no predictive-skill, live provider or independent assurance proof",
+    "No exact two-hour through-exit or continuous execution claim",
+    "Fresh curation metadata does not rewrite or retroactively add raw summary fields",
+    "Separate actual phased abb four-hour run is outside this bundle"
+  ],
+  "owned_postgres": {
+    "faults": [],
+    "forced": false,
+    "parent_owned": true,
+    "pid": 61505,
+    "reaped": true,
+    "returncode": 0
+  },
+  "parent_exit_observation": {
+    "attribution": "Root task assignment; not independently reproduced by curator",
+    "exit_code": 0,
+    "observed_at": "2026-11-29T18:11:39Z",
+    "session_id": 40654
+  },
+  "postrun_fingerprint_equal_to_recorded_source": true,
+  "producer": "/root/offline_source_importer",
+  "qualification": "UNQUALIFIED_LABORATORY",
+  "raw_stop_reason": "insufficient_cycle_window",
+  "raw_summary_fields_absent": [
+    "source_unchanged",
+    "lifecycle_sha256"
+  ],
+  "raw_summary_state": "COMPLETED",
+  "runtime_source_count": 21,
+  "source_hash_count": 30,
+  "summary_sha256": "51e1ec77cf69ee3f5eadaeaacb44dd6453883f6bea411b0c6969efe5dfb66924",
+  "timing": {
+    "exact_parent_through_exit_duration": null,
+    "measurement_boundary": "Sampled after loop/owned shutdown, before lifecycle validation and evidence publication; not parent-through-exit duration",
+    "raw_actual_elapsed_seconds": 7187.267944666004,
+    "raw_ended_at": "2026-11-29T18:11:18.120821+00:00",
+    "requested_duration_seconds": 7200.0
+  },
+  "tool_source_count": 7,
+  "tree": "32db00c940cfba32b00eeb54c00c7170eb0dde82"
+}

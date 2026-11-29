@@ -1,0 +1,274 @@
+"""Real owned PostgreSQL mutation lane; setup errors are never kills."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import tempfile
+from dataclasses import asdict
+from pathlib import Path
+
+from mutation_check import Mutation, apply_patch, copy_snapshot, digest, pinned_subject, run_tests
+from postgres_lab import owned_postgres, validate_server_binaries
+
+MUTATIONS = (
+    Mutation(
+        "pg-marker-lab-id-ignored",
+        "postgres.py",
+        'or value.get("lab_id") != self.lab_id',
+        "or False",
+        "../integration/postgres/test_ledger.py::test_wrong_lab_identity_rejected",
+    ),
+    Mutation(
+        "pg-schema-owner-ignored",
+        "postgres.py",
+        'if row != [("zero-day-lab", 1)]:',
+        "if False:",
+        "../integration/postgres/test_ledger.py::test_wrong_existing_schema_owner_rejected",
+    ),
+    Mutation(
+        "queue-current-token-ignored",
+        "job_queue.py",
+        "AND token=%s AND attempts=%s",
+        "AND %s::text IS NOT NULL AND attempts=%s",
+        "../integration/postgres/test_queue.py::test_concurrent_duplicate_enqueue_and_ack_identity",
+    ),
+    Mutation(
+        "queue-current-worker-ignored",
+        "job_queue.py",
+        "AND worker_id=%s AND token=%s",
+        "AND %s::text IS NOT NULL AND token=%s",
+        "../integration/postgres/test_queue.py::test_concurrent_duplicate_enqueue_and_ack_identity",
+    ),
+    Mutation(
+        "queue-retry-attempt-cap-ignored",
+        "job_queue.py",
+        "AND status IN ('FAILED','HELD') AND attempts<max_attempts RETURNING @columns",
+        "AND status IN ('FAILED','HELD') RETURNING @columns",
+        "../integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected",
+    ),
+    Mutation(
+        "queue-expiry-automatic-redelivery",
+        "job_queue.py",
+        "UPDATE {} SET status='HELD',token=NULL,worker_id=NULL,",
+        "UPDATE {} SET status='QUEUED',token=NULL,worker_id=NULL,",
+        "../integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected",
+    ),
+    Mutation(
+        "evidence-controller-authority-ignored",
+        "postgres_evidence.py",
+        "if type(authority) is not EvidenceAuthority or authority is not self.__authority:",
+        "if False:",
+        "../integration/postgres/test_evidence.py::test_wrong_authority_and_semantic_promotion_do_not_change_state",
+    ),
+    Mutation(
+        "evidence-operation-digest-ignored",
+        "postgres_evidence.py",
+        "or digest != _event_digest(tenant, seq, encoded, result, previous)",
+        "or False",
+        "../integration/postgres/test_evidence.py::test_consistent_operation_and_result_corruption_requires_digest_check",
+    ),
+    Mutation(
+        "evidence-append-event-cap-ignored",
+        "postgres_evidence.py",
+        "if seq >= MAX_EVENTS:",
+        "if False:",
+        "../integration/postgres/test_evidence.py::test_replay_and_append_enforce_event_and_byte_limits",
+    ),
+    Mutation(
+        "forecast-submission-authority-ignored",
+        "postgres_forecast_book.py",
+        "if type(authority) is not SubmissionAuthority or authority is not self.__submission:",
+        "if False:",
+        "../integration/postgres/test_forecast_book.py::test_wrong_capabilities_and_scope_leave_book_unchanged",
+    ),
+    Mutation(
+        "forecast-immutable-submission-ignored",
+        "postgres_forecast_book.py",
+        "if existing[1] != digest or self._encoded(existing[0]) != encoded:",
+        "if False:",
+        "../integration/postgres/test_forecast_book.py::test_concurrent_contradictory_freeze_has_one_winner",
+    ),
+    Mutation(
+        "forecast-immutable-resolution-ignored",
+        "postgres_forecast_book.py",
+        "if current_digest != digest or self._encoded(current) != encoded:",
+        "if False:",
+        "../integration/postgres/test_forecast_book.py::test_identical_retry_is_idempotent_but_changes_conflict",
+    ),
+    Mutation(
+        "forecast-submission-cutoff-ignored",
+        "forecast_book.py",
+        "<= instant_microseconds(frozen.cutoff)\n",
+        "<= _instant(now)\n",
+        "../integration/postgres/test_forecast_book.py::test_temporal_gates_apply_even_to_idempotent_retries",
+    ),
+    Mutation(
+        "forecast-resolution-binding-ignored",
+        "forecast_book.py",
+        "or resolved.forecast_sha256 != forecast_digest(forecast)",
+        "or False",
+        "../integration/postgres/test_forecast_book.py::test_resolution_requires_exact_complete_chronological_sample",
+    ),
+    Mutation(
+        "forecast-submission-write-confirmation-omitted",
+        "postgres_forecast_book.py",
+        '                if written.rowcount != 1:\n'
+        '                    raise ForecastBookDenied("forecast submission was not confirmed")\n',
+        "                return digest\n",
+        "../integration/postgres/test_forecast_book.py::test_trigger_suppressed_write_cannot_report_acknowledgement[submit]",
+    ),
+    Mutation(
+        "forecast-resolution-write-confirmation-omitted",
+        "postgres_forecast_book.py",
+        '                if written.rowcount != 1:\n'
+        '                    raise ForecastBookDenied("forecast resolution was not confirmed")\n',
+        "                return digest\n",
+        "../integration/postgres/test_forecast_book.py::test_trigger_suppressed_write_cannot_report_acknowledgement[resolve]",
+    ),
+    Mutation(
+        "evidence-head-confirmation-omitted",
+        "postgres_evidence.py",
+        '                if head_written.rowcount != 1:\n'
+        '                    raise EvidenceDenied("evidence journal head was not confirmed")\n',
+        "                return record\n",
+        "../integration/postgres/test_persistence_ack.py::test_pg_suppressed_evidence_write_does_not_acknowledge_record[evidence_heads]",
+    ),
+    Mutation(
+        "queue-retained-row-confirmation-omitted",
+        "job_queue.py",
+        '    def _confirmed(self, db: Any, expected: tuple[object, ...]) -> Job:\n',
+        '    def _confirmed(self, db: Any, expected: tuple[object, ...]) -> Job:\n'
+        '        return _job(expected)\n',
+        "../integration/postgres/test_persistence_ack.py::test_pg_deleted_claim_cannot_return_execution_lease[False]",
+    ),
+    Mutation(
+        "queue-recovery-confirmation-omitted",
+        "job_queue.py",
+        '        if written.rowcount != target_count:\n'
+        '            raise QueueConflict("queue recovery was not confirmed")\n',
+        "        return int(target_count)\n",
+        "../integration/postgres/test_persistence_ack.py::test_pg_suppressed_recovery_does_not_report_empty_expired_work",
+    ),
+    Mutation(
+        "queue-compound-recovery-confirmation-omitted",
+        "job_queue.py",
+        "            self._confirm_recovery(db, tenant, mission)\n",
+        "",
+        "../integration/postgres/test_persistence_ack.py::test_pg_claim_reconfirms_recovery_after_later_claim_writes[metadata]",
+    ),
+)
+
+
+def snapshot(source: Path, target: Path) -> None:
+    copy_snapshot(source, target)
+    for directory in ("integration", "tools"):
+        shutil.copytree(
+            source / directory,
+            target / directory,
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+        )
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--timeout", type=float, default=60)
+    args = parser.parse_args(argv)
+    source = Path(__file__).resolve().parents[1]
+    output = args.output.resolve()
+    if not output.is_relative_to((source / "artifacts").resolve()):
+        parser.error("output must remain under worktree artifacts")
+    if not 0 < args.timeout <= 120:
+        parser.error("timeout must be in (0,120]")
+    output.mkdir(parents=True, exist_ok=False)
+    interpreter = source / ".venv/bin/python"
+    files = sorted(
+        p
+        for folder in ("src", "tests", "tools", "integration")
+        for p in (source / folder).rglob("*.py")
+    ) + [source / "pyproject.toml", source / "uv.lock"]
+    before = {str(p.relative_to(source)): digest(p) for p in files}
+    report = {
+        "state": "INCONCLUSIVE",
+        "source_binding": "UNBOUND",
+        "source_hashes": before,
+        "results": [],
+        "interpreter": str(interpreter),
+        "interpreter_binary_sha256": digest(interpreter.resolve()),
+    }
+    try:
+        report["git_identity"] = pinned_subject(source, before)
+        report["source_binding"] = "PINNED_AT_START"
+        pg_bin = validate_server_binaries(source / "artifacts/postgres-lab/install/bin")
+        report["server_manifest"] = json.loads((pg_bin.parent.parent / "manifest.json").read_text())
+        with owned_postgres(pg_bin, artifact_root=output / "server") as config:
+            report["server_run"] = str(config.owned_root)
+            config_path = config.owned_root / "connection.json"
+            for mutation in MUTATIONS:
+                record = {
+                    "mutation": asdict(mutation),
+                    "state": "INCONCLUSIVE",
+                    "patch_sha256": hashlib.sha256(
+                        json.dumps(asdict(mutation), sort_keys=True).encode()
+                    ).hexdigest(),
+                }
+                report["results"].append(record)
+                location = output / mutation.name
+                with tempfile.TemporaryDirectory(prefix="genesis-pg-mutation-") as temporary:
+                    subject = Path(temporary) / "subject"
+                    snapshot(source, subject)
+                    record["test_sha256"] = digest(subject / "tests" / mutation.test.split("::")[0])
+                    record["baseline"] = run_tests(
+                        interpreter,
+                        subject,
+                        mutation.test,
+                        location / "baseline",
+                        args.timeout,
+                        working_directory=source,
+                        postgres_config=config_path,
+                    )
+                    if record["baseline"]["classification"] == "SURVIVED":
+                        target = subject / "src/zero_day" / mutation.path
+                        record["source_before_sha256"] = digest(target)
+                        apply_patch(target, mutation.old, mutation.new)
+                        record["source_after_sha256"] = digest(target)
+                        record["mutant"] = run_tests(
+                            interpreter,
+                            subject,
+                            mutation.test,
+                            location / "mutant",
+                            args.timeout,
+                            working_directory=source,
+                            postgres_config=config_path,
+                        )
+                        record["state"] = record["mutant"]["classification"]
+                print(f"{mutation.name}: {record['state']}", flush=True)
+        report["lifecycle"] = json.loads((config.owned_root / "lifecycle.json").read_text())
+        if pinned_subject(source, before) != report["git_identity"]:
+            raise ValueError("Git subject changed during mutation execution")
+        report["source_binding"] = "PINNED_CLEAN"
+    except Exception as exc:
+        report["error"] = {
+            "class": type(exc).__module__ + "." + type(exc).__qualname__,
+            "message": str(exc),
+        }
+    after = {str(p.relative_to(source)): digest(p) for p in files}
+    report["source_unchanged"] = before == after
+    report["killed"] = sum(r["state"] == "KILLED" for r in report["results"])
+    report["total"] = len(MUTATIONS)
+    passed = (
+        report["killed"] == len(MUTATIONS)
+        and before == after
+        and report["source_binding"] == "PINNED_CLEAN"
+        and report.get("lifecycle", {}).get("stopped") is True
+    )
+    report["state"] = "PASSED" if passed else "INCONCLUSIVE"
+    (output / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
