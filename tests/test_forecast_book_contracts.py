@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 from hypothesis import given
@@ -13,10 +13,12 @@ from zero_day.forecast_book import (
     OutcomeBundle,
     ResolvedOutcome,
     forecast_digest,
+    outcome_digest,
     score_frozen,
     validate_freeze,
     validate_resolution,
 )
+from zero_day.temporal import instant_microseconds
 
 CUTOFF = datetime(2026, 1, 2, tzinfo=UTC)
 
@@ -84,7 +86,12 @@ def test_closed_strict_models_reject_partial_duplicate_and_coercion():
     with pytest.raises(ValidationError):
         FrozenForecastBundle.model_validate(data)
     data = bundle().model_dump()
-    data["candidates"] = data["candidates"] * 9
+    data["candidates"] = tuple(
+        CandidateForecast(
+            candidate_id=f"candidate-{i}", predictions=bundle().candidates[0].predictions
+        )
+        for i in range(9)
+    )
     with pytest.raises(ValidationError):
         FrozenForecastBundle.model_validate(data)
 
@@ -147,7 +154,7 @@ def test_unchecked_nested_mutation_rejected_at_entry():
         validate_freeze(frozen, now=CUTOFF)
 
 
-@pytest.mark.parametrize("version", [True, 1.0, "1", 2])
+@pytest.mark.parametrize("version", [True, 2.0, "2", 1, 3])
 def test_forecast_formats_have_exact_version_types(version):
     data = bundle().model_dump()
     data["format_version"] = version
@@ -174,3 +181,42 @@ def test_case_count_bound_is_enforced_before_scoring():
     sample = tuple(CaseProbability(case_id=f"case_{i:05d}", probability=0.5) for i in range(4097))
     with pytest.raises(ValidationError):
         CandidateForecast(candidate_id="c", predictions=sample)
+
+
+@pytest.mark.parametrize("offset_seconds", [-29, 29, 2079])
+def test_second_offset_timestamps_preserve_instants_and_canonical_identity(offset_seconds):
+    unusual = timezone(timedelta(seconds=offset_seconds))
+    values = bundle().model_dump()
+    values["cutoff"] = CUTOFF.astimezone(unusual)
+    values["forecast_at"] = (CUTOFF - timedelta(seconds=10)).astimezone(unusual)
+    frozen = FrozenForecastBundle.model_validate(values)
+    decoded = FrozenForecastBundle.model_validate_json(frozen.model_dump_json())
+    assert instant_microseconds(decoded.cutoff) == instant_microseconds(CUTOFF)
+    assert instant_microseconds(decoded.forecast_at) == instant_microseconds(values["forecast_at"])
+    assert forecast_digest(frozen) == forecast_digest(bundle())
+    resolved = outcomes(bundle())
+    data = resolved.model_dump()
+    data["outcomes"] = (
+        ResolvedOutcome(
+            case_id="a", outcome=1, resolved_at=(CUTOFF + timedelta(seconds=1)).astimezone(unusual)
+        ),
+    )
+    alternate = OutcomeBundle.model_validate(data)
+    roundtrip = OutcomeBundle.model_validate_json(alternate.model_dump_json())
+    assert instant_microseconds(roundtrip.outcomes[0].resolved_at) == instant_microseconds(
+        resolved.outcomes[0].resolved_at
+    )
+    assert outcome_digest(alternate) == outcome_digest(resolved)
+
+
+def test_utc_conversion_overflow_is_a_controlled_contract_rejection():
+    values = bundle().model_dump()
+    values["forecast_at"] = datetime.min.replace(tzinfo=timezone(timedelta(seconds=29)))
+    with pytest.raises(ValidationError, match="represented exactly in UTC"):
+        FrozenForecastBundle.model_validate(values)
+    with pytest.raises(ValidationError, match="represented exactly in UTC"):
+        ResolvedOutcome(
+            case_id="a",
+            outcome=1,
+            resolved_at=datetime.max.replace(tzinfo=timezone(timedelta(seconds=-29))),
+        )

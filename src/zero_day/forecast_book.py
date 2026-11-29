@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import hashlib
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Annotated, Literal, Self
 
 from pydantic import AwareDatetime, ConfigDict, Field, field_validator, model_validator
@@ -44,12 +44,12 @@ class _Contract(StrictModel):
 
 
 class _Versioned(_Contract):
-    format_version: Literal[1] = 1
+    format_version: Literal[2] = 2
 
     @field_validator("format_version", mode="before")
     @classmethod
     def exact_version(cls, value: object) -> object:
-        if type(value) is not int or value != 1:
+        if type(value) is not int or value != 2:
             raise ValueError("unsupported forecast format")
         return value
 
@@ -62,6 +62,17 @@ class CaseProbability(_Contract):
 def _ordered_unique(values: tuple[str, ...]) -> None:
     if values != tuple(sorted(set(values))):
         raise ValueError("case identifiers must be unique and sorted")
+
+
+def _utc_timestamp(value: datetime) -> datetime:
+    # Pydantic JSON offsets are minute-granular; historical/fixed offsets may
+    # contain seconds. Normalize before serialization instead of losing them.
+    try:
+        if value.utcoffset() is None:
+            raise ValueError
+        return value.astimezone(UTC)
+    except (OverflowError, ValueError, TypeError):
+        raise ValueError("timestamp cannot be represented exactly in UTC") from None
 
 
 class CandidateForecast(_Contract):
@@ -86,6 +97,11 @@ class FrozenForecastBundle(_Versioned):
         tuple[CandidateForecast, ...], Field(min_length=1, max_length=MAX_CANDIDATES)
     ]
 
+    @field_validator("cutoff", "forecast_at")
+    @classmethod
+    def canonical_instants(cls, value: datetime) -> datetime:
+        return _utc_timestamp(value)
+
     @model_validator(mode="after")
     def common_sample(self) -> Self:
         identifiers = tuple(p.case_id for p in self.baseline)
@@ -103,6 +119,11 @@ class ResolvedOutcome(_Contract):
     case_id: Identifier
     outcome: Annotated[int, Field(ge=0, le=1)]
     resolved_at: AwareDatetime
+
+    @field_validator("resolved_at")
+    @classmethod
+    def canonical_resolution_instant(cls, value: datetime) -> datetime:
+        return _utc_timestamp(value)
 
     @field_validator("outcome", mode="before")
     @classmethod

@@ -1,7 +1,7 @@
 """Forecast freezing uses only public synthetic cases and fresh owned PostgreSQL."""
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
@@ -263,7 +263,8 @@ def test_stored_corruption_fails_closed_without_repair(book, column):
     with store.config.connect() as db:
         db.execute(sql.SQL("UPDATE {} SET {}=%s WHERE tenant=%s AND mission=%s")
                    .format(sql.Identifier(store.schema, "forecast_books"), sql.Identifier(column)),
-                   ("corrupted", "tenant", "mission"))
+                   (("0" * 64 if column.endswith("_sha256") else "corrupted"),
+                    "tenant", "mission"))
     before = rows(store)
     with pytest.raises(ForecastBookDenied):
         store.score("tenant", "mission", authority=score)
@@ -415,3 +416,226 @@ def test_frozen_projection_does_not_transfer_outcome_columns(book):
     assert statements and all("outcomes" not in statement.lower() for statement in statements)
     with pytest.raises(ForecastBookDenied):
         store.score("tenant", "mission", authority=score)
+
+
+def test_second_granularity_offsets_roundtrip_without_changing_instants(book):
+    from zero_day.forecast_book import outcome_digest
+
+    store, submit, resolve, score = book
+    offset = timezone(timedelta(seconds=29))
+    utc_bundle = forecast()
+    offset_bundle = FrozenForecastBundle.model_validate({
+        **utc_bundle.model_dump(),
+        "cutoff": CUTOFF.astimezone(offset),
+        "forecast_at": FROZEN_AT.astimezone(offset),
+    })
+    assert forecast_digest(offset_bundle) == forecast_digest(utc_bundle)
+    assert offset_bundle.cutoff.tzinfo is UTC
+    assert offset_bundle.forecast_at.tzinfo is UTC
+    digest = store.submit(offset_bundle, authority=submit, now=CUTOFF.astimezone(offset))
+    roundtrip = store.frozen("tenant", "mission", authority=submit)
+    assert roundtrip == utc_bundle
+    assert roundtrip.cutoff == CUTOFF and roundtrip.forecast_at == FROZEN_AT
+    assert digest == forecast_digest(utc_bundle)
+    with pytest.raises(ForecastBookDenied):
+        store.submit(offset_bundle, authority=submit,
+                     now=(CUTOFF + timedelta(microseconds=1)).astimezone(offset))
+    offset_outcomes = OutcomeBundle(
+        tenant_id="tenant", mission_id="mission", forecast_sha256=digest,
+        outcomes=(ResolvedOutcome(case_id="a", outcome=1,
+                                  resolved_at=RESOLVED_AT.astimezone(offset)),
+                  ResolvedOutcome(case_id="b", outcome=0,
+                                  resolved_at=RESOLVED_AT.astimezone(offset))),
+    )
+    utc_outcomes = outcomes(utc_bundle)
+    assert outcome_digest(offset_outcomes) == outcome_digest(utc_outcomes)
+    assert all(item.resolved_at.tzinfo is UTC for item in offset_outcomes.outcomes)
+    for early in (CUTOFF, RESOLVED_AT - timedelta(microseconds=1)):
+        with pytest.raises(ForecastBookDenied):
+            store.resolve(offset_outcomes, authority=resolve, now=early.astimezone(offset))
+    resolved_digest = store.resolve(offset_outcomes, authority=resolve,
+                                    now=RESOLVED_AT.astimezone(offset))
+    receipt = store.score("tenant", "mission", authority=score)
+    assert resolved_digest == outcome_digest(utc_outcomes)
+    assert receipt.forecast_sha256 == forecast_digest(utc_bundle)
+    assert receipt.outcomes_sha256 == outcome_digest(utc_outcomes)
+    assert receipt.certification == "HELD"
+
+
+@pytest.mark.parametrize("column", ["forecast", "outcomes"])
+def test_rehashed_legacy_format_is_rejected_without_repair(book, column):
+    import hashlib
+    import json
+
+    from zero_day.ledger import canonical
+
+    store, submit, resolve, score = book
+    frozen = forecast()
+    store.submit(frozen, authority=submit, now=CUTOFF)
+    store.resolve(outcomes(frozen), authority=resolve, now=RESOLVED_AT)
+    original = rows(store)[0]
+    value = json.loads(original[2 if column == "forecast" else 4])
+    assert value["format_version"] == 2
+    value["format_version"] = 1
+    encoded = canonical(value)
+    digest = hashlib.sha256(encoded.encode()).hexdigest()
+    with store.config.connect() as db:
+        db.execute(
+            sql.SQL("UPDATE {} SET {}=%s,{}=%s WHERE tenant=%s AND mission=%s")
+            .format(sql.Identifier(store.schema, "forecast_books"),
+                    sql.Identifier(column), sql.Identifier(column + "_sha256")),
+            (encoded, digest, "tenant", "mission"),
+        )
+    before = rows(store)
+    with pytest.raises(ForecastBookDenied):
+        store.score("tenant", "mission", authority=score)
+    if column == "forecast":
+        with pytest.raises(ForecastBookDenied):
+            store.frozen("tenant", "mission", authority=submit)
+    assert rows(store) == before
+
+
+@pytest.mark.parametrize("operation", ["submit", "resolve"])
+def test_trigger_suppressed_write_cannot_report_acknowledgement(book, operation):
+    store, submit, resolve, _ = book
+    frozen = forecast()
+    if operation == "resolve":
+        store.submit(frozen, authority=submit, now=CUTOFF)
+    before = rows(store)
+    function = sql.Identifier(store.schema, "suppress_forecast_write")
+    table = sql.Identifier(store.schema, "forecast_books")
+    event = sql.SQL("INSERT" if operation == "submit" else "UPDATE")
+    with store.config.connect() as db:
+        db.execute(sql.SQL("CREATE FUNCTION {}() RETURNS trigger LANGUAGE plpgsql AS "
+                           "$$ BEGIN RETURN NULL; END $$").format(function))
+        db.execute(sql.SQL("CREATE TRIGGER suppress_write BEFORE {} ON {} "
+                           "FOR EACH ROW EXECUTE FUNCTION {}()")
+                   .format(event, table, function))
+    try:
+        with pytest.raises(ForecastBookDenied):
+            if operation == "submit":
+                store.submit(frozen, authority=submit, now=CUTOFF)
+            else:
+                store.resolve(outcomes(frozen), authority=resolve, now=RESOLVED_AT)
+    finally:
+        with store.config.connect() as db:
+            db.execute(sql.SQL("DROP TRIGGER suppress_write ON {}").format(table))
+    assert rows(store) == before
+    if operation == "submit":
+        assert store.submit(frozen, authority=submit, now=CUTOFF) == forecast_digest(frozen)
+    else:
+        assert store.resolve(outcomes(frozen), authority=resolve, now=RESOLVED_AT)
+
+
+def test_after_insert_deletion_cannot_report_acknowledgement(book):
+    store, submit, _, _ = book
+    frozen = forecast()
+    before = rows(store)
+    function = sql.Identifier(store.schema, "delete_new_forecast")
+    table = sql.Identifier(store.schema, "forecast_books")
+    with store.config.connect() as db:
+        db.execute(sql.SQL("CREATE FUNCTION {}() RETURNS trigger LANGUAGE plpgsql AS "
+                           "$$ BEGIN DELETE FROM {} WHERE tenant=NEW.tenant "
+                           "AND mission=NEW.mission; RETURN NEW; END $$")
+                   .format(function, table))
+        db.execute(sql.SQL("CREATE TRIGGER delete_new AFTER INSERT ON {} "
+                           "FOR EACH ROW EXECUTE FUNCTION {}()")
+                   .format(table, function))
+    try:
+        with pytest.raises(ForecastBookDenied):
+            store.submit(frozen, authority=submit, now=CUTOFF)
+    finally:
+        with store.config.connect() as db:
+            db.execute(sql.SQL("DROP TRIGGER delete_new ON {}").format(table))
+    assert rows(store) == before
+
+
+def test_before_update_resolution_rewrite_rolls_back_instead_of_acknowledging(book):
+    from zero_day.forecast_book import outcome_digest
+    from zero_day.ledger import canonical
+
+    store, submit, resolve, _ = book
+    frozen = forecast()
+    store.submit(frozen, authority=submit, now=CUTOFF)
+    requested = outcomes(frozen)
+    altered = requested.model_copy(update={"outcomes": (
+        ResolvedOutcome(case_id="a", outcome=0, resolved_at=RESOLVED_AT),
+        ResolvedOutcome(case_id="b", outcome=0, resolved_at=RESOLVED_AT),
+    )})
+    before = rows(store)
+    function = sql.Identifier(store.schema, "rewrite_resolution")
+    table = sql.Identifier(store.schema, "forecast_books")
+    with store.config.connect() as db:
+        db.execute(sql.SQL("CREATE FUNCTION {}() RETURNS trigger LANGUAGE plpgsql AS "
+                           "$$ BEGIN NEW.outcomes := {}; NEW.outcomes_sha256 := {}; "
+                           "RETURN NEW; END $$")
+                   .format(function, sql.Literal(canonical(altered.model_dump(mode="json"))),
+                           sql.Literal(outcome_digest(altered))))
+        db.execute(sql.SQL("CREATE TRIGGER rewrite_resolution BEFORE UPDATE ON {} "
+                           "FOR EACH ROW EXECUTE FUNCTION {}()")
+                   .format(table, function))
+    try:
+        with pytest.raises(ForecastBookDenied):
+            store.resolve(requested, authority=resolve, now=RESOLVED_AT)
+    finally:
+        with store.config.connect() as db:
+            db.execute(sql.SQL("DROP TRIGGER rewrite_resolution ON {}").format(table))
+    assert rows(store) == before
+
+
+def test_negative_second_offset_resolutions_keep_exact_cutoff_order(book):
+    from zero_day.forecast_book import outcome_digest
+
+    store, submit, resolve, score = book
+    offset = timezone(-timedelta(seconds=29))
+    utc_bundle = forecast()
+    offset_bundle = FrozenForecastBundle.model_validate({
+        **utc_bundle.model_dump(), "cutoff": CUTOFF.astimezone(offset),
+        "forecast_at": FROZEN_AT.astimezone(offset),
+    })
+    assert forecast_digest(offset_bundle) == forecast_digest(utc_bundle)
+    store.submit(offset_bundle, authority=submit, now=CUTOFF.astimezone(offset))
+    invalid = OutcomeBundle(
+        tenant_id="tenant", mission_id="mission", forecast_sha256=forecast_digest(utc_bundle),
+        outcomes=tuple(ResolvedOutcome(case_id=case, outcome=value,
+            resolved_at=(CUTOFF - timedelta(microseconds=1)).astimezone(offset))
+            for case, value in (("a", 1), ("b", 0))),
+    )
+    now = CUTOFF + timedelta(microseconds=2)
+    with pytest.raises(ForecastBookDenied):
+        store.resolve(invalid, authority=resolve, now=now.astimezone(offset))
+    exact_postcutoff = CUTOFF + timedelta(microseconds=1)
+    valid = OutcomeBundle(
+        tenant_id="tenant", mission_id="mission", forecast_sha256=forecast_digest(utc_bundle),
+        outcomes=tuple(ResolvedOutcome(case_id=case, outcome=value,
+            resolved_at=exact_postcutoff.astimezone(offset))
+            for case, value in (("a", 1), ("b", 0))),
+    )
+    assert all(item.resolved_at == exact_postcutoff for item in valid.outcomes)
+    digest = store.resolve(valid, authority=resolve, now=now.astimezone(offset))
+    assert digest == outcome_digest(valid)
+    assert store.score("tenant", "mission", authority=score).outcomes_sha256 == digest
+
+
+def test_deferred_insert_deletion_is_checked_before_acknowledgement(book):
+    store, submit, _, _ = book
+    frozen = forecast()
+    before = rows(store)
+    function = sql.Identifier(store.schema, "delete_deferred_forecast")
+    table = sql.Identifier(store.schema, "forecast_books")
+    with store.config.connect() as db:
+        db.execute(sql.SQL("CREATE FUNCTION {}() RETURNS trigger LANGUAGE plpgsql AS "
+                           "$$ BEGIN DELETE FROM {} WHERE tenant=NEW.tenant "
+                           "AND mission=NEW.mission; RETURN NEW; END $$")
+                   .format(function, table))
+        db.execute(sql.SQL("CREATE CONSTRAINT TRIGGER delete_deferred AFTER INSERT ON {} "
+                           "DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION {}()")
+                   .format(table, function))
+    try:
+        with pytest.raises(ForecastBookDenied):
+            store.submit(frozen, authority=submit, now=CUTOFF)
+    finally:
+        with store.config.connect() as db:
+            db.execute(sql.SQL("DROP TRIGGER delete_deferred ON {}").format(table))
+    assert rows(store) == before
+    assert store.submit(frozen, authority=submit, now=CUTOFF) == forecast_digest(frozen)

@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 
@@ -8,7 +9,7 @@ from zero_day.forecast_book import (
     ScoringAuthority,
     SubmissionAuthority,
 )
-from zero_day.postgres import PostgresScopeError
+from zero_day.postgres import PostgresConfig, PostgresScopeError
 from zero_day.postgres_forecast_book import MAX_BUNDLE_BYTES, PostgresForecastBook
 
 
@@ -39,15 +40,26 @@ def test_wrong_roles_fail_before_database_or_payload_validation():
             book.frozen("tenant", "mission", authority=authority)
 
 
-def test_constructor_requires_all_exact_role_instances_before_database():
+@pytest.mark.parametrize(
+    "role", ["submission_authority", "resolution_authority", "scoring_authority"]
+)
+def test_constructor_requires_all_exact_role_instances_before_database(role, monkeypatch):
+    config = PostgresConfig(
+        Path("unused"), Path("unused"), Path("unused"), "genesis_lab_unit", "lab", 5432, "unit"
+    )
+
+    def forbidden_connection(self):
+        pytest.fail("invalid constructor role reached database")
+
+    monkeypatch.setattr(PostgresConfig, "connect", forbidden_connection)
+    authorities = {
+        "submission_authority": SubmissionAuthority(),
+        "resolution_authority": ResolutionAuthority(),
+        "scoring_authority": ScoringAuthority(),
+    }
+    authorities[role] = object()
     with pytest.raises(ForecastBookDenied):
-        PostgresForecastBook(
-            object(),
-            schema="genesis_test",
-            submission_authority=object(),
-            resolution_authority=ResolutionAuthority(),
-            scoring_authority=ScoringAuthority(),
-        )
+        PostgresForecastBook(config, schema="genesis_test", **authorities)
 
 
 def test_scope_error_is_preserved():

@@ -112,6 +112,22 @@ MUTATIONS = (
         "or False",
         "../integration/postgres/test_forecast_book.py::test_resolution_requires_exact_complete_chronological_sample",
     ),
+    Mutation(
+        "forecast-submission-write-confirmation-omitted",
+        "postgres_forecast_book.py",
+        '                if written.rowcount != 1:\n'
+        '                    raise ForecastBookDenied("forecast submission was not confirmed")\n',
+        "                return digest\n",
+        "../integration/postgres/test_forecast_book.py::test_trigger_suppressed_write_cannot_report_acknowledgement[submit]",
+    ),
+    Mutation(
+        "forecast-resolution-write-confirmation-omitted",
+        "postgres_forecast_book.py",
+        '                if written.rowcount != 1:\n'
+        '                    raise ForecastBookDenied("forecast resolution was not confirmed")\n',
+        "                return digest\n",
+        "../integration/postgres/test_forecast_book.py::test_trigger_suppressed_write_cannot_report_acknowledgement[resolve]",
+    ),
 )
 
 

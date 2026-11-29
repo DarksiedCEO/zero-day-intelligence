@@ -204,3 +204,23 @@ Submission reads select forecast columns only; independent holdout ownership and
 trusted timestamp provenance remain unestablished. Clock values come from trusted
 controller code, never generating workers. No live data or provider authority is
 inferred from this laboratory implementation.
+
+## D026 — Canonicalize forecast instants before hashing
+
+Fresh review reproduced a premature resolution caused by second-granularity UTC
+offsets being truncated during JSON serialization. Normalize stored forecast,
+cutoff and resolution instants to UTC before hashing/serialization. Exact UTC
+conversion overflow is rejected. Format version 2 explicitly holds earlier
+experimental version-1 records instead of silently reinterpreting their times.
+Round-trip and actual PostgreSQL tests cover positive/negative second offsets,
+instant-equivalent hashes, strict cutoff boundaries and old-format rejection.
+
+## D027 — Confirm persisted writes rather than assuming acknowledgement
+
+A valid PostgreSQL trigger returning NULL can suppress INSERT/UPDATE without a
+driver exception. Require exactly one affected row, flush deferred constraint
+triggers, and read back scoped canonical content/digests inside the transaction.
+Submission also confirms resolution absence using a boolean without transferring
+labels. Silent suppression, deletion, rewrite or inconsistent confirmation rolls
+back. Mutants omit the whole confirmation phase; removing just rowcount checking
+is redundant because independent readback also catches the suppressed write.

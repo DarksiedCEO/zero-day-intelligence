@@ -213,13 +213,38 @@ class PostgresForecastBook:
                     if existing[1] != digest or self._encoded(existing[0]) != encoded:
                         raise ForecastBookConflict("forecast identity contains different data")
                     return digest
-                db.execute(
+                written = db.execute(
                     self._sql(
                         "INSERT INTO {} (tenant,mission,forecast,forecast_sha256) "
                         "VALUES (%s,%s,%s,%s)"
                     ),
                     (frozen.tenant_id, frozen.mission_id, encoded, digest),
                 )
+                if written.rowcount != 1:
+                    raise ForecastBookDenied("forecast submission was not confirmed")
+                # Flush deferred constraint triggers before confirming persistence;
+                # success is not the mere absence of a driver exception.
+                db.execute("SET CONSTRAINTS ALL IMMEDIATE")
+                persisted = self._load(
+                    db, frozen.tenant_id, frozen.mission_id, include_outcomes=False
+                )
+                if (
+                    persisted is None
+                    or persisted[1] != digest
+                    or self._encoded(persisted[0]) != encoded
+                ):
+                    raise ForecastBookDenied("forecast submission was not confirmed")
+                # Inspect only an absence flag, never outcome bodies, when a
+                # trigger could have injected a resolution during the insert.
+                unresolved = db.execute(
+                    self._sql(
+                        "SELECT outcomes IS NULL AND outcomes_sha256 IS NULL FROM {} "
+                        "WHERE tenant=%s AND mission=%s"
+                    ),
+                    (frozen.tenant_id, frozen.mission_id),
+                ).fetchone()
+                if unresolved != (True,):
+                    raise ForecastBookDenied("forecast submission was not confirmed")
                 return digest
         except PostgresScopeError:
             raise
@@ -248,13 +273,26 @@ class PostgresForecastBook:
                     if current_digest != digest or self._encoded(current) != encoded:
                         raise ForecastBookConflict("resolution identity contains different data")
                     return digest
-                db.execute(
+                written = db.execute(
                     self._sql(
                         "UPDATE {} SET outcomes=%s,outcomes_sha256=%s "
                         "WHERE tenant=%s AND mission=%s"
                     ),
                     (encoded, digest, outcome_bundle.tenant_id, outcome_bundle.mission_id),
                 )
+                if written.rowcount != 1:
+                    raise ForecastBookDenied("forecast resolution was not confirmed")
+                db.execute("SET CONSTRAINTS ALL IMMEDIATE")
+                persisted = self._load(db, outcome_bundle.tenant_id, outcome_bundle.mission_id)
+                if (
+                    persisted is None
+                    or persisted[1] != existing[1]
+                    or self._encoded(persisted[0]) != self._encoded(frozen)
+                    or persisted[2] is None
+                    or persisted[3] != digest
+                    or self._encoded(persisted[2]) != encoded
+                ):
+                    raise ForecastBookDenied("forecast resolution was not confirmed")
                 return digest
         except PostgresScopeError:
             raise
