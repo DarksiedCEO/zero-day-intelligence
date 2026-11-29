@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import os
+import shlex
 from pathlib import Path
 
 import pytest
@@ -20,7 +21,28 @@ def requested_config(config):
         raise ValueError(
             "ambient GENESIS_PG_CONFIG is forbidden; explicit current-run admission required"
         )
-    return config.getoption("--genesis-pg-config")
+    effective = config.getoption("--genesis-pg-config")
+    option = "--genesis-pg-config"
+    inherited = [*config.getini("addopts"), *shlex.split(os.environ.get("PYTEST_ADDOPTS", ""))]
+    if any(value == option or value.startswith(option + "=") for value in inherited):
+        raise ValueError("PostgreSQL config selection in pytest addopts is forbidden")
+    arguments = iter(config.invocation_params.args)
+    supplied = []
+    for argument in arguments:
+        if argument == "--":
+            break
+        if argument == option:
+            value = next(arguments, None)
+            if not value or value.startswith("-"):
+                raise ValueError("explicit PostgreSQL config argument requires a value")
+            supplied.append(value)
+        elif argument.startswith(option + "="):
+            supplied.append(argument[len(option) + 1:])
+    if len(supplied) > 1 or (supplied and not supplied[0]):
+        raise ValueError("duplicate or empty PostgreSQL config arguments forbidden")
+    if effective != (supplied[0] if supplied else None):
+        raise ValueError("PostgreSQL config requires identical explicit invocation argv")
+    return effective
 
 
 @pytest.fixture(scope="session")

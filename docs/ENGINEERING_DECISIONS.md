@@ -151,3 +151,22 @@ final host string before the driver runs, including otherwise-owned direct paths
 The regression confirms zero driver calls. Required job IDs also validate when
 explicitly supplied as `None`; only genuinely omitted scope arguments are absent.
 Neither change grants public queue access or independent assurance standing.
+
+## D021 — Pin tested inputs and admit only explicit laboratory configuration
+
+Both mutation entrypoints reject uncommitted executable/test inputs, compare their
+hashes with HEAD blobs before running, and repeat the binding afterward. A clean
+baseline and unchanged dirty files are insufficient for revision attribution.
+The PostgreSQL integration fixture rejects ambient config selection, including
+pytest addopts; mutation snapshots explicitly admit their current-run owned
+instance through raw invocation arguments. These checks cannot defend against a
+malicious same-user host owner replacing the harness or its evidence.
+
+## D022 — Handle ordinary cancellation throughout owned server setup
+
+The local harness restores caller signal handlers and unwinds handled SIGTERM
+through exact-owned cleanup. Setup/start deferral arms cleanup before delivering
+pending cancellation; startup deferral uses handlers so the detached server does
+not inherit blocked termination signals. Cleanup defers repeat cancellation while
+bounded shutdown finishes. SIGKILL and host loss cannot guarantee cleanup. Only
+owned instances and precisely owned socket aliases are eligible for teardown.

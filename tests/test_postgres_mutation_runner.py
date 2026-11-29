@@ -82,6 +82,14 @@ def test_default_integration_admission_rejects_ambient_config(tmp_path, monkeypa
     spec.loader.exec_module(module)
 
     class Config:
+        from types import SimpleNamespace
+
+        invocation_params = SimpleNamespace(args=())
+
+        def getini(self, name):
+            assert name == "addopts"
+            return []
+
         def getoption(self, name):
             assert name == "--genesis-pg-config"
             return None
@@ -95,10 +103,9 @@ def test_default_integration_admission_rejects_ambient_config(tmp_path, monkeypa
 
 def test_dirty_postgres_main_holds_before_server_validation(tmp_path, monkeypatch):
     module = load()
-    root = Path(__file__).resolve().parents[1]
     for folder in ("src", "tests", "tools", "integration", ".venv/bin"):
         (tmp_path / folder).mkdir(parents=True)
-    (tmp_path / ".venv/bin/python").symlink_to(root / ".venv/bin/python")
+    (tmp_path / ".venv/bin/python").symlink_to(sys.executable)
     code = tmp_path / "src/subject.py"
     code.write_text("original = True\n")
     for filename in ("pyproject.toml", "uv.lock"):
@@ -125,3 +132,47 @@ def test_dirty_postgres_main_holds_before_server_validation(tmp_path, monkeypatc
     assert report["source_binding"] == "UNBOUND"
     assert report["results"] == []
     assert "git_identity" not in report
+
+
+@pytest.mark.parametrize(
+    "raw,ambient,ini_options,accepted",
+    [
+        ([], "--genesis-pg-config=/synthetic/old.json", "", False),
+        ([], "", "--genesis-pg-config=/synthetic/old.json", False),
+        (["--genesis-pg-config=/synthetic/new.json"], "", "", True),
+        (["--genesis-pg-config", "/synthetic/new.json"], "", "", True),
+        (["--genesis-pg-config=/synthetic/new.json"],
+         "--genesis-pg-config=/synthetic/old.json", "", False),
+        (["--genesis-pg-config=/synthetic/new.json",
+          "--genesis-pg-config=/synthetic/new.json"], "", "", False),
+        (["--genesis-pg-config="], "", "", False),
+    ],
+)
+def test_parser_admission_requires_raw_explicit_argv(
+    tmp_path, monkeypatch, raw, ambient, ini_options, accepted
+):
+    from _pytest.config import get_config
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location(
+        "postgres_fixture_parser_admission", root / "integration/postgres/conftest.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    ini = tmp_path / "pytest.ini"
+    ini.write_text(f"[pytest]\naddopts = {ini_options}\n")
+    args = ["-c", str(ini), "--noconftest", *raw]
+    monkeypatch.delenv("GENESIS_PG_CONFIG", raising=False)
+    monkeypatch.setenv("PYTEST_ADDOPTS", ambient)
+    monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
+    config = get_config(args)
+    config.pluginmanager.register(module)
+    try:
+        config.parse(args)
+        if accepted:
+            assert module.requested_config(config) == "/synthetic/new.json"
+        else:
+            with pytest.raises(ValueError):
+                module.requested_config(config)
+    finally:
+        config._ensure_unconfigure()

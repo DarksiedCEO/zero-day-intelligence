@@ -150,3 +150,43 @@ def test_startup_defers_cancellation_until_command_finishes_without_masking():
     assert cancelled.value.code == 143
     assert completed == ["bounded start command returned"]
     assert {s: signal.getsignal(s) for s in previous} == previous
+
+
+def test_setup_sigterm_removes_new_alias_without_starting_server(tmp_path, monkeypatch):
+    import os
+    import signal
+
+    tool = load_tool()
+    monkeypatch.setattr(tool, "ROOT", tmp_path)
+    monkeypatch.setattr(tool, "validate_server_binaries", lambda path: path)
+    original_mkdtemp = tool.tempfile.mkdtemp
+    aliases = []
+
+    def cancel_after_create(*args, **kwargs):
+        value = original_mkdtemp(*args, **kwargs)
+        if kwargs.get("prefix") == "genesis-pg-":
+            aliases.append(Path(value))
+            os.kill(os.getpid(), signal.SIGTERM)
+        return value
+
+    monkeypatch.setattr(tool.tempfile, "mkdtemp", cancel_after_create)
+    monkeypatch.setattr(tool.subprocess, "run", lambda *args, **kwargs: pytest.fail("no server"))
+    previous = signal.getsignal(signal.SIGTERM)
+    try:
+        with pytest.raises(SystemExit) as cancelled:
+            with tool.owned_postgres(tmp_path / "unused", artifact_root=tmp_path / "artifacts/lab"):
+                pytest.fail("cancelled setup cannot yield")
+        assert cancelled.value.code == 143
+        assert signal.getsignal(signal.SIGTERM) is previous
+        assert len(aliases) == 1 and not aliases[0].exists()
+        runs = list((tmp_path / "artifacts/lab").glob("run-*"))
+        assert len(runs) == 1
+        lifecycle = json.loads((runs[0] / "lifecycle.json").read_text())
+        assert lifecycle["commands"] == []
+        assert lifecycle["server_started"] is False
+        assert lifecycle["stopped"] is True
+    finally:
+        # The red implementation exits before creating anything inside this own directory.
+        for alias in aliases:
+            if alias.exists():
+                alias.rmdir()

@@ -49,11 +49,11 @@ def _defer_cleanup_signals() -> Iterator[None]:
 
 @contextmanager
 def _defer_startup_cancellation() -> Iterator[None]:
-    """Do not interrupt pg_ctl before its detached postmaster is discoverable.
+    """Finish resource registration or make a detached postmaster discoverable.
 
     Handler deferral, rather than a blocked signal mask, lets the exec'd server
     retain ordinary SIGTERM behavior. A pending cancellation is delivered only
-    after the bounded start command returns, inside the owned shutdown try/finally.
+    after setup or the bounded start command returns, inside the owned cleanup.
     """
     pending: list[int] = []
 
@@ -151,13 +151,9 @@ def _owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[PostgresCo
     marker_path.chmod(0o600)
     passfile = run / ".genesis-empty-pgpass"
     passfile.touch(mode=0o600)
-    alias = Path(tempfile.mkdtemp(prefix="genesis-pg-", dir="/private/tmp"))
-    alias.chmod(0o700)
-    link = alias / "socket"
-    link.symlink_to(socket, target_is_directory=True)
-    alias_marker = alias / "owner.json"
-    alias_marker.write_text(json.dumps({"lab_id": lab_id, "target": str(socket)}))
-    alias_marker.chmod(0o600)
+    alias: Path | None = None
+    link: Path | None = None
+    alias_marker: Path | None = None
     env = {
         "PATH": "/usr/bin:/bin",
         "LANG": "C",
@@ -191,6 +187,17 @@ def _owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[PostgresCo
 
     stopped = False
     try:
+        # A cancellation inside mkdtemp may occur before its returned path has
+        # been assigned. Remember it until the cleanup has precise ownership.
+        # Deliver it before initdb, so cancelled setup never starts a server.
+        with _defer_startup_cancellation():
+            alias = Path(tempfile.mkdtemp(prefix="genesis-pg-", dir="/private/tmp"))
+            alias.chmod(0o700)
+            link = alias / "socket"
+            link.symlink_to(socket, target_is_directory=True)
+            alias_marker = alias / "owner.json"
+            alias_marker.write_text(json.dumps({"lab_id": lab_id, "target": str(socket)}))
+            alias_marker.chmod(0o600)
         command(
             "initdb",
             [
@@ -300,17 +307,28 @@ def _owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[PostgresCo
                 stopped = not (data / "postmaster.pid").exists()
             finally:
                 # Only unlink the alias we created; retain data and logs as evidence.
-                if stopped and link.is_symlink() and link.resolve() == socket:
-                    link.unlink()
-                    alias_marker.unlink()
+                if stopped and alias is not None:
+                    if link is not None and link.is_symlink() and link.resolve() == socket:
+                        link.unlink()
+                    if alias_marker is not None and alias_marker.exists():
+                        if json.loads(alias_marker.read_text()) != {
+                            "lab_id": lab_id,
+                            "target": str(socket),
+                        }:
+                            raise RuntimeError("owned socket marker changed; refusing cleanup")
+                        alias_marker.unlink()
                     alias.rmdir()
                 (run / "lifecycle.json").write_text(
                     json.dumps(
                         {
                             "lab_id": lab_id,
                             "commands": records,
+                            "server_started": any(
+                                record["name"] == "start" and record["exit_code"] == 0
+                                for record in records
+                            ),
                             "stopped": stopped,
-                            "socket_alias": str(link),
+                            "socket_alias": str(link) if link is not None else None,
                             "socket_target": str(socket),
                         },
                         indent=2,
