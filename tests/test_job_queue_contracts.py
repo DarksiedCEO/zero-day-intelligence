@@ -2,7 +2,18 @@ from datetime import UTC, datetime
 
 import pytest
 
-from zero_day.job_queue import Job, JobLease, JobStatus, _payload, _time
+from zero_day.job_queue import Job, JobLease, JobQueue, JobStatus, _payload, _scope, _time
+
+
+def test_required_job_id_cannot_be_omitted_with_none():
+    _scope("t", "m")
+    with pytest.raises(ValueError):
+        _scope("t", "m", None)
+    with pytest.raises(ValueError):
+        Job("t", "m", None, "{}", 1, 0, JobStatus.QUEUED, None, None)
+    # An uninitialized queue has no connection; validation must precede any I/O.
+    with pytest.raises(ValueError):
+        JobQueue.__new__(JobQueue).enqueue("t", "m", None, {})
 
 
 def test_payload_is_finite_canonical_and_bounded():

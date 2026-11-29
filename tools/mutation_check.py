@@ -228,7 +228,7 @@ def run_tests(
         "LANG": "C.UTF-8",
     }
     if postgres_config is not None:
-        env["GENESIS_PG_CONFIG"] = str(postgres_config.resolve())
+        command.append(f"--genesis-pg-config={postgres_config.resolve()}")
     code: int | None
     try:
         result = subprocess.run(  # noqa: S603 -- fixed interpreter, argv only
@@ -270,6 +270,26 @@ def copy_snapshot(source: Path, target: Path) -> None:
     shutil.copyfile(source / "pyproject.toml", target / "pyproject.toml")
 
 
+def pinned_subject(source: Path, hashes: dict[str, str]) -> list[str]:
+    """Bind every copied input to HEAD; unchanged dirty files are not a pin."""
+    def git(*arguments: str) -> bytes:
+        return subprocess.run(  # noqa: S603 -- fixed git executable and argument vectors
+            ["/usr/bin/git", *arguments], cwd=source, capture_output=True, check=True
+        ).stdout
+
+    identity = git("rev-parse", "HEAD", "HEAD^{tree}").decode().splitlines()
+    dirty = git(
+        "status", "--porcelain", "--untracked-files=all", "--",
+        "src", "tests", "tools", "integration", "pyproject.toml", "uv.lock",
+    )
+    if dirty:
+        raise ValueError("mutation subject has uncommitted inputs; commit before pinned execution")
+    for name, expected in hashes.items():
+        if hashlib.sha256(git("show", f"HEAD:{name}")).hexdigest() != expected:
+            raise ValueError("mutation input does not match the pinned Git tree")
+    return identity
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
@@ -285,10 +305,22 @@ def main(argv: list[str] | None = None) -> int:
         [
             *source.joinpath("src").rglob("*.py"),
             *source.joinpath("tests").rglob("*.py"),
+            *source.joinpath("tools").rglob("*.py"),
+            *source.joinpath("integration").rglob("*.py"),
+            source / "uv.lock",
             source / "pyproject.toml",
         ]
     )
     before = {str(path.relative_to(source)): digest(path) for path in source_files}
+    try:
+        pinned_identity = pinned_subject(source, before)
+    except (ValueError, subprocess.CalledProcessError) as exc:
+        (output / "report.json").write_text(json.dumps({
+            "state": "INCONCLUSIVE", "source_binding": "UNBOUND",
+            "source_hashes": before, "error": type(exc).__name__ + ": " + str(exc),
+            "results": [], "killed": 0, "total": len(MUTATIONS),
+        }, indent=2) + "\n")
+        return 1
     results: list[dict[str, object]] = []
     for mutation in MUTATIONS:
         record: dict[str, object] = {"mutation": asdict(mutation), "state": "INCONCLUSIVE"}
@@ -323,18 +355,14 @@ def main(argv: list[str] | None = None) -> int:
                     record["state"] = changed["classification"]
         print(f"{mutation.name}: {record['state']}", flush=True)
     after = {str(path.relative_to(source)): digest(path) for path in source_files}
-    git_identity: dict[str, str | None] = {}
-    for name, revision in (("commit", "HEAD"), ("tree", "HEAD^{tree}")):
-        result = subprocess.run(  # noqa: S603 -- fixed git executable and arguments
-            ["/usr/bin/git", "rev-parse", revision],
-            cwd=source,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        git_identity[name] = result.stdout.strip() if result.returncode == 0 else None
+    try:
+        bound = pinned_subject(source, before) == pinned_identity
+    except (ValueError, subprocess.CalledProcessError):
+        bound = False
+    git_identity = dict(zip(("commit", "tree"), pinned_identity, strict=True))
     report = {
         "git_base_identity": git_identity,
+        "source_binding": "PINNED_CLEAN" if bound else "INVALIDATED",
         "tool_sha256": digest(Path(__file__)),
         "interpreter": str(interpreter),
         "interpreter_binary_sha256": digest(interpreter.resolve()),
@@ -353,7 +381,8 @@ def main(argv: list[str] | None = None) -> int:
         "total": len(results),
     }
     (output / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-    return 0 if before == after and all(item["state"] == "KILLED" for item in results) else 1
+    passed = bound and before == after and all(item["state"] == "KILLED" for item in results)
+    return 0 if passed else 1
 
 
 if __name__ == "__main__":

@@ -65,7 +65,7 @@ uses a Unix socket with TCP disabled, and stops that owned instance afterward.
 ```sh
 uv run --frozen --no-editable pytest integration/postgres
 uv run --frozen --no-editable python tools/postgres_lab.py --pg-bin artifacts/postgres-lab/install/bin --discover
-uv run --frozen --no-editable python tools/postgres_mutation_check.py --pg-bin artifacts/postgres-lab/install/bin --output artifacts/postgres-mutations
+uv run --frozen --no-editable python tools/postgres_mutation_check.py --output artifacts/postgres-mutations
 ```
 
 Missing or invalid server/configuration is a hard profile failure, not a skipped

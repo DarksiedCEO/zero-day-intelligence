@@ -6,12 +6,11 @@ import argparse
 import hashlib
 import json
 import shutil
-import subprocess
 import tempfile
 from dataclasses import asdict
 from pathlib import Path
 
-from mutation_check import Mutation, apply_patch, copy_snapshot, digest, run_tests
+from mutation_check import Mutation, apply_patch, copy_snapshot, digest, pinned_subject, run_tests
 from postgres_lab import owned_postgres, validate_server_binaries
 
 MUTATIONS = (
@@ -87,25 +86,21 @@ def main(argv=None) -> int:
         p
         for folder in ("src", "tests", "tools", "integration")
         for p in (source / folder).rglob("*.py")
-    ) + [source / "pyproject.toml"]
+    ) + [source / "pyproject.toml", source / "uv.lock"]
     before = {str(p.relative_to(source)): digest(p) for p in files}
     report = {
         "state": "INCONCLUSIVE",
+        "source_binding": "UNBOUND",
         "source_hashes": before,
         "results": [],
         "interpreter": str(interpreter),
         "interpreter_binary_sha256": digest(interpreter.resolve()),
     }
     try:
+        report["git_identity"] = pinned_subject(source, before)
+        report["source_binding"] = "PINNED_AT_START"
         pg_bin = validate_server_binaries(source / "artifacts/postgres-lab/install/bin")
         report["server_manifest"] = json.loads((pg_bin.parent.parent / "manifest.json").read_text())
-        report["git_identity"] = subprocess.run(
-            ["/usr/bin/git", "rev-parse", "HEAD", "HEAD^{tree}"],
-            cwd=source,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.splitlines()
         with owned_postgres(pg_bin, artifact_root=output / "server") as config:
             report["server_run"] = str(config.owned_root)
             config_path = config.owned_root / "connection.json"
@@ -149,6 +144,9 @@ def main(argv=None) -> int:
                         record["state"] = record["mutant"]["classification"]
                 print(f"{mutation.name}: {record['state']}", flush=True)
         report["lifecycle"] = json.loads((config.owned_root / "lifecycle.json").read_text())
+        if pinned_subject(source, before) != report["git_identity"]:
+            raise ValueError("Git subject changed during mutation execution")
+        report["source_binding"] = "PINNED_CLEAN"
     except Exception as exc:
         report["error"] = {
             "class": type(exc).__module__ + "." + type(exc).__qualname__,
@@ -161,6 +159,7 @@ def main(argv=None) -> int:
     passed = (
         report["killed"] == len(MUTATIONS)
         and before == after
+        and report["source_binding"] == "PINNED_CLEAN"
         and report.get("lifecycle", {}).get("stopped") is True
     )
     report["state"] = "PASSED" if passed else "INCONCLUSIVE"

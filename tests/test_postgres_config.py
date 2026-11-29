@@ -57,6 +57,23 @@ def owned_config(tmp_path: Path) -> PostgresConfig:
     return config(root)
 
 
+def test_rejects_libpq_host_list_before_driver(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from dataclasses import replace
+
+    import zero_day.postgres as postgres
+
+    settings = owned_config(tmp_path)
+    socket = settings.owned_root / "socket,unapproved-host"
+    settings.socket_dir.rename(socket)
+    calls: list[object] = []
+    monkeypatch.setattr(postgres.psycopg, "connect", lambda **kwargs: calls.append(kwargs))
+    with pytest.raises(PostgresScopeError):
+        replace(settings, socket_dir=socket).connect()
+    assert calls == []
+
+
 def test_rejects_public_permissions(tmp_path: Path) -> None:
     settings = owned_config(tmp_path)
     settings.data_dir.chmod(0o755)

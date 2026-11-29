@@ -8,9 +8,24 @@ from pathlib import Path
 import pytest
 
 
+def pytest_addoption(parser):
+    parser.addoption(
+        "--genesis-pg-config", default=None,
+        help="Explicit current-run owned server config for mutation snapshots only",
+    )
+
+
+def requested_config(config):
+    if "GENESIS_PG_CONFIG" in os.environ:
+        raise ValueError(
+            "ambient GENESIS_PG_CONFIG is forbidden; explicit current-run admission required"
+        )
+    return config.getoption("--genesis-pg-config")
+
+
 @pytest.fixture(scope="session")
-def pg_config():
-    requested = os.environ.get("GENESIS_PG_CONFIG")
+def pg_config(request):
+    requested = requested_config(request.config)
     if requested is not None:
         from zero_day.postgres import PostgresConfig
 

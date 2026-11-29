@@ -5,8 +5,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import signal
 import subprocess
 import tempfile
+import threading
 import uuid
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
@@ -17,6 +19,57 @@ from zero_day.postgres import PostgresConfig
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_SHA256 = "441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd"
+
+
+@contextmanager
+def _cancellation_guard() -> Iterator[None]:
+    """Convert ordinary job cancellation into stack unwinding; restore the caller."""
+    if threading.current_thread() is not threading.main_thread():
+        raise RuntimeError("owned PostgreSQL lifecycle requires the main thread")
+
+    def cancelled(signum: int, _frame: object) -> None:
+        raise SystemExit(128 + signum)
+
+    previous = signal.signal(signal.SIGTERM, cancelled)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+
+
+@contextmanager
+def _defer_cleanup_signals() -> Iterator[None]:
+    """Finish bounded owned shutdown before delivering another cancellation."""
+    previous = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM, signal.SIGINT})
+    try:
+        yield
+    finally:
+        signal.pthread_sigmask(signal.SIG_SETMASK, previous)
+
+
+@contextmanager
+def _defer_startup_cancellation() -> Iterator[None]:
+    """Do not interrupt pg_ctl before its detached postmaster is discoverable.
+
+    Handler deferral, rather than a blocked signal mask, lets the exec'd server
+    retain ordinary SIGTERM behavior. A pending cancellation is delivered only
+    after the bounded start command returns, inside the owned shutdown try/finally.
+    """
+    pending: list[int] = []
+
+    def remember(signum: int, _frame: object) -> None:
+        pending.append(signum)
+
+    previous = {
+        signum: signal.signal(signum, remember) for signum in (signal.SIGTERM, signal.SIGINT)
+    }
+    try:
+        yield
+    finally:
+        for signum, handler in previous.items():
+            signal.signal(signum, handler)
+        if pending:
+            raise SystemExit(128 + pending[0])
 
 
 def validate_artifact_root(path: Path) -> Path:
@@ -76,6 +129,13 @@ def require_complete_discovery(packet: object, fixture: str) -> None:
 
 @contextmanager
 def owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[PostgresConfig]:
+    with _cancellation_guard():
+        with _owned_postgres(pg_bin, artifact_root=artifact_root) as config:
+            yield config
+
+
+@contextmanager
+def _owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[PostgresConfig]:
     artifact_root = validate_artifact_root(artifact_root)
     pg_bin = validate_server_binaries(pg_bin)
     artifact_root.mkdir(parents=True, exist_ok=True)
@@ -150,21 +210,22 @@ def owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[PostgresCon
             stream.write(f"\nlisten_addresses = ''\nport = {port}\n")
             stream.write("unix_socket_directories = '" + str(link).replace("'", "''") + "'\n")
             stream.write("unix_socket_permissions = 0700\nmax_connections = 24\n")
-        command(
-            "start",
-            [
-                str(pg_bin / "pg_ctl"),
-                "-D",
-                str(data),
-                "-l",
-                str(run / "server.log"),
-                "-w",
-                "-t",
-                "20",
+        with _defer_startup_cancellation():
+            command(
                 "start",
-            ],
-            timeout=25,
-        )
+                [
+                    str(pg_bin / "pg_ctl"),
+                    "-D",
+                    str(data),
+                    "-l",
+                    str(run / "server.log"),
+                    "-w",
+                    "-t",
+                    "20",
+                    "start",
+                ],
+                timeout=25,
+            )
         command(
             "create-database",
             [
@@ -216,45 +277,46 @@ def owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[PostgresCon
         )
         yield config
     finally:
-        try:
-            if (data / "postmaster.pid").exists():
-                if json.loads(marker_path.read_text()) != marker:
-                    raise RuntimeError("owned database marker changed; refusing shutdown")
-                command(
-                    "stop",
-                    [
-                        str(pg_bin / "pg_ctl"),
-                        "-D",
-                        str(data),
-                        "-m",
-                        "fast",
-                        "-w",
-                        "-t",
-                        "20",
+        with _defer_cleanup_signals():
+            try:
+                if (data / "postmaster.pid").exists():
+                    if json.loads(marker_path.read_text()) != marker:
+                        raise RuntimeError("owned database marker changed; refusing shutdown")
+                    command(
                         "stop",
-                    ],
-                    timeout=25,
+                        [
+                            str(pg_bin / "pg_ctl"),
+                            "-D",
+                            str(data),
+                            "-m",
+                            "fast",
+                            "-w",
+                            "-t",
+                            "20",
+                            "stop",
+                        ],
+                        timeout=25,
+                    )
+                stopped = not (data / "postmaster.pid").exists()
+            finally:
+                # Only unlink the alias we created; retain data and logs as evidence.
+                if stopped and link.is_symlink() and link.resolve() == socket:
+                    link.unlink()
+                    alias_marker.unlink()
+                    alias.rmdir()
+                (run / "lifecycle.json").write_text(
+                    json.dumps(
+                        {
+                            "lab_id": lab_id,
+                            "commands": records,
+                            "stopped": stopped,
+                            "socket_alias": str(link),
+                            "socket_target": str(socket),
+                        },
+                        indent=2,
+                    )
+                    + "\n"
                 )
-            stopped = not (data / "postmaster.pid").exists()
-        finally:
-            # Only unlink the alias we created; retain data and logs as evidence.
-            if stopped and link.is_symlink() and link.resolve() == socket:
-                link.unlink()
-                alias_marker.unlink()
-                alias.rmdir()
-            (run / "lifecycle.json").write_text(
-                json.dumps(
-                    {
-                        "lab_id": lab_id,
-                        "commands": records,
-                        "stopped": stopped,
-                        "socket_alias": str(link),
-                        "socket_target": str(socket),
-                    },
-                    indent=2,
-                )
-                + "\n"
-            )
 
 
 def main() -> int:

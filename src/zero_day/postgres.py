@@ -101,6 +101,10 @@ class PostgresConfig:
             paths = (self.owned_root, self.data_dir, self.socket_dir)
             if any(not isinstance(p, Path) or not p.is_absolute() for p in paths):
                 raise ValueError
+            # libpq interprets commas in host as a list, even for Unix paths.
+            # Reject before the driver can derive an unapproved second target.
+            if "," in str(self.socket_dir):
+                raise ValueError
             root, data, socket = (p.resolve(strict=True) for p in paths)
             if self.owned_root != root or self.data_dir != data:
                 raise ValueError

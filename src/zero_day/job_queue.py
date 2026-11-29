@@ -128,8 +128,8 @@ def _job(row: Any) -> Job:
     return Job(row[0], row[1], row[2], row[3], row[4], row[5], JobStatus(row[6]), row[7], row[8])
 
 
-def _scope(tenant: str, mission: str, job_id: str | None = None) -> None:
-    for value in (tenant, mission) if job_id is None else (tenant, mission, job_id):
+def _scope(tenant: str, mission: str, *job_ids: str) -> None:
+    for value in (tenant, mission, *job_ids):
         _identifier(value)
 
 

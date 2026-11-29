@@ -45,8 +45,10 @@ def test_harness_requires_hashes_for_every_executed_binary(tmp_path, monkeypatch
     binaries.mkdir(parents=True)
     for name in ("postgres", "initdb", "pg_ctl", "psql"):
         (binaries / name).write_text("synthetic binary " + name)
+
     def digest(name):
         return hashlib.sha256((binaries / name).read_bytes()).hexdigest()
+
     manifest = {
         "sha256": tool.SOURCE_SHA256,
         "version": "18.7",
@@ -75,3 +77,76 @@ def test_discovery_profile_cannot_report_a_held_startup_as_completed():
     )
     with pytest.raises(RuntimeError, match="complete"):
         tool.require_complete_discovery(incomplete, "positive")
+
+
+def test_cancellation_guard_restores_caller_and_nested_handler():
+    import signal
+
+    tool = load_tool()
+    previous = signal.getsignal(signal.SIGTERM)
+    with tool._cancellation_guard():
+        outer = signal.getsignal(signal.SIGTERM)
+        with pytest.raises(SystemExit) as cancelled:
+            with tool._cancellation_guard():
+                handler = signal.getsignal(signal.SIGTERM)
+                handler(signal.SIGTERM, None)
+        assert cancelled.value.code == 143
+        assert signal.getsignal(signal.SIGTERM) is outer
+    assert signal.getsignal(signal.SIGTERM) is previous
+
+
+def test_lifecycle_rejects_background_thread_before_resources():
+    import threading
+
+    tool = load_tool()
+    errors = []
+
+    def background():
+        try:
+            with tool.owned_postgres(Path("missing"), artifact_root=Path("missing")):
+                pytest.fail("background lifecycle cannot start")
+        except RuntimeError as error:
+            errors.append(str(error))
+
+    thread = threading.Thread(target=background)
+    thread.start()
+    thread.join(timeout=5)
+    assert not thread.is_alive()
+    assert errors == ["owned PostgreSQL lifecycle requires the main thread"]
+
+
+def test_cleanup_defers_both_signals_and_restores_previous_mask(monkeypatch):
+    import signal
+
+    tool = load_tool()
+    previous = {signal.SIGUSR1}
+    calls = []
+
+    def mask(how, selected):
+        calls.append((how, selected))
+        return previous
+
+    monkeypatch.setattr(signal, "pthread_sigmask", mask)
+    with pytest.raises(RuntimeError, match="cleanup"):
+        with tool._defer_cleanup_signals():
+            raise RuntimeError("cleanup")
+    assert calls == [
+        (signal.SIG_BLOCK, {signal.SIGTERM, signal.SIGINT}),
+        (signal.SIG_SETMASK, previous),
+    ]
+
+
+def test_startup_defers_cancellation_until_command_finishes_without_masking():
+    import signal
+
+    tool = load_tool()
+    previous = {s: signal.getsignal(s) for s in (signal.SIGTERM, signal.SIGINT)}
+    completed = []
+    with pytest.raises(SystemExit) as cancelled:
+        with tool._defer_startup_cancellation():
+            handler = signal.getsignal(signal.SIGTERM)
+            handler(signal.SIGTERM, None)
+            completed.append("bounded start command returned")
+    assert cancelled.value.code == 143
+    assert completed == ["bounded start command returned"]
+    assert {s: signal.getsignal(s) for s in previous} == previous

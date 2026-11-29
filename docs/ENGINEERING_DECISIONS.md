@@ -127,7 +127,7 @@ profiles run together. No test was dropped or skipped. The existing late-alias
 test double was updated to supply the newly required backend identity while
 preserving its original exit-code and ledger-content assertions.
 
-## D014 — Residual data-loss and clock-boundary remediation
+## D019 — Residual data-loss and clock-boundary remediation
 
 Normalize artifact namespace keys with NFC and case folding before creation, then
 repeat existing-file identity checks after the database is created and immediately
@@ -142,3 +142,12 @@ fold ordering across the entire valid datetime range. Laboratory grant minting
 requires an aware clock before conversion and rejects UTC conversion or five-minute
 expiry overflow with ValueError. The mutation supplement preserves separate counts
 for the original 13 and adds explicit process-info denial and UTC-offset mutants.
+
+## D020 — Reject libpq host lists and missing job identities
+
+A fresh advisory review found that libpq splits comma-containing Unix paths into
+multiple connection attempts. The connection factory now rejects commas in the
+final host string before the driver runs, including otherwise-owned direct paths.
+The regression confirms zero driver calls. Required job IDs also validate when
+explicitly supplied as `None`; only genuinely omitted scope arguments are absent.
+Neither change grants public queue access or independent assurance standing.
