@@ -1,0 +1,47 @@
+{
+  "provenance": "The implementation agent transcribed its earlier tool outcomes while assembling this packet. Only the initial metadata-ordering failures have a separate saved raw log. The earlier runs used the shared worktree during implementation.",
+  "initial_metadata_ordering": {
+    "raw_log": "raw/builder/initial-metadata-ordering-red.log",
+    "failed": 11,
+    "passed": 3,
+    "deselected": 15,
+    "exit": 1
+  },
+  "broader_intermediate_run": {
+    "selectors": [
+      "tests/test_ledger.py",
+      "tests/test_persistence_ack.py",
+      "tests/test_controller.py",
+      "tests/test_phased_controller.py",
+      "tests/test_source_controller.py",
+      "tests/test_mutation_runner.py::test_core_roster_targets_are_unique_and_present",
+      "tests/test_postgres_mutation_runner.py::test_mutations_are_unique_exact_single_defects"
+    ],
+    "python312": {"session": 34631, "terminal_chunk": "ef8801", "exit": 0, "passed": 109},
+    "python314": {
+      "session": 53137,
+      "terminal_chunk": "aead7d",
+      "exit": 1,
+      "passed": 106,
+      "failed": 3,
+      "observed_failures": [
+        {"test": "tests/test_controller.py::test_five_stages_run_in_isolation_and_repeat_idempotently", "difference": "Third event was FAILED. The assertion expected SYNTHESIZED."},
+        {"test": "tests/test_controller.py::test_negative_control_has_no_discovery", "difference": "Observed HELD. The assertion expected NO_DISCOVERY."},
+        {"test": "tests/test_controller.py::test_failed_packet_recovers_prior_stage_counts_without_redispatch", "difference": "Observed sandbox_unavailable. The assertion expected execution_rejected."}
+      ]
+    }
+  },
+  "focused_final": {
+    "selectors": [
+      "tests/test_ledger.py",
+      "tests/test_persistence_ack.py",
+      "tests/test_phased_controller.py",
+      "tests/test_source_controller.py",
+      "tests/test_mutation_runner.py::test_core_roster_targets_are_unique_and_present",
+      "tests/test_postgres_mutation_runner.py::test_mutations_are_unique_exact_single_defects"
+    ],
+    "python312": {"terminal_chunk": "c8f716", "exit": 0, "passed": 104},
+    "python314": {"terminal_chunk": "8f5cae", "exit": 0, "passed": 104}
+  },
+  "native_builder_collection": {"cases_per_runtime": 6, "executed_during_collection": false}
+}

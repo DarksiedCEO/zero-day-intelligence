@@ -1,0 +1,913 @@
+FFFFFFFFFFF...                                                           [100%]
+=================================== FAILURES ===================================
+______ test_invalid_stored_metadata_never_requests_payloads[header_steps] ______
+
+fault = 'header_steps'
+
+    @pytest.mark.parametrize(
+        "fault", ["header_steps", "header_head", "header_hash", "row_count", "payload_size",
+                  "event_id", "stage", "hash", "sequence_type", "pending", "pending_budget"]
+    )
+    def test_invalid_stored_metadata_never_requests_payloads(fault):
+        from types import SimpleNamespace
+    
+        zero, digest = "0" * 64, "b" * 64
+        header = ["a" * 64, 3, 1, digest]
+        row = [1, "opened", "STARTED", zero, digest, 2]
+        rows, pending = [row], []
+        if fault == "header_steps":
+            header[1] = True
+        elif fault == "header_head":
+            header[2] = 4
+        elif fault == "header_hash":
+            header[3] = "x" * 64
+        elif fault == "row_count":
+            rows.append(row)
+        elif fault == "payload_size":
+            row[-1] = 1_048_577
+        elif fault == "event_id":
+            row[1] = "invalid id"
+        elif fault == "stage":
+            row[2] = "OTHER"
+        elif fault == "hash":
+            row[4] = "b" * 63
+        elif fault == "sequence_type":
+            row[0] = True
+        elif fault == "pending":
+            pending = [("other", "SCOUTED"), ("again", "SCOUTED")]
+        elif fault == "pending_budget":
+            header[1] = 1
+            pending = [("other", "SCOUTED")]
+    
+        def execute(query, params):
+            if " FROM missions " in query:
+                return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+            if " FROM pending " in query:
+                assert "LIMIT 2" in query
+                return SimpleNamespace(fetchall=lambda: pending)
+            if " FROM events " in query:
+                assert not fault.startswith("header"), "events queried despite invalid header"
+                assert "THEN payload END" not in query and "stage,payload," not in query
+                assert "LIMIT" in query
+                return SimpleNamespace(fetchall=lambda: [tuple(r) for r in rows])
+            pytest.fail("unexpected read")
+    
+        with pytest.raises(LedgerCorruption):
+>           object.__new__(Ledger)._history(SimpleNamespace(execute=execute), "tenant", "mission")
+
+tests/test_ledger.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zero_day/ledger.py:237: in _history
+    rows = db.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+query = 'SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq'
+params = ('tenant', 'mission')
+
+    def execute(query, params):
+        if " FROM missions " in query:
+            return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+        if " FROM pending " in query:
+            assert "LIMIT 2" in query
+            return SimpleNamespace(fetchall=lambda: pending)
+        if " FROM events " in query:
+>           assert not fault.startswith("header"), "events queried despite invalid header"
+E           AssertionError: events queried despite invalid header
+E           assert not True
+E            +  where True = <built-in method startswith of str object at 0x10af533b0>('header')
+E            +    where <built-in method startswith of str object at 0x10af533b0> = 'header_steps'.startswith
+
+tests/test_ledger.py:301: AssertionError
+______ test_invalid_stored_metadata_never_requests_payloads[header_head] _______
+
+fault = 'header_head'
+
+    @pytest.mark.parametrize(
+        "fault", ["header_steps", "header_head", "header_hash", "row_count", "payload_size",
+                  "event_id", "stage", "hash", "sequence_type", "pending", "pending_budget"]
+    )
+    def test_invalid_stored_metadata_never_requests_payloads(fault):
+        from types import SimpleNamespace
+    
+        zero, digest = "0" * 64, "b" * 64
+        header = ["a" * 64, 3, 1, digest]
+        row = [1, "opened", "STARTED", zero, digest, 2]
+        rows, pending = [row], []
+        if fault == "header_steps":
+            header[1] = True
+        elif fault == "header_head":
+            header[2] = 4
+        elif fault == "header_hash":
+            header[3] = "x" * 64
+        elif fault == "row_count":
+            rows.append(row)
+        elif fault == "payload_size":
+            row[-1] = 1_048_577
+        elif fault == "event_id":
+            row[1] = "invalid id"
+        elif fault == "stage":
+            row[2] = "OTHER"
+        elif fault == "hash":
+            row[4] = "b" * 63
+        elif fault == "sequence_type":
+            row[0] = True
+        elif fault == "pending":
+            pending = [("other", "SCOUTED"), ("again", "SCOUTED")]
+        elif fault == "pending_budget":
+            header[1] = 1
+            pending = [("other", "SCOUTED")]
+    
+        def execute(query, params):
+            if " FROM missions " in query:
+                return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+            if " FROM pending " in query:
+                assert "LIMIT 2" in query
+                return SimpleNamespace(fetchall=lambda: pending)
+            if " FROM events " in query:
+                assert not fault.startswith("header"), "events queried despite invalid header"
+                assert "THEN payload END" not in query and "stage,payload," not in query
+                assert "LIMIT" in query
+                return SimpleNamespace(fetchall=lambda: [tuple(r) for r in rows])
+            pytest.fail("unexpected read")
+    
+        with pytest.raises(LedgerCorruption):
+>           object.__new__(Ledger)._history(SimpleNamespace(execute=execute), "tenant", "mission")
+
+tests/test_ledger.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zero_day/ledger.py:237: in _history
+    rows = db.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+query = 'SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq'
+params = ('tenant', 'mission')
+
+    def execute(query, params):
+        if " FROM missions " in query:
+            return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+        if " FROM pending " in query:
+            assert "LIMIT 2" in query
+            return SimpleNamespace(fetchall=lambda: pending)
+        if " FROM events " in query:
+>           assert not fault.startswith("header"), "events queried despite invalid header"
+E           AssertionError: events queried despite invalid header
+E           assert not True
+E            +  where True = <built-in method startswith of str object at 0x10af53430>('header')
+E            +    where <built-in method startswith of str object at 0x10af53430> = 'header_head'.startswith
+
+tests/test_ledger.py:301: AssertionError
+______ test_invalid_stored_metadata_never_requests_payloads[header_hash] _______
+
+fault = 'header_hash'
+
+    @pytest.mark.parametrize(
+        "fault", ["header_steps", "header_head", "header_hash", "row_count", "payload_size",
+                  "event_id", "stage", "hash", "sequence_type", "pending", "pending_budget"]
+    )
+    def test_invalid_stored_metadata_never_requests_payloads(fault):
+        from types import SimpleNamespace
+    
+        zero, digest = "0" * 64, "b" * 64
+        header = ["a" * 64, 3, 1, digest]
+        row = [1, "opened", "STARTED", zero, digest, 2]
+        rows, pending = [row], []
+        if fault == "header_steps":
+            header[1] = True
+        elif fault == "header_head":
+            header[2] = 4
+        elif fault == "header_hash":
+            header[3] = "x" * 64
+        elif fault == "row_count":
+            rows.append(row)
+        elif fault == "payload_size":
+            row[-1] = 1_048_577
+        elif fault == "event_id":
+            row[1] = "invalid id"
+        elif fault == "stage":
+            row[2] = "OTHER"
+        elif fault == "hash":
+            row[4] = "b" * 63
+        elif fault == "sequence_type":
+            row[0] = True
+        elif fault == "pending":
+            pending = [("other", "SCOUTED"), ("again", "SCOUTED")]
+        elif fault == "pending_budget":
+            header[1] = 1
+            pending = [("other", "SCOUTED")]
+    
+        def execute(query, params):
+            if " FROM missions " in query:
+                return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+            if " FROM pending " in query:
+                assert "LIMIT 2" in query
+                return SimpleNamespace(fetchall=lambda: pending)
+            if " FROM events " in query:
+                assert not fault.startswith("header"), "events queried despite invalid header"
+                assert "THEN payload END" not in query and "stage,payload," not in query
+                assert "LIMIT" in query
+                return SimpleNamespace(fetchall=lambda: [tuple(r) for r in rows])
+            pytest.fail("unexpected read")
+    
+        with pytest.raises(LedgerCorruption):
+>           object.__new__(Ledger)._history(SimpleNamespace(execute=execute), "tenant", "mission")
+
+tests/test_ledger.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zero_day/ledger.py:237: in _history
+    rows = db.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+query = 'SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq'
+params = ('tenant', 'mission')
+
+    def execute(query, params):
+        if " FROM missions " in query:
+            return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+        if " FROM pending " in query:
+            assert "LIMIT 2" in query
+            return SimpleNamespace(fetchall=lambda: pending)
+        if " FROM events " in query:
+>           assert not fault.startswith("header"), "events queried despite invalid header"
+E           AssertionError: events queried despite invalid header
+E           assert not True
+E            +  where True = <built-in method startswith of str object at 0x10af53470>('header')
+E            +    where <built-in method startswith of str object at 0x10af53470> = 'header_hash'.startswith
+
+tests/test_ledger.py:301: AssertionError
+_______ test_invalid_stored_metadata_never_requests_payloads[row_count] ________
+
+fault = 'row_count'
+
+    @pytest.mark.parametrize(
+        "fault", ["header_steps", "header_head", "header_hash", "row_count", "payload_size",
+                  "event_id", "stage", "hash", "sequence_type", "pending", "pending_budget"]
+    )
+    def test_invalid_stored_metadata_never_requests_payloads(fault):
+        from types import SimpleNamespace
+    
+        zero, digest = "0" * 64, "b" * 64
+        header = ["a" * 64, 3, 1, digest]
+        row = [1, "opened", "STARTED", zero, digest, 2]
+        rows, pending = [row], []
+        if fault == "header_steps":
+            header[1] = True
+        elif fault == "header_head":
+            header[2] = 4
+        elif fault == "header_hash":
+            header[3] = "x" * 64
+        elif fault == "row_count":
+            rows.append(row)
+        elif fault == "payload_size":
+            row[-1] = 1_048_577
+        elif fault == "event_id":
+            row[1] = "invalid id"
+        elif fault == "stage":
+            row[2] = "OTHER"
+        elif fault == "hash":
+            row[4] = "b" * 63
+        elif fault == "sequence_type":
+            row[0] = True
+        elif fault == "pending":
+            pending = [("other", "SCOUTED"), ("again", "SCOUTED")]
+        elif fault == "pending_budget":
+            header[1] = 1
+            pending = [("other", "SCOUTED")]
+    
+        def execute(query, params):
+            if " FROM missions " in query:
+                return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+            if " FROM pending " in query:
+                assert "LIMIT 2" in query
+                return SimpleNamespace(fetchall=lambda: pending)
+            if " FROM events " in query:
+                assert not fault.startswith("header"), "events queried despite invalid header"
+                assert "THEN payload END" not in query and "stage,payload," not in query
+                assert "LIMIT" in query
+                return SimpleNamespace(fetchall=lambda: [tuple(r) for r in rows])
+            pytest.fail("unexpected read")
+    
+        with pytest.raises(LedgerCorruption):
+>           object.__new__(Ledger)._history(SimpleNamespace(execute=execute), "tenant", "mission")
+
+tests/test_ledger.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zero_day/ledger.py:237: in _history
+    rows = db.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+query = 'SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq'
+params = ('tenant', 'mission')
+
+    def execute(query, params):
+        if " FROM missions " in query:
+            return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+        if " FROM pending " in query:
+            assert "LIMIT 2" in query
+            return SimpleNamespace(fetchall=lambda: pending)
+        if " FROM events " in query:
+            assert not fault.startswith("header"), "events queried despite invalid header"
+>           assert "THEN payload END" not in query and "stage,payload," not in query
+E           AssertionError: assert ('THEN payload END' not in 'SELECT seq,...ORDER BY seq'
+E             
+E             'THEN payload END' is contained here:
+E               RDER BY seq and 'stage,payload,' not in 'SELECT seq,...ORDER BY seq'
+E             
+E             'stage,payload,' is contained here:
+E               SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq
+E             ?                   ++++++++++++++)
+
+tests/test_ledger.py:302: AssertionError
+______ test_invalid_stored_metadata_never_requests_payloads[payload_size] ______
+
+fault = 'payload_size'
+
+    @pytest.mark.parametrize(
+        "fault", ["header_steps", "header_head", "header_hash", "row_count", "payload_size",
+                  "event_id", "stage", "hash", "sequence_type", "pending", "pending_budget"]
+    )
+    def test_invalid_stored_metadata_never_requests_payloads(fault):
+        from types import SimpleNamespace
+    
+        zero, digest = "0" * 64, "b" * 64
+        header = ["a" * 64, 3, 1, digest]
+        row = [1, "opened", "STARTED", zero, digest, 2]
+        rows, pending = [row], []
+        if fault == "header_steps":
+            header[1] = True
+        elif fault == "header_head":
+            header[2] = 4
+        elif fault == "header_hash":
+            header[3] = "x" * 64
+        elif fault == "row_count":
+            rows.append(row)
+        elif fault == "payload_size":
+            row[-1] = 1_048_577
+        elif fault == "event_id":
+            row[1] = "invalid id"
+        elif fault == "stage":
+            row[2] = "OTHER"
+        elif fault == "hash":
+            row[4] = "b" * 63
+        elif fault == "sequence_type":
+            row[0] = True
+        elif fault == "pending":
+            pending = [("other", "SCOUTED"), ("again", "SCOUTED")]
+        elif fault == "pending_budget":
+            header[1] = 1
+            pending = [("other", "SCOUTED")]
+    
+        def execute(query, params):
+            if " FROM missions " in query:
+                return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+            if " FROM pending " in query:
+                assert "LIMIT 2" in query
+                return SimpleNamespace(fetchall=lambda: pending)
+            if " FROM events " in query:
+                assert not fault.startswith("header"), "events queried despite invalid header"
+                assert "THEN payload END" not in query and "stage,payload," not in query
+                assert "LIMIT" in query
+                return SimpleNamespace(fetchall=lambda: [tuple(r) for r in rows])
+            pytest.fail("unexpected read")
+    
+        with pytest.raises(LedgerCorruption):
+>           object.__new__(Ledger)._history(SimpleNamespace(execute=execute), "tenant", "mission")
+
+tests/test_ledger.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zero_day/ledger.py:237: in _history
+    rows = db.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+query = 'SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq'
+params = ('tenant', 'mission')
+
+    def execute(query, params):
+        if " FROM missions " in query:
+            return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+        if " FROM pending " in query:
+            assert "LIMIT 2" in query
+            return SimpleNamespace(fetchall=lambda: pending)
+        if " FROM events " in query:
+            assert not fault.startswith("header"), "events queried despite invalid header"
+>           assert "THEN payload END" not in query and "stage,payload," not in query
+E           AssertionError: assert ('THEN payload END' not in 'SELECT seq,...ORDER BY seq'
+E             
+E             'THEN payload END' is contained here:
+E               RDER BY seq and 'stage,payload,' not in 'SELECT seq,...ORDER BY seq'
+E             
+E             'stage,payload,' is contained here:
+E               SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq
+E             ?                   ++++++++++++++)
+
+tests/test_ledger.py:302: AssertionError
+________ test_invalid_stored_metadata_never_requests_payloads[event_id] ________
+
+fault = 'event_id'
+
+    @pytest.mark.parametrize(
+        "fault", ["header_steps", "header_head", "header_hash", "row_count", "payload_size",
+                  "event_id", "stage", "hash", "sequence_type", "pending", "pending_budget"]
+    )
+    def test_invalid_stored_metadata_never_requests_payloads(fault):
+        from types import SimpleNamespace
+    
+        zero, digest = "0" * 64, "b" * 64
+        header = ["a" * 64, 3, 1, digest]
+        row = [1, "opened", "STARTED", zero, digest, 2]
+        rows, pending = [row], []
+        if fault == "header_steps":
+            header[1] = True
+        elif fault == "header_head":
+            header[2] = 4
+        elif fault == "header_hash":
+            header[3] = "x" * 64
+        elif fault == "row_count":
+            rows.append(row)
+        elif fault == "payload_size":
+            row[-1] = 1_048_577
+        elif fault == "event_id":
+            row[1] = "invalid id"
+        elif fault == "stage":
+            row[2] = "OTHER"
+        elif fault == "hash":
+            row[4] = "b" * 63
+        elif fault == "sequence_type":
+            row[0] = True
+        elif fault == "pending":
+            pending = [("other", "SCOUTED"), ("again", "SCOUTED")]
+        elif fault == "pending_budget":
+            header[1] = 1
+            pending = [("other", "SCOUTED")]
+    
+        def execute(query, params):
+            if " FROM missions " in query:
+                return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+            if " FROM pending " in query:
+                assert "LIMIT 2" in query
+                return SimpleNamespace(fetchall=lambda: pending)
+            if " FROM events " in query:
+                assert not fault.startswith("header"), "events queried despite invalid header"
+                assert "THEN payload END" not in query and "stage,payload," not in query
+                assert "LIMIT" in query
+                return SimpleNamespace(fetchall=lambda: [tuple(r) for r in rows])
+            pytest.fail("unexpected read")
+    
+        with pytest.raises(LedgerCorruption):
+>           object.__new__(Ledger)._history(SimpleNamespace(execute=execute), "tenant", "mission")
+
+tests/test_ledger.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zero_day/ledger.py:237: in _history
+    rows = db.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+query = 'SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq'
+params = ('tenant', 'mission')
+
+    def execute(query, params):
+        if " FROM missions " in query:
+            return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+        if " FROM pending " in query:
+            assert "LIMIT 2" in query
+            return SimpleNamespace(fetchall=lambda: pending)
+        if " FROM events " in query:
+            assert not fault.startswith("header"), "events queried despite invalid header"
+>           assert "THEN payload END" not in query and "stage,payload," not in query
+E           AssertionError: assert ('THEN payload END' not in 'SELECT seq,...ORDER BY seq'
+E             
+E             'THEN payload END' is contained here:
+E               RDER BY seq and 'stage,payload,' not in 'SELECT seq,...ORDER BY seq'
+E             
+E             'stage,payload,' is contained here:
+E               SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq
+E             ?                   ++++++++++++++)
+
+tests/test_ledger.py:302: AssertionError
+_________ test_invalid_stored_metadata_never_requests_payloads[stage] __________
+
+fault = 'stage'
+
+    @pytest.mark.parametrize(
+        "fault", ["header_steps", "header_head", "header_hash", "row_count", "payload_size",
+                  "event_id", "stage", "hash", "sequence_type", "pending", "pending_budget"]
+    )
+    def test_invalid_stored_metadata_never_requests_payloads(fault):
+        from types import SimpleNamespace
+    
+        zero, digest = "0" * 64, "b" * 64
+        header = ["a" * 64, 3, 1, digest]
+        row = [1, "opened", "STARTED", zero, digest, 2]
+        rows, pending = [row], []
+        if fault == "header_steps":
+            header[1] = True
+        elif fault == "header_head":
+            header[2] = 4
+        elif fault == "header_hash":
+            header[3] = "x" * 64
+        elif fault == "row_count":
+            rows.append(row)
+        elif fault == "payload_size":
+            row[-1] = 1_048_577
+        elif fault == "event_id":
+            row[1] = "invalid id"
+        elif fault == "stage":
+            row[2] = "OTHER"
+        elif fault == "hash":
+            row[4] = "b" * 63
+        elif fault == "sequence_type":
+            row[0] = True
+        elif fault == "pending":
+            pending = [("other", "SCOUTED"), ("again", "SCOUTED")]
+        elif fault == "pending_budget":
+            header[1] = 1
+            pending = [("other", "SCOUTED")]
+    
+        def execute(query, params):
+            if " FROM missions " in query:
+                return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+            if " FROM pending " in query:
+                assert "LIMIT 2" in query
+                return SimpleNamespace(fetchall=lambda: pending)
+            if " FROM events " in query:
+                assert not fault.startswith("header"), "events queried despite invalid header"
+                assert "THEN payload END" not in query and "stage,payload," not in query
+                assert "LIMIT" in query
+                return SimpleNamespace(fetchall=lambda: [tuple(r) for r in rows])
+            pytest.fail("unexpected read")
+    
+        with pytest.raises(LedgerCorruption):
+>           object.__new__(Ledger)._history(SimpleNamespace(execute=execute), "tenant", "mission")
+
+tests/test_ledger.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zero_day/ledger.py:237: in _history
+    rows = db.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+query = 'SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq'
+params = ('tenant', 'mission')
+
+    def execute(query, params):
+        if " FROM missions " in query:
+            return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+        if " FROM pending " in query:
+            assert "LIMIT 2" in query
+            return SimpleNamespace(fetchall=lambda: pending)
+        if " FROM events " in query:
+            assert not fault.startswith("header"), "events queried despite invalid header"
+>           assert "THEN payload END" not in query and "stage,payload," not in query
+E           AssertionError: assert ('THEN payload END' not in 'SELECT seq,...ORDER BY seq'
+E             
+E             'THEN payload END' is contained here:
+E               RDER BY seq and 'stage,payload,' not in 'SELECT seq,...ORDER BY seq'
+E             
+E             'stage,payload,' is contained here:
+E               SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq
+E             ?                   ++++++++++++++)
+
+tests/test_ledger.py:302: AssertionError
+__________ test_invalid_stored_metadata_never_requests_payloads[hash] __________
+
+fault = 'hash'
+
+    @pytest.mark.parametrize(
+        "fault", ["header_steps", "header_head", "header_hash", "row_count", "payload_size",
+                  "event_id", "stage", "hash", "sequence_type", "pending", "pending_budget"]
+    )
+    def test_invalid_stored_metadata_never_requests_payloads(fault):
+        from types import SimpleNamespace
+    
+        zero, digest = "0" * 64, "b" * 64
+        header = ["a" * 64, 3, 1, digest]
+        row = [1, "opened", "STARTED", zero, digest, 2]
+        rows, pending = [row], []
+        if fault == "header_steps":
+            header[1] = True
+        elif fault == "header_head":
+            header[2] = 4
+        elif fault == "header_hash":
+            header[3] = "x" * 64
+        elif fault == "row_count":
+            rows.append(row)
+        elif fault == "payload_size":
+            row[-1] = 1_048_577
+        elif fault == "event_id":
+            row[1] = "invalid id"
+        elif fault == "stage":
+            row[2] = "OTHER"
+        elif fault == "hash":
+            row[4] = "b" * 63
+        elif fault == "sequence_type":
+            row[0] = True
+        elif fault == "pending":
+            pending = [("other", "SCOUTED"), ("again", "SCOUTED")]
+        elif fault == "pending_budget":
+            header[1] = 1
+            pending = [("other", "SCOUTED")]
+    
+        def execute(query, params):
+            if " FROM missions " in query:
+                return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+            if " FROM pending " in query:
+                assert "LIMIT 2" in query
+                return SimpleNamespace(fetchall=lambda: pending)
+            if " FROM events " in query:
+                assert not fault.startswith("header"), "events queried despite invalid header"
+                assert "THEN payload END" not in query and "stage,payload," not in query
+                assert "LIMIT" in query
+                return SimpleNamespace(fetchall=lambda: [tuple(r) for r in rows])
+            pytest.fail("unexpected read")
+    
+        with pytest.raises(LedgerCorruption):
+>           object.__new__(Ledger)._history(SimpleNamespace(execute=execute), "tenant", "mission")
+
+tests/test_ledger.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zero_day/ledger.py:237: in _history
+    rows = db.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+query = 'SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq'
+params = ('tenant', 'mission')
+
+    def execute(query, params):
+        if " FROM missions " in query:
+            return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+        if " FROM pending " in query:
+            assert "LIMIT 2" in query
+            return SimpleNamespace(fetchall=lambda: pending)
+        if " FROM events " in query:
+            assert not fault.startswith("header"), "events queried despite invalid header"
+>           assert "THEN payload END" not in query and "stage,payload," not in query
+E           AssertionError: assert ('THEN payload END' not in 'SELECT seq,...ORDER BY seq'
+E             
+E             'THEN payload END' is contained here:
+E               RDER BY seq and 'stage,payload,' not in 'SELECT seq,...ORDER BY seq'
+E             
+E             'stage,payload,' is contained here:
+E               SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq
+E             ?                   ++++++++++++++)
+
+tests/test_ledger.py:302: AssertionError
+_____ test_invalid_stored_metadata_never_requests_payloads[sequence_type] ______
+
+fault = 'sequence_type'
+
+    @pytest.mark.parametrize(
+        "fault", ["header_steps", "header_head", "header_hash", "row_count", "payload_size",
+                  "event_id", "stage", "hash", "sequence_type", "pending", "pending_budget"]
+    )
+    def test_invalid_stored_metadata_never_requests_payloads(fault):
+        from types import SimpleNamespace
+    
+        zero, digest = "0" * 64, "b" * 64
+        header = ["a" * 64, 3, 1, digest]
+        row = [1, "opened", "STARTED", zero, digest, 2]
+        rows, pending = [row], []
+        if fault == "header_steps":
+            header[1] = True
+        elif fault == "header_head":
+            header[2] = 4
+        elif fault == "header_hash":
+            header[3] = "x" * 64
+        elif fault == "row_count":
+            rows.append(row)
+        elif fault == "payload_size":
+            row[-1] = 1_048_577
+        elif fault == "event_id":
+            row[1] = "invalid id"
+        elif fault == "stage":
+            row[2] = "OTHER"
+        elif fault == "hash":
+            row[4] = "b" * 63
+        elif fault == "sequence_type":
+            row[0] = True
+        elif fault == "pending":
+            pending = [("other", "SCOUTED"), ("again", "SCOUTED")]
+        elif fault == "pending_budget":
+            header[1] = 1
+            pending = [("other", "SCOUTED")]
+    
+        def execute(query, params):
+            if " FROM missions " in query:
+                return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+            if " FROM pending " in query:
+                assert "LIMIT 2" in query
+                return SimpleNamespace(fetchall=lambda: pending)
+            if " FROM events " in query:
+                assert not fault.startswith("header"), "events queried despite invalid header"
+                assert "THEN payload END" not in query and "stage,payload," not in query
+                assert "LIMIT" in query
+                return SimpleNamespace(fetchall=lambda: [tuple(r) for r in rows])
+            pytest.fail("unexpected read")
+    
+        with pytest.raises(LedgerCorruption):
+>           object.__new__(Ledger)._history(SimpleNamespace(execute=execute), "tenant", "mission")
+
+tests/test_ledger.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zero_day/ledger.py:237: in _history
+    rows = db.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+query = 'SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq'
+params = ('tenant', 'mission')
+
+    def execute(query, params):
+        if " FROM missions " in query:
+            return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+        if " FROM pending " in query:
+            assert "LIMIT 2" in query
+            return SimpleNamespace(fetchall=lambda: pending)
+        if " FROM events " in query:
+            assert not fault.startswith("header"), "events queried despite invalid header"
+>           assert "THEN payload END" not in query and "stage,payload," not in query
+E           AssertionError: assert ('THEN payload END' not in 'SELECT seq,...ORDER BY seq'
+E             
+E             'THEN payload END' is contained here:
+E               RDER BY seq and 'stage,payload,' not in 'SELECT seq,...ORDER BY seq'
+E             
+E             'stage,payload,' is contained here:
+E               SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq
+E             ?                   ++++++++++++++)
+
+tests/test_ledger.py:302: AssertionError
+________ test_invalid_stored_metadata_never_requests_payloads[pending] _________
+
+fault = 'pending'
+
+    @pytest.mark.parametrize(
+        "fault", ["header_steps", "header_head", "header_hash", "row_count", "payload_size",
+                  "event_id", "stage", "hash", "sequence_type", "pending", "pending_budget"]
+    )
+    def test_invalid_stored_metadata_never_requests_payloads(fault):
+        from types import SimpleNamespace
+    
+        zero, digest = "0" * 64, "b" * 64
+        header = ["a" * 64, 3, 1, digest]
+        row = [1, "opened", "STARTED", zero, digest, 2]
+        rows, pending = [row], []
+        if fault == "header_steps":
+            header[1] = True
+        elif fault == "header_head":
+            header[2] = 4
+        elif fault == "header_hash":
+            header[3] = "x" * 64
+        elif fault == "row_count":
+            rows.append(row)
+        elif fault == "payload_size":
+            row[-1] = 1_048_577
+        elif fault == "event_id":
+            row[1] = "invalid id"
+        elif fault == "stage":
+            row[2] = "OTHER"
+        elif fault == "hash":
+            row[4] = "b" * 63
+        elif fault == "sequence_type":
+            row[0] = True
+        elif fault == "pending":
+            pending = [("other", "SCOUTED"), ("again", "SCOUTED")]
+        elif fault == "pending_budget":
+            header[1] = 1
+            pending = [("other", "SCOUTED")]
+    
+        def execute(query, params):
+            if " FROM missions " in query:
+                return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+            if " FROM pending " in query:
+                assert "LIMIT 2" in query
+                return SimpleNamespace(fetchall=lambda: pending)
+            if " FROM events " in query:
+                assert not fault.startswith("header"), "events queried despite invalid header"
+                assert "THEN payload END" not in query and "stage,payload," not in query
+                assert "LIMIT" in query
+                return SimpleNamespace(fetchall=lambda: [tuple(r) for r in rows])
+            pytest.fail("unexpected read")
+    
+        with pytest.raises(LedgerCorruption):
+>           object.__new__(Ledger)._history(SimpleNamespace(execute=execute), "tenant", "mission")
+
+tests/test_ledger.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zero_day/ledger.py:237: in _history
+    rows = db.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+query = 'SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq'
+params = ('tenant', 'mission')
+
+    def execute(query, params):
+        if " FROM missions " in query:
+            return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+        if " FROM pending " in query:
+            assert "LIMIT 2" in query
+            return SimpleNamespace(fetchall=lambda: pending)
+        if " FROM events " in query:
+            assert not fault.startswith("header"), "events queried despite invalid header"
+>           assert "THEN payload END" not in query and "stage,payload," not in query
+E           AssertionError: assert ('THEN payload END' not in 'SELECT seq,...ORDER BY seq'
+E             
+E             'THEN payload END' is contained here:
+E               RDER BY seq and 'stage,payload,' not in 'SELECT seq,...ORDER BY seq'
+E             
+E             'stage,payload,' is contained here:
+E               SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq
+E             ?                   ++++++++++++++)
+
+tests/test_ledger.py:302: AssertionError
+_____ test_invalid_stored_metadata_never_requests_payloads[pending_budget] _____
+
+fault = 'pending_budget'
+
+    @pytest.mark.parametrize(
+        "fault", ["header_steps", "header_head", "header_hash", "row_count", "payload_size",
+                  "event_id", "stage", "hash", "sequence_type", "pending", "pending_budget"]
+    )
+    def test_invalid_stored_metadata_never_requests_payloads(fault):
+        from types import SimpleNamespace
+    
+        zero, digest = "0" * 64, "b" * 64
+        header = ["a" * 64, 3, 1, digest]
+        row = [1, "opened", "STARTED", zero, digest, 2]
+        rows, pending = [row], []
+        if fault == "header_steps":
+            header[1] = True
+        elif fault == "header_head":
+            header[2] = 4
+        elif fault == "header_hash":
+            header[3] = "x" * 64
+        elif fault == "row_count":
+            rows.append(row)
+        elif fault == "payload_size":
+            row[-1] = 1_048_577
+        elif fault == "event_id":
+            row[1] = "invalid id"
+        elif fault == "stage":
+            row[2] = "OTHER"
+        elif fault == "hash":
+            row[4] = "b" * 63
+        elif fault == "sequence_type":
+            row[0] = True
+        elif fault == "pending":
+            pending = [("other", "SCOUTED"), ("again", "SCOUTED")]
+        elif fault == "pending_budget":
+            header[1] = 1
+            pending = [("other", "SCOUTED")]
+    
+        def execute(query, params):
+            if " FROM missions " in query:
+                return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+            if " FROM pending " in query:
+                assert "LIMIT 2" in query
+                return SimpleNamespace(fetchall=lambda: pending)
+            if " FROM events " in query:
+                assert not fault.startswith("header"), "events queried despite invalid header"
+                assert "THEN payload END" not in query and "stage,payload," not in query
+                assert "LIMIT" in query
+                return SimpleNamespace(fetchall=lambda: [tuple(r) for r in rows])
+            pytest.fail("unexpected read")
+    
+        with pytest.raises(LedgerCorruption):
+>           object.__new__(Ledger)._history(SimpleNamespace(execute=execute), "tenant", "mission")
+
+tests/test_ledger.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/zero_day/ledger.py:237: in _history
+    rows = db.execute(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+query = 'SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq'
+params = ('tenant', 'mission')
+
+    def execute(query, params):
+        if " FROM missions " in query:
+            return SimpleNamespace(fetchall=lambda: [tuple(header)], fetchone=lambda: tuple(header))
+        if " FROM pending " in query:
+            assert "LIMIT 2" in query
+            return SimpleNamespace(fetchall=lambda: pending)
+        if " FROM events " in query:
+            assert not fault.startswith("header"), "events queried despite invalid header"
+>           assert "THEN payload END" not in query and "stage,payload," not in query
+E           AssertionError: assert ('THEN payload END' not in 'SELECT seq,...ORDER BY seq'
+E             
+E             'THEN payload END' is contained here:
+E               RDER BY seq and 'stage,payload,' not in 'SELECT seq,...ORDER BY seq'
+E             
+E             'stage,payload,' is contained here:
+E               SELECT seq,event_id,stage,payload,previous_hash,hash FROM events WHERE tenant=? AND mission=? ORDER BY seq
+E             ?                   ++++++++++++++)
+
+tests/test_ledger.py:302: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ledger.py::test_invalid_stored_metadata_never_requests_payloads[header_steps]
+FAILED tests/test_ledger.py::test_invalid_stored_metadata_never_requests_payloads[header_head]
+FAILED tests/test_ledger.py::test_invalid_stored_metadata_never_requests_payloads[header_hash]
+FAILED tests/test_ledger.py::test_invalid_stored_metadata_never_requests_payloads[row_count]
+FAILED tests/test_ledger.py::test_invalid_stored_metadata_never_requests_payloads[payload_size]
+FAILED tests/test_ledger.py::test_invalid_stored_metadata_never_requests_payloads[event_id]
+FAILED tests/test_ledger.py::test_invalid_stored_metadata_never_requests_payloads[stage]
+FAILED tests/test_ledger.py::test_invalid_stored_metadata_never_requests_payloads[hash]
+FAILED tests/test_ledger.py::test_invalid_stored_metadata_never_requests_payloads[sequence_type]
+FAILED tests/test_ledger.py::test_invalid_stored_metadata_never_requests_payloads[pending]
+FAILED tests/test_ledger.py::test_invalid_stored_metadata_never_requests_payloads[pending_budget]
+11 failed, 3 passed, 15 deselected in 0.16s
