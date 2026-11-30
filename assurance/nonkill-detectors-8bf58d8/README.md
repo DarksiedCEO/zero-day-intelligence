@@ -28,3 +28,16 @@ The earlier [working-tree proof](working-tree-sqlite/report.md) remains separate
 The historical fa3 results remain exactly ledger-budget INCONCLUSIVE, queue-expiry INCONCLUSIVE and evidence-cap SURVIVED. Selected old raw phases are retained under [historical-fa3](historical-fa3/) with the diagnosis index. New core32/32 at a new test pin does not rewrite those results or clear the two pending PostgreSQL calibrations. No broader CI success follows from this packet. Host-history/CI work at057 is separate and excluded.
 
 No suite, mutation campaign, database, native helper, IPC cleanup, provider call or installed hotpatch ran during curation. The only new subprocesses read regular installed-package metadata. No active endurance artifacts were copied, no source files were edited and no commits were made. Executables, database contents, virtual environments and bytecode are excluded. This packet is builder evidence; it grants no independent E4/E5 standing, production certification or security exception.
+
+## Inventory correction
+
+The initial outer inventory claimed all regular packet files except itself, but
+its basename filter also omitted diagnosis-fa3/inventory.json and
+working-tree-sqlite/inventory.json. It listed551 entries while the actual original
+payload contained553. The exact original is retained as initial-inventory.json,
+SHA25658f2ff3b315104e970f7a5b424c17a9e482c272e3c395dff8a618bcac80cb1fc.
+The corrected inventory includes both nested inventories and the new correction
+metadata, excluding only this packet's exact root inventory.json path. The small
+stdlib validator under artifacts/nonkill-inventory-correction checks the complete
+actual path set, counts, bytes and hashes; the original failure is retained.
+No raw evidence, classifications, runtime, tests or historical curate.py changed.

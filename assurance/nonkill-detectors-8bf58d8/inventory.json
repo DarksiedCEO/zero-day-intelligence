@@ -1,13 +1,17 @@
 {
-  "count": 551,
+  "count": 555,
   "files": {
     "README.md": {
-      "sha256": "0dbe813327d4b5c4b32f9646aedf473f54793f46f95ea5d3875dc47d051b40ba",
-      "bytes": 5219
+      "sha256": "e49526ad1fcc06bfd0ce2b93c614d4b2c67bbb0ed7d5a7c5e766b3bc33f0770e",
+      "bytes": 6028
     },
     "curate.py": {
       "sha256": "c2665ed91c0e20ecccb0ad9745feafe8734df55bc6c3a2d3834caaa02973271e",
       "bytes": 7793
+    },
+    "diagnosis-fa3/inventory.json": {
+      "sha256": "d6dd22e090acc68d7d036257ebd41c5eed4eaeccca2ab25d0ad1aee14925b35c",
+      "bytes": 308
     },
     "diagnosis-fa3/raw-evidence-index.json": {
       "sha256": "0a43b235479eb45dbd44778e4d63061a4d877124380a85622625705996cca136",
@@ -172,6 +176,14 @@
     "historical-fa3/postgres-mutations-fa3ea84/queue-expiry-automatic-redelivery/mutant/stdout.log": {
       "sha256": "45e6d6890c445be5479c9567b84f5294a589a8ca96b6175722e9a156fa73b0bf",
       "bytes": 3352
+    },
+    "initial-inventory.json": {
+      "sha256": "58f2ff3b315104e970f7a5b424c17a9e482c272e3c395dff8a618bcac80cb1fc",
+      "bytes": 111826
+    },
+    "inventory-correction.json": {
+      "sha256": "9482fc288a1d68b31e14e9ec01f1c238b15be67419f3119e4ffef3ff0a5b5cfb",
+      "bytes": 1068
     },
     "parent-attributed-receipts.json": {
       "sha256": "4405c8461fe9c42c59d64c703e3acb2a600bd4d2395dad0b1f76b1700978f912",
@@ -1529,6 +1541,10 @@
       "sha256": "6fd2bc8ac35bb3cd5f350244ace831418f1c47bd6e9ce08cbd08206916746c94",
       "bytes": 10946
     },
+    "working-tree-sqlite/inventory.json": {
+      "sha256": "baebddb2dbfbec6e07a7ca81169ecce7592abd131b578cd68d78596a1e30fc7e",
+      "bytes": 29047
+    },
     "working-tree-sqlite/prove_sqlite.py": {
       "sha256": "c06be37a6ec272d15ce39cd8205b12d4a3270f742ec7c65c2b54b342b7652de5",
       "bytes": 2854
@@ -2206,5 +2222,5 @@
       "bytes": 8546
     }
   },
-  "scope": "All regular packet files except this inventory; original nested inventories retained unchanged."
+  "scope": "All regular packet files except the exact root inventory.json path; nested inventories and correction metadata are included."
 }

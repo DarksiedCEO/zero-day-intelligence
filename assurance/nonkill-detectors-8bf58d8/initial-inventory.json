@@ -1,0 +1,2210 @@
+{
+  "count": 551,
+  "files": {
+    "README.md": {
+      "sha256": "0dbe813327d4b5c4b32f9646aedf473f54793f46f95ea5d3875dc47d051b40ba",
+      "bytes": 5219
+    },
+    "curate.py": {
+      "sha256": "c2665ed91c0e20ecccb0ad9745feafe8734df55bc6c3a2d3834caaa02973271e",
+      "bytes": 7793
+    },
+    "diagnosis-fa3/raw-evidence-index.json": {
+      "sha256": "0a43b235479eb45dbd44778e4d63061a4d877124380a85622625705996cca136",
+      "bytes": 6066
+    },
+    "diagnosis-fa3/report.md": {
+      "sha256": "24e33ccacbcb380769f94916024cdd5ced5a60ded9d42adc03a3f9b826139b4c",
+      "bytes": 9729
+    },
+    "fresh-advisory-review/bindings.json": {
+      "sha256": "df5de0a59413ad82e14a87e19cd94ff62461084047271fbef9aabb611a73fd78",
+      "bytes": 1137
+    },
+    "fresh-advisory-review/ledger.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "fresh-advisory-review/ledger.stdout.log": {
+      "sha256": "fa8e3e1f0a4b084326a7027307e5cc3a94f799f9733ea598c3b878fa3c70f37c",
+      "bytes": 98
+    },
+    "fresh-advisory-review/ledger.xml": {
+      "sha256": "e8dc672ec1107af12ea4647702003805780c99311d1067f8585cd1db615a9316",
+      "bytes": 359
+    },
+    "fresh-advisory-review/review.md": {
+      "sha256": "12998de627c61d92ffd0071aed561563497672dc5daf4080ed3045ab95fcb6c8",
+      "bytes": 2723
+    },
+    "fresh-advisory-review/trace.json": {
+      "sha256": "cf7c842ba14cb373e623c64ff2d334d8b5f707282c64ec5fc6037df5c1c8da2e",
+      "bytes": 163
+    },
+    "fresh-advisory-review/trace_ledger.py": {
+      "sha256": "7670c6a1442201d446317ec275fd83f74ad651218d9303d2f139d3fde1693365",
+      "bytes": 1417
+    },
+    "fresh-installed-venv.json": {
+      "sha256": "0e62143eeceb94500a209192ba686d6807e97c9be35b9fe4664ae10e28470848",
+      "bytes": 6143
+    },
+    "fresh-installed-venv314.json": {
+      "sha256": "cb69925d59e3573ab251d53d83054d26c5a2354c264ce9bc58701081021b61e7",
+      "bytes": 6170
+    },
+    "historical-fa3/core-mutations-fa3ea84/ledger-budget-ignored/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "historical-fa3/core-mutations-fa3ea84/ledger-budget-ignored/baseline/junit.xml": {
+      "sha256": "e6d29d9655c79153ad77e6da94fec076e53b343dd4cddcc0568a1f84bfb72740",
+      "bytes": 342
+    },
+    "historical-fa3/core-mutations-fa3ea84/ledger-budget-ignored/baseline/mutation_exception_plugin.py": {
+      "sha256": "f2b2827d32f18fe5d2456fcdb779c2161402d7982b00ca0cc3192aeac383a6fd",
+      "bytes": 695
+    },
+    "historical-fa3/core-mutations-fa3ea84/ledger-budget-ignored/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "historical-fa3/core-mutations-fa3ea84/ledger-budget-ignored/baseline/stdout.log": {
+      "sha256": "976ea3fe6dfa65b827ec05fc16bf49cec94d3fda3b2d6ad4719708e74a38b32d",
+      "bytes": 98
+    },
+    "historical-fa3/core-mutations-fa3ea84/ledger-budget-ignored/mutant/junit.classes.json": {
+      "sha256": "c6581e810bd3cd77ea3894a952f9a025ffebba957506e9ad349debcfe90a8e83",
+      "bytes": 36
+    },
+    "historical-fa3/core-mutations-fa3ea84/ledger-budget-ignored/mutant/junit.xml": {
+      "sha256": "87a5f94941a85bbf68e6c92a547afa79292a12242bda1e02d873d53b291db448",
+      "bytes": 3667
+    },
+    "historical-fa3/core-mutations-fa3ea84/ledger-budget-ignored/mutant/mutation_exception_plugin.py": {
+      "sha256": "f401b7028ecb3f2335faf6ebce357757448309ff6c880c078c3952e40095c053",
+      "bytes": 693
+    },
+    "historical-fa3/core-mutations-fa3ea84/ledger-budget-ignored/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "historical-fa3/core-mutations-fa3ea84/ledger-budget-ignored/mutant/stdout.log": {
+      "sha256": "08b9a8aa80748710ad6abd841860a487b6f8d7b33ed0ece9cdd9c4325807f6f3",
+      "bytes": 3691
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/evidence-append-event-cap-ignored/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/evidence-append-event-cap-ignored/baseline/junit.xml": {
+      "sha256": "e521eee15386e27809d0d8161ec8d1010076692ddb1cdec11df0c139ad7cd277",
+      "bytes": 392
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/evidence-append-event-cap-ignored/baseline/mutation_exception_plugin.py": {
+      "sha256": "a1e52cd71ceb29f58f935931345d49a5dda46ea36474efe6a43d38f2aff167cc",
+      "bytes": 711
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/evidence-append-event-cap-ignored/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/evidence-append-event-cap-ignored/baseline/stdout.log": {
+      "sha256": "976ea3fe6dfa65b827ec05fc16bf49cec94d3fda3b2d6ad4719708e74a38b32d",
+      "bytes": 98
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/evidence-append-event-cap-ignored/mutant/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/evidence-append-event-cap-ignored/mutant/junit.xml": {
+      "sha256": "241db1abd87f600c1b909b9fe9133553f6377d91a6089b6448f4dd1f5a9743b0",
+      "bytes": 392
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/evidence-append-event-cap-ignored/mutant/mutation_exception_plugin.py": {
+      "sha256": "ecd269f5bc305ad9513930792ecdcfabebaf8c34b3cb8565faa5617093033903",
+      "bytes": 709
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/evidence-append-event-cap-ignored/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/evidence-append-event-cap-ignored/mutant/stdout.log": {
+      "sha256": "3be6ffcaecf85b5bd3eef3693ab214b0e7c9eb4e36d117fcf1825652de5eb298",
+      "bytes": 98
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/queue-expiry-automatic-redelivery/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/queue-expiry-automatic-redelivery/baseline/junit.xml": {
+      "sha256": "b74c5de5db4024ffbffc028d2891c004615ff4a403da435d42acc79e674efbcc",
+      "bytes": 400
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/queue-expiry-automatic-redelivery/baseline/mutation_exception_plugin.py": {
+      "sha256": "6e5e48ffc532bfe658bc44e0ca0848908a2af1f7d349f524be241fb3b1085952",
+      "bytes": 711
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/queue-expiry-automatic-redelivery/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/queue-expiry-automatic-redelivery/baseline/stdout.log": {
+      "sha256": "c91dad03511eb111dba9f317cdb7962c64ec389c7d259de488e167c78aac1b31",
+      "bytes": 98
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/queue-expiry-automatic-redelivery/mutant/junit.classes.json": {
+      "sha256": "1dc847006259448ffa0346463eac4e21b99bd7b61ba850d5f6c90eb10f5b1c8d",
+      "bytes": 36
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/queue-expiry-automatic-redelivery/mutant/junit.xml": {
+      "sha256": "8345f00858cfc73aec9e307560214bccbcfc473321516a900d53a5cdd308d4a5",
+      "bytes": 3331
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/queue-expiry-automatic-redelivery/mutant/mutation_exception_plugin.py": {
+      "sha256": "b9cd8849d7506b8b77c355723c659f822b0910b2cafe7fd0327b39b80ada5624",
+      "bytes": 709
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/queue-expiry-automatic-redelivery/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "historical-fa3/postgres-mutations-fa3ea84/queue-expiry-automatic-redelivery/mutant/stdout.log": {
+      "sha256": "45e6d6890c445be5479c9567b84f5294a589a8ca96b6175722e9a156fa73b0bf",
+      "bytes": 3352
+    },
+    "parent-attributed-receipts.json": {
+      "sha256": "4405c8461fe9c42c59d64c703e3acb2a600bd4d2395dad0b1f76b1700978f912",
+      "bytes": 709
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-improvement-unheld/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-improvement-unheld/baseline/junit.xml": {
+      "sha256": "0e93766d6cee147ef86034e1ccfe4a80714d9b09e137d826fa8d6d9d5881bbb9",
+      "bytes": 362
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-improvement-unheld/baseline/mutation_exception_plugin.py": {
+      "sha256": "22609dc719b62b8a38f58b88308ac8f5707686f2435b0f50eb34778024502306",
+      "bytes": 699
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-improvement-unheld/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-improvement-unheld/baseline/stdout.log": {
+      "sha256": "99a24796443a1d07f66a424f8116a06a2079063af758e7d3c87801c191ad2ecd",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-improvement-unheld/mutant/junit.classes.json": {
+      "sha256": "00c9fd36632867e42dfeb79e6446a8c1c7c8f756a16a001209f008c6fa600047",
+      "bytes": 27
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-improvement-unheld/mutant/junit.xml": {
+      "sha256": "a3a2894466053a71ce15cd0a6616bc5435a1a42be9ce41881824c0819a59f9d9",
+      "bytes": 1018
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-improvement-unheld/mutant/mutation_exception_plugin.py": {
+      "sha256": "f19190049e77b5e03740bcfda1387829d624117734b3cbcde49a656d9b47dde5",
+      "bytes": 697
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-improvement-unheld/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-improvement-unheld/mutant/stdout.log": {
+      "sha256": "1053e6f312daefef29dcbe753c33a2d42ea3d6138e7b55549f2992f98ff5e2a2",
+      "bytes": 985
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-negative-control-ignored/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-negative-control-ignored/baseline/junit.xml": {
+      "sha256": "dd6708e513799dfd41ab289e7ae0442d3c47c4042bc41a2e412f1e68e930b5a5",
+      "bytes": 349
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-negative-control-ignored/baseline/mutation_exception_plugin.py": {
+      "sha256": "066650eb30cfc17ebffe7b4e119fd29d5aa7a268c81d7ef52c035f367757fec0",
+      "bytes": 705
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-negative-control-ignored/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-negative-control-ignored/baseline/stdout.log": {
+      "sha256": "99a24796443a1d07f66a424f8116a06a2079063af758e7d3c87801c191ad2ecd",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-negative-control-ignored/mutant/junit.classes.json": {
+      "sha256": "00c9fd36632867e42dfeb79e6446a8c1c7c8f756a16a001209f008c6fa600047",
+      "bytes": 27
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-negative-control-ignored/mutant/junit.xml": {
+      "sha256": "ddd44cc4048ee8424d977c1ffaced59d602077ee41f1ce2359f1207c91b30af4",
+      "bytes": 1009
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-negative-control-ignored/mutant/mutation_exception_plugin.py": {
+      "sha256": "122c4b6ed20d24051642458be3e2ed23a0127a8daba963a1f21df27275d21c49",
+      "bytes": 703
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-negative-control-ignored/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/arbiter-negative-control-ignored/mutant/stdout.log": {
+      "sha256": "ce052d899b5e1e88a2660cf1ef53616c72461d3cdaa286c5d8f24b6ac63df08f",
+      "bytes": 976
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/controller-unavailable-fake-result/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/controller-unavailable-fake-result/baseline/junit.xml": {
+      "sha256": "0dd15b5b4e4f1f8e7b36e784a3a4831c342d335d561004c926220caf8084b292",
+      "bytes": 347
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/controller-unavailable-fake-result/baseline/mutation_exception_plugin.py": {
+      "sha256": "9a85e4e4d65be69f32ae12e37ee35f115b26f87382a459a8287c2e638151742c",
+      "bytes": 707
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/controller-unavailable-fake-result/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/controller-unavailable-fake-result/baseline/stdout.log": {
+      "sha256": "c91dad03511eb111dba9f317cdb7962c64ec389c7d259de488e167c78aac1b31",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/controller-unavailable-fake-result/mutant/junit.classes.json": {
+      "sha256": "00c9fd36632867e42dfeb79e6446a8c1c7c8f756a16a001209f008c6fa600047",
+      "bytes": 27
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/controller-unavailable-fake-result/mutant/junit.xml": {
+      "sha256": "7cef042f59f56797e89ef407e18d826df0adac28e1958d7d79a4f6ff8eeb3277",
+      "bytes": 1470
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/controller-unavailable-fake-result/mutant/mutation_exception_plugin.py": {
+      "sha256": "d8a1a1392b61273db8291ac9c99fcd45730c897e76c01c50397a790beb1d6f0a",
+      "bytes": 705
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/controller-unavailable-fake-result/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/controller-unavailable-fake-result/mutant/stdout.log": {
+      "sha256": "3da9db7449403a59feb0bab552fd137982c9f6eb95c219dc326483702e50edcd",
+      "bytes": 1436
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-canonical-receipt-check-omitted/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-canonical-receipt-check-omitted/baseline/junit.xml": {
+      "sha256": "6dd78937fc830d576b727e7d3391d031df96a06597ca064e615cadf6f3e8848e",
+      "bytes": 1235
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-canonical-receipt-check-omitted/baseline/mutation_exception_plugin.py": {
+      "sha256": "f093f8657eb51014934e709297a97d3cde8b35f8686ceb34b3f3dac9ae90d713",
+      "bytes": 722
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-canonical-receipt-check-omitted/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-canonical-receipt-check-omitted/baseline/stdout.log": {
+      "sha256": "ad02a8741201d47e6fca91bc0e613f043355714159e51d4751fb9cdc3fa74447",
+      "bytes": 99
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-canonical-receipt-check-omitted/mutant/junit.classes.json": {
+      "sha256": "1135b0fdf829ac40f3a3a597c4cf392536addcc2d4f651038177911456759b3e",
+      "bytes": 60
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-canonical-receipt-check-omitted/mutant/junit.xml": {
+      "sha256": "42f040d431d248e3af9ff2dae064ff1dd774b2c7188fe1220434b475dc77b853",
+      "bytes": 8064
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-canonical-receipt-check-omitted/mutant/mutation_exception_plugin.py": {
+      "sha256": "6b818580799ffab0bfc9f4e41d1c008ffb595233ff721d2a0fdb1dceed58899a",
+      "bytes": 720
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-canonical-receipt-check-omitted/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-canonical-receipt-check-omitted/mutant/stdout.log": {
+      "sha256": "06576f4f26a1487373df039d6d0eae5f9fea4df738a7527b94ce972a2a4345ca",
+      "bytes": 7740
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-capacity-reservation-omitted/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-capacity-reservation-omitted/baseline/junit.xml": {
+      "sha256": "d39ee0f6bf80bc3141fdbee7b4a07f76d1b58682aaa5d337af468e356ffbeac9",
+      "bytes": 648
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-capacity-reservation-omitted/baseline/mutation_exception_plugin.py": {
+      "sha256": "f59b92b21fb040d763b2e5a55c452a6db6707c50ebdf9e3eb4d7d764192e57c7",
+      "bytes": 719
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-capacity-reservation-omitted/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-capacity-reservation-omitted/baseline/stdout.log": {
+      "sha256": "1d3314562a9345a9f75b1adf32d61168822c00d316f7db85833230bba023e448",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-capacity-reservation-omitted/mutant/junit.classes.json": {
+      "sha256": "5b39d24c27ba26bb1d37fe8aea659f7e37491d76534a161e934e9b2b693056c6",
+      "bytes": 81
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-capacity-reservation-omitted/mutant/junit.xml": {
+      "sha256": "6e4e0643f1359bf724c94999f96643946581e3edec7933ee7b2e917789a4aec4",
+      "bytes": 18255
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-capacity-reservation-omitted/mutant/mutation_exception_plugin.py": {
+      "sha256": "eb737dc80b1c99a576fe7eb731b9eaddba1693641b1ab5475794411d2c50d605",
+      "bytes": 717
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-capacity-reservation-omitted/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/durable-admission-capacity-reservation-omitted/mutant/stdout.log": {
+      "sha256": "b7782134c8118dc6fdc0cf0950eb3394e9261daea3ba353d5f17fe9e4a20a376",
+      "bytes": 17446
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-chronology-ignored/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-chronology-ignored/baseline/junit.xml": {
+      "sha256": "3923fb94105da55021572be64e9a49230eb9f3a5db3991aa60a82dffba50fe3f",
+      "bytes": 465
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-chronology-ignored/baseline/mutation_exception_plugin.py": {
+      "sha256": "024d7f782a10a2b294901c2dae7fb4a842e25d5034e4d61d2fef04072fe2d405",
+      "bytes": 702
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-chronology-ignored/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-chronology-ignored/baseline/stdout.log": {
+      "sha256": "df184e1384a1d41f53ef77ec2045c1c728488ca377dff284cad494d0d1091885",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-chronology-ignored/mutant/junit.classes.json": {
+      "sha256": "b6fbcd0a7a2f5ec403647a56cb157eeb68966522f5ea2112cec182c48eca4d1d",
+      "bytes": 30
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-chronology-ignored/mutant/junit.xml": {
+      "sha256": "fb5cb59258e0b0cb501d4095e406c1813e885cf15114c3a391dd962936a11627",
+      "bytes": 1334
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-chronology-ignored/mutant/mutation_exception_plugin.py": {
+      "sha256": "11e3e48dc8c0690ce7053464a61506668bd61e01e578d72503218d545c362cab",
+      "bytes": 700
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-chronology-ignored/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-chronology-ignored/mutant/stdout.log": {
+      "sha256": "ebfb0dda90a7eb74399921754a39da21953792745d6caf77be57f07d15c3be98",
+      "bytes": 1474
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-empty-fake-success/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-empty-fake-success/baseline/junit.xml": {
+      "sha256": "08c0297d74177edee4b27cca8ad6fc54b716c519d071af1b55e7bcc32be06821",
+      "bytes": 346
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-empty-fake-success/baseline/mutation_exception_plugin.py": {
+      "sha256": "be963cde0f5efad1d296ba5b880a0a3a9f9b94b3484a55fa8eb4a43c69155298",
+      "bytes": 702
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-empty-fake-success/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-empty-fake-success/baseline/stdout.log": {
+      "sha256": "4e8b6c5a89da44bf05d17100903172be04033067c113a6831bdfafbd42b7da52",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-empty-fake-success/mutant/junit.classes.json": {
+      "sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+      "bytes": 15
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-empty-fake-success/mutant/junit.xml": {
+      "sha256": "5a94fd08ce5d9ff60f2dd599d22eaf31c499c49bbc8531ef6b6025db242a6766",
+      "bytes": 685
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-empty-fake-success/mutant/mutation_exception_plugin.py": {
+      "sha256": "ad69b6486c13c2aef1b820ca7b642409eb84a4eb4951f22be98139b61123a1a3",
+      "bytes": 700
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-empty-fake-success/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/evaluation-empty-fake-success/mutant/stdout.log": {
+      "sha256": "701b35946df5fbcdae3b6a16b911c269d869d7cbc8461b6a98adbda0891e5027",
+      "bytes": 759
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/event-persistence-confirmation-omitted/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/event-persistence-confirmation-omitted/baseline/junit.xml": {
+      "sha256": "1797d4f1f3704d77f8cb371c4511f93d5e864e45f580e26b0b1c2d0b5e6b8027",
+      "bytes": 366
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/event-persistence-confirmation-omitted/baseline/mutation_exception_plugin.py": {
+      "sha256": "82bcccdaca5080ea2f3420593816e6b7131b5f4cc0056e25091bd4b4ceb7aebd",
+      "bytes": 711
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/event-persistence-confirmation-omitted/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/event-persistence-confirmation-omitted/baseline/stdout.log": {
+      "sha256": "4e8b6c5a89da44bf05d17100903172be04033067c113a6831bdfafbd42b7da52",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/event-persistence-confirmation-omitted/mutant/junit.classes.json": {
+      "sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+      "bytes": 15
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/event-persistence-confirmation-omitted/mutant/junit.xml": {
+      "sha256": "0fc26d4c3fba60625bac770eb384b7d0bf5bb23703910890f01870b56ffbf282",
+      "bytes": 1264
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/event-persistence-confirmation-omitted/mutant/mutation_exception_plugin.py": {
+      "sha256": "5dd230ff8c5cf8c94bfea72e45899cd6b4bdec7f128f22a25afd58d7f3321841",
+      "bytes": 709
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/event-persistence-confirmation-omitted/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/event-persistence-confirmation-omitted/mutant/stdout.log": {
+      "sha256": "6bd0ee967f6adeda99762f77d5c4501553b6adced7d3606a88ac0d979deab14e",
+      "bytes": 1311
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/execution-reservation-omitted/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/execution-reservation-omitted/baseline/junit.xml": {
+      "sha256": "36e975c848ad2ed39d6c16d4404afd9c3f5652919990821881b7c5365637d45e",
+      "bytes": 348
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/execution-reservation-omitted/baseline/mutation_exception_plugin.py": {
+      "sha256": "b056935694e863d2107ebb3b8931353737831d2eccc938b0c5bd3801376ec756",
+      "bytes": 702
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/execution-reservation-omitted/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/execution-reservation-omitted/baseline/stdout.log": {
+      "sha256": "c91dad03511eb111dba9f317cdb7962c64ec389c7d259de488e167c78aac1b31",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/execution-reservation-omitted/mutant/junit.classes.json": {
+      "sha256": "00c9fd36632867e42dfeb79e6446a8c1c7c8f756a16a001209f008c6fa600047",
+      "bytes": 27
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/execution-reservation-omitted/mutant/junit.xml": {
+      "sha256": "21bf9399d79c13724befd31229ea46efe96ee37cce4f9ca74f31bdc224dc892c",
+      "bytes": 3068
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/execution-reservation-omitted/mutant/mutation_exception_plugin.py": {
+      "sha256": "ecf8456bf5900b72dd1410973ac42a5349ab06faac2d06215589baffdc0f8dfb",
+      "bytes": 700
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/execution-reservation-omitted/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/execution-reservation-omitted/mutant/stdout.log": {
+      "sha256": "fd68a536c1115b5ceab07d26765ca2510b48e14b7e09ce95b0b2c42061e9b26f",
+      "bytes": 2679
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/explicit-process-info-deny-removed/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/explicit-process-info-deny-removed/baseline/junit.xml": {
+      "sha256": "49e7ae23e6bc1b8d2cf171257f43b9f24fc630c6b725da807a84baa59d8e056d",
+      "bytes": 371
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/explicit-process-info-deny-removed/baseline/mutation_exception_plugin.py": {
+      "sha256": "91d950e3dcd36dc6621485ebae951e5c406b14c45767abe42c82f12bf4c92808",
+      "bytes": 707
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/explicit-process-info-deny-removed/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/explicit-process-info-deny-removed/baseline/stdout.log": {
+      "sha256": "c91dad03511eb111dba9f317cdb7962c64ec389c7d259de488e167c78aac1b31",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/explicit-process-info-deny-removed/mutant/junit.classes.json": {
+      "sha256": "00c9fd36632867e42dfeb79e6446a8c1c7c8f756a16a001209f008c6fa600047",
+      "bytes": 27
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/explicit-process-info-deny-removed/mutant/junit.xml": {
+      "sha256": "26b71910761beb6ac3ee982eb665f8eedcf8b323475aa3cce00dfbf307f7e703",
+      "bytes": 3627
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/explicit-process-info-deny-removed/mutant/mutation_exception_plugin.py": {
+      "sha256": "2c7b22148bd710efae0c22ee5fe53f01e530278dbf4df153b7e0c6eaf6d73875",
+      "bytes": 705
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/explicit-process-info-deny-removed/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/explicit-process-info-deny-removed/mutant/stdout.log": {
+      "sha256": "95c9d1171a7baba0a4ea6cea9084559670917611d9256516d431d7026c87f7a4",
+      "bytes": 3393
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-current-admission-head-inconsistent-accepted/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-current-admission-head-inconsistent-accepted/baseline/junit.xml": {
+      "sha256": "9abb78ae12067b134292ab50e930c30d09f6c15b92bcdc4bedd6da56f63499b8",
+      "bytes": 539
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-current-admission-head-inconsistent-accepted/baseline/mutation_exception_plugin.py": {
+      "sha256": "54fa9f9fe6538acea42d9247d605d3e8dcbe40d504ec99d067d274d2c666e12f",
+      "bytes": 727
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-current-admission-head-inconsistent-accepted/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-current-admission-head-inconsistent-accepted/baseline/stdout.log": {
+      "sha256": "0a97b591ab7ce9644866a9aea8e19c37ff6647585418c546d0481e0cb92bfbc7",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-current-admission-head-inconsistent-accepted/mutant/junit.classes.json": {
+      "sha256": "b6fbcd0a7a2f5ec403647a56cb157eeb68966522f5ea2112cec182c48eca4d1d",
+      "bytes": 30
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-current-admission-head-inconsistent-accepted/mutant/junit.xml": {
+      "sha256": "ef3f7a688321391fe1127a2155a0a42ae7272dada836d95726d2ecc57643b61b",
+      "bytes": 2492
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-current-admission-head-inconsistent-accepted/mutant/mutation_exception_plugin.py": {
+      "sha256": "e160de8cac629aac94a29e287fe24df9c72a1bc8cc96323f1c6eb3f650d8ac21",
+      "bytes": 725
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-current-admission-head-inconsistent-accepted/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-current-admission-head-inconsistent-accepted/mutant/stdout.log": {
+      "sha256": "18aa70b114e04d365fe92d03963b6e346da3867b8e32eb5d7bbfa4ba0d5a5b06",
+      "bytes": 2673
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-durable-admission-minimum-source-events-ignored/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-durable-admission-minimum-source-events-ignored/baseline/junit.xml": {
+      "sha256": "488fd076bc9eb44f928443855d695bc2eb86c89e2124145c37bcdbf8a1894db5",
+      "bytes": 487
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-durable-admission-minimum-source-events-ignored/baseline/mutation_exception_plugin.py": {
+      "sha256": "610a8c6d560e4c7ff49c2cc84438e963dab3558b8329e71aacfabe3ad4d38528",
+      "bytes": 730
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-durable-admission-minimum-source-events-ignored/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-durable-admission-minimum-source-events-ignored/baseline/stdout.log": {
+      "sha256": "f62856bf55710418544da7bb61bc3570a1a293c4053b2e85426b8068f0b37ac6",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-durable-admission-minimum-source-events-ignored/mutant/junit.classes.json": {
+      "sha256": "b6fbcd0a7a2f5ec403647a56cb157eeb68966522f5ea2112cec182c48eca4d1d",
+      "bytes": 30
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-durable-admission-minimum-source-events-ignored/mutant/junit.xml": {
+      "sha256": "0651e5959488c2c9abd6341778dabdc8083682ab61c46b3ec0592d203d480712",
+      "bytes": 1770
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-durable-admission-minimum-source-events-ignored/mutant/mutation_exception_plugin.py": {
+      "sha256": "23c7520c95a4aca85c0e933a0bb845f770b2d81e0b54d78079352de02a2b7383",
+      "bytes": 728
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-durable-admission-minimum-source-events-ignored/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-durable-admission-minimum-source-events-ignored/mutant/stdout.log": {
+      "sha256": "819b4d9373f1014f20b98165721b64315f191b6786022b0f2b48a5571f267713",
+      "bytes": 1916
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-guarded-score-clipped-loss-bound-ignored/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-guarded-score-clipped-loss-bound-ignored/baseline/junit.xml": {
+      "sha256": "792299a2fe48c4e99ceca54fb7a13cf1f42b1ed4ad6cf416eda7d014cbbacaa6",
+      "bytes": 511
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-guarded-score-clipped-loss-bound-ignored/baseline/mutation_exception_plugin.py": {
+      "sha256": "ce2d7e29ba57e0840759957409b2e914949c5d4e3a73c925fd2abf384c6fbd95",
+      "bytes": 723
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-guarded-score-clipped-loss-bound-ignored/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-guarded-score-clipped-loss-bound-ignored/baseline/stdout.log": {
+      "sha256": "0a97b591ab7ce9644866a9aea8e19c37ff6647585418c546d0481e0cb92bfbc7",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-guarded-score-clipped-loss-bound-ignored/mutant/junit.classes.json": {
+      "sha256": "b6fbcd0a7a2f5ec403647a56cb157eeb68966522f5ea2112cec182c48eca4d1d",
+      "bytes": 30
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-guarded-score-clipped-loss-bound-ignored/mutant/junit.xml": {
+      "sha256": "dc7151f20e2c641ea3af9b2b9561ee2f6673b90448ff46999468a3c4a6ec0395",
+      "bytes": 1658
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-guarded-score-clipped-loss-bound-ignored/mutant/mutation_exception_plugin.py": {
+      "sha256": "a33fa6334b4941846bc1456b0b8d235beb9a8f65ea33fbc8fa01e500a94a68b0",
+      "bytes": 721
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-guarded-score-clipped-loss-bound-ignored/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/intrinsic-guarded-score-clipped-loss-bound-ignored/mutant/stdout.log": {
+      "sha256": "43ca46c0776b008cd73d4540d87e7b9bf6ff35bc03507c9221b51f6b4a9bab00",
+      "bytes": 1812
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-budget-ignored/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-budget-ignored/baseline/junit.xml": {
+      "sha256": "e0ec4bdffa01167de0de06457f760628fda5e7ceeb485c055472904e2f215329",
+      "bytes": 342
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-budget-ignored/baseline/mutation_exception_plugin.py": {
+      "sha256": "d87081e039ce6d3469ae030cbd4fa4c303e4b30f25d4ae4d9250082d268ed210",
+      "bytes": 694
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-budget-ignored/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-budget-ignored/baseline/stdout.log": {
+      "sha256": "59907462a8d5fd93406cdf4c7d1eb2f7b7a96664ae85c4ec202693d419cd019e",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-budget-ignored/mutant/junit.classes.json": {
+      "sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+      "bytes": 15
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-budget-ignored/mutant/junit.xml": {
+      "sha256": "4e4c1ad04a1a694e63736d1ad5a879ab1360e93ddf9faf1c0ba1a409e28061eb",
+      "bytes": 3256
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-budget-ignored/mutant/mutation_exception_plugin.py": {
+      "sha256": "ef924a23b3b86d93fc725c1851a424890c945a7c6935c59ab95e51af0d29e67e",
+      "bytes": 692
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-budget-ignored/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-budget-ignored/mutant/stdout.log": {
+      "sha256": "e054097a35154c908e03294bca0173d96974eba18b6a2b059ced6ae966a3ddbd",
+      "bytes": 3292
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-digest-ignored/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-digest-ignored/baseline/junit.xml": {
+      "sha256": "47a85154c3203553929a20891f8cd20b7fe6e5a4b229f58e317d2532a34da09e",
+      "bytes": 361
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-digest-ignored/baseline/mutation_exception_plugin.py": {
+      "sha256": "edb3fbd52b2466201dc53af9fdaa0570618b8f7e2249252a646dbaf7859b8734",
+      "bytes": 694
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-digest-ignored/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-digest-ignored/baseline/stdout.log": {
+      "sha256": "3605abb09038ce24e90d81df8f7c0d87bb6f647a5e016bf461d8a8fcb408f6e9",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-digest-ignored/mutant/junit.classes.json": {
+      "sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+      "bytes": 15
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-digest-ignored/mutant/junit.xml": {
+      "sha256": "a88ef8ea2f71a046485c3f7d74237b29142b87c50cb31cc49559bf1e73cedcd7",
+      "bytes": 1282
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-digest-ignored/mutant/mutation_exception_plugin.py": {
+      "sha256": "8499ba7861e7874ecb7a7a4d9f8994e2189338fd818e78fb5bdee7ef6c698353",
+      "bytes": 692
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-digest-ignored/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/ledger-digest-ignored/mutant/stdout.log": {
+      "sha256": "6bfb37c6b036ce61a5367f95176fc63536a743b4b660a6c451856b08cdb977b0",
+      "bytes": 1354
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-actual-ack-python-revalidation-omitted/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-actual-ack-python-revalidation-omitted/baseline/junit.xml": {
+      "sha256": "11b3e5320c7f35a636c51545c94d3f48701841565b0c2b8382345afd56ff0c09",
+      "bytes": 602
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-actual-ack-python-revalidation-omitted/baseline/mutation_exception_plugin.py": {
+      "sha256": "ab92943dc54347624fe450c399ae77d78f9bff30b06dedcb8429b7d27da20044",
+      "bytes": 731
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-actual-ack-python-revalidation-omitted/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-actual-ack-python-revalidation-omitted/baseline/stdout.log": {
+      "sha256": "b6c51b401d65a9c69435f8b86cecab752d65ded7188228aab3de3eb010990b60",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-actual-ack-python-revalidation-omitted/mutant/junit.classes.json": {
+      "sha256": "b6fbcd0a7a2f5ec403647a56cb157eeb68966522f5ea2112cec182c48eca4d1d",
+      "bytes": 30
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-actual-ack-python-revalidation-omitted/mutant/junit.xml": {
+      "sha256": "6e0846a6ae0a0102f016799d9d58b90af74983420c5cc27f3e7971f609d27fcf",
+      "bytes": 4542
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-actual-ack-python-revalidation-omitted/mutant/mutation_exception_plugin.py": {
+      "sha256": "e925118954e1b81037ba9186b577343e26d6ca5c5dc7cb20b045963ac8267797",
+      "bytes": 729
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-actual-ack-python-revalidation-omitted/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-actual-ack-python-revalidation-omitted/mutant/stdout.log": {
+      "sha256": "09ed1bd766388216bbc3effb8f37b2f1c738100fde75ce868aacf1421b460f0b",
+      "bytes": 5773
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-complete-source-span-omitted/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-complete-source-span-omitted/baseline/junit.xml": {
+      "sha256": "9746ed1203719fb59a32cbc63de7f072b5f2ce1debf800955538bda1ec529455",
+      "bytes": 351
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-complete-source-span-omitted/baseline/mutation_exception_plugin.py": {
+      "sha256": "38b5900804167524a78555c6c60697352f2222c70c0a2b23c6b352c33c4c7182",
+      "bytes": 721
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-complete-source-span-omitted/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-complete-source-span-omitted/baseline/stdout.log": {
+      "sha256": "e596cce97643441f2f2c7ef01ee068b6705ce1e028a07a32ba3bd3b3d35d7353",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-complete-source-span-omitted/mutant/junit.classes.json": {
+      "sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+      "bytes": 15
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-complete-source-span-omitted/mutant/junit.xml": {
+      "sha256": "0b603c49a5961a6a6931c72d061ffa7a33e6d138a7ab8c1c304146ef3ee124f6",
+      "bytes": 1202
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-complete-source-span-omitted/mutant/mutation_exception_plugin.py": {
+      "sha256": "355d438521db1fb65d7d066c90a0cc751268e261c17611aee844f331b268e1bf",
+      "bytes": 719
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-complete-source-span-omitted/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/observation-binding-complete-source-span-omitted/mutant/stdout.log": {
+      "sha256": "12f4eb869a71fadb79cbd2e5afeafd013ed9511177c5e0576f5b7ddf3b9f9036",
+      "bytes": 1280
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/phase-cutoff-utc-canonicalization-omitted/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/phase-cutoff-utc-canonicalization-omitted/baseline/junit.xml": {
+      "sha256": "195757b309d9815d462c0563d2bfaf865da8d21079ecdc2785442fa174353fef",
+      "bytes": 384
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/phase-cutoff-utc-canonicalization-omitted/baseline/mutation_exception_plugin.py": {
+      "sha256": "640bab138941c1fcd4980bfcc3d0913a232c6dbf10f365c951ff7462d0ccaab2",
+      "bytes": 714
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/phase-cutoff-utc-canonicalization-omitted/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/phase-cutoff-utc-canonicalization-omitted/baseline/stdout.log": {
+      "sha256": "976ea3fe6dfa65b827ec05fc16bf49cec94d3fda3b2d6ad4719708e74a38b32d",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/phase-cutoff-utc-canonicalization-omitted/mutant/junit.classes.json": {
+      "sha256": "00c9fd36632867e42dfeb79e6446a8c1c7c8f756a16a001209f008c6fa600047",
+      "bytes": 27
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/phase-cutoff-utc-canonicalization-omitted/mutant/junit.xml": {
+      "sha256": "a38e6feab8792a4a738ee0f6cbf6a38ba5eda466c9b79fe038444ffc9b595e45",
+      "bytes": 1817
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/phase-cutoff-utc-canonicalization-omitted/mutant/mutation_exception_plugin.py": {
+      "sha256": "323558211c5482913731168e0a31a4e8a252d758b7f5821113587314b24eb441",
+      "bytes": 712
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/phase-cutoff-utc-canonicalization-omitted/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/phase-cutoff-utc-canonicalization-omitted/mutant/stdout.log": {
+      "sha256": "db6db866e908047f3387f17ae40eee842912580f9d92420f0176e928a7e7a36b",
+      "bytes": 1693
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-default-allow/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-default-allow/baseline/junit.xml": {
+      "sha256": "f17c18bcbdd41013b4a0ca708331a14f61859b098f550c21073e900a3eed3d07",
+      "bytes": 765
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-default-allow/baseline/mutation_exception_plugin.py": {
+      "sha256": "ea8c2767d794b643d2589028cb5c0b70444f21563650168b14aff6940c3f3ab1",
+      "bytes": 693
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-default-allow/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-default-allow/baseline/stdout.log": {
+      "sha256": "91e7809b3e27d7be1de9408076076bc6e6dd5b4dae4cd48d190cef0d8ffa906b",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-default-allow/mutant/junit.classes.json": {
+      "sha256": "5e95f4a305021ccde6de68de425100e0d9260a3252721df02aa7f826ed4c2f9f",
+      "bytes": 75
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-default-allow/mutant/junit.xml": {
+      "sha256": "32a6701f1b0feaf028b9ca880255dd0088014e2f44a47a0cd1bc7ba32e2c4675",
+      "bytes": 2965
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-default-allow/mutant/mutation_exception_plugin.py": {
+      "sha256": "4735e8704d19f8ef569e5eea87af156dfb2aa94dc838788b0dc0d604946efff3",
+      "bytes": 691
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-default-allow/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-default-allow/mutant/stdout.log": {
+      "sha256": "fb8fad09d05307baed39213efccb1e3036b3ad7309c70e1421fff574a55fb51e",
+      "bytes": 3300
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-expiry-ignored/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-expiry-ignored/baseline/junit.xml": {
+      "sha256": "e3012fbf422975fe7a7bb1e7b486f16a385426dedfbd070b84b2d3d81ba30b65",
+      "bytes": 432
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-expiry-ignored/baseline/mutation_exception_plugin.py": {
+      "sha256": "f2ac8cfefcd562e035da94b6fbc31b52637c00395b2526bb8e49e4462fa4b92e",
+      "bytes": 694
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-expiry-ignored/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-expiry-ignored/baseline/stdout.log": {
+      "sha256": "bfb94aa3bce5e5c9a8e413d4c0b8cbbecf5444cc553dd49310e15bc548c86a10",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-expiry-ignored/mutant/junit.classes.json": {
+      "sha256": "b6fbcd0a7a2f5ec403647a56cb157eeb68966522f5ea2112cec182c48eca4d1d",
+      "bytes": 30
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-expiry-ignored/mutant/junit.xml": {
+      "sha256": "899d739b89216072a7371915a80c81e2d8b3525a4f875bef2ba3fcfad089e3a6",
+      "bytes": 1279
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-expiry-ignored/mutant/mutation_exception_plugin.py": {
+      "sha256": "b4578ca4ef063b2b84a3a62037d8334416a2e23920b3124ee4acb75675a87094",
+      "bytes": 692
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-expiry-ignored/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-expiry-ignored/mutant/stdout.log": {
+      "sha256": "27ccf9b2ce5df030dda40ee25c4afe554dfa537ba683a780ad71d3ad867798e6",
+      "bytes": 1425
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-scope-ignored/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-scope-ignored/baseline/junit.xml": {
+      "sha256": "17c3b4714ec91f316101f581231f67164fa60f334e1edc1fa46b53cef48440f8",
+      "bytes": 482
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-scope-ignored/baseline/mutation_exception_plugin.py": {
+      "sha256": "400f9b7988097e803c68f53368321ea67b25bc83f81a8023adab8b8f20ed05fd",
+      "bytes": 693
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-scope-ignored/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-scope-ignored/baseline/stdout.log": {
+      "sha256": "bfb94aa3bce5e5c9a8e413d4c0b8cbbecf5444cc553dd49310e15bc548c86a10",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-scope-ignored/mutant/junit.classes.json": {
+      "sha256": "b6fbcd0a7a2f5ec403647a56cb157eeb68966522f5ea2112cec182c48eca4d1d",
+      "bytes": 30
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-scope-ignored/mutant/junit.xml": {
+      "sha256": "11b637df80808dafc0b0636a5d3f7f3bc4e2602a12d59be7855509067e3b53d4",
+      "bytes": 1409
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-scope-ignored/mutant/mutation_exception_plugin.py": {
+      "sha256": "f85a0cb9cedb566f13b4b750574e9c3448e33a12609c0ff60288ff93b133b7a3",
+      "bytes": 691
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-scope-ignored/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/policy-scope-ignored/mutant/stdout.log": {
+      "sha256": "48f0ca34be30a247b048ed57a7eb077bd60e6284bc698ebd96d15caf81a63300",
+      "bytes": 1555
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/report.json": {
+      "sha256": "947e5b577a03e9f89557b314c38b455f155943eab628e3384cc69456821de7fe",
+      "bytes": 146833
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/reservation-durable-confirmation-omitted/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/reservation-durable-confirmation-omitted/baseline/junit.xml": {
+      "sha256": "05c8c4306cb6d8b6e064b4c039d3f7d72c31208c20cf48d59e26300cefeaee06",
+      "bytes": 360
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/reservation-durable-confirmation-omitted/baseline/mutation_exception_plugin.py": {
+      "sha256": "bbdb14ba176c1b8ea0aac4ec7ed249dd83b148931855c616ce334c43a9a393f2",
+      "bytes": 713
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/reservation-durable-confirmation-omitted/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/reservation-durable-confirmation-omitted/baseline/stdout.log": {
+      "sha256": "4e8b6c5a89da44bf05d17100903172be04033067c113a6831bdfafbd42b7da52",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/reservation-durable-confirmation-omitted/mutant/junit.classes.json": {
+      "sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+      "bytes": 15
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/reservation-durable-confirmation-omitted/mutant/junit.xml": {
+      "sha256": "ed6c3c86223d8326c359d9bb26d76ff0913419f0ef5d9761af8c14773db404af",
+      "bytes": 1014
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/reservation-durable-confirmation-omitted/mutant/mutation_exception_plugin.py": {
+      "sha256": "3395a728a0c9cde9706d371f08237daae2d678d61264f6fec2e2c9b8814f53d3",
+      "bytes": 711
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/reservation-durable-confirmation-omitted/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/reservation-durable-confirmation-omitted/mutant/stdout.log": {
+      "sha256": "bb42e437f7cae6ecb2e9069613799ab5c27c4376eb658c313c07154e19360032",
+      "bytes": 1061
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-binding-reference-database-omitted/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-binding-reference-database-omitted/baseline/junit.xml": {
+      "sha256": "7809ffe2f50e74b941bbb290d55abe686b6b88526ef434faf97a1700add7ccfa",
+      "bytes": 372
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-binding-reference-database-omitted/baseline/mutation_exception_plugin.py": {
+      "sha256": "7610a6898d46f9094fa00856f9d55efb69a5cd1ff01605c453c9db611b2facc6",
+      "bytes": 719
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-binding-reference-database-omitted/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-binding-reference-database-omitted/baseline/stdout.log": {
+      "sha256": "09229b326b028651d725fa47cd1bae9fd8e0145ff8779bdb84ae2762c00ab737",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-binding-reference-database-omitted/mutant/junit.classes.json": {
+      "sha256": "00c9fd36632867e42dfeb79e6446a8c1c7c8f756a16a001209f008c6fa600047",
+      "bytes": 27
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-binding-reference-database-omitted/mutant/junit.xml": {
+      "sha256": "95b6bd0510758d7e0b3f611606afbc8f659bea56370b949a2e31adcaa1964aed",
+      "bytes": 2322
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-binding-reference-database-omitted/mutant/mutation_exception_plugin.py": {
+      "sha256": "8f48a77d98b1aa57e3296611849f32166884c2ae178c2c263e99da960cf28225",
+      "bytes": 717
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-binding-reference-database-omitted/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-binding-reference-database-omitted/mutant/stdout.log": {
+      "sha256": "968224d75da16bb305228934066f0c3715e69e1a31dbcf10ce54ef3d5b64baa3",
+      "bytes": 1890
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-overlong-schema-admitted/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-overlong-schema-admitted/baseline/junit.xml": {
+      "sha256": "3726bf72ae50084155161e77fa8910fa1fbfdb8b2bb0a0bd42c539f5491fc58b",
+      "bytes": 3446
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-overlong-schema-admitted/baseline/mutation_exception_plugin.py": {
+      "sha256": "fef539c4f935eaf57eb76c4fc9e928eff2218e553d40df8ed366a358ac68e380",
+      "bytes": 709
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-overlong-schema-admitted/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-overlong-schema-admitted/baseline/stdout.log": {
+      "sha256": "45f403ae94e5767ac539c4673307692b482915b3d1a0a341e92e3ca76aaf36df",
+      "bytes": 99
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-overlong-schema-admitted/mutant/junit.classes.json": {
+      "sha256": "4d474e1a6a9fe8ab4bc599629e518d5512da6c08ccbba6c2ea8587df13efc62f",
+      "bytes": 150
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-overlong-schema-admitted/mutant/junit.xml": {
+      "sha256": "55ca35ac24b45b42b09f5947c2f4464e4fef84f39a5269a80b1b3a4126d01302",
+      "bytes": 23345
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-overlong-schema-admitted/mutant/mutation_exception_plugin.py": {
+      "sha256": "65b3544ea9012260895b5486882f7db0395395f13fae9d65f8eb7843361a480b",
+      "bytes": 707
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-overlong-schema-admitted/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-gate-overlong-schema-admitted/mutant/stdout.log": {
+      "sha256": "9beacd5f05d92ed8534c72c0043db08fd9675da71475c170b444123a0e0c1c87",
+      "bytes": 22670
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-duplicate-key-guard-omitted/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-duplicate-key-guard-omitted/baseline/junit.xml": {
+      "sha256": "604a39a7a2741fc1bf9559f0919bd07248f10eaa7c55ad7ddba62b69f4b12837",
+      "bytes": 1131
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-duplicate-key-guard-omitted/baseline/mutation_exception_plugin.py": {
+      "sha256": "14969a3516c430a0218e1acbb9087160ed9ac5b26d80c405833532e003082a03",
+      "bytes": 714
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-duplicate-key-guard-omitted/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-duplicate-key-guard-omitted/baseline/stdout.log": {
+      "sha256": "17df259fd122b19e917fcbd4ef04d1815981914e2e4b771fcbd078f0fa42d8a7",
+      "bytes": 99
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-duplicate-key-guard-omitted/mutant/junit.classes.json": {
+      "sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+      "bytes": 15
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-duplicate-key-guard-omitted/mutant/junit.xml": {
+      "sha256": "961cd4340d5575f25728acb6e39c8643459a7f94256a5bb389816c1fedc50b59",
+      "bytes": 2173
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-duplicate-key-guard-omitted/mutant/mutation_exception_plugin.py": {
+      "sha256": "b73b0ab510e27bd8c34eca91ddbe25c221d5cb07e873670de5d5de5ba1e7a4f6",
+      "bytes": 712
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-duplicate-key-guard-omitted/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-duplicate-key-guard-omitted/mutant/stdout.log": {
+      "sha256": "16950f77741a3cd154b29843332ce58e334c70c622a264a5934d1efac8bf5412",
+      "bytes": 1463
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-expected-sha-ignored/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-expected-sha-ignored/baseline/junit.xml": {
+      "sha256": "eca8e76fd2db3e22a0a690c14c410e3f538bde2e6135e8fc96182232e470a942",
+      "bytes": 324
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-expected-sha-ignored/baseline/mutation_exception_plugin.py": {
+      "sha256": "abd87ce1b78fb43ef0bbb440f8fff492aecd481d820ad06c916133b32b77ca99",
+      "bytes": 707
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-expected-sha-ignored/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-expected-sha-ignored/baseline/stdout.log": {
+      "sha256": "e596cce97643441f2f2c7ef01ee068b6705ce1e028a07a32ba3bd3b3d35d7353",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-expected-sha-ignored/mutant/junit.classes.json": {
+      "sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+      "bytes": 15
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-expected-sha-ignored/mutant/junit.xml": {
+      "sha256": "2ab8873749b82ccac0ef6d28a16241b4ad116ce63ff452a64e9a79d784a3ae7b",
+      "bytes": 615
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-expected-sha-ignored/mutant/mutation_exception_plugin.py": {
+      "sha256": "dd3a6316e23833c4b832fd2009eee0b83353e227c442213d91e6d6366d88595c",
+      "bytes": 705
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-expected-sha-ignored/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-expected-sha-ignored/mutant/stdout.log": {
+      "sha256": "8523e9ea102e0e9ce97e803bebb19c87a3ca061b34071b39b2d71ace0ff45749",
+      "bytes": 689
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-flat-guard-omitted/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-flat-guard-omitted/baseline/junit.xml": {
+      "sha256": "bc605b4f760b2d4ae69a4b496f38c9928ca303bb570f9506d6daf0e7cc0ab793",
+      "bytes": 576
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-flat-guard-omitted/baseline/mutation_exception_plugin.py": {
+      "sha256": "c92f809ec0900b3a5b8f4b578973bec1376926734905adfb25a3e6c5c15bfa3b",
+      "bytes": 705
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-flat-guard-omitted/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-flat-guard-omitted/baseline/stdout.log": {
+      "sha256": "6cea88752b3e58ae5cee56ff3b1b13eab34117918d6bad9661194c031e2dc157",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-flat-guard-omitted/mutant/junit.classes.json": {
+      "sha256": "0b28eecffc77f54fe47472590ea32f20e76560ea8e1648a3658213c2c6e22afd",
+      "bytes": 45
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-flat-guard-omitted/mutant/junit.xml": {
+      "sha256": "28d5341a40f5be57dbd004cb1e26a06881c254bfc730799c36d4b04cd5547505",
+      "bytes": 6582
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-flat-guard-omitted/mutant/mutation_exception_plugin.py": {
+      "sha256": "89571dfb6c275ca8cbff03a9b07bfc02695a9127043e5879cf2457e271eb3694",
+      "bytes": 703
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-flat-guard-omitted/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-flat-guard-omitted/mutant/stdout.log": {
+      "sha256": "792b1abf7aa7deaae5d69442240320c0973f004b8f3a8874cca74a3be4072ae5",
+      "bytes": 6661
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-probability-bounds-after-float/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-probability-bounds-after-float/baseline/junit.xml": {
+      "sha256": "6a64a94b49938ab43a4c18a22904fd0eae47b0faa7dbe6533c49948455d88387",
+      "bytes": 1280
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-probability-bounds-after-float/baseline/mutation_exception_plugin.py": {
+      "sha256": "26ce70cc4a915a2742f64c6c625a17eec8b370013c67ed0eea29c403e6cb61d4",
+      "bytes": 717
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-probability-bounds-after-float/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-probability-bounds-after-float/baseline/stdout.log": {
+      "sha256": "092afb193e0565b502e8c29ec6c9f2e9ed67befee919192e41fe9bd294ef0cc2",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-probability-bounds-after-float/mutant/junit.classes.json": {
+      "sha256": "1135b0fdf829ac40f3a3a597c4cf392536addcc2d4f651038177911456759b3e",
+      "bytes": 60
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-probability-bounds-after-float/mutant/junit.xml": {
+      "sha256": "1a4695ed3595953f1726452a576c6aea49a566a353c1d3104eb42fb105f7d6fa",
+      "bytes": 4504
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-probability-bounds-after-float/mutant/mutation_exception_plugin.py": {
+      "sha256": "d2491b795f00cc70c08378a822ebfae4f35e92b8ca5f652607f0779901320696",
+      "bytes": 715
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-probability-bounds-after-float/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-import-probability-bounds-after-float/mutant/stdout.log": {
+      "sha256": "104a0dd94d2753b335b96f75b80e0c1655d66e7a3c9f01566318aaf4228a866c",
+      "bytes": 4333
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-preparation-post-reservation-cutoff-ignored/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-preparation-post-reservation-cutoff-ignored/baseline/junit.xml": {
+      "sha256": "87c958939b7c2080fe672db4eedf06670f7751c95a7eb35faeec5490d93fc15b",
+      "bytes": 357
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-preparation-post-reservation-cutoff-ignored/baseline/mutation_exception_plugin.py": {
+      "sha256": "f638da8312fff89775dd99dc262a22b93cecec8c44ea2e9fab10670dd71be345",
+      "bytes": 723
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-preparation-post-reservation-cutoff-ignored/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-preparation-post-reservation-cutoff-ignored/baseline/stdout.log": {
+      "sha256": "76af71df60bb5f93ea635e8763126ecf98e837672c9980e80aefde989b203765",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-preparation-post-reservation-cutoff-ignored/mutant/junit.classes.json": {
+      "sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+      "bytes": 15
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-preparation-post-reservation-cutoff-ignored/mutant/junit.xml": {
+      "sha256": "0cdea54509f28aae604b030b18838e079eb92e86ceaaa0e624f4b11d0c0637d0",
+      "bytes": 3724
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-preparation-post-reservation-cutoff-ignored/mutant/mutation_exception_plugin.py": {
+      "sha256": "3e60a21b3bf1ad9e05e1da1fd33616960d5590e0c10cf611146533b31fca2e77",
+      "bytes": 721
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-preparation-post-reservation-cutoff-ignored/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/source-preparation-post-reservation-cutoff-ignored/mutant/stdout.log": {
+      "sha256": "937c7893529c943b39908416aae5ce761a84ae6882dc9b353c1bd11e113da084",
+      "bytes": 3783
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/startup-proof-ignored/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/startup-proof-ignored/baseline/junit.xml": {
+      "sha256": "72adbec7b869373e912754da9246fdd2250a21a8dada85a39bc87fc82658102f",
+      "bytes": 357
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/startup-proof-ignored/baseline/mutation_exception_plugin.py": {
+      "sha256": "1bc87299e1919c5da5497970883c8c7b5fa50de49b54b28890d19625ec2afb6b",
+      "bytes": 694
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/startup-proof-ignored/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/startup-proof-ignored/baseline/stdout.log": {
+      "sha256": "c91dad03511eb111dba9f317cdb7962c64ec389c7d259de488e167c78aac1b31",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/startup-proof-ignored/mutant/junit.classes.json": {
+      "sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+      "bytes": 15
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/startup-proof-ignored/mutant/junit.xml": {
+      "sha256": "8805b857fea072923d911bf4472ab9439227478e5b0399a29b54b394dcb518b1",
+      "bytes": 3736
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/startup-proof-ignored/mutant/mutation_exception_plugin.py": {
+      "sha256": "ab7e0fc93b60d66d83f49d9511f50dcdca2ab58b65cc867a2abfe55fd684964d",
+      "bytes": 692
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/startup-proof-ignored/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/startup-proof-ignored/mutant/stdout.log": {
+      "sha256": "193fafa4532e7a94cd9bde6609bea34f6dcbda359a1dec88a81db99430271125",
+      "bytes": 3771
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/utc-offset-ignored/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/utc-offset-ignored/baseline/junit.xml": {
+      "sha256": "2bad7a097a78d1b525551cb90fde83074e54641cbbd3d4f1a427744ad1606389",
+      "bytes": 340
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/utc-offset-ignored/baseline/mutation_exception_plugin.py": {
+      "sha256": "37fb6e09403c0522e9be81a8eb20b99d678b5799ff5491f3c3ae87786d2488f4",
+      "bytes": 691
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/utc-offset-ignored/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/utc-offset-ignored/baseline/stdout.log": {
+      "sha256": "4e8b6c5a89da44bf05d17100903172be04033067c113a6831bdfafbd42b7da52",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/utc-offset-ignored/mutant/junit.classes.json": {
+      "sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+      "bytes": 15
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/utc-offset-ignored/mutant/junit.xml": {
+      "sha256": "048e35731a3ee0388f37b8faeb9b04d503fe5c0d5530f5824faf51c4faf2fcfd",
+      "bytes": 831
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/utc-offset-ignored/mutant/mutation_exception_plugin.py": {
+      "sha256": "aa4cf58c417628f857d95cc1fc6033d4a1ad713afd865d58e5839c8629b544d3",
+      "bytes": 689
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/utc-offset-ignored/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/utc-offset-ignored/mutant/stdout.log": {
+      "sha256": "3021436b1227913a684235ce8b05d7f7bd6204569909add71e77af68ddfd6024",
+      "bytes": 911
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/worker-outcome-fields-accepted/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/worker-outcome-fields-accepted/baseline/junit.xml": {
+      "sha256": "3324695b9c91942f529518f85886a0fc8f12101f492c46b3ed7440e0d11075cc",
+      "bytes": 367
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/worker-outcome-fields-accepted/baseline/mutation_exception_plugin.py": {
+      "sha256": "595ca381dc504d4861603821dec526eb59a02f3d53a1013d73b51faaabf2ea08",
+      "bytes": 703
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/worker-outcome-fields-accepted/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/worker-outcome-fields-accepted/baseline/stdout.log": {
+      "sha256": "99a24796443a1d07f66a424f8116a06a2079063af758e7d3c87801c191ad2ecd",
+      "bytes": 98
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/worker-outcome-fields-accepted/mutant/junit.classes.json": {
+      "sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+      "bytes": 15
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/worker-outcome-fields-accepted/mutant/junit.xml": {
+      "sha256": "6b66a1fc3683e3bd1e857f787fee73fa8aeee09c6a9139434f32d53e3f211508",
+      "bytes": 818
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/worker-outcome-fields-accepted/mutant/mutation_exception_plugin.py": {
+      "sha256": "f66c62a11d90222fbaea9fa45bed811ddb729eb7bcda2be02175c3060d1373d5",
+      "bytes": 701
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/worker-outcome-fields-accepted/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/core-mutations-8bf58d8/worker-outcome-fields-accepted/mutant/stdout.log": {
+      "sha256": "721317ebbb0833f691c8ec75b25519f14ed79f2c2f00fb222e4d12741d54f053",
+      "bytes": 897
+    },
+    "pinned-8bf58d8/pinned-verification/core-parent-exit.json": {
+      "sha256": "0402a4692de7d52e391ec9bc7a531c65642169199452f285b161631b0608b3a6",
+      "bytes": 419
+    },
+    "pinned-8bf58d8/pinned-verification/core.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/pinned-verification/core.stdout.log": {
+      "sha256": "40832459450a57c0bb5e26aa25e0ef1cb7efd86dcc710f150be9ecd5c0c9f114",
+      "bytes": 1437
+    },
+    "pinned-8bf58d8/pinned-verification/mypy.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/pinned-verification/mypy.stdout.log": {
+      "sha256": "44323f12010ebbb5daa4cefef4cc4308006fe3b26ad3ced614a993eb79a8b535",
+      "bytes": 44
+    },
+    "pinned-8bf58d8/pinned-verification/ruff.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/pinned-verification/ruff.stdout.log": {
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    "pinned-8bf58d8/pinned-verification/unit-argument-errors.json": {
+      "sha256": "31830cd3c2b0d62b556fe1a794cf22437212dadbe880a2d2a18073485d18a657",
+      "bytes": 627
+    },
+    "pinned-8bf58d8/unit-venv/junit.xml": {
+      "sha256": "c4434354d4be27e91c1b30543dd8b7a86cb8b8b41f4d8701b376986b1a2756ee",
+      "bytes": 157192
+    },
+    "pinned-8bf58d8/unit-venv/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/unit-venv/stdout.log": {
+      "sha256": "c0ed9a5c25d6284e53e19a0f5a9bca7c21c1c424616fcb77cd3dc2ed5e01e5dd",
+      "bytes": 1393
+    },
+    "pinned-8bf58d8/unit-venv/summary.json": {
+      "sha256": "06d225a46a094458caa7290bc19231e564a7d22cc8c514b288bfd6061169b0ff",
+      "bytes": 17862
+    },
+    "pinned-8bf58d8/unit-venv314/junit.xml": {
+      "sha256": "2021e4581f1e6b00874787080df8bdffebddc58ddbe6f8602e18b983f0d39cec",
+      "bytes": 157192
+    },
+    "pinned-8bf58d8/unit-venv314/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "pinned-8bf58d8/unit-venv314/stdout.log": {
+      "sha256": "9f834324332559582f1286f91c7b7698449d8b460f9a5f8901bcc87a9f2e8c35",
+      "bytes": 1393
+    },
+    "pinned-8bf58d8/unit-venv314/summary.json": {
+      "sha256": "6bba4fedcb0d352a2b904f99df6d08063fb75d21205fec14fc1bbe8c0e0b94c1",
+      "bytes": 17874
+    },
+    "verification.json": {
+      "sha256": "6fd2bc8ac35bb3cd5f350244ace831418f1c47bd6e9ce08cbd08206916746c94",
+      "bytes": 10946
+    },
+    "working-tree-sqlite/prove_sqlite.py": {
+      "sha256": "c06be37a6ec272d15ce39cd8205b12d4a3270f742ec7c65c2b54b342b7652de5",
+      "bytes": 2854
+    },
+    "working-tree-sqlite/report.md": {
+      "sha256": "9f89aa4ee1655e25ce44e03e1879dc389bc4478b1d3c3ef27e3d60f6cd6aa5de",
+      "bytes": 2716
+    },
+    "working-tree-sqlite/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "working-tree-sqlite/stdout.log": {
+      "sha256": "3c280d3901e1b70864047c0113f712bff84d59f0be8fbec8d7340bf5b0ab1af5",
+      "bytes": 104
+    },
+    "working-tree-sqlite/venv/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "working-tree-sqlite/venv/baseline/junit.xml": {
+      "sha256": "dfc33470146caf9c973e88249143ac37a851757feb46562490c6d386c101d18f",
+      "bytes": 359
+    },
+    "working-tree-sqlite/venv/baseline/mutation_exception_plugin.py": {
+      "sha256": "89907933543c35d96094a7b27150e8a94042463cbcac11cdc403d2c25b9d8449",
+      "bytes": 653
+    },
+    "working-tree-sqlite/venv/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "working-tree-sqlite/venv/baseline/stdout.log": {
+      "sha256": "4e8b6c5a89da44bf05d17100903172be04033067c113a6831bdfafbd42b7da52",
+      "bytes": 98
+    },
+    "working-tree-sqlite/venv/mutant/junit.classes.json": {
+      "sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+      "bytes": 15
+    },
+    "working-tree-sqlite/venv/mutant/junit.xml": {
+      "sha256": "ca0c31c22caaa0b8a2398afe4f285b6ca85aa9626ffcc6d9705a8f6be53bd03f",
+      "bytes": 3107
+    },
+    "working-tree-sqlite/venv/mutant/mutation_exception_plugin.py": {
+      "sha256": "bec783c8b564e57abbf47e49954bc76300151d6252b12ffc95abd7bc0f5f2a1e",
+      "bytes": 651
+    },
+    "working-tree-sqlite/venv/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "working-tree-sqlite/venv/mutant/stdout.log": {
+      "sha256": "834e2307549743e28373f6ac7347555bf04d7d59d63d6903d2c7988a449f8550",
+      "bytes": 3056
+    },
+    "working-tree-sqlite/venv/subject/pyproject.toml": {
+      "sha256": "71a23c194ede2729554f1b3e559b105a76c85c080adf6af10c8f457d3af1875a",
+      "bytes": 861
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/__init__.py": {
+      "sha256": "c0a145053ed183fca6ec940413d046facd6aeca5eb60056e390a9f633438971d",
+      "bytes": 73
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/__main__.py": {
+      "sha256": "fa420f3f9b7aa9569e37966652bedf5bcb24dcbdb7428f7d98414d479f76778d",
+      "bytes": 56
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/cli.py": {
+      "sha256": "3351d6614edbc3c64a62783f3a87b753885ae2dc93148d55435e46d7ee5737f1",
+      "bytes": 4508
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/cognitive_worker.py": {
+      "sha256": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428",
+      "bytes": 5986
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/contracts.py": {
+      "sha256": "eee5414edf6b40eb09bfea44e0ec3e4c7a7ca1e40589a18417f5d06d89b29b30",
+      "bytes": 2438
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/controller.py": {
+      "sha256": "9832359dedabc7687508c2359d8f9329135b154f3a9ef639583b1ac951e9e986",
+      "bytes": 13813
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/durable_source_gate.py": {
+      "sha256": "e8847e0145a23470df19ccdf1c1dfcd02b1f5bb3c586efd2ba1c8d3ff408e5b0",
+      "bytes": 23668
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/evaluation.py": {
+      "sha256": "982a103f2de34aa61554d1c4d1afb62f834a4d1bdda0f3aba33cf914f8b5c033",
+      "bytes": 5028
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/evidence.py": {
+      "sha256": "8f29540db7a71a3eb48fc462ee78c974a5a91f377cc98aad6cc5b1084ccff465",
+      "bytes": 16359
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/fixtures.py": {
+      "sha256": "7b0a64e9dbcc41371107568adc0563bdf1e6f7c254e1f810ab9c1abb95d07b1f",
+      "bytes": 1891
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/forecast_book.py": {
+      "sha256": "71cf6a488a240c52069d195d885ab698cac82a45728e62a48389c6f4f4c15c26",
+      "bytes": 9753
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/isolated_synthesis.py": {
+      "sha256": "a1572d0485c3325650ad9119b0cf0ad1bafa936e85cd618d339d7e954ef320f4",
+      "bytes": 4397
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/isolation.py": {
+      "sha256": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc",
+      "bytes": 17782
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/job_queue.py": {
+      "sha256": "b05b9fc1d8adff5617b52ed11132d286c2817492e53494b98d381088acb659ff",
+      "bytes": 17739
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/ledger.py": {
+      "sha256": "4f86abf6a84a0d810012a2b95bb211723905bda87014174e6a6ff8da78beebb0",
+      "bytes": 24047
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/phased_controller.py": {
+      "sha256": "3b41534bb4814cf90dc2e17fd46f0f48965af310238f4884bd56bd4f112e5d17",
+      "bytes": 35616
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/policy.py": {
+      "sha256": "b0dd2a3d39438309a0c3795d3d94c131c5255c9d40b3ef3629ee6a8feed5d659",
+      "bytes": 2359
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/postgres.py": {
+      "sha256": "aedb997dec4f71b23052fb472852fa5fcdf1ca4b2e0fcc401ed89c5152bd9802",
+      "bytes": 14644
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/postgres_evidence.py": {
+      "sha256": "37d9b6e01503bdda3f9db3dee8840116ec7a16456346f2e22d2fb53538a368fb",
+      "bytes": 26651
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/postgres_forecast_book.py": {
+      "sha256": "66a6fcc0d78cd27a7a62091a2d592837a3e57db38658090380e91e02f01faef5",
+      "bytes": 18093
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/primitives.py": {
+      "sha256": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+      "bytes": 7890
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/registry.py": {
+      "sha256": "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb",
+      "bytes": 4577
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/source_completion.py": {
+      "sha256": "b5f2d786be62282e71f6b50aacf77159336ac9ba274373354a5292485ba8bfea",
+      "bytes": 18504
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/source_controller.py": {
+      "sha256": "b3dd62f6c64bcb334966d7d30cb62f125ceb1412a55b731191c1b9e08528a934",
+      "bytes": 18256
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/source_evaluation.py": {
+      "sha256": "1f4c1be764f0411624e3a7e9c2800b801da60a1e1ad8348eeef1a7785588a030",
+      "bytes": 9957
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/source_gate.py": {
+      "sha256": "2210cc21e814f1d85258af3b64d42d62229a2d932b41a69d8051415a68d5bd40",
+      "bytes": 10939
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/source_import.py": {
+      "sha256": "132ba75693792ed116a49258f98866062e71a292f5fbc3e402abbaa3ea7c31d5",
+      "bytes": 12536
+    },
+    "working-tree-sqlite/venv/subject/src/zero_day/temporal.py": {
+      "sha256": "7e038f392da8153d28dc4eaf74d590812495277f256b5c3caab50a9d2fbe344f",
+      "bytes": 1395
+    },
+    "working-tree-sqlite/venv/subject/tests/test_aegis_mutation_gaps.py": {
+      "sha256": "8573ec35153aff0605358861911dd12eaf3a7111f320a6647dbdd58d7c2c6e2e",
+      "bytes": 3531
+    },
+    "working-tree-sqlite/venv/subject/tests/test_cli.py": {
+      "sha256": "24e0a34fcd83ed96018ba968087c1db99a97f074d62c99e5876d82616f0d33b7",
+      "bytes": 1235
+    },
+    "working-tree-sqlite/venv/subject/tests/test_contracts.py": {
+      "sha256": "9e88e7da10bb9434792bf3dedab671f6a0c1ff8922cc95d3faea65f40aa0b464",
+      "bytes": 5700
+    },
+    "working-tree-sqlite/venv/subject/tests/test_controller.py": {
+      "sha256": "de66c3d2d5ee0984b9d932235067eb5696a4900d0b8d66655458d00f1d190e17",
+      "bytes": 10424
+    },
+    "working-tree-sqlite/venv/subject/tests/test_durable_source_gate.py": {
+      "sha256": "0b1904b775b89ecfba37e07c4aa2b48688a175f1d2d022bf8a79ddff4ddbe614",
+      "bytes": 13027
+    },
+    "working-tree-sqlite/venv/subject/tests/test_evaluation.py": {
+      "sha256": "e9a8c081fc1c76e9864643bd61b2642cc1cab40293c2127c06cfdbc907d6f233",
+      "bytes": 6827
+    },
+    "working-tree-sqlite/venv/subject/tests/test_evidence.py": {
+      "sha256": "3ce4bdee48d04b6b6d8b1ee4bc96677e48d5b05adcef44b09654adae999f84a0",
+      "bytes": 8749
+    },
+    "working-tree-sqlite/venv/subject/tests/test_final_fix_wave.py": {
+      "sha256": "dbadda7192451f104928567d1a84ab8bf1d3ece6c2c4ebcc8e18e1318e51e34c",
+      "bytes": 13033
+    },
+    "working-tree-sqlite/venv/subject/tests/test_forecast_book_contracts.py": {
+      "sha256": "78d19c91569d065c7895ae524907e02eb36192a65f71ab8959158d4a56d1ef91",
+      "bytes": 8396
+    },
+    "working-tree-sqlite/venv/subject/tests/test_isolated_synthesis.py": {
+      "sha256": "24c45601758c31e63dba8acd186c056106cd5e6149766de55092b2ecceaac1ba",
+      "bytes": 2462
+    },
+    "working-tree-sqlite/venv/subject/tests/test_isolation.py": {
+      "sha256": "35ad5c58afe3d4d8889d509e4ecd1dc84a48d171aa05ac63be1b85ad07c9758f",
+      "bytes": 13544
+    },
+    "working-tree-sqlite/venv/subject/tests/test_job_queue_contracts.py": {
+      "sha256": "4322fdbf68d3ba8b47837f8b48a6d32044e0813d2c7da564e27133093ee120c3",
+      "bytes": 2043
+    },
+    "working-tree-sqlite/venv/subject/tests/test_lab_schema_scope.py": {
+      "sha256": "dadb4fc9c0e68d03322a05661de0ec6b18df3ab892541787e9671025966e4510",
+      "bytes": 1897
+    },
+    "working-tree-sqlite/venv/subject/tests/test_laboratory_evidence_audit.py": {
+      "sha256": "66e2abb72d52afb4d24806ba6d7075d608f82ed53dd101111a66b64804a451ba",
+      "bytes": 38549
+    },
+    "working-tree-sqlite/venv/subject/tests/test_laboratory_soak.py": {
+      "sha256": "9a6526238105f28150aea4c7e2a1b2a2bfb67f6597696e39f9fe9bdd52c60a69",
+      "bytes": 30391
+    },
+    "working-tree-sqlite/venv/subject/tests/test_ledger.py": {
+      "sha256": "5c95e3a15359252134f1b48f532326a8085dfc36f272e4559674d6ad44753ffd",
+      "bytes": 19648
+    },
+    "working-tree-sqlite/venv/subject/tests/test_lossless_timestamps.py": {
+      "sha256": "38ba9631e821f75d6c43f9a38c6fe04e52658fb8bfa4405db5162ba507257550",
+      "bytes": 2683
+    },
+    "working-tree-sqlite/venv/subject/tests/test_mutation_runner.py": {
+      "sha256": "ef7ea22decc5d4c304ecab8c740a0e89385da8988bf541b2943e5bd5e11c3810",
+      "bytes": 13227
+    },
+    "working-tree-sqlite/venv/subject/tests/test_native_source_inventory.py": {
+      "sha256": "2666811ce01eecf2ad4005291b79a01171de6d4e2931794d538dcf587f6bb983",
+      "bytes": 5550
+    },
+    "working-tree-sqlite/venv/subject/tests/test_observation_binding.py": {
+      "sha256": "aba0b01589c9f74c4e74335d23b4dcb43038d2547825a931b4595c0c82367eed",
+      "bytes": 9274
+    },
+    "working-tree-sqlite/venv/subject/tests/test_owned_sysv_shm.py": {
+      "sha256": "4df3d871cedf8e13bc44d645c27c378abf7c80b158158cb806683fc86cc7e55f",
+      "bytes": 7838
+    },
+    "working-tree-sqlite/venv/subject/tests/test_persistence_ack.py": {
+      "sha256": "8dc29499d79484f35ac9005dbcdb5f161a186bc9ab4e32c5695278a19fa6ff27",
+      "bytes": 5723
+    },
+    "working-tree-sqlite/venv/subject/tests/test_phased_controller.py": {
+      "sha256": "a4ec7c718397fb7dd4e3d785f3cd45122921bd0b0890542332af7875f57bcf0c",
+      "bytes": 7860
+    },
+    "working-tree-sqlite/venv/subject/tests/test_phased_laboratory_cli.py": {
+      "sha256": "b97b0340cf1a7dce7bcd8a036ca07501d13bf5a826c38e3e43095ffb06aab6d6",
+      "bytes": 21638
+    },
+    "working-tree-sqlite/venv/subject/tests/test_phased_properties.py": {
+      "sha256": "9ff4c8a0f3f244f72847cb6dee92d4faf65152c14b8f047d96c41b28b336a9f6",
+      "bytes": 1884
+    },
+    "working-tree-sqlite/venv/subject/tests/test_phased_soak.py": {
+      "sha256": "d5b79e770122379125a1d75f61760cc3d44be5727722cfeac01db3a33acf2504",
+      "bytes": 18288
+    },
+    "working-tree-sqlite/venv/subject/tests/test_policy.py": {
+      "sha256": "54fc842996a2329c5b492b78be74713d00594acc50bcf4c0f5da7d91d4eb029d",
+      "bytes": 3960
+    },
+    "working-tree-sqlite/venv/subject/tests/test_postgres_config.py": {
+      "sha256": "f1b77b536213906a3fd5f799f41a31379108f81b45e78376f91f4d01b484db0b",
+      "bytes": 7260
+    },
+    "working-tree-sqlite/venv/subject/tests/test_postgres_evidence_contracts.py": {
+      "sha256": "10422bc47cc45fc0a77e7ef6a67ddcb1754449b9643df50b3ddc088f78a7947c",
+      "bytes": 3208
+    },
+    "working-tree-sqlite/venv/subject/tests/test_postgres_forecast_book_contracts.py": {
+      "sha256": "93712f00473597e6e35a36eff5ec952a2ec17da6e8a575b725b43fbdccc10a1e",
+      "bytes": 4255
+    },
+    "working-tree-sqlite/venv/subject/tests/test_postgres_harness.py": {
+      "sha256": "427c963e6e3fac59b63f56d3c4038639be6fc158b03910b7809429464a54ce8a",
+      "bytes": 7693
+    },
+    "working-tree-sqlite/venv/subject/tests/test_postgres_mutation_runner.py": {
+      "sha256": "1b3ef8691a6d284ecc1287529db7c9fe92b35a90958c2f095ce44ca79903ec65",
+      "bytes": 13065
+    },
+    "working-tree-sqlite/venv/subject/tests/test_primitives.py": {
+      "sha256": "7e0be0ebdbee028075b3771632bdb30c5cec266fbc99b311f477e2774c9079b3",
+      "bytes": 8455
+    },
+    "working-tree-sqlite/venv/subject/tests/test_registry.py": {
+      "sha256": "96421be8ff66059afd2ff39e3087c61f0037711ad1eaee55f87e7ebb8b94d344",
+      "bytes": 3937
+    },
+    "working-tree-sqlite/venv/subject/tests/test_source_completion.py": {
+      "sha256": "97e19560eee43648e643c82545b1934adc5a571d92dc93458db93ba7d913da84",
+      "bytes": 14302
+    },
+    "working-tree-sqlite/venv/subject/tests/test_source_controller.py": {
+      "sha256": "1a7ae28838c1ff36023e83b6ccc27e82b7ea126a35515437c717f0cc6834d766",
+      "bytes": 7835
+    },
+    "working-tree-sqlite/venv/subject/tests/test_source_evaluation.py": {
+      "sha256": "1a3cff2baf527f417c10e982e2a794bf6fa1220ae69cb20eab436fa791de4fad",
+      "bytes": 10528
+    },
+    "working-tree-sqlite/venv/subject/tests/test_source_evidence_audit.py": {
+      "sha256": "70fee3d9cc6ce8c552098c3e50f9f187b92d2a21d13bf5f15b91f4619d56a4a6",
+      "bytes": 11196
+    },
+    "working-tree-sqlite/venv/subject/tests/test_source_gate.py": {
+      "sha256": "6be60362440b86c5e0472499382a6cd80f031dec7bce7642b4140e62d4c08c08",
+      "bytes": 8836
+    },
+    "working-tree-sqlite/venv/subject/tests/test_source_import.py": {
+      "sha256": "e75781c2e0138a0c39bc96f091054cd9a7779b878f1211888eddbf4bc19caaae",
+      "bytes": 4394
+    },
+    "working-tree-sqlite/venv/subject/tests/test_source_laboratory_cli.py": {
+      "sha256": "8588be0de126e1d75d6231a0ed79bc25921cd296ffc2a4fd6b6528ef6c9c0fef",
+      "bytes": 16094
+    },
+    "working-tree-sqlite/venv/subject/tests/test_source_soak.py": {
+      "sha256": "5ab558f39b49362a5926b331203eb5477d60cde764ff3c1f3cf3217d434906e1",
+      "bytes": 16915
+    },
+    "working-tree-sqlite/venv/subject/tests/test_verification_runner.py": {
+      "sha256": "c213b8a00b63074c082dd6657cecd58ba90c362f9f68358fcb77c3d51bd97ee5",
+      "bytes": 15609
+    },
+    "working-tree-sqlite/venv314/baseline/junit.classes.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "working-tree-sqlite/venv314/baseline/junit.xml": {
+      "sha256": "b1eac14e0c64fbf3a99b5a06dc0565d2f626cebe3554e8d11738f23292f0a5af",
+      "bytes": 359
+    },
+    "working-tree-sqlite/venv314/baseline/mutation_exception_plugin.py": {
+      "sha256": "f449bc4a891a69209f56abe08076b3c0f1f1bef410f0025d52eb903b1eeb0894",
+      "bytes": 656
+    },
+    "working-tree-sqlite/venv314/baseline/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "working-tree-sqlite/venv314/baseline/stdout.log": {
+      "sha256": "c91dad03511eb111dba9f317cdb7962c64ec389c7d259de488e167c78aac1b31",
+      "bytes": 98
+    },
+    "working-tree-sqlite/venv314/mutant/junit.classes.json": {
+      "sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+      "bytes": 15
+    },
+    "working-tree-sqlite/venv314/mutant/junit.xml": {
+      "sha256": "aea8490424919e1878513979d080a83a59a6c41e3331014ad351e6199ccadf1a",
+      "bytes": 3107
+    },
+    "working-tree-sqlite/venv314/mutant/mutation_exception_plugin.py": {
+      "sha256": "933c3b5ee41042d5d1e0db453baf490fd41d1f0e74a728addd979f0314d7fd7b",
+      "bytes": 654
+    },
+    "working-tree-sqlite/venv314/mutant/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "working-tree-sqlite/venv314/mutant/stdout.log": {
+      "sha256": "3c7e581a82823b108546ee5919a5c0cf5f2d5a5027ab53da1f1e72831092b8d7",
+      "bytes": 3056
+    },
+    "working-tree-sqlite/venv314/subject/pyproject.toml": {
+      "sha256": "71a23c194ede2729554f1b3e559b105a76c85c080adf6af10c8f457d3af1875a",
+      "bytes": 861
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/__init__.py": {
+      "sha256": "c0a145053ed183fca6ec940413d046facd6aeca5eb60056e390a9f633438971d",
+      "bytes": 73
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/__main__.py": {
+      "sha256": "fa420f3f9b7aa9569e37966652bedf5bcb24dcbdb7428f7d98414d479f76778d",
+      "bytes": 56
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/cli.py": {
+      "sha256": "3351d6614edbc3c64a62783f3a87b753885ae2dc93148d55435e46d7ee5737f1",
+      "bytes": 4508
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/cognitive_worker.py": {
+      "sha256": "05012233d7fced45a41bf561569102475fdfbcc23d33848f37ee094904b47428",
+      "bytes": 5986
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/contracts.py": {
+      "sha256": "eee5414edf6b40eb09bfea44e0ec3e4c7a7ca1e40589a18417f5d06d89b29b30",
+      "bytes": 2438
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/controller.py": {
+      "sha256": "9832359dedabc7687508c2359d8f9329135b154f3a9ef639583b1ac951e9e986",
+      "bytes": 13813
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/durable_source_gate.py": {
+      "sha256": "e8847e0145a23470df19ccdf1c1dfcd02b1f5bb3c586efd2ba1c8d3ff408e5b0",
+      "bytes": 23668
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/evaluation.py": {
+      "sha256": "982a103f2de34aa61554d1c4d1afb62f834a4d1bdda0f3aba33cf914f8b5c033",
+      "bytes": 5028
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/evidence.py": {
+      "sha256": "8f29540db7a71a3eb48fc462ee78c974a5a91f377cc98aad6cc5b1084ccff465",
+      "bytes": 16359
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/fixtures.py": {
+      "sha256": "7b0a64e9dbcc41371107568adc0563bdf1e6f7c254e1f810ab9c1abb95d07b1f",
+      "bytes": 1891
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/forecast_book.py": {
+      "sha256": "71cf6a488a240c52069d195d885ab698cac82a45728e62a48389c6f4f4c15c26",
+      "bytes": 9753
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/isolated_synthesis.py": {
+      "sha256": "a1572d0485c3325650ad9119b0cf0ad1bafa936e85cd618d339d7e954ef320f4",
+      "bytes": 4397
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/isolation.py": {
+      "sha256": "a9e49b6698214dceb8e32a29dd084748e3b24ac0363d867ac51eb77aa62eefbc",
+      "bytes": 17782
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/job_queue.py": {
+      "sha256": "b05b9fc1d8adff5617b52ed11132d286c2817492e53494b98d381088acb659ff",
+      "bytes": 17739
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/ledger.py": {
+      "sha256": "4f86abf6a84a0d810012a2b95bb211723905bda87014174e6a6ff8da78beebb0",
+      "bytes": 24047
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/phased_controller.py": {
+      "sha256": "3b41534bb4814cf90dc2e17fd46f0f48965af310238f4884bd56bd4f112e5d17",
+      "bytes": 35616
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/policy.py": {
+      "sha256": "b0dd2a3d39438309a0c3795d3d94c131c5255c9d40b3ef3629ee6a8feed5d659",
+      "bytes": 2359
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/postgres.py": {
+      "sha256": "aedb997dec4f71b23052fb472852fa5fcdf1ca4b2e0fcc401ed89c5152bd9802",
+      "bytes": 14644
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/postgres_evidence.py": {
+      "sha256": "37d9b6e01503bdda3f9db3dee8840116ec7a16456346f2e22d2fb53538a368fb",
+      "bytes": 26651
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/postgres_forecast_book.py": {
+      "sha256": "66a6fcc0d78cd27a7a62091a2d592837a3e57db38658090380e91e02f01faef5",
+      "bytes": 18093
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/primitives.py": {
+      "sha256": "d6adf2945a74f7bbc6b09fce2c75508cc885877924c0093d3470324d04e9cddd",
+      "bytes": 7890
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/registry.py": {
+      "sha256": "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb",
+      "bytes": 4577
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/source_completion.py": {
+      "sha256": "b5f2d786be62282e71f6b50aacf77159336ac9ba274373354a5292485ba8bfea",
+      "bytes": 18504
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/source_controller.py": {
+      "sha256": "b3dd62f6c64bcb334966d7d30cb62f125ceb1412a55b731191c1b9e08528a934",
+      "bytes": 18256
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/source_evaluation.py": {
+      "sha256": "1f4c1be764f0411624e3a7e9c2800b801da60a1e1ad8348eeef1a7785588a030",
+      "bytes": 9957
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/source_gate.py": {
+      "sha256": "2210cc21e814f1d85258af3b64d42d62229a2d932b41a69d8051415a68d5bd40",
+      "bytes": 10939
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/source_import.py": {
+      "sha256": "132ba75693792ed116a49258f98866062e71a292f5fbc3e402abbaa3ea7c31d5",
+      "bytes": 12536
+    },
+    "working-tree-sqlite/venv314/subject/src/zero_day/temporal.py": {
+      "sha256": "7e038f392da8153d28dc4eaf74d590812495277f256b5c3caab50a9d2fbe344f",
+      "bytes": 1395
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_aegis_mutation_gaps.py": {
+      "sha256": "8573ec35153aff0605358861911dd12eaf3a7111f320a6647dbdd58d7c2c6e2e",
+      "bytes": 3531
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_cli.py": {
+      "sha256": "24e0a34fcd83ed96018ba968087c1db99a97f074d62c99e5876d82616f0d33b7",
+      "bytes": 1235
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_contracts.py": {
+      "sha256": "9e88e7da10bb9434792bf3dedab671f6a0c1ff8922cc95d3faea65f40aa0b464",
+      "bytes": 5700
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_controller.py": {
+      "sha256": "de66c3d2d5ee0984b9d932235067eb5696a4900d0b8d66655458d00f1d190e17",
+      "bytes": 10424
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_durable_source_gate.py": {
+      "sha256": "0b1904b775b89ecfba37e07c4aa2b48688a175f1d2d022bf8a79ddff4ddbe614",
+      "bytes": 13027
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_evaluation.py": {
+      "sha256": "e9a8c081fc1c76e9864643bd61b2642cc1cab40293c2127c06cfdbc907d6f233",
+      "bytes": 6827
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_evidence.py": {
+      "sha256": "3ce4bdee48d04b6b6d8b1ee4bc96677e48d5b05adcef44b09654adae999f84a0",
+      "bytes": 8749
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_final_fix_wave.py": {
+      "sha256": "dbadda7192451f104928567d1a84ab8bf1d3ece6c2c4ebcc8e18e1318e51e34c",
+      "bytes": 13033
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_forecast_book_contracts.py": {
+      "sha256": "78d19c91569d065c7895ae524907e02eb36192a65f71ab8959158d4a56d1ef91",
+      "bytes": 8396
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_isolated_synthesis.py": {
+      "sha256": "24c45601758c31e63dba8acd186c056106cd5e6149766de55092b2ecceaac1ba",
+      "bytes": 2462
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_isolation.py": {
+      "sha256": "35ad5c58afe3d4d8889d509e4ecd1dc84a48d171aa05ac63be1b85ad07c9758f",
+      "bytes": 13544
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_job_queue_contracts.py": {
+      "sha256": "4322fdbf68d3ba8b47837f8b48a6d32044e0813d2c7da564e27133093ee120c3",
+      "bytes": 2043
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_lab_schema_scope.py": {
+      "sha256": "dadb4fc9c0e68d03322a05661de0ec6b18df3ab892541787e9671025966e4510",
+      "bytes": 1897
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_laboratory_evidence_audit.py": {
+      "sha256": "66e2abb72d52afb4d24806ba6d7075d608f82ed53dd101111a66b64804a451ba",
+      "bytes": 38549
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_laboratory_soak.py": {
+      "sha256": "9a6526238105f28150aea4c7e2a1b2a2bfb67f6597696e39f9fe9bdd52c60a69",
+      "bytes": 30391
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_ledger.py": {
+      "sha256": "5c95e3a15359252134f1b48f532326a8085dfc36f272e4559674d6ad44753ffd",
+      "bytes": 19648
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_lossless_timestamps.py": {
+      "sha256": "38ba9631e821f75d6c43f9a38c6fe04e52658fb8bfa4405db5162ba507257550",
+      "bytes": 2683
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_mutation_runner.py": {
+      "sha256": "ef7ea22decc5d4c304ecab8c740a0e89385da8988bf541b2943e5bd5e11c3810",
+      "bytes": 13227
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_native_source_inventory.py": {
+      "sha256": "2666811ce01eecf2ad4005291b79a01171de6d4e2931794d538dcf587f6bb983",
+      "bytes": 5550
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_observation_binding.py": {
+      "sha256": "aba0b01589c9f74c4e74335d23b4dcb43038d2547825a931b4595c0c82367eed",
+      "bytes": 9274
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_owned_sysv_shm.py": {
+      "sha256": "4df3d871cedf8e13bc44d645c27c378abf7c80b158158cb806683fc86cc7e55f",
+      "bytes": 7838
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_persistence_ack.py": {
+      "sha256": "8dc29499d79484f35ac9005dbcdb5f161a186bc9ab4e32c5695278a19fa6ff27",
+      "bytes": 5723
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_phased_controller.py": {
+      "sha256": "a4ec7c718397fb7dd4e3d785f3cd45122921bd0b0890542332af7875f57bcf0c",
+      "bytes": 7860
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_phased_laboratory_cli.py": {
+      "sha256": "b97b0340cf1a7dce7bcd8a036ca07501d13bf5a826c38e3e43095ffb06aab6d6",
+      "bytes": 21638
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_phased_properties.py": {
+      "sha256": "9ff4c8a0f3f244f72847cb6dee92d4faf65152c14b8f047d96c41b28b336a9f6",
+      "bytes": 1884
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_phased_soak.py": {
+      "sha256": "d5b79e770122379125a1d75f61760cc3d44be5727722cfeac01db3a33acf2504",
+      "bytes": 18288
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_policy.py": {
+      "sha256": "54fc842996a2329c5b492b78be74713d00594acc50bcf4c0f5da7d91d4eb029d",
+      "bytes": 3960
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_postgres_config.py": {
+      "sha256": "f1b77b536213906a3fd5f799f41a31379108f81b45e78376f91f4d01b484db0b",
+      "bytes": 7260
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_postgres_evidence_contracts.py": {
+      "sha256": "10422bc47cc45fc0a77e7ef6a67ddcb1754449b9643df50b3ddc088f78a7947c",
+      "bytes": 3208
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_postgres_forecast_book_contracts.py": {
+      "sha256": "93712f00473597e6e35a36eff5ec952a2ec17da6e8a575b725b43fbdccc10a1e",
+      "bytes": 4255
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_postgres_harness.py": {
+      "sha256": "427c963e6e3fac59b63f56d3c4038639be6fc158b03910b7809429464a54ce8a",
+      "bytes": 7693
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_postgres_mutation_runner.py": {
+      "sha256": "1b3ef8691a6d284ecc1287529db7c9fe92b35a90958c2f095ce44ca79903ec65",
+      "bytes": 13065
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_primitives.py": {
+      "sha256": "7e0be0ebdbee028075b3771632bdb30c5cec266fbc99b311f477e2774c9079b3",
+      "bytes": 8455
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_registry.py": {
+      "sha256": "96421be8ff66059afd2ff39e3087c61f0037711ad1eaee55f87e7ebb8b94d344",
+      "bytes": 3937
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_source_completion.py": {
+      "sha256": "97e19560eee43648e643c82545b1934adc5a571d92dc93458db93ba7d913da84",
+      "bytes": 14302
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_source_controller.py": {
+      "sha256": "1a7ae28838c1ff36023e83b6ccc27e82b7ea126a35515437c717f0cc6834d766",
+      "bytes": 7835
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_source_evaluation.py": {
+      "sha256": "1a3cff2baf527f417c10e982e2a794bf6fa1220ae69cb20eab436fa791de4fad",
+      "bytes": 10528
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_source_evidence_audit.py": {
+      "sha256": "70fee3d9cc6ce8c552098c3e50f9f187b92d2a21d13bf5f15b91f4619d56a4a6",
+      "bytes": 11196
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_source_gate.py": {
+      "sha256": "6be60362440b86c5e0472499382a6cd80f031dec7bce7642b4140e62d4c08c08",
+      "bytes": 8836
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_source_import.py": {
+      "sha256": "e75781c2e0138a0c39bc96f091054cd9a7779b878f1211888eddbf4bc19caaae",
+      "bytes": 4394
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_source_laboratory_cli.py": {
+      "sha256": "8588be0de126e1d75d6231a0ed79bc25921cd296ffc2a4fd6b6528ef6c9c0fef",
+      "bytes": 16094
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_source_soak.py": {
+      "sha256": "5ab558f39b49362a5926b331203eb5477d60cde764ff3c1f3cf3217d434906e1",
+      "bytes": 16915
+    },
+    "working-tree-sqlite/venv314/subject/tests/test_verification_runner.py": {
+      "sha256": "c213b8a00b63074c082dd6657cecd58ba90c362f9f68358fcb77c3d51bd97ee5",
+      "bytes": 15609
+    },
+    "working-tree-sqlite/verification.json": {
+      "sha256": "46fdd169297378d7e31f67a39064b0f28a6c08bf5270601fffa7465f18519a52",
+      "bytes": 8546
+    }
+  },
+  "scope": "All regular packet files except this inventory; original nested inventories retained unchanged."
+}

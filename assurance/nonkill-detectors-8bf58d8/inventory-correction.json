@@ -1,0 +1,24 @@
+{
+  "reason": "Previous root validator excluded every basename inventory.json, unintentionally omitting two nested inventories despite an all-regular-files scope.",
+  "initial_inventory_sha256": "58f2ff3b315104e970f7a5b424c17a9e482c272e3c395dff8a618bcac80cb1fc",
+  "initial_inventory_git_last_change": "a8bf7492fe02f2cbaf27be903e1c64fed08dcc39",
+  "initial_listed_files": 551,
+  "initial_actual_payload_files": 553,
+  "omitted_paths": [
+    "diagnosis-fa3/inventory.json",
+    "working-tree-sqlite/inventory.json"
+  ],
+  "original_inventory_preserved": "initial-inventory.json",
+  "before_validator_command": [
+    "python3",
+    "-I",
+    "-B",
+    "artifacts/nonkill-inventory-correction/validate.py"
+  ],
+  "before_observed_exit": 1,
+  "before_tool_chunk": "afefeb",
+  "before_result_sha256": "de1397163c69218cb0caf029982edbe88c934a22d15f9549603cbe085b3d21af",
+  "new_rule": "Include every regular payload path and exclude only path == packet_root / inventory.json.",
+  "raw_evidence_or_classification_changes": false,
+  "historical_curate_script_changed": false
+}
