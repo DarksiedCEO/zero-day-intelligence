@@ -1,0 +1,36 @@
+{
+  "initial_runner_sha256": "6a23b479158a56424ede1e75dba773f512c742be20db8858df3ba6aced67a827",
+  "whole_initial_runner_executed": false,
+  "database_or_harness_imported": false,
+  "executed_scope": "Only the exact initial accepted-state assignment/strict-check AST fragment with synthetic data.",
+  "results": [
+    {
+      "synthetic_fault": "wrong-case",
+      "rejected_by_initial_strict_check": false,
+      "state_after_initial_decision": "KILLED",
+      "initial_final_count_would_be": 1,
+      "error": null
+    },
+    {
+      "synthetic_fault": "unrelated-assertion",
+      "rejected_by_initial_strict_check": false,
+      "state_after_initial_decision": "KILLED",
+      "initial_final_count_would_be": 1,
+      "error": null
+    },
+    {
+      "synthetic_fault": "wrong-class",
+      "rejected_by_initial_strict_check": true,
+      "state_after_initial_decision": "KILLED",
+      "initial_final_count_would_be": 1,
+      "error": "unacceptable mutant failure; never fabricate a kill"
+    },
+    {
+      "synthetic_fault": "multiple-cases",
+      "rejected_by_initial_strict_check": true,
+      "state_after_initial_decision": "KILLED",
+      "initial_final_count_would_be": 1,
+      "error": "unacceptable mutant failure; never fabricate a kill"
+    }
+  ]
+}

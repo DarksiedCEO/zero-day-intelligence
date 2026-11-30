@@ -1,0 +1,19 @@
+{
+  "initial_runner_executed": false,
+  "findings": [
+    {
+      "id": "accepted-state-before-validation",
+      "detail": "Initial runner assigned KILLED before one-case/class checks; rejected rows could inflate final killed count."
+    },
+    {
+      "id": "missing-test-and-boundary-binding",
+      "detail": "Initial runner did not bind JUnit testcase name/classname or intended assertion diagnostic; unrelated assertion could be counted."
+    }
+  ],
+  "initial_draft_hashes": {
+    "run.py": "6a23b479158a56424ede1e75dba773f512c742be20db8858df3ba6aced67a827",
+    "plan.json": "30bd872593e5712891b5283126d9a138487039ecc0f4c95618fc1ff44ac989b0",
+    "README.md": "b9837b4c7f9ffab72cc72fd01c48097a8d320226ea07c02b4bc9b724f68c623c",
+    "inventory.json": "5407b4eaf224a2f4357832ed0cb4a48fff597330e9869cfb97b30dab58b23073"
+  }
+}

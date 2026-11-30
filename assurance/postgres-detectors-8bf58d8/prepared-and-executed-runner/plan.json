@@ -1,0 +1,36 @@
+{
+  "status": "PREPARED_REVIEW_REMEDIATED_PURE_CONTROLS_ONLY_NOT_NATIVE_EXECUTED",
+  "pin": "8bf58d824b93e2dbef4185f9b6aedceaf178eb0f",
+  "tree": "e890c2187f644647be345c388a80ea7732abd047",
+  "mutations": [
+    {
+      "name": "queue-expiry-automatic-redelivery",
+      "path": "job_queue.py",
+      "old": "UPDATE {} SET status='HELD',token=NULL,worker_id=NULL,",
+      "new": "UPDATE {} SET status='QUEUED',token=NULL,worker_id=NULL,",
+      "test": "../integration/postgres/test_queue.py::test_expired_is_held_then_explicit_retry_and_stale_ack_rejected"
+    },
+    {
+      "name": "evidence-append-event-cap-ignored",
+      "path": "postgres_evidence.py",
+      "old": "if seq >= MAX_EVENTS:",
+      "new": "if False:",
+      "test": "../integration/postgres/test_evidence.py::test_replay_and_append_enforce_event_and_byte_limits"
+    }
+  ],
+  "detector_sha256": {
+    "queue-expiry-automatic-redelivery": "cf16b134191b1d2e6af7400680ca60ce9a6cb64cfed54642130ba17af2822c50",
+    "evidence-append-event-cap-ignored": "11098845a254a1fd2a494fa87bbb167396ad274e47b498ed32f1e3bf5d578097"
+  },
+  "source_sha256": {
+    "queue-expiry-automatic-redelivery": "b05b9fc1d8adff5617b52ed11132d286c2817492e53494b98d381088acb659ff",
+    "evidence-append-event-cap-ignored": "37d9b6e01503bdda3f9db3dee8840116ec7a16456346f2e22d2fb53538a368fb"
+  },
+  "catalog_sha256": "dd5b8b59af8428ca3e6276ebbd981ee78d6f67fac8869b9f62c4f96b363597b3",
+  "runner_sha256": "87e76f70a5d2f7116855fe873fb4834af95ff90f25ca472ea05ab4605e1db46b",
+  "requires_root_explicit_native_lane_release": true,
+  "server_started": false,
+  "database_queries_executed": false,
+  "classifications": "NONE; historical fa3 outcomes unchanged.",
+  "accepted_evidence_gate": "Exact one selected JUnit classname/name; expected specific failure class and exact first-line boundary diagnostic; accepted state assigned only after strict success; raw canonical classification retained."
+}

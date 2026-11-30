@@ -1,0 +1,28 @@
+{
+  "evidence-append-event-cap-ignored": {
+    "deliberately_mislabeled_historical_mutant_state": "INCONCLUSIVE",
+    "historical_baseline_metadata_accepted": {
+      "classname": "integration.postgres.test_evidence",
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "skips": 0,
+        "tests": 1
+      },
+      "name": "test_replay_and_append_enforce_event_and_byte_limits"
+    }
+  },
+  "queue-expiry-automatic-redelivery": {
+    "deliberately_mislabeled_historical_mutant_state": "INCONCLUSIVE",
+    "historical_baseline_metadata_accepted": {
+      "classname": "integration.postgres.test_queue",
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "skips": 0,
+        "tests": 1
+      },
+      "name": "test_expired_is_held_then_explicit_retry_and_stale_ack_rejected"
+    }
+  }
+}

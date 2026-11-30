@@ -1,0 +1,35 @@
+{
+  "installed_runtime_source_name_hash_matches": 28,
+  "native_results": null,
+  "pin": "8bf58d824b93e2dbef4185f9b6aedceaf178eb0f",
+  "plan_sha256": "30bd872593e5712891b5283126d9a138487039ecc0f4c95618fc1ff44ac989b0",
+  "runner_sha256": "6a23b479158a56424ede1e75dba773f512c742be20db8858df3ba6aced67a827",
+  "scope": "Read-only AST, hashes and source inspection; no harness imports, child tests, server, native binary or database calls",
+  "tool_bindings": {
+    "integration/postgres/conftest.py": "399582b5d61774ab792ae0178636e0c789eb802499fe6b487c98de886f4fb25b",
+    "pyproject.toml": "71a23c194ede2729554f1b3e559b105a76c85c080adf6af10c8f457d3af1875a",
+    "tools/mutation_check.py": "a6e58591a354a6b8c1ad83ca78a4bc77c4b9f9bba87c7c12bd4bd91940c281b2",
+    "tools/postgres_lab.py": "d01a19c58e154f69368583b1f9175c300f4316d26d1d3a5480790fb81cab2f2f",
+    "tools/postgres_mutation_check.py": "dd5b8b59af8428ca3e6276ebbd981ee78d6f67fac8869b9f62c4f96b363597b3",
+    "tools/run_phased_laboratory.py": "796bc23ab9dc823cf43fd5032a869bd57b19d9d55653869ff7bda22ae6906f40"
+  },
+  "tree": "e890c2187f644647be345c388a80ea7732abd047",
+  "tuples": {
+    "evidence-append-event-cap-ignored": {
+      "before_sha256": "37d9b6e01503bdda3f9db3dee8840116ec7a16456346f2e22d2fb53538a368fb",
+      "expected_single_replacement_sha256": "a6c568dc0ab3936b096fa1c926326eca974f08680d9f4c5ef09b855d839bad5e",
+      "selector": "test_replay_and_append_enforce_event_and_byte_limits",
+      "target": "src/zero_day/postgres_evidence.py",
+      "test": "integration/postgres/test_evidence.py",
+      "test_sha256": "11098845a254a1fd2a494fa87bbb167396ad274e47b498ed32f1e3bf5d578097"
+    },
+    "queue-expiry-automatic-redelivery": {
+      "before_sha256": "b05b9fc1d8adff5617b52ed11132d286c2817492e53494b98d381088acb659ff",
+      "expected_single_replacement_sha256": "ceb3622772bc46bdb5c3465a020d3e763f60d5433bbe2259fa215eb713615e31",
+      "selector": "test_expired_is_held_then_explicit_retry_and_stale_ack_rejected",
+      "target": "src/zero_day/job_queue.py",
+      "test": "integration/postgres/test_queue.py",
+      "test_sha256": "cf16b134191b1d2e6af7400680ca60ce9a6cb64cfed54642130ba17af2822c50"
+    }
+  }
+}

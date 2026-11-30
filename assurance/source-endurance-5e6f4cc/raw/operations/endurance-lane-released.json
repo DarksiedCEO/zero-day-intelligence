@@ -1,0 +1,95 @@
+{
+  "verified_at": "2026-11-30T01:44:45.782071+00:00",
+  "original_session": {
+    "session_id": 46225,
+    "exit_code": 0,
+    "chunk_id": "a577e2",
+    "observed_by": "source_import_review original exec session namespace",
+    "recorded_at": "2026-11-30T01:44:45.590092+00:00",
+    "direct_child_elapsed_through_wait_seconds": 13159.847079750005
+  },
+  "direct_child": {
+    "pid": 83279,
+    "started_at": "2026-11-29T22:05:18.986602+00:00",
+    "wait_finished_at": "2026-11-30T01:44:38.860281+00:00",
+    "elapsed_through_child_wait_seconds": 13159.847079750005,
+    "returncode": 0,
+    "stdout_sha256": "488d04feb76d6db4b25ad52af08d23e853e5ad79646d9c7b7729c999a59f4c30",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "process": "caffeinate supervising fixed source driver",
+    "scope": "Observed direct utility child wait. Compare to the driver summary, raw stream and PostgreSQL lifecycle separately."
+  },
+  "source_pin": "5e6f4cc9df9d7d6957181432444d2388902d8987",
+  "source_tree": "769a3e77e1d9aa57a3c321d01bcd0fa1d576a7ec",
+  "cycle_stream": {
+    "bytes": 42043686,
+    "records": 435,
+    "sha256": "2058b1a86c9f3a48058c2caf52bb5cb2d7c0c8fceb6b9b1ecb0bcae77415cc18"
+  },
+  "reason": "insufficient_wall_cycle_window",
+  "postgres": {
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-soak-5e6f4cc-execution/artifacts/postgres-lab/install/bin/postgres",
+      "-D",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-soak-5e6f4cc-execution/artifacts/source-endurance/server/run-2x3hti1y/data"
+    ],
+    "parent_owned": true,
+    "started": true,
+    "ready": true,
+    "readiness_attempts": [
+      {
+        "name": "readiness-1-0",
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-soak-5e6f4cc-execution/artifacts/postgres-lab/install/bin/psql",
+          "-X",
+          "-w",
+          "-h",
+          "/private/tmp/genesis-pg-mxqd4ms1/socket",
+          "-p",
+          "57439",
+          "-U",
+          "genesis_lab",
+          "-d",
+          "postgres",
+          "-v",
+          "ON_ERROR_STOP=1",
+          "-c",
+          "SELECT 1"
+        ],
+        "exit_code": 2
+      },
+      {
+        "name": "readiness-1-1",
+        "argv": [
+          "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-soak-5e6f4cc-execution/artifacts/postgres-lab/install/bin/psql",
+          "-X",
+          "-w",
+          "-h",
+          "/private/tmp/genesis-pg-mxqd4ms1/socket",
+          "-p",
+          "57439",
+          "-U",
+          "genesis_lab",
+          "-d",
+          "postgres",
+          "-v",
+          "ON_ERROR_STOP=1",
+          "-c",
+          "SELECT 1"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "reaped": true,
+    "returncode": 0,
+    "pid": 83358,
+    "shutdown": {
+      "method": "Popen.send_signal",
+      "signal": 2,
+      "attempted": true,
+      "forced": false
+    }
+  },
+  "lifecycle_sha256": "e3f944a632c0181b174a0b32b7c74b70a84ad59ac8dd68ad30f18a3bfe5ddec0",
+  "normal_shared_lane_released": true
+}

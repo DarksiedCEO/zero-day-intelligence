@@ -157,3 +157,11 @@ The source endurance run remains active; there is no final completion claim for
 it. All broader independent custody, provider/data, qualification, dependency
 and historical IPC gates described above remain held. A passing branch-owned
 builder workflow does not provide production certification.
+
+## Closing update
+
+Both endurance runs, the selected native profiles, full Python 3.12 PostgreSQL
+mutation catalog and focused Python 3.14 calibration finished. See the
+[closing report](END_OF_WINDOW_ENGINEERING_REPORT_2026-11-29.md) for actual
+revisions, counts, timing, evidence links and remaining assurance gates. Earlier
+sections above are historical snapshots, including their then-pending run states.

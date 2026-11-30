@@ -1,0 +1,41 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_terminal_replay_validates_supplied_resolution_first[outcome] _______
+
+pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-fs0wek_k/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_7584b434621f4db5b5a64d1bb3d70874', user='genesis_lab', port=57439, lab_id='lab-b7a64aea65894401866f848c9ba9361e')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109e9ea20>
+fault = 'outcome'
+
+    @pytest.mark.parametrize("fault", ["outcome", "timestamp", "forecast", "scope", "partial"])
+    def test_terminal_replay_validates_supplied_resolution_first(pg_config, monkeypatch, fault):
+        api, request, grants, ledger, _, controller, clock, _, _ = make(pg_config, monkeypatch)
+        ready = controller.prepare(request, principals=grants)
+        clock[0] = request.mission.cutoff + timedelta(seconds=3)
+        resolved = completion(api, request, ready)
+        packet = controller.complete(resolved, principals=grants)
+        value = resolved.outcomes.model_dump()
+        if fault in {"outcome", "timestamp"}:
+            first = value["outcomes"][0]
+            first["outcome" if fault == "outcome" else "resolved_at"] = (
+                0 if fault == "outcome" else request.mission.cutoff + timedelta(seconds=2)
+            )
+        elif fault == "forecast":
+            value["forecast_sha256"] = "c" * 64
+        elif fault == "scope":
+            value["tenant_id"] = "other"
+        else:
+            value["outcomes"] = value["outcomes"][:-1]
+        changed = api.CompletionRequest(
+            preparation=request, outcomes=OutcomeBundle.model_validate(value)
+        )
+        with pytest.raises((ForecastBookDenied, api.PhaseDenied)):
+            controller.complete(changed, principals=grants)
+>       assert controller.complete(resolved, principals=grants) == packet
+E       AssertionError: assert PhasedIntelli...828d7b3bd210') == PhasedIntelli...828d7b3bd210')
+E         
+E         Use -v to get more diff
+
+/tmp/genesis-pg-mutation-w9h4s14i/subject/integration/postgres/test_phased_controller.py:182: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../../../../tmp/genesis-pg-mutation-w9h4s14i/subject/integration/postgres/test_phased_controller.py::test_terminal_replay_validates_supplied_resolution_first[outcome]
+1 failed in 0.63s

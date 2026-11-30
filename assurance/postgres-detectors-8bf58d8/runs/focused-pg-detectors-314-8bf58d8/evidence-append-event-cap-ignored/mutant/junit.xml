@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.136" timestamp="2026-11-29T17:48:21.513483-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_evidence" name="test_replay_and_append_enforce_event_and_byte_limits" time="0.023"><failure message="Failed: event cap must deny before applying the new operation">evidence = (&lt;zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x1090f3230&gt;, &lt;zero_day.evidence.EvidenceAuthority object at 0x10a5fcf00&gt;)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10a5f5220&gt;
+
+    def test_replay_and_append_enforce_event_and_byte_limits(evidence, monkeypatch):
+        import zero_day.postgres_evidence as module
+    
+        ledger, authority = evidence
+        ledger.add_raw("source", "tenant", b"registered", authority=authority)
+        before = journal_rows(ledger)
+        with monkeypatch.context() as patch:
+            patch.setattr(module, "MAX_EVENTS", 1)
+            assert ledger.get("source", "tenant").state is EvidenceState.RAW
+            original_apply = ledger._apply
+            new_operations = []
+    
+            def observe_new_work(memory, operation):
+                # Existing source replay is legitimate; only the new over-cap operation is forbidden.
+                if operation.record_id == "next":
+                    new_operations.append(operation.record_id)
+                    pytest.fail("event cap must deny before applying the new operation")
+                return original_apply(memory, operation)
+    
+            patch.setattr(ledger, "_apply", observe_new_work)
+            with pytest.raises(EvidenceDenied):
+&gt;               ledger.add_raw("next", "tenant", b"next", authority=authority)
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg314-detectors-q6daacs5/evidence-append-event-cap-ignored/integration/postgres/test_evidence.py:207: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg314-detectors-q6daacs5/evidence-append-event-cap-ignored/src/zero_day/postgres_evidence.py:536: in add_raw
+    return self._write(
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg314-detectors-q6daacs5/evidence-append-event-cap-ignored/src/zero_day/postgres_evidence.py:366: in _write
+    record = self._commit((operation,), authority)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg314-detectors-q6daacs5/evidence-append-event-cap-ignored/src/zero_day/postgres_evidence.py:385: in _commit
+    record = self._apply(ledger, operation)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+memory = &lt;zero_day.evidence.EvidenceLedger object at 0x10a5f56e0&gt;
+operation = _Raw(version=1, record_id='next', tenant_id='tenant', operation='add_raw', source_base64='bmV4dA==')
+
+    def observe_new_work(memory, operation):
+        # Existing source replay is legitimate; only the new over-cap operation is forbidden.
+        if operation.record_id == "next":
+            new_operations.append(operation.record_id)
+&gt;           pytest.fail("event cap must deny before applying the new operation")
+E           Failed: event cap must deny before applying the new operation
+
+/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-pg314-detectors-q6daacs5/evidence-append-event-cap-ignored/integration/postgres/test_evidence.py:202: Failed</failure></testcase></testsuite></testsuites>

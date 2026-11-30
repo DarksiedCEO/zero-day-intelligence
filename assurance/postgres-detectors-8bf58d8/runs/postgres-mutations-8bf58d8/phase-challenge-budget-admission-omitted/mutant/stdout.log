@@ -1,0 +1,46 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_stage_budget_admits_before_pure_computation[4-adversary] _________
+
+pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-fs0wek_k/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_7584b434621f4db5b5a64d1bb3d70874', user='genesis_lab', port=57439, lab_id='lab-b7a64aea65894401866f848c9ba9361e')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10c1b0e90>, steps = 4
+forbidden = 'adversary'
+
+    @pytest.mark.parametrize("steps,forbidden", [(3, "resolve"), (4, "adversary"), (5, "arbitrate")])
+    def test_stage_budget_admits_before_pure_computation(pg_config, monkeypatch, steps, forbidden):
+        api, request, _, _, book, controller, clock, _, _ = make(pg_config, monkeypatch)
+        request = request.model_copy(
+            update={"mission": request.mission.model_copy(update={"max_steps": steps})}
+        )
+        grants = laboratory_principals(request.mission, now=clock[0])
+        ready = controller.prepare(request, principals=grants)
+        clock[0] = request.mission.cutoff + timedelta(seconds=2)
+        if forbidden == "resolve":
+            monkeypatch.setattr(book, "resolve", lambda *a, **k: pytest.fail("unbudgeted resolution"))
+            monkeypatch.setattr(book, "score", lambda *a, **k: pytest.fail("unbudgeted score"))
+        else:
+            monkeypatch.setattr(api, forbidden, lambda *a, **k: pytest.fail("unbudgeted primitive"))
+>       result = controller.complete(completion(api, request, ready), principals=grants)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tmp/genesis-pg-mutation-990zwuaz/subject/integration/postgres/test_phased_controller.py:388: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/genesis-pg-mutation-990zwuaz/subject/src/zero_day/phased_controller.py:747: in complete
+    return self._complete_locked(request, preparation, definition, grants, clock)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/genesis-pg-mutation-990zwuaz/subject/src/zero_day/phased_controller.py:814: in _complete_locked
+    challenges = adversary(results, synthetic=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = ((CandidateResult(hypothesis_id='h-1', summary=EvaluationSummary(count=24, brier=0.03999999999999994, baseline_brier=0....25, baseline_brier=0.25, log_loss=0.6931471805599453, baseline_log_loss=0.6931471805599453, brier_improvement=0.0))),)
+k = {'synthetic': True}
+
+>   monkeypatch.setattr(api, forbidden, lambda *a, **k: pytest.fail("unbudgeted primitive"))
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: unbudgeted primitive
+
+/tmp/genesis-pg-mutation-990zwuaz/subject/integration/postgres/test_phased_controller.py:387: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../tmp/genesis-pg-mutation-990zwuaz/subject/integration/postgres/test_phased_controller.py::test_stage_budget_admits_before_pure_computation[4-adversary]
+1 failed in 0.53s

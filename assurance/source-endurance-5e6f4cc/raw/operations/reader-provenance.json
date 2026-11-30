@@ -1,0 +1,10 @@
+{
+  "base": "assurance/source-soak-5e6f4cc/checks.py",
+  "base_sha256": "0a7e4ca6e4597380bb562fe29c62e47b68d267fb68af79c9f0dcf940bd9d3389",
+  "changes": [
+    "Use actual pinned checkout instead of copied two-control packet source.",
+    "Keep offline row checks and omit packet-specific main.",
+    "Select positive on even zero-based index, first/every 25th raw source sample from canonical source_sample."
+  ],
+  "generated_sha256": "d6db295a4c0a7b8611c44ca45a9b54ea645f0792d18ba151b01072c36fe2bc30"
+}

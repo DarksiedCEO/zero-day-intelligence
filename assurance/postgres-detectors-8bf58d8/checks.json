@@ -1,0 +1,462 @@
+{
+  "subject": {
+    "commit": "8bf58d824b93e2dbef4185f9b6aedceaf178eb0f",
+    "tree": "e890c2187f644647be345c388a80ea7732abd047"
+  },
+  "campaigns": {
+    "postgres-mutations-8bf58d8": {
+      "killed": 44,
+      "total": 44,
+      "state": "PASSED",
+      "measurements": [
+        {
+          "name": "pg-marker-lab-id-ignored",
+          "classification": "KILLED",
+          "test_sha256": "900d485f6361aef124fd751ea5f5b146fa230f35de8539c722cdb9fe6b435ff0",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "pg-schema-owner-ignored",
+          "classification": "KILLED",
+          "test_sha256": "900d485f6361aef124fd751ea5f5b146fa230f35de8539c722cdb9fe6b435ff0",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "queue-current-token-ignored",
+          "classification": "KILLED",
+          "test_sha256": "cf16b134191b1d2e6af7400680ca60ce9a6cb64cfed54642130ba17af2822c50",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "queue-current-worker-ignored",
+          "classification": "KILLED",
+          "test_sha256": "cf16b134191b1d2e6af7400680ca60ce9a6cb64cfed54642130ba17af2822c50",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "queue-retry-attempt-cap-ignored",
+          "classification": "KILLED",
+          "test_sha256": "cf16b134191b1d2e6af7400680ca60ce9a6cb64cfed54642130ba17af2822c50",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "queue-expiry-automatic-redelivery",
+          "classification": "KILLED",
+          "test_sha256": "cf16b134191b1d2e6af7400680ca60ce9a6cb64cfed54642130ba17af2822c50",
+          "mutant_failure_classes": [
+            "builtins.AssertionError"
+          ]
+        },
+        {
+          "name": "evidence-controller-authority-ignored",
+          "classification": "KILLED",
+          "test_sha256": "11098845a254a1fd2a494fa87bbb167396ad274e47b498ed32f1e3bf5d578097",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "evidence-operation-digest-ignored",
+          "classification": "KILLED",
+          "test_sha256": "11098845a254a1fd2a494fa87bbb167396ad274e47b498ed32f1e3bf5d578097",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "evidence-append-event-cap-ignored",
+          "classification": "KILLED",
+          "test_sha256": "11098845a254a1fd2a494fa87bbb167396ad274e47b498ed32f1e3bf5d578097",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "forecast-submission-authority-ignored",
+          "classification": "KILLED",
+          "test_sha256": "9776e82ad7dd2317103923ce79bb4dff487edef88753e14d55c020b2ee5471c4",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "forecast-immutable-submission-ignored",
+          "classification": "KILLED",
+          "test_sha256": "9776e82ad7dd2317103923ce79bb4dff487edef88753e14d55c020b2ee5471c4",
+          "mutant_failure_classes": [
+            "builtins.AssertionError"
+          ]
+        },
+        {
+          "name": "forecast-immutable-resolution-ignored",
+          "classification": "KILLED",
+          "test_sha256": "9776e82ad7dd2317103923ce79bb4dff487edef88753e14d55c020b2ee5471c4",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "forecast-submission-cutoff-ignored",
+          "classification": "KILLED",
+          "test_sha256": "9776e82ad7dd2317103923ce79bb4dff487edef88753e14d55c020b2ee5471c4",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "forecast-resolution-binding-ignored",
+          "classification": "KILLED",
+          "test_sha256": "9776e82ad7dd2317103923ce79bb4dff487edef88753e14d55c020b2ee5471c4",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "forecast-submission-write-confirmation-omitted",
+          "classification": "KILLED",
+          "test_sha256": "9776e82ad7dd2317103923ce79bb4dff487edef88753e14d55c020b2ee5471c4",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "forecast-resolution-write-confirmation-omitted",
+          "classification": "KILLED",
+          "test_sha256": "9776e82ad7dd2317103923ce79bb4dff487edef88753e14d55c020b2ee5471c4",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "evidence-head-confirmation-omitted",
+          "classification": "KILLED",
+          "test_sha256": "771659f36df31e63025d200bf9bd5d4bc951e2481bd51cef183e1b69fc3ab30b",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "queue-retained-row-confirmation-omitted",
+          "classification": "KILLED",
+          "test_sha256": "771659f36df31e63025d200bf9bd5d4bc951e2481bd51cef183e1b69fc3ab30b",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "queue-recovery-confirmation-omitted",
+          "classification": "KILLED",
+          "test_sha256": "771659f36df31e63025d200bf9bd5d4bc951e2481bd51cef183e1b69fc3ab30b",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "queue-compound-recovery-confirmation-omitted",
+          "classification": "KILLED",
+          "test_sha256": "771659f36df31e63025d200bf9bd5d4bc951e2481bd51cef183e1b69fc3ab30b",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "phase-scout-budget-admission-omitted",
+          "classification": "KILLED",
+          "test_sha256": "ca7ecf6e54e398a862a4b719c4d5b490de547e9b1820b004f7db2be9335fd9a7",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "phase-synthesis-reservation-omitted",
+          "classification": "KILLED",
+          "test_sha256": "ca7ecf6e54e398a862a4b719c4d5b490de547e9b1820b004f7db2be9335fd9a7",
+          "mutant_failure_classes": [
+            "builtins.AssertionError"
+          ]
+        },
+        {
+          "name": "phase-freeze-fresh-grant-omitted",
+          "classification": "KILLED",
+          "test_sha256": "ca7ecf6e54e398a862a4b719c4d5b490de547e9b1820b004f7db2be9335fd9a7",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "phase-terminal-replay-skips-resolution-admission",
+          "classification": "KILLED",
+          "test_sha256": "ca7ecf6e54e398a862a4b719c4d5b490de547e9b1820b004f7db2be9335fd9a7",
+          "mutant_failure_classes": [
+            "builtins.AssertionError"
+          ]
+        },
+        {
+          "name": "phase-book-role-binding-omitted",
+          "classification": "KILLED",
+          "test_sha256": "ca7ecf6e54e398a862a4b719c4d5b490de547e9b1820b004f7db2be9335fd9a7",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "phase-challenge-budget-admission-omitted",
+          "classification": "KILLED",
+          "test_sha256": "ca7ecf6e54e398a862a4b719c4d5b490de547e9b1820b004f7db2be9335fd9a7",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "phase-future-observation-entry-admission-omitted",
+          "classification": "KILLED",
+          "test_sha256": "ca7ecf6e54e398a862a4b719c4d5b490de547e9b1820b004f7db2be9335fd9a7",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "phase-completion-reruns-scout",
+          "classification": "KILLED",
+          "test_sha256": "ca7ecf6e54e398a862a4b719c4d5b490de547e9b1820b004f7db2be9335fd9a7",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "phase-empty-late-admission-omitted",
+          "classification": "KILLED",
+          "test_sha256": "ca7ecf6e54e398a862a4b719c4d5b490de547e9b1820b004f7db2be9335fd9a7",
+          "mutant_failure_classes": [
+            "builtins.AssertionError"
+          ]
+        },
+        {
+          "name": "phase-restored-experiment-binding-omitted",
+          "classification": "KILLED",
+          "test_sha256": "ca7ecf6e54e398a862a4b719c4d5b490de547e9b1820b004f7db2be9335fd9a7",
+          "mutant_failure_classes": [
+            "builtins.AssertionError"
+          ]
+        },
+        {
+          "name": "phase-post-reservation-authority-omitted",
+          "classification": "KILLED",
+          "test_sha256": "ca7ecf6e54e398a862a4b719c4d5b490de547e9b1820b004f7db2be9335fd9a7",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "phase-post-resolution-authority-omitted",
+          "classification": "KILLED",
+          "test_sha256": "ca7ecf6e54e398a862a4b719c4d5b490de547e9b1820b004f7db2be9335fd9a7",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "phase-early-terminal-return-bypasses-request-binding",
+          "classification": "KILLED",
+          "test_sha256": "ca7ecf6e54e398a862a4b719c4d5b490de547e9b1820b004f7db2be9335fd9a7",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "source-import-authority-admission-omitted",
+          "classification": "KILLED",
+          "test_sha256": "962bc1645a0a4e459f5d442d8b6a68cc5e1911e38e5680e44515ddae39dc45c8",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "source-import-raw-ack-omitted",
+          "classification": "KILLED",
+          "test_sha256": "962bc1645a0a4e459f5d442d8b6a68cc5e1911e38e5680e44515ddae39dc45c8",
+          "mutant_failure_classes": [
+            "pytest.fail",
+            "pytest.fail",
+            "pytest.fail",
+            "pytest.fail",
+            "pytest.fail",
+            "pytest.fail",
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "source-import-provenance-ack-omitted",
+          "classification": "KILLED",
+          "test_sha256": "962bc1645a0a4e459f5d442d8b6a68cc5e1911e38e5680e44515ddae39dc45c8",
+          "mutant_failure_classes": [
+            "pytest.fail",
+            "pytest.fail",
+            "pytest.fail",
+            "pytest.fail",
+            "pytest.fail",
+            "pytest.fail",
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "source-import-final-ack-omitted",
+          "classification": "KILLED",
+          "test_sha256": "962bc1645a0a4e459f5d442d8b6a68cc5e1911e38e5680e44515ddae39dc45c8",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "observation-binding-adjacent-fresh-prefix-omitted",
+          "classification": "KILLED",
+          "test_sha256": "ac99b84c3a016db57448f450fa31e6e43a2757ccf099c488bfe418b6c0605eae",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "observation-binding-durable-result-confirmation-omitted",
+          "classification": "KILLED",
+          "test_sha256": "ac99b84c3a016db57448f450fa31e6e43a2757ccf099c488bfe418b6c0605eae",
+          "mutant_failure_classes": [
+            "builtins.AssertionError"
+          ]
+        },
+        {
+          "name": "source-gate-current-record-status-ignored",
+          "classification": "KILLED",
+          "test_sha256": "80e1d6aaa4b884607a64232f0607992c1d61784c072641d595bfc1ca758ee7f6",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "source-gate-final-canonical-fresh-check-ignored",
+          "classification": "KILLED",
+          "test_sha256": "80e1d6aaa4b884607a64232f0607992c1d61784c072641d595bfc1ca758ee7f6",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "durable-admission-update-coverage-ignored",
+          "classification": "KILLED",
+          "test_sha256": "6386982324a8f2b6931432b6ca7f3abc44166932d7534b5e988f223273155465",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "durable-admission-index-shape-ignored",
+          "classification": "KILLED",
+          "test_sha256": "6386982324a8f2b6931432b6ca7f3abc44166932d7534b5e988f223273155465",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        },
+        {
+          "name": "durable-admission-final-evidence-check-omitted",
+          "classification": "KILLED",
+          "test_sha256": "6386982324a8f2b6931432b6ca7f3abc44166932d7534b5e988f223273155465",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        }
+      ]
+    },
+    "focused-pg-detectors-314-8bf58d8": {
+      "killed": 2,
+      "total": 2,
+      "state": "COMPLETED",
+      "measurements": [
+        {
+          "name": "queue-expiry-automatic-redelivery",
+          "classification": "KILLED",
+          "test_sha256": "cf16b134191b1d2e6af7400680ca60ce9a6cb64cfed54642130ba17af2822c50",
+          "mutant_failure_classes": [
+            "builtins.AssertionError"
+          ]
+        },
+        {
+          "name": "evidence-append-event-cap-ignored",
+          "classification": "KILLED",
+          "test_sha256": "11098845a254a1fd2a494fa87bbb167396ad274e47b498ed32f1e3bf5d578097",
+          "mutant_failure_classes": [
+            "pytest.fail"
+          ]
+        }
+      ]
+    }
+  },
+  "selected_native": {
+    "native-venv": {
+      "junit": {
+        "tests": 287,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "summary_sha256": "0dc0a49c85c232a698372ad39e85278a1e6080435b2f104b7e3960f762cb3a1a",
+      "elapsed_through_child_wait_seconds": 16.945076332995086
+    },
+    "native-venv314": {
+      "junit": {
+        "tests": 287,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "summary_sha256": "0a8436ec16d5fded0476092b8521e98ae151cbbecd0a10d323f7b3f173a8a467",
+      "elapsed_through_child_wait_seconds": 17.67288629199902
+    }
+  },
+  "whole_queue_cases_each": 6,
+  "lifecycle_checks": [
+    {
+      "path": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/detectors-8bf58d8-execution/artifacts/postgres-mutations-8bf58d8/server/run-maghu7je/lifecycle.json",
+      "sha256": "c4093db329c7c12eba37bfaa314ac1974e66507574443b511521b5e0d140e69b",
+      "normal_reaped_processes": 1
+    },
+    {
+      "path": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/detectors-8bf58d8-execution/artifacts/focused-pg-detectors-314-8bf58d8/server/run-mftzf8xq/lifecycle.json",
+      "sha256": "ab4b342e4ce687f1b179724b0b479dcd54166c90f840fc227ba241cac08a8505",
+      "normal_reaped_processes": 1
+    },
+    {
+      "path": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/detectors-8bf58d8-execution/artifacts/postgres-integration/run-8422c7ku/lifecycle.json",
+      "sha256": "7b0a9a357750d211ed5062baaa4e0c26c7ff438b99b57994c36ffe0a681dca50",
+      "normal_reaped_processes": 1
+    },
+    {
+      "path": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/detectors-8bf58d8-execution/artifacts/postgres-integration/run-scsbjyaw/lifecycle.json",
+      "sha256": "5cf8fcf1e1fceafe098efa8f8436b416071dc6f513cb1e5e7858c99b51e4d256",
+      "normal_reaped_processes": 1
+    },
+    {
+      "path": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/detectors-8bf58d8-execution/artifacts/postgres-integration/run-8or5fr89/lifecycle.json",
+      "sha256": "d7ba14dd7e0f9c7f6095f318a042dd1ac82740165ae7d57ab9163206594c620a",
+      "normal_reaped_processes": 2
+    },
+    {
+      "path": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/detectors-8bf58d8-execution/artifacts/postgres-integration/run-f1itzh3h/lifecycle.json",
+      "sha256": "25fc01ed86eba30228aa6e592ba3422a4ec84d7a86619f220c06fb606461f21d",
+      "normal_reaped_processes": 2
+    }
+  ],
+  "source_unchanged_clean": true,
+  "installed_runtime_files_each": 28,
+  "historical_fa3_classifications_unchanged": true,
+  "earlier_pg_unexecuted_checkpoint_not_rewritten": true,
+  "curation_did_not_rerun_tests_or_database_queries": true
+}

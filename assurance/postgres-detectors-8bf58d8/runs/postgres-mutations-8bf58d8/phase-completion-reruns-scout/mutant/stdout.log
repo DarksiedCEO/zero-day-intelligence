@@ -1,0 +1,41 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_prepare_and_complete_replays_never_run_scout _______________
+
+pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-fs0wek_k/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_7584b434621f4db5b5a64d1bb3d70874', user='genesis_lab', port=57439, lab_id='lab-b7a64aea65894401866f848c9ba9361e')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10c39a7b0>
+
+    def test_prepare_and_complete_replays_never_run_scout(pg_config, monkeypatch):
+        api, request, grants, _, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+        prepared = controller.prepare(request, principals=grants)
+        monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("saved Scout stage reran"))
+        assert controller.prepare(request, principals=grants) == prepared
+        clock[0] = request.mission.cutoff + timedelta(seconds=2)
+        resolved = completion(api, request, prepared)
+        complete_grants = {
+            key: grants[key]
+            for key in (Capability.EXPERIMENT, Capability.CHALLENGE, Capability.ARBITRATE)
+        }
+>       packet = controller.complete(resolved, principals=complete_grants)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tmp/genesis-pg-mutation-bmmyyiwi/subject/integration/postgres/test_phased_controller.py:559: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/genesis-pg-mutation-bmmyyiwi/subject/src/zero_day/phased_controller.py:747: in complete
+    return self._complete_locked(request, preparation, definition, grants, clock)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/genesis-pg-mutation-bmmyyiwi/subject/src/zero_day/phased_controller.py:762: in _complete_locked
+    scout(preparation.observations, preparation.mission)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = ((Observation(observation_id='obs-00', source_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...6, 1, 1, 0, 1, tzinfo=datetime.timezone.utc), max_steps=16, max_candidates=8, max_generations=3, max_counterqueries=3))
+k = {}
+
+>   monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("saved Scout stage reran"))
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: saved Scout stage reran
+
+/tmp/genesis-pg-mutation-bmmyyiwi/subject/integration/postgres/test_phased_controller.py:551: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../tmp/genesis-pg-mutation-bmmyyiwi/subject/integration/postgres/test_phased_controller.py::test_prepare_and_complete_replays_never_run_scout
+1 failed in 0.53s

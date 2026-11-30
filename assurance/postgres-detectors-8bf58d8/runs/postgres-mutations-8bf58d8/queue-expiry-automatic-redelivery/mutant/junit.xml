@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.092" timestamp="2026-11-29T17:45:10.730364-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_queue" name="test_expired_is_held_then_explicit_retry_and_stale_ack_rejected" time="0.024"><failure message="AssertionError: expired jobs must become HELD without transient automatic redelivery&#10;assert [('job', 'QUE...e, '{}', ...)] == [('job', 'HEL...e, '{}', ...)]&#10;  &#10;  At index 0 diff: ('job', 'QUEUED', None, None, None, '{}', 2, 1, None, None) != ('job', 'HELD', None, None, None, '{}', 2, 1, None, None)&#10;  Use -v to get more diff">queue = &lt;zero_day.job_queue.JobQueue object at 0x1079af710&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1079af680&gt;
+
+    def test_expired_is_held_then_explicit_retry_and_stale_ack_rejected(queue, monkeypatch):
+        queue.enqueue("tenant", "mission", "job", {}, 2)
+        old = queue.claim("tenant", "mission", "worker", now=NOW, lease_seconds=1)
+        expired = NOW + timedelta(seconds=1)
+        with pytest.raises(QueueConflict):
+            queue.complete(old, result={}, now=expired)
+        original_confirmation = queue._confirm_recovery
+        observed_recoveries = []
+    
+        def confirm_actual_recovery_state(db, tenant, mission):
+            rows = db.execute(
+                sql.SQL(
+                    "SELECT target.job_id,current.status,current.token,current.worker_id,"
+                    "current.expires_at,current.payload,current.max_attempts,current.attempts,"
+                    "current.result,current.error_code FROM pg_temp.genesis_recovery_targets AS target "
+                    "LEFT JOIN {} AS current ON current.tenant=%s AND current.mission=%s "
+                    "AND current.job_id=target.job_id ORDER BY target.job_id"
+                ).format(queue.table),
+                (tenant, mission),
+            ).fetchall()
+            if rows:
+                # Inspect real transaction-visible rows before the retained fallback guard.
+                assert rows == [
+                    (old.job.job_id, "HELD", None, None, None, old.job.payload_json,
+                     old.job.max_attempts, old.attempt, old.job.result_json, old.job.error_code)
+                ], "expired jobs must become HELD without transient automatic redelivery"
+                observed_recoveries.append(rows)
+            original_confirmation(db, tenant, mission)
+    
+        monkeypatch.setattr(queue, "_confirm_recovery", confirm_actual_recovery_state)
+&gt;       assert queue.claim("tenant", "mission", "worker", now=expired) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tmp/genesis-pg-mutation-6mx27pjm/subject/integration/postgres/test_queue.py:85: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/genesis-pg-mutation-6mx27pjm/subject/src/zero_day/job_queue.py:339: in claim
+    self._recover(db, tenant, mission, now)
+/tmp/genesis-pg-mutation-6mx27pjm/subject/src/zero_day/job_queue.py:296: in _recover
+    self._confirm_recovery(db, tenant, mission)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db = &lt;psycopg.Connection [BAD] at 0x1079af5f0&gt;, tenant = 'tenant'
+mission = 'mission'
+
+    def confirm_actual_recovery_state(db, tenant, mission):
+        rows = db.execute(
+            sql.SQL(
+                "SELECT target.job_id,current.status,current.token,current.worker_id,"
+                "current.expires_at,current.payload,current.max_attempts,current.attempts,"
+                "current.result,current.error_code FROM pg_temp.genesis_recovery_targets AS target "
+                "LEFT JOIN {} AS current ON current.tenant=%s AND current.mission=%s "
+                "AND current.job_id=target.job_id ORDER BY target.job_id"
+            ).format(queue.table),
+            (tenant, mission),
+        ).fetchall()
+        if rows:
+            # Inspect real transaction-visible rows before the retained fallback guard.
+&gt;           assert rows == [
+                (old.job.job_id, "HELD", None, None, None, old.job.payload_json,
+                 old.job.max_attempts, old.attempt, old.job.result_json, old.job.error_code)
+            ], "expired jobs must become HELD without transient automatic redelivery"
+E           AssertionError: expired jobs must become HELD without transient automatic redelivery
+E           assert [('job', 'QUE...e, '{}', ...)] == [('job', 'HEL...e, '{}', ...)]
+E             
+E             At index 0 diff: ('job', 'QUEUED', None, None, None, '{}', 2, 1, None, None) != ('job', 'HELD', None, None, None, '{}', 2, 1, None, None)
+E             Use -v to get more diff
+
+/tmp/genesis-pg-mutation-6mx27pjm/subject/integration/postgres/test_queue.py:77: AssertionError</failure></testcase></testsuite></testsuites>

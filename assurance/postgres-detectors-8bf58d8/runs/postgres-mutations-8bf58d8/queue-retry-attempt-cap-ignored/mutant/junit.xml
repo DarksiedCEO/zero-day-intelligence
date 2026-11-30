@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.108" timestamp="2026-11-29T17:45:10.292039-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_queue" name="test_expired_is_held_then_explicit_retry_and_stale_ack_rejected" time="0.040"><failure message="Failed: DID NOT RAISE QueueConflict">queue = &lt;zero_day.job_queue.JobQueue object at 0x106b7b320&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x107d7f470&gt;
+
+    def test_expired_is_held_then_explicit_retry_and_stale_ack_rejected(queue, monkeypatch):
+        queue.enqueue("tenant", "mission", "job", {}, 2)
+        old = queue.claim("tenant", "mission", "worker", now=NOW, lease_seconds=1)
+        expired = NOW + timedelta(seconds=1)
+        with pytest.raises(QueueConflict):
+            queue.complete(old, result={}, now=expired)
+        original_confirmation = queue._confirm_recovery
+        observed_recoveries = []
+    
+        def confirm_actual_recovery_state(db, tenant, mission):
+            rows = db.execute(
+                sql.SQL(
+                    "SELECT target.job_id,current.status,current.token,current.worker_id,"
+                    "current.expires_at,current.payload,current.max_attempts,current.attempts,"
+                    "current.result,current.error_code FROM pg_temp.genesis_recovery_targets AS target "
+                    "LEFT JOIN {} AS current ON current.tenant=%s AND current.mission=%s "
+                    "AND current.job_id=target.job_id ORDER BY target.job_id"
+                ).format(queue.table),
+                (tenant, mission),
+            ).fetchall()
+            if rows:
+                # Inspect real transaction-visible rows before the retained fallback guard.
+                assert rows == [
+                    (old.job.job_id, "HELD", None, None, None, old.job.payload_json,
+                     old.job.max_attempts, old.attempt, old.job.result_json, old.job.error_code)
+                ], "expired jobs must become HELD without transient automatic redelivery"
+                observed_recoveries.append(rows)
+            original_confirmation(db, tenant, mission)
+    
+        monkeypatch.setattr(queue, "_confirm_recovery", confirm_actual_recovery_state)
+        assert queue.claim("tenant", "mission", "worker", now=expired) is None
+        assert observed_recoveries
+        held = queue.enqueue("tenant", "mission", "job", {}, 2)
+        assert held.status == JobStatus.HELD
+        assert held.attempts == 1
+        assert queue.retry("tenant", "mission", "job").status == JobStatus.QUEUED
+        new = queue.claim("tenant", "mission", "worker", now=expired)
+        assert new.attempt == 2 and new.token != old.token
+        with pytest.raises(QueueConflict):
+            queue.fail(old, error_code="stale", now=expired)
+        assert queue.fail(new, error_code="test_failure", now=expired).status == JobStatus.FAILED
+&gt;       with pytest.raises(QueueConflict):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE QueueConflict
+
+/tmp/genesis-pg-mutation-8h35kspd/subject/integration/postgres/test_queue.py:96: Failed</failure></testcase></testsuite></testsuites>

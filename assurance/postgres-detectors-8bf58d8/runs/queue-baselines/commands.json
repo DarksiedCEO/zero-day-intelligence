@@ -1,0 +1,44 @@
+[
+  {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/detectors-8bf58d8-execution/.venv/bin/python",
+      "-I",
+      "-m",
+      "pytest",
+      "integration/postgres/test_queue.py",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/detectors-8bf58d8-execution/artifacts/queue-baselines/venv/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/detectors-8bf58d8-execution",
+    "started_utc": "2026-11-30T01:47:28.537559+00:00",
+    "finished_utc": "2026-11-30T01:47:29.495820+00:00",
+    "exit_code": 0,
+    "new_lifecycle_paths": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/detectors-8bf58d8-execution/artifacts/postgres-integration/run-8422c7ku/lifecycle.json"
+    ],
+    "passed_cases": 6
+  },
+  {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/detectors-8bf58d8-execution/.venv314/bin/python",
+      "-I",
+      "-m",
+      "pytest",
+      "integration/postgres/test_queue.py",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/detectors-8bf58d8-execution/artifacts/queue-baselines/venv314/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/detectors-8bf58d8-execution",
+    "started_utc": "2026-11-30T01:47:29.496375+00:00",
+    "finished_utc": "2026-11-30T01:47:30.494369+00:00",
+    "exit_code": 0,
+    "new_lifecycle_paths": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/detectors-8bf58d8-execution/artifacts/postgres-integration/run-scsbjyaw/lifecycle.json"
+    ],
+    "passed_cases": 6
+  }
+]

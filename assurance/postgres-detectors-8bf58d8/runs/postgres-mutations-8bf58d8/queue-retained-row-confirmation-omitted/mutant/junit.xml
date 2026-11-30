@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.125" timestamp="2026-11-29T17:45:16.993464-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_persistence_ack" name="test_pg_deleted_claim_cannot_return_execution_lease[False]" time="0.025"><failure message="Failed: DID NOT RAISE any of (QueueConflict, PostgresUnavailable)">pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-fs0wek_k/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_7584b434621f4db5b5a64d1bb3d70874', user='genesis_lab', port=57439, lab_id='lab-b7a64aea65894401866f848c9ba9361e')
+deferred = False
+
+    @pytest.mark.parametrize("deferred", [False, True])
+    def test_pg_deleted_claim_cannot_return_execution_lease(pg_config, deferred):
+        queue = queue_for(pg_config)
+        queue.enqueue("t", "m", "job", {}, 2)
+        before = queue_rows(queue)
+        with trigger(
+            pg_config, queue_schema(queue), "jobs", "UPDATE", deletion=True, deferred=deferred
+        ):
+&gt;           with pytest.raises(QUEUE_DENIED):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE any of (QueueConflict, PostgresUnavailable)
+
+/tmp/genesis-pg-mutation-ud82eai8/subject/integration/postgres/test_persistence_ack.py:198: Failed</failure></testcase></testsuite></testsuites>

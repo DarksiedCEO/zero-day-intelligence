@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.602" timestamp="2026-11-29T17:45:31.698368-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_phased_controller" name="test_terminal_replay_validates_supplied_resolution_first[outcome]" time="0.496"><failure message="Failed: DID NOT RAISE any of (ForecastBookDenied, PhaseDenied)">pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-fs0wek_k/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_7584b434621f4db5b5a64d1bb3d70874', user='genesis_lab', port=57439, lab_id='lab-b7a64aea65894401866f848c9ba9361e')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1089ec8c0&gt;
+fault = 'outcome'
+
+    @pytest.mark.parametrize("fault", ["outcome", "timestamp", "forecast", "scope", "partial"])
+    def test_terminal_replay_validates_supplied_resolution_first(pg_config, monkeypatch, fault):
+        api, request, grants, ledger, _, controller, clock, _, _ = make(pg_config, monkeypatch)
+        ready = controller.prepare(request, principals=grants)
+        clock[0] = request.mission.cutoff + timedelta(seconds=3)
+        resolved = completion(api, request, ready)
+        packet = controller.complete(resolved, principals=grants)
+        value = resolved.outcomes.model_dump()
+        if fault in {"outcome", "timestamp"}:
+            first = value["outcomes"][0]
+            first["outcome" if fault == "outcome" else "resolved_at"] = (
+                0 if fault == "outcome" else request.mission.cutoff + timedelta(seconds=2)
+            )
+        elif fault == "forecast":
+            value["forecast_sha256"] = "c" * 64
+        elif fault == "scope":
+            value["tenant_id"] = "other"
+        else:
+            value["outcomes"] = value["outcomes"][:-1]
+        changed = api.CompletionRequest(
+            preparation=request, outcomes=OutcomeBundle.model_validate(value)
+        )
+&gt;       with pytest.raises((ForecastBookDenied, api.PhaseDenied)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (ForecastBookDenied, PhaseDenied)
+
+/tmp/genesis-pg-mutation-6tti5ywv/subject/integration/postgres/test_phased_controller.py:180: Failed</failure></testcase></testsuite></testsuites>

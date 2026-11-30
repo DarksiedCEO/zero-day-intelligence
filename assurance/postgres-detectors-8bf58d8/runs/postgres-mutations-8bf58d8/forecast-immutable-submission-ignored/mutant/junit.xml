@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.116" timestamp="2026-11-29T17:45:13.285503-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="integration.postgres.test_forecast_book" name="test_concurrent_contradictory_freeze_has_one_winner" time="0.015"><failure message="assert 2 == 1&#10; +  where 2 = sum(&lt;generator object test_concurrent_contradictory_freeze_has_one_winner.&lt;locals&gt;.&lt;genexpr&gt; at 0x109f4fac0&gt;)">book = (&lt;zero_day.postgres_forecast_book.PostgresForecastBook object at 0x108cb4470&gt;, &lt;zero_day.forecast_book.SubmissionAutho...ecast_book.ResolutionAuthority object at 0x109ecb540&gt;, &lt;zero_day.forecast_book.ScoringAuthority object at 0x109ecb680&gt;)
+
+    def test_concurrent_contradictory_freeze_has_one_winner(book):
+        store, submit, _, _ = book
+        alternatives = (forecast(probability=0.7), forecast(probability=0.9))
+    
+        def attempt(bundle):
+            try:
+                return store.submit(bundle, authority=submit, now=CUTOFF)
+            except ForecastBookConflict:
+                return None
+    
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(attempt, alternatives))
+&gt;       assert sum(result is not None for result in results) == 1
+E       assert 2 == 1
+E        +  where 2 = sum(&lt;generator object test_concurrent_contradictory_freeze_has_one_winner.&lt;locals&gt;.&lt;genexpr&gt; at 0x109f4fac0&gt;)
+
+/tmp/genesis-pg-mutation-yuj58ppn/subject/integration/postgres/test_forecast_book.py:187: AssertionError</failure></testcase></testsuite></testsuites>

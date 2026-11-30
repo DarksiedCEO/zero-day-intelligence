@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "/usr/bin/caffeinate",
+    "-i",
+    "-t",
+    "13380",
+    "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-soak-5e6f4cc-execution/.venv/bin/python",
+    "-I",
+    "tools/soak_source_laboratory.py",
+    "--output",
+    "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-soak-5e6f4cc-execution/artifacts/source-endurance",
+    "--pg-bin",
+    "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-soak-5e6f4cc-execution/artifacts/postgres-lab/install/bin",
+    "--duration-seconds",
+    "13200",
+    "--window-seconds",
+    "30",
+    "--max-cycles",
+    "440",
+    "--deadline-utc",
+    "2026-11-30T01:45:00Z"
+  ],
+  "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/source-soak-5e6f4cc-execution",
+  "pid": 83279,
+  "started_at": "2026-11-29T22:05:18.986602+00:00",
+  "started_monotonic": 94483.20994575,
+  "parent_original_exit_sessions": [
+    71599,
+    65517
+  ],
+  "absolute_work_stop": "2026-11-30T01:45:00+00:00",
+  "preflight_sha256": "1a67fabba0971fb9cf0dc6c402fcf9536e2d77f35c06b9fe4ce034e476f91c41"
+}

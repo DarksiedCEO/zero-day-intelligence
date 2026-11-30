@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_pg_deleted_claim_cannot_return_execution_lease[False] __________
+
+pg_config = PostgresConfig(socket_dir=PosixPath('/private/tmp/genesis-pg-fs0wek_k/socket'), data_dir=PosixPath('/Users/andrelove/D...s_lab_7584b434621f4db5b5a64d1bb3d70874', user='genesis_lab', port=57439, lab_id='lab-b7a64aea65894401866f848c9ba9361e')
+deferred = False
+
+    @pytest.mark.parametrize("deferred", [False, True])
+    def test_pg_deleted_claim_cannot_return_execution_lease(pg_config, deferred):
+        queue = queue_for(pg_config)
+        queue.enqueue("t", "m", "job", {}, 2)
+        before = queue_rows(queue)
+        with trigger(
+            pg_config, queue_schema(queue), "jobs", "UPDATE", deletion=True, deferred=deferred
+        ):
+>           with pytest.raises(QUEUE_DENIED):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE any of (QueueConflict, PostgresUnavailable)
+
+/tmp/genesis-pg-mutation-ud82eai8/subject/integration/postgres/test_persistence_ack.py:198: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../tmp/genesis-pg-mutation-ud82eai8/subject/integration/postgres/test_persistence_ack.py::test_pg_deleted_claim_cannot_return_execution_lease[False]
+1 failed in 0.12s

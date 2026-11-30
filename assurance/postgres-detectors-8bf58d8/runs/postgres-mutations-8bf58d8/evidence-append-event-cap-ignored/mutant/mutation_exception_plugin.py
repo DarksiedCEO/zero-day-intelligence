@@ -1,0 +1,14 @@
+import json
+import pytest
+classes = []
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    report = outcome.get_result()
+    if report.failed and call.excinfo is not None:
+        kind = call.excinfo.type
+        classes.append('pytest.fail' if kind is pytest.fail.Exception else
+            kind.__module__ + '.' + kind.__qualname__)
+def pytest_sessionfinish(session, exitstatus):
+    with open('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/detectors-8bf58d8-execution/artifacts/postgres-mutations-8bf58d8/evidence-append-event-cap-ignored/mutant/junit.classes.json', 'w') as stream:
+        json.dump(classes, stream)

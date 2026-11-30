@@ -250,3 +250,11 @@ Checkpoint3c80c87 reached the remote implementation branch, actual push exit0.
 Read-only GitHub inspection confirms6e0a210 CI failed its core mutation step,
 including the known ledger-budget non-kill. The3c80 push-triggered run was queued
 at inspection; no CI success, rerun, merge or deployment is claimed.
+
+## November 29 window close
+
+The [closing report](END_OF_WINDOW_ENGINEERING_REPORT_2026-11-29.md) records the
+completed 435-cycle source endurance run and new 32/32 core, 44/44 PostgreSQL
+engine mutation results. These replace no historical observations. Block 00,
+independent assurance and full week-one acceptance remain incomplete; restricted
+week-two laboratory engineering is authorized. Production is NOT_CERTIFIED.

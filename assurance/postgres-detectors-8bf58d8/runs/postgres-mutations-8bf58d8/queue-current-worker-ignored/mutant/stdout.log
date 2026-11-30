@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_concurrent_duplicate_enqueue_and_ack_identity ______________
+
+queue = <zero_day.job_queue.JobQueue object at 0x109e95ee0>
+
+    def test_concurrent_duplicate_enqueue_and_ack_identity(queue):
+        def enqueue(_):
+            return queue.enqueue("tenant", "mission", "same", {"fixed": "input"}, 3)
+    
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            jobs = list(pool.map(enqueue, range(16)))
+        assert all(job == jobs[0] for job in jobs)
+        lease = queue.claim("tenant", "mission", "worker", now=NOW)
+        for wrong in (replace(lease, worker_id="other"), replace(lease, token="wrong")):  # noqa: S106
+>           with pytest.raises(QueueConflict):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE QueueConflict
+
+/tmp/genesis-pg-mutation-u4632lwj/subject/integration/postgres/test_queue.py:138: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../tmp/genesis-pg-mutation-u4632lwj/subject/integration/postgres/test_queue.py::test_concurrent_duplicate_enqueue_and_ack_identity
+1 failed in 0.11s

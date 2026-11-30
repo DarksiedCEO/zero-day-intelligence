@@ -1,0 +1,39 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_authority_precedes_clock_and_io _____________________
+
+owner = (<zero_day.postgres_evidence.PostgresEvidenceLedger object at 0x10a4f2f90>, <zero_day.evidence.EvidenceAuthority object at 0x10a4b38c0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10a4f3140>
+
+    def test_authority_precedes_clock_and_io(owner, monkeypatch):
+        ledger, _ = owner
+    
+        def forbidden(*args, **kwargs):
+            pytest.fail("wrong authority reached clock/storage")
+    
+        monkeypatch.setattr(ledger.config.__class__, "connect", forbidden)
+        importer = SourceImporter(ledger, clock=forbidden)
+        with pytest.raises(EvidenceDenied):
+>           importer.import_bytes(
+                "source", "tenant", "observation", SOURCE, SHA, authority=EvidenceAuthority()
+            )
+
+/tmp/genesis-pg-mutation-h9bldk7l/subject/integration/postgres/test_source_import.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tmp/genesis-pg-mutation-h9bldk7l/subject/src/zero_day/source_import.py:257: in import_bytes
+    receipt = self._prepare(
+/tmp/genesis-pg-mutation-h9bldk7l/subject/src/zero_day/source_import.py:216: in _prepare
+    current = self._clock()
+              ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (), kwargs = {}
+
+    def forbidden(*args, **kwargs):
+>       pytest.fail("wrong authority reached clock/storage")
+E       Failed: wrong authority reached clock/storage
+
+/tmp/genesis-pg-mutation-h9bldk7l/subject/integration/postgres/test_source_import.py:83: Failed
+=========================== short test summary info ============================
+FAILED ../../../../../../../../tmp/genesis-pg-mutation-h9bldk7l/subject/integration/postgres/test_source_import.py::test_authority_precedes_clock_and_io
+1 failed in 0.11s

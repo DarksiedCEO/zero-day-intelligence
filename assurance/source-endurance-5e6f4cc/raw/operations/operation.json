@@ -1,0 +1,24 @@
+{
+  "task": "one serial handoff of existing runs to one new source v3 endurance run",
+  "original_sessions": {
+    "old": 71599,
+    "warmup": 65517
+  },
+  "exit_observation": "Existing sessions belong to parent tool namespace. Child initial polls returned Unknown process id. Require explicit parent observed actual exits + independently validated persisted normal reap before launch.",
+  "initial_preflight": [
+    ".venv/bin/python",
+    "-I",
+    "-B",
+    "../endurance-handoff/verify.py",
+    "preflight-initial"
+  ],
+  "monitor": [
+    "python3",
+    "-I",
+    "-B",
+    "artifacts/endurance-handoff/monitor.py",
+    "old",
+    "warmup"
+  ],
+  "verification": "Run .venv/bin/python -I -B ../endurance-handoff/verify.py <old|warmup|endurance> from corresponding pinned checkout after original exit; this is offline artifact verification."
+}

@@ -1,0 +1,188 @@
+test_clean_baseline_wrong_identity_or_case_count_refused (__main__.BindingControls.test_clean_baseline_wrong_identity_or_case_count_refused) ... 
+  test_clean_baseline_wrong_identity_or_case_count_refused (__main__.BindingControls.test_clean_baseline_wrong_identity_or_case_count_refused) (mutation='queue-expiry-automatic-redelivery', change={'wrong_case': True}) ... ERROR
+  test_clean_baseline_wrong_identity_or_case_count_refused (__main__.BindingControls.test_clean_baseline_wrong_identity_or_case_count_refused) (mutation='queue-expiry-automatic-redelivery', change={'multi': True}) ... ERROR
+  test_clean_baseline_wrong_identity_or_case_count_refused (__main__.BindingControls.test_clean_baseline_wrong_identity_or_case_count_refused) (mutation='evidence-append-event-cap-ignored', change={'wrong_case': True}) ... ERROR
+  test_clean_baseline_wrong_identity_or_case_count_refused (__main__.BindingControls.test_clean_baseline_wrong_identity_or_case_count_refused) (mutation='evidence-append-event-cap-ignored', change={'multi': True}) ... ERROR
+test_healthy_baseline_and_intended_mutants (__main__.BindingControls.test_healthy_baseline_and_intended_mutants) ... 
+  test_healthy_baseline_and_intended_mutants (__main__.BindingControls.test_healthy_baseline_and_intended_mutants) (mutation='queue-expiry-automatic-redelivery') ... ERROR
+  test_healthy_baseline_and_intended_mutants (__main__.BindingControls.test_healthy_baseline_and_intended_mutants) (mutation='evidence-append-event-cap-ignored') ... ERROR
+test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) ... 
+  test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='queue-expiry-automatic-redelivery', change={'wrong_case': True}) ... ERROR
+  test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='queue-expiry-automatic-redelivery', change={'unrelated': True}) ... ERROR
+  test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='queue-expiry-automatic-redelivery', change={'multi': True}) ... ERROR
+  test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='queue-expiry-automatic-redelivery', change={'wrong_class': True}) ... ERROR
+  test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='queue-expiry-automatic-redelivery', change={'kind': 'error'}) ... ERROR
+  test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='queue-expiry-automatic-redelivery', change={'kind': 'skipped'}) ... ERROR
+  test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='evidence-append-event-cap-ignored', change={'wrong_case': True}) ... ERROR
+  test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='evidence-append-event-cap-ignored', change={'unrelated': True}) ... ERROR
+  test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='evidence-append-event-cap-ignored', change={'multi': True}) ... ERROR
+  test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='evidence-append-event-cap-ignored', change={'wrong_class': True}) ... ERROR
+  test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='evidence-append-event-cap-ignored', change={'kind': 'error'}) ... ERROR
+  test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='evidence-append-event-cap-ignored', change={'kind': 'skipped'}) ... ERROR
+
+======================================================================
+ERROR: test_clean_baseline_wrong_identity_or_case_count_refused (__main__.BindingControls.test_clean_baseline_wrong_identity_or_case_count_refused) (mutation='queue-expiry-automatic-redelivery', change={'wrong_case': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 65, in test_clean_baseline_wrong_identity_or_case_count_refused
+    with self.assertRaises(ValueError):runner.validate_phase(mutation,path,result,baseline=True)
+                                       ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'validate_phase'
+
+======================================================================
+ERROR: test_clean_baseline_wrong_identity_or_case_count_refused (__main__.BindingControls.test_clean_baseline_wrong_identity_or_case_count_refused) (mutation='queue-expiry-automatic-redelivery', change={'multi': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 65, in test_clean_baseline_wrong_identity_or_case_count_refused
+    with self.assertRaises(ValueError):runner.validate_phase(mutation,path,result,baseline=True)
+                                       ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'validate_phase'
+
+======================================================================
+ERROR: test_clean_baseline_wrong_identity_or_case_count_refused (__main__.BindingControls.test_clean_baseline_wrong_identity_or_case_count_refused) (mutation='evidence-append-event-cap-ignored', change={'wrong_case': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 65, in test_clean_baseline_wrong_identity_or_case_count_refused
+    with self.assertRaises(ValueError):runner.validate_phase(mutation,path,result,baseline=True)
+                                       ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'validate_phase'
+
+======================================================================
+ERROR: test_clean_baseline_wrong_identity_or_case_count_refused (__main__.BindingControls.test_clean_baseline_wrong_identity_or_case_count_refused) (mutation='evidence-append-event-cap-ignored', change={'multi': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 65, in test_clean_baseline_wrong_identity_or_case_count_refused
+    with self.assertRaises(ValueError):runner.validate_phase(mutation,path,result,baseline=True)
+                                       ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'validate_phase'
+
+======================================================================
+ERROR: test_healthy_baseline_and_intended_mutants (__main__.BindingControls.test_healthy_baseline_and_intended_mutants) (mutation='queue-expiry-automatic-redelivery')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 40, in test_healthy_baseline_and_intended_mutants
+    runner.validate_phase(mutation,path,result,baseline=True)
+    ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'validate_phase'
+
+======================================================================
+ERROR: test_healthy_baseline_and_intended_mutants (__main__.BindingControls.test_healthy_baseline_and_intended_mutants) (mutation='evidence-append-event-cap-ignored')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 40, in test_healthy_baseline_and_intended_mutants
+    runner.validate_phase(mutation,path,result,baseline=True)
+    ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'validate_phase'
+
+======================================================================
+ERROR: test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='queue-expiry-automatic-redelivery', change={'wrong_case': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 55, in test_rejected_evidence_never_inflates_accepted_count
+    with self.assertRaises(ValueError):runner.accept_mutant(record,mutation,path)
+                                       ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'accept_mutant'
+
+======================================================================
+ERROR: test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='queue-expiry-automatic-redelivery', change={'unrelated': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 55, in test_rejected_evidence_never_inflates_accepted_count
+    with self.assertRaises(ValueError):runner.accept_mutant(record,mutation,path)
+                                       ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'accept_mutant'
+
+======================================================================
+ERROR: test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='queue-expiry-automatic-redelivery', change={'multi': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 55, in test_rejected_evidence_never_inflates_accepted_count
+    with self.assertRaises(ValueError):runner.accept_mutant(record,mutation,path)
+                                       ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'accept_mutant'
+
+======================================================================
+ERROR: test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='queue-expiry-automatic-redelivery', change={'wrong_class': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 55, in test_rejected_evidence_never_inflates_accepted_count
+    with self.assertRaises(ValueError):runner.accept_mutant(record,mutation,path)
+                                       ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'accept_mutant'
+
+======================================================================
+ERROR: test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='queue-expiry-automatic-redelivery', change={'kind': 'error'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 55, in test_rejected_evidence_never_inflates_accepted_count
+    with self.assertRaises(ValueError):runner.accept_mutant(record,mutation,path)
+                                       ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'accept_mutant'
+
+======================================================================
+ERROR: test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='queue-expiry-automatic-redelivery', change={'kind': 'skipped'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 55, in test_rejected_evidence_never_inflates_accepted_count
+    with self.assertRaises(ValueError):runner.accept_mutant(record,mutation,path)
+                                       ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'accept_mutant'
+
+======================================================================
+ERROR: test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='evidence-append-event-cap-ignored', change={'wrong_case': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 55, in test_rejected_evidence_never_inflates_accepted_count
+    with self.assertRaises(ValueError):runner.accept_mutant(record,mutation,path)
+                                       ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'accept_mutant'
+
+======================================================================
+ERROR: test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='evidence-append-event-cap-ignored', change={'unrelated': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 55, in test_rejected_evidence_never_inflates_accepted_count
+    with self.assertRaises(ValueError):runner.accept_mutant(record,mutation,path)
+                                       ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'accept_mutant'
+
+======================================================================
+ERROR: test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='evidence-append-event-cap-ignored', change={'multi': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 55, in test_rejected_evidence_never_inflates_accepted_count
+    with self.assertRaises(ValueError):runner.accept_mutant(record,mutation,path)
+                                       ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'accept_mutant'
+
+======================================================================
+ERROR: test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='evidence-append-event-cap-ignored', change={'wrong_class': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 55, in test_rejected_evidence_never_inflates_accepted_count
+    with self.assertRaises(ValueError):runner.accept_mutant(record,mutation,path)
+                                       ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'accept_mutant'
+
+======================================================================
+ERROR: test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='evidence-append-event-cap-ignored', change={'kind': 'error'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 55, in test_rejected_evidence_never_inflates_accepted_count
+    with self.assertRaises(ValueError):runner.accept_mutant(record,mutation,path)
+                                       ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'accept_mutant'
+
+======================================================================
+ERROR: test_rejected_evidence_never_inflates_accepted_count (__main__.BindingControls.test_rejected_evidence_never_inflates_accepted_count) (mutation='evidence-append-event-cap-ignored', change={'kind': 'skipped'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/pg-detector-314-plan/test_evidence.py", line 55, in test_rejected_evidence_never_inflates_accepted_count
+    with self.assertRaises(ValueError):runner.accept_mutant(record,mutation,path)
+                                       ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'prepared_runner' has no attribute 'accept_mutant'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.007s
+
+FAILED (errors=18)
