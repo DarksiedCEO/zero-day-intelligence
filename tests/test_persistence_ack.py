@@ -1,7 +1,7 @@
 """Silent SQLite trigger failures must not acknowledge durable mission state."""
 
 import sqlite3
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 
 import pytest
 
@@ -18,7 +18,7 @@ DENIED = (LedgerConflict, LedgerCorruption)
 def suppress(path, table, operation):
     assert table in {"missions", "events", "pending"}
     assert operation in {"INSERT", "UPDATE", "DELETE"}
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         db.execute(
             f"CREATE TRIGGER suppress_ack BEFORE {operation} ON {table} "  # noqa: S608
             "BEGIN SELECT RAISE(IGNORE); END"
@@ -26,7 +26,7 @@ def suppress(path, table, operation):
     try:
         yield
     finally:
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             db.execute("DROP TRIGGER suppress_ack")
 
 
@@ -42,7 +42,7 @@ def test_sqlite_suppressed_registration_is_not_acknowledged(tmp_path):
     with suppress(ledger.path, "missions", "INSERT"):
         with pytest.raises(DENIED):
             ledger.register("t", "m", "a" * 64, max_steps=8)
-    with sqlite3.connect(ledger.path) as db:
+    with closing(sqlite3.connect(ledger.path)) as db, db:
         assert db.execute("SELECT count(*) FROM missions").fetchone() == (0,)
     ledger.register("t", "m", "a" * 64, max_steps=8)
     assert ledger.history("t", "m") == []
@@ -85,7 +85,7 @@ def test_sqlite_suppressed_pending_consumption_cannot_finalize(tmp_path):
 def test_sqlite_after_insert_deletion_cannot_return_event(tmp_path):
     ledger = started(tmp_path)
     before = ledger.history("t", "m")
-    with sqlite3.connect(ledger.path) as db:
+    with closing(sqlite3.connect(ledger.path)) as db, db:
         db.execute(
             "CREATE TRIGGER delete_ack AFTER INSERT ON events BEGIN "
             "DELETE FROM events WHERE tenant=NEW.tenant AND mission=NEW.mission; END"
@@ -94,7 +94,7 @@ def test_sqlite_after_insert_deletion_cannot_return_event(tmp_path):
         with pytest.raises(DENIED):
             ledger.append("t", "m", "scout", Stage.SCOUTED, {})
     finally:
-        with sqlite3.connect(ledger.path) as db:
+        with closing(sqlite3.connect(ledger.path)) as db, db:
             db.execute("DROP TRIGGER delete_ack")
     assert ledger.history("t", "m") == before
     assert ledger.append("t", "m", "scout", Stage.SCOUTED, {}).stage is Stage.SCOUTED
@@ -123,7 +123,7 @@ def test_suppressed_reservation_never_dispatches_cognitive_worker(tmp_path, monk
 def test_sqlite_append_cannot_acknowledge_trigger_widened_budget(tmp_path):
     ledger = started(tmp_path)
     before = ledger.history("t", "m")
-    with sqlite3.connect(ledger.path) as db:
+    with closing(sqlite3.connect(ledger.path)) as db, db:
         db.execute(
             "CREATE TRIGGER widen_budget AFTER UPDATE OF last_seq ON missions BEGIN "
             "UPDATE missions SET max_steps=32 WHERE tenant=NEW.tenant AND mission=NEW.mission; END"
@@ -132,9 +132,9 @@ def test_sqlite_append_cannot_acknowledge_trigger_widened_budget(tmp_path):
         with pytest.raises(DENIED):
             ledger.append("t", "m", "scout", Stage.SCOUTED, {})
     finally:
-        with sqlite3.connect(ledger.path) as db:
+        with closing(sqlite3.connect(ledger.path)) as db, db:
             db.execute("DROP TRIGGER widen_budget")
-    with sqlite3.connect(ledger.path) as db:
+    with closing(sqlite3.connect(ledger.path)) as db, db:
         assert db.execute(
             "SELECT definition,max_steps FROM missions WHERE tenant=? AND mission=?", ("t", "m")
         ).fetchone() == ("a" * 64, 8)

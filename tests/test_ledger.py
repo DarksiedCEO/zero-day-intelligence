@@ -6,6 +6,7 @@ import sqlite3
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -84,7 +85,7 @@ def test_corrupt_payload_or_truncated_chain_fails_on_reopen(tmp_path):
     ledger = Ledger(path)
     register(ledger)
     ledger.append("tenant", "mission", "start", Stage.STARTED, {})
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         # Keep valid canonical JSON so only the digest guard can detect this forgery.
         forged = json.dumps({"forged": True}, sort_keys=True, separators=(",", ":"))
         db.execute("UPDATE events SET payload=?", (forged,))
@@ -270,7 +271,7 @@ def test_pending_budget_corruption_is_detected_on_reopen(tmp_path):
     register(ledger, limit=2)
     ledger.append("tenant", "mission", "start", Stage.STARTED, {})
     ledger.reserve_execution("tenant", "mission", "scout", Stage.SCOUTED)
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         db.execute("UPDATE missions SET max_steps=1")
     with pytest.raises(LedgerCorruption):
         Ledger(path).history("tenant", "mission")
@@ -353,7 +354,7 @@ def test_sqlite_damaged_payload_reports_ledger_corruption(tmp_path, value):
     ledger = Ledger(tmp_path / "read-limits.sqlite")
     register(ledger)
     ledger.append("tenant", "mission", "start", Stage.STARTED, {})
-    with sqlite3.connect(ledger.path) as db:
+    with closing(sqlite3.connect(ledger.path)) as db, db:
         db.execute("UPDATE events SET payload=?", (value,))
     with pytest.raises(LedgerCorruption):
         ledger.history("tenant", "mission")
@@ -362,7 +363,7 @@ def test_sqlite_damaged_payload_reports_ledger_corruption(tmp_path, value):
 @pytest.mark.parametrize("encoding", ["UTF-8", "UTF-16le", "UTF-16be"])
 def test_existing_sqlite_encoding_round_trips_exact_limit(tmp_path, encoding):
     path = tmp_path / "existing.sqlite"
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         # Set the encoding before the ledger creates its first table.
         db.execute(
             {
@@ -386,7 +387,7 @@ def test_invalid_sqlite_text_is_reported_as_corruption(tmp_path, column):
     ledger = Ledger(tmp_path / "read-limits.sqlite")
     register(ledger)
     ledger.append("tenant", "mission", "start", Stage.STARTED, {})
-    with sqlite3.connect(ledger.path) as db:
+    with closing(sqlite3.connect(ledger.path)) as db, db:
         db.execute(
             {
                 "event_id": "UPDATE events SET event_id=CAST(X'FF' AS TEXT)",
@@ -474,7 +475,7 @@ def test_older_sqlite_length_projection_preserves_byte_cap(tmp_path, monkeypatch
     register(ledger)
     event = ledger.append("tenant", "mission", "start", Stage.STARTED, {"message": "é"})
     assert ledger.history("tenant", "mission") == [event]
-    with sqlite3.connect(ledger.path) as db:
+    with closing(sqlite3.connect(ledger.path)) as db, db:
         db.execute("UPDATE events SET payload=?", ("é" * 524_289,))
     with pytest.raises(LedgerCorruption, match="invalid event metadata"):
         ledger.history("tenant", "mission")
