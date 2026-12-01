@@ -1,0 +1,7 @@
+/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/lib/python3.14/site-packages/pydantic/main.py:520: UserWarning: Pydantic serializer warnings:
+  PydanticSerializationUnexpectedValue(Expected `FileDigest` - serialized value may not be as expected [field_name='files', input_value={'name': 'definition.md',...ba600400d0cdfc7dc016d6'}, input_type=dict])
+  PydanticSerializationUnexpectedValue(Expected `FileDigest` - serialized value may not be as expected [field_name='files', input_value={'name': 'finder-contract...259cf1cb3f2ab7f6694adf'}, input_type=dict])
+  PydanticSerializationUnexpectedValue(Expected `FileDigest` - serialized value may not be as expected [field_name='files', input_value={'name': 'guardrails.md',...5d7773b4500bb10e4f717b'}, input_type=dict])
+  PydanticSerializationUnexpectedValue(Expected `FileDigest` - serialized value may not be as expected [field_name='files', input_value={'name': 'public-input.tx...070a28e94384d9711a7f5e'}, input_type=dict])
+  return self.__pydantic_serializer__.to_python(
+3.14.4 cases 22 mismatches [] owner_projection {'owner_copy_undeclared_label': {'in_instance_dict': True, 'in_model_dump': False, 'wire_equals_original': True, 'reply_matches_original': True, 'reply_fields': ['attempt_id', 'files', 'format_version', 'purpose', 'response_sha256', 'task_sha256']}}

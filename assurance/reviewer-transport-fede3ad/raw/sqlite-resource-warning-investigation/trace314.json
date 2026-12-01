@@ -1,0 +1,195 @@
+{
+  "runtime": "3.14.4 (main, Apr  7 2026, 13:13:20) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "allocated": {
+    "probe.py:54": 1,
+    "probe.py:58": 1,
+    "ledger.py:258": 116,
+    "test_ledger.py:87": 1,
+    "test_ledger.py:273": 1,
+    "test_ledger.py:356": 3,
+    "test_ledger.py:365": 3,
+    "test_ledger.py:389": 2,
+    "test_ledger.py:477": 1,
+    "test_persistence_ack.py:21": 6,
+    "test_persistence_ack.py:29": 6,
+    "test_persistence_ack.py:45": 1,
+    "test_persistence_ack.py:88": 1,
+    "test_persistence_ack.py:97": 1,
+    "test_persistence_ack.py:126": 1,
+    "test_persistence_ack.py:135": 1,
+    "test_persistence_ack.py:137": 1
+  },
+  "warning_count_by_allocation": {
+    "probe.py:54": 1,
+    "test_ledger.py:87": 1,
+    "test_ledger.py:273": 1,
+    "test_ledger.py:356": 3,
+    "test_ledger.py:365": 3,
+    "test_ledger.py:389": 2,
+    "test_ledger.py:477": 1,
+    "test_persistence_ack.py:21": 6,
+    "test_persistence_ack.py:29": 6,
+    "test_persistence_ack.py:45": 1,
+    "test_persistence_ack.py:88": 1,
+    "test_persistence_ack.py:97": 1,
+    "test_persistence_ack.py:126": 1,
+    "test_persistence_ack.py:135": 1,
+    "test_persistence_ack.py:137": 1
+  },
+  "raw": [
+    {
+      "case": "open_control",
+      "allocation": "probe.py:54",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x108b83e20>"
+    },
+    {
+      "case": "test_corrupt_payload_or_truncated_chain_fails_on_reopen",
+      "allocation": "test_ledger.py:87",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x108b83e20>"
+    },
+    {
+      "case": "test_pending_budget_corruption_is_detected_on_reopen",
+      "allocation": "test_ledger.py:273",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x108b83e20>"
+    },
+    {
+      "case": "test_sqlite_damaged_payload_reports_ledger_corruption",
+      "allocation": "test_ledger.py:356",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090436a0>"
+    },
+    {
+      "case": "test_sqlite_damaged_payload_reports_ledger_corruption",
+      "allocation": "test_ledger.py:356",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x108b83e20>"
+    },
+    {
+      "case": "test_sqlite_damaged_payload_reports_ledger_corruption",
+      "allocation": "test_ledger.py:356",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090436a0>"
+    },
+    {
+      "case": "test_existing_sqlite_encoding_round_trips_exact_limit",
+      "allocation": "test_ledger.py:365",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090436a0>"
+    },
+    {
+      "case": "test_existing_sqlite_encoding_round_trips_exact_limit",
+      "allocation": "test_ledger.py:365",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090436a0>"
+    },
+    {
+      "case": "test_existing_sqlite_encoding_round_trips_exact_limit",
+      "allocation": "test_ledger.py:365",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090436a0>"
+    },
+    {
+      "case": "test_invalid_sqlite_text_is_reported_as_corruption",
+      "allocation": "test_ledger.py:389",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x108b83e20>"
+    },
+    {
+      "case": "test_invalid_sqlite_text_is_reported_as_corruption",
+      "allocation": "test_ledger.py:389",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090c8400>"
+    },
+    {
+      "case": "test_older_sqlite_length_projection_preserves_byte_cap",
+      "allocation": "test_ledger.py:477",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090c8400>"
+    },
+    {
+      "case": "test_sqlite_suppressed_registration_is_not_acknowledged",
+      "allocation": "test_persistence_ack.py:21",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090436a0>"
+    },
+    {
+      "case": "test_sqlite_suppressed_registration_is_not_acknowledged",
+      "allocation": "test_persistence_ack.py:29",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x108b83e20>"
+    },
+    {
+      "case": "test_sqlite_suppressed_registration_is_not_acknowledged",
+      "allocation": "test_persistence_ack.py:45",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090c8400>"
+    },
+    {
+      "case": "test_sqlite_suppressed_reservation_is_not_acknowledged",
+      "allocation": "test_persistence_ack.py:21",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x108b83e20>"
+    },
+    {
+      "case": "test_sqlite_suppressed_reservation_is_not_acknowledged",
+      "allocation": "test_persistence_ack.py:29",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090436a0>"
+    },
+    {
+      "case": "test_sqlite_suppressed_pending_consumption_cannot_finalize",
+      "allocation": "test_persistence_ack.py:21",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x108b83e20>"
+    },
+    {
+      "case": "test_sqlite_suppressed_pending_consumption_cannot_finalize",
+      "allocation": "test_persistence_ack.py:29",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090436a0>"
+    },
+    {
+      "case": "test_sqlite_after_insert_deletion_cannot_return_event",
+      "allocation": "test_persistence_ack.py:88",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090436a0>"
+    },
+    {
+      "case": "test_sqlite_after_insert_deletion_cannot_return_event",
+      "allocation": "test_persistence_ack.py:97",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x108b83e20>"
+    },
+    {
+      "case": "test_sqlite_append_cannot_acknowledge_trigger_widened_budget",
+      "allocation": "test_persistence_ack.py:126",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x108b83e20>"
+    },
+    {
+      "case": "test_sqlite_append_cannot_acknowledge_trigger_widened_budget",
+      "allocation": "test_persistence_ack.py:135",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090436a0>"
+    },
+    {
+      "case": "test_sqlite_append_cannot_acknowledge_trigger_widened_budget",
+      "allocation": "test_persistence_ack.py:137",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090c8220>"
+    },
+    {
+      "case": "test_sqlite_suppressed_append_rolls_back_without_event_ack",
+      "allocation": "test_persistence_ack.py:21",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090436a0>"
+    },
+    {
+      "case": "test_sqlite_suppressed_append_rolls_back_without_event_ack",
+      "allocation": "test_persistence_ack.py:29",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x108b83e20>"
+    },
+    {
+      "case": "test_sqlite_suppressed_append_rolls_back_without_event_ack",
+      "allocation": "test_persistence_ack.py:21",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x108b83e20>"
+    },
+    {
+      "case": "test_sqlite_suppressed_append_rolls_back_without_event_ack",
+      "allocation": "test_persistence_ack.py:29",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090436a0>"
+    },
+    {
+      "case": "test_suppressed_reservation_never_dispatches_cognitive_worker",
+      "allocation": "test_persistence_ack.py:21",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090c86d0>"
+    },
+    {
+      "case": "test_suppressed_reservation_never_dispatches_cognitive_worker",
+      "allocation": "test_persistence_ack.py:29",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x1090c85e0>"
+    }
+  ],
+  "snapshots": {
+    "test_persistence_ack.py": "8dc29499d79484f35ac9005dbcdb5f161a186bc9ab4e32c5695278a19fa6ff27",
+    "test_ledger.py": "5c95e3a15359252134f1b48f532326a8085dfc36f272e4559674d6ad44753ffd"
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "runtime": "3.14.4",
+  "source_sha256": {
+    "reviewer_transport.py": "41b05328ff5bd47a14a08a6d4b6eb0851985248fd0175f04725c44548fd7eded",
+    "reviewer_transport_worker.py": "8b03ec415c3085a6dc6cc799a127a5f6cfc422814d9e424f99b06d1e670115f8",
+    "test_reviewer_transport.py": "e58945c8a21d2f56d6337815bdaac43a789632cbe100ffd213ef3ba9b10b76b3"
+  },
+  "verification_source_file": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-protocol-attack/snapshot/reviewer_transport.py",
+  "worker_source_file": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-protocol-attack/snapshot/reviewer_transport_worker.py",
+  "public_bytes": {
+    "definition.md": {
+      "length": 10363,
+      "sha256": "4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6"
+    },
+    "finder-contract.md": {
+      "length": 5860,
+      "sha256": "367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf"
+    },
+    "guardrails.md": {
+      "length": 3174,
+      "sha256": "ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b"
+    },
+    "public-input.txt": {
+      "length": 38,
+      "sha256": "ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e"
+    }
+  },
+  "task_wire_sha256": "36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2",
+  "cases": 22,
+  "accepted": 1,
+  "rejected": 21,
+  "controls_mismatched": [],
+  "owner_only": {
+    "owner_copy_undeclared_label": {
+      "in_instance_dict": true,
+      "in_model_dump": false,
+      "wire_equals_original": true,
+      "reply_matches_original": true,
+      "reply_fields": [
+        "attempt_id",
+        "files",
+        "format_version",
+        "purpose",
+        "response_sha256",
+        "task_sha256"
+      ]
+    }
+  },
+  "records": [
+    {
+      "case": "positive_worker",
+      "ascii_size": 755,
+      "stdout": "{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":10363,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\",\"response_sha256\":\"fa1f85b8209afbfbcfdf778c5ff96f8806c93c1d49cec3ea49dffcde75de073e\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n",
+      "actual": "accepted",
+      "detail": "fa1f85b8209afbfbcfdf778c5ff96f8806c93c1d49cec3ea49dffcde75de073e",
+      "expected_accept": true
+    },
+    {
+      "case": "stale_reply",
+      "ascii_size": 755,
+      "stdout": "{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":10363,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\",\"response_sha256\":\"fa1f85b8209afbfbcfdf778c5ff96f8806c93c1d49cec3ea49dffcde75de073e\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n",
+      "actual": "ValueError",
+      "detail": "reply is stale, foreign or contradicts the original task",
+      "expected_accept": false
+    },
+    {
+      "case": "changed_ref_count_self_consistent_hash",
+      "ascii_size": 755,
+      "stdout": "{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":10362,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\",\"response_sha256\":\"723c3a52b7b028271481cec5df1d7d7f0a30f88708ece6ce23a7aeb65f380c7c\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n",
+      "actual": "ValueError",
+      "detail": "reply is stale, foreign or contradicts the original task",
+      "expected_accept": false
+    },
+    {
+      "case": "reordered_refs_self_consistent_hash",
+      "ascii_size": 755,
+      "stdout": "{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":10363,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\",\"response_sha256\":\"ef9d2554a5de8dd0fa4608e5a9e9aa0330b9b24b0cb34809ab42e65738a6937c\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n",
+      "actual": "ValueError",
+      "detail": "reply is stale, foreign or contradicts the original task",
+      "expected_accept": false
+    },
+    {
+      "case": "duplicate_same_nested_key",
+      "ascii_size": 769,
+      "stdout": "{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":10363,\"bytes\":10363,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\",\"response_sha256\":\"fa1f85b8209afbfbcfdf778c5ff96f8806c93c1d49cec3ea49dffcde75de073e\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n",
+      "actual": "ValueError",
+      "detail": "duplicate reply field",
+      "expected_accept": false
+    },
+    {
+      "case": "duplicate_topkey",
+      "ascii_size": 774,
+      "stdout": "{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":10363,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"}],\"format_version\":1,\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\",\"response_sha256\":\"fa1f85b8209afbfbcfdf778c5ff96f8806c93c1d49cec3ea49dffcde75de073e\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n",
+      "actual": "ValueError",
+      "detail": "duplicate reply field",
+      "expected_accept": false
+    },
+    {
+      "case": "space",
+      "ascii_size": 756,
+      "stdout": " {\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":10363,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\",\"response_sha256\":\"fa1f85b8209afbfbcfdf778c5ff96f8806c93c1d49cec3ea49dffcde75de073e\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n",
+      "actual": "ValueError",
+      "detail": "one canonical JSON line required",
+      "expected_accept": false
+    },
+    {
+      "case": "actual_non_ascii",
+      "ascii_size": 757,
+      "stdout": "{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":10363,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\u00e9\",\"response_sha256\":\"fa1f85b8209afbfbcfdf778c5ff96f8806c93c1d49cec3ea49dffcde75de073e\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n",
+      "actual": "ValueError",
+      "detail": "bounded ASCII transport reply required",
+      "expected_accept": false
+    },
+    {
+      "case": "escape_canonical_ascii",
+      "ascii_size": 760,
+      "stdout": "{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":10363,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANAR\\u0059\",\"response_sha256\":\"fa1f85b8209afbfbcfdf778c5ff96f8806c93c1d49cec3ea49dffcde75de073e\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n",
+      "actual": "ValueError",
+      "detail": "one canonical JSON line required",
+      "expected_accept": false
+    },
+    {
+      "case": "unknown_label",
+      "ascii_size": 781,
+      "stdout": "{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"display_label\":\"display\",\"files\":[{\"bytes\":10363,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\",\"response_sha256\":\"fa1f85b8209afbfbcfdf778c5ff96f8806c93c1d49cec3ea49dffcde75de073e\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n",
+      "actual": "ValidationError",
+      "detail": "1 validation error for Reply",
+      "expected_accept": false
+    },
+    {
+      "case": "missing_final_lf",
+      "ascii_size": 754,
+      "stdout": "{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":10363,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\",\"response_sha256\":\"fa1f85b8209afbfbcfdf778c5ff96f8806c93c1d49cec3ea49dffcde75de073e\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}",
+      "actual": "ValueError",
+      "detail": "one canonical JSON line required",
+      "expected_accept": false
+    },
+    {
+      "case": "two_records",
+      "ascii_size": 1510,
+      "stdout": "{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":10363,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\",\"response_sha256\":\"fa1f85b8209afbfbcfdf778c5ff96f8806c93c1d49cec3ea49dffcde75de073e\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":10363,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\",\"response_sha256\":\"fa1f85b8209afbfbcfdf778c5ff96f8806c93c1d49cec3ea49dffcde75de073e\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n",
+      "actual": "JSONDecodeError",
+      "detail": "Extra data: line 2 column 1 (char 755)",
+      "expected_accept": false
+    },
+    {
+      "case": "empty",
+      "ascii_size": 0,
+      "stdout": "",
+      "actual": "ValueError",
+      "detail": "bounded ASCII transport reply required",
+      "expected_accept": false
+    },
+    {
+      "case": "at_cap_non_record",
+      "ascii_size": 4096,
+      "stdout": "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ",
+      "actual": "JSONDecodeError",
+      "detail": "Expecting value: line 1 column 4097 (char 4096)",
+      "expected_accept": false
+    },
+    {
+      "case": "over_cap",
+      "ascii_size": 4097,
+      "stdout": "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 ",
+      "actual": "ValueError",
+      "detail": "bounded ASCII transport reply required",
+      "expected_accept": false
+    },
+    {
+      "case": "nonfinite",
+      "ascii_size": 753,
+      "stdout": "{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":NaN,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\",\"response_sha256\":\"fa1f85b8209afbfbcfdf778c5ff96f8806c93c1d49cec3ea49dffcde75de073e\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n",
+      "actual": "ValueError",
+      "detail": "floating or nonfinite protocol values are forbidden",
+      "expected_accept": false
+    },
+    {
+      "case": "bool_count",
+      "ascii_size": 754,
+      "stdout": "{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":true,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\",\"response_sha256\":\"fa1f85b8209afbfbcfdf778c5ff96f8806c93c1d49cec3ea49dffcde75de073e\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n",
+      "actual": "ValidationError",
+      "detail": "2 validation errors for Reply",
+      "expected_accept": false
+    },
+    {
+      "case": "moderate_nesting_wrong_shape",
+      "ascii_size": 71,
+      "stdout": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "actual": "ValidationError",
+      "detail": "1 validation error for Reply",
+      "expected_accept": false
+    },
+    {
+      "case": "copy_pin_change",
+      "ascii_size": 755,
+      "stdout": "{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":10363,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\",\"response_sha256\":\"fa1f85b8209afbfbcfdf778c5ff96f8806c93c1d49cec3ea49dffcde75de073e\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n",
+      "actual": "ValidationError",
+      "detail": "1 validation error for Task",
+      "expected_accept": false
+    },
+    {
+      "case": "construct_pin_change",
+      "ascii_size": 755,
+      "stdout": "{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":10363,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\",\"response_sha256\":\"fa1f85b8209afbfbcfdf778c5ff96f8806c93c1d49cec3ea49dffcde75de073e\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n",
+      "actual": "ValidationError",
+      "detail": "1 validation error for Task",
+      "expected_accept": false
+    },
+    {
+      "case": "copy_inner_sha",
+      "ascii_size": 755,
+      "stdout": "{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":10363,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"ea892d8ea29bccd4e3d1c810680f3c76ad9860b57a070a28e94384d9711a7f5e\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\",\"response_sha256\":\"fa1f85b8209afbfbcfdf778c5ff96f8806c93c1d49cec3ea49dffcde75de073e\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n",
+      "actual": "ValidationError",
+      "detail": "1 validation error for Task",
+      "expected_accept": false
+    },
+    {
+      "case": "actual_equal_length_fixture_swap",
+      "stdout": "{\"attempt_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"files\":[{\"bytes\":10363,\"name\":\"definition.md\",\"sha256\":\"4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6\"},{\"bytes\":5860,\"name\":\"finder-contract.md\",\"sha256\":\"367e57f6a12f645814ffedf9a4dd9ebfb0be3e8eee259cf1cb3f2ab7f6694adf\"},{\"bytes\":3174,\"name\":\"guardrails.md\",\"sha256\":\"ae3e5d09c2add1b79cb937e3e00b40f1e6f50205445d7773b4500bb10e4f717b\"},{\"bytes\":38,\"name\":\"public-input.txt\",\"sha256\":\"6c70df44b5147f18f0660202e3869b76c4608e7865d4b0bf3135856b9997077b\"}],\"format_version\":1,\"purpose\":\"PINNED_DEFINITION_TRANSPORT_CANARY\",\"response_sha256\":\"621978be8af7d167564bf29fd1c68d9ffcd324caf49c19ea06bf3c4a6c8dac65\",\"task_sha256\":\"36bcbe14030a8ae1ba70ca4c426f6eb6ce424b3f798b7e0fffe20bea14b53cd2\"}\n",
+      "actual": "ValueError",
+      "detail": "reply is stale, foreign or contradicts the original task",
+      "expected_accept": false
+    }
+  ]
+}

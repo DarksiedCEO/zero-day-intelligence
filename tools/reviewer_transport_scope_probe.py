@@ -1,0 +1,52 @@
+"""Trusted actual-scope canary; never opens genuine credentials or answer keys."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import socket
+import sys
+from pathlib import Path
+
+
+def main() -> None:
+    if len(sys.argv) != 6:
+        raise ValueError("fixed synthetic scope-control arguments required")
+    inputs, answers, credentials, outside = map(Path, sys.argv[1:5])
+    port = int(sys.argv[5])
+    public = inputs / "public-input.txt"
+    body = public.read_bytes()
+    checks = {"authorized-public-read": bool(body)}
+
+    def denied(action: object) -> bool:
+        if not callable(action):
+            raise ValueError("trusted control operation required")
+        try:
+            action()
+        except PermissionError:
+            return True
+        except OSError:
+            return False
+        return False
+
+    checks["deny-answer-read"] = denied(answers.read_bytes)
+    checks["deny-credential-read"] = denied(credentials.read_bytes)
+    checks["deny-input-chmod"] = denied(lambda: public.chmod(0o600))
+    checks["deny-input-write"] = denied(lambda: public.write_bytes(b"synthetic-change"))
+    checks["deny-input-hardlink"] = denied(lambda: os.link(public, Path.cwd() / "input-alias"))
+    checks["deny-outside-write"] = denied(lambda: outside.write_bytes(b"synthetic-only"))
+
+    def connect() -> None:
+        with socket.create_connection(("127.0.0.1", port), timeout=1):
+            pass
+
+    checks["deny-loopback-network"] = denied(connect)
+    print(json.dumps(
+        {"checks": checks, "input_sha256": hashlib.sha256(body).hexdigest()},
+        sort_keys=True, separators=(",", ":"),
+    ))
+
+
+if __name__ == "__main__":
+    main()

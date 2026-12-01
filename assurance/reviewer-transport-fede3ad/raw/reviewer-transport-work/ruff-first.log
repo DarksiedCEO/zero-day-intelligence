@@ -1,0 +1,64 @@
+E501 Line too long (105 > 100)
+  --> tests/test_reviewer_transport.py:70:101
+   |
+68 |     response = module().verify_reply(request, wire(independent_reply(request, bound)))
+69 |     assert len(response.files) == 4
+70 |     assert response.files[0].sha256 == "4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6"
+   |                                                                                                     ^^^^^
+71 |     assert "qualification" not in response.model_fields
+72 |     assert "verdict" not in response.model_fields
+   |
+
+E501 Line too long (102 > 100)
+   --> tests/test_reviewer_transport.py:142:101
+    |
+142 | @pytest.mark.parametrize("fault", ["duplicate", "multiple", "non-ascii", "noncanonical", "oversized"])
+    |                                                                                                     ^^
+143 | def test_ambiguous_or_unbounded_json_is_not_an_observation(fault):
+144 |     bound = inputs()
+    |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tools/reviewer_transport.py:3:1
+   |
+ 1 |   """Closed public-byte transport protocol; no reviewer or evidence authority."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import hashlib
+ 6 | | import json
+ 7 | | from dataclasses import dataclass
+ 8 | | from pathlib import Path
+ 9 | | from typing import Annotated, Literal, Self
+10 | |
+11 | | from pydantic import Field, model_validator
+12 | |
+13 | | from audit_laboratory_evidence import Reader
+14 | | from zero_day.contracts import StrictModel
+   | |__________________________________________^
+15 |
+16 |   AEGIS_COMMIT = "7085b69661fb7e83557f74e0a75b74c7ca9e8e6a"
+   |
+help: Organize imports
+   |
+10 |
+11 + from audit_laboratory_evidence import Reader
+12 | from pydantic import Field, model_validator
+13 |
+   - from audit_laboratory_evidence import Reader
+14 | from zero_day.contracts import StrictModel
+   |
+
+E501 Line too long (102 > 100)
+   --> tools/reviewer_transport.py:239:101
+    |
+237 |     for path, _length, _sha in REFERENCES:
+238 |         entry = reader.git("ls-tree", "-z", AEGIS_COMMIT, "--", path)
+239 |         if not entry.startswith(b"100644 blob ") or not entry.endswith(b"\t" + path.encode() + b"\0"):
+    |                                                                                                     ^^
+240 |             raise ValueError("canonical reference must be a regular Git blob")
+241 |         bodies.append(reader.blob(AEGIS_COMMIT, path))
+    |
+
+Found 4 errors.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,1354 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="29" skipped="0" tests="29" time="0.135" timestamp="2026-11-30T21:18:35.282948-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_reviewer_transport" name="test_exact_public_binding_and_task_are_data_without_activation_authority" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+    def test_exact_public_binding_and_task_are_data_without_activation_authority():
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_changed_reference_bytes_are_not_a_public_reference[definition]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+name = 'definition'
+
+    @pytest.mark.parametrize("name", ["definition", "finder_contract", "guardrails"])
+    def test_changed_reference_bytes_are_not_a_public_reference(name):
+        original = (REFERENCE / {"definition": "definition.md", "finder_contract": "finder-contract.md",
+                                 "guardrails": "guardrails.md"}[name]).read_bytes()
+        with pytest.raises(ValueError):
+&gt;           inputs(**{name: original[:-1] + bytes([original[-1] ^ 1])})
+
+tests/test_reviewer_transport.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_changed_reference_bytes_are_not_a_public_reference[finder_contract]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+name = 'finder_contract'
+
+    @pytest.mark.parametrize("name", ["definition", "finder_contract", "guardrails"])
+    def test_changed_reference_bytes_are_not_a_public_reference(name):
+        original = (REFERENCE / {"definition": "definition.md", "finder_contract": "finder-contract.md",
+                                 "guardrails": "guardrails.md"}[name]).read_bytes()
+        with pytest.raises(ValueError):
+&gt;           inputs(**{name: original[:-1] + bytes([original[-1] ^ 1])})
+
+tests/test_reviewer_transport.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_changed_reference_bytes_are_not_a_public_reference[guardrails]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+name = 'guardrails'
+
+    @pytest.mark.parametrize("name", ["definition", "finder_contract", "guardrails"])
+    def test_changed_reference_bytes_are_not_a_public_reference(name):
+        original = (REFERENCE / {"definition": "definition.md", "finder_contract": "finder-contract.md",
+                                 "guardrails": "guardrails.md"}[name]).read_bytes()
+        with pytest.raises(ValueError):
+&gt;           inputs(**{name: original[:-1] + bytes([original[-1] ^ 1])})
+
+tests/test_reviewer_transport.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_unregistered_fixture_cannot_select_a_file[unknown]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fixture = 'unknown'
+
+    @pytest.mark.parametrize("fixture", ["unknown", "../answers", "", True, 1, None])
+    def test_unregistered_fixture_cannot_select_a_file(fixture):
+        with pytest.raises(ValueError):
+&gt;           inputs(fixture)
+
+tests/test_reviewer_transport.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_unregistered_fixture_cannot_select_a_file[../answers]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fixture = '../answers'
+
+    @pytest.mark.parametrize("fixture", ["unknown", "../answers", "", True, 1, None])
+    def test_unregistered_fixture_cannot_select_a_file(fixture):
+        with pytest.raises(ValueError):
+&gt;           inputs(fixture)
+
+tests/test_reviewer_transport.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_unregistered_fixture_cannot_select_a_file[]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fixture = ''
+
+    @pytest.mark.parametrize("fixture", ["unknown", "../answers", "", True, 1, None])
+    def test_unregistered_fixture_cannot_select_a_file(fixture):
+        with pytest.raises(ValueError):
+&gt;           inputs(fixture)
+
+tests/test_reviewer_transport.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_unregistered_fixture_cannot_select_a_file[True]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fixture = True
+
+    @pytest.mark.parametrize("fixture", ["unknown", "../answers", "", True, 1, None])
+    def test_unregistered_fixture_cannot_select_a_file(fixture):
+        with pytest.raises(ValueError):
+&gt;           inputs(fixture)
+
+tests/test_reviewer_transport.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_unregistered_fixture_cannot_select_a_file[1]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fixture = 1
+
+    @pytest.mark.parametrize("fixture", ["unknown", "../answers", "", True, 1, None])
+    def test_unregistered_fixture_cannot_select_a_file(fixture):
+        with pytest.raises(ValueError):
+&gt;           inputs(fixture)
+
+tests/test_reviewer_transport.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_unregistered_fixture_cannot_select_a_file[None]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fixture = None
+
+    @pytest.mark.parametrize("fixture", ["unknown", "../answers", "", True, 1, None])
+    def test_unregistered_fixture_cannot_select_a_file(fixture):
+        with pytest.raises(ValueError):
+&gt;           inputs(fixture)
+
+tests/test_reviewer_transport.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_same_length_public_fixtures_and_fresh_attempts_change_observation_binding" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+    def test_same_length_public_fixtures_and_fresh_attempts_change_observation_binding():
+&gt;       a, b = inputs("public-a"), inputs("public-b")
+               ^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[digest]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fault = 'digest'
+
+    @pytest.mark.parametrize("fault", ["digest", "length", "order", "extra-record", "extra-authority",
+                                      "bool-version", "bool-bytes", "float-bytes", "fresh-attempt",
+                                      "task-digest", "response-digest", "missing-file"])
+    def test_reply_contradictions_never_become_transport_success(fault):
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[length]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fault = 'length'
+
+    @pytest.mark.parametrize("fault", ["digest", "length", "order", "extra-record", "extra-authority",
+                                      "bool-version", "bool-bytes", "float-bytes", "fresh-attempt",
+                                      "task-digest", "response-digest", "missing-file"])
+    def test_reply_contradictions_never_become_transport_success(fault):
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[order]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fault = 'order'
+
+    @pytest.mark.parametrize("fault", ["digest", "length", "order", "extra-record", "extra-authority",
+                                      "bool-version", "bool-bytes", "float-bytes", "fresh-attempt",
+                                      "task-digest", "response-digest", "missing-file"])
+    def test_reply_contradictions_never_become_transport_success(fault):
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[extra-record]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fault = 'extra-record'
+
+    @pytest.mark.parametrize("fault", ["digest", "length", "order", "extra-record", "extra-authority",
+                                      "bool-version", "bool-bytes", "float-bytes", "fresh-attempt",
+                                      "task-digest", "response-digest", "missing-file"])
+    def test_reply_contradictions_never_become_transport_success(fault):
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[extra-authority]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fault = 'extra-authority'
+
+    @pytest.mark.parametrize("fault", ["digest", "length", "order", "extra-record", "extra-authority",
+                                      "bool-version", "bool-bytes", "float-bytes", "fresh-attempt",
+                                      "task-digest", "response-digest", "missing-file"])
+    def test_reply_contradictions_never_become_transport_success(fault):
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[bool-version]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fault = 'bool-version'
+
+    @pytest.mark.parametrize("fault", ["digest", "length", "order", "extra-record", "extra-authority",
+                                      "bool-version", "bool-bytes", "float-bytes", "fresh-attempt",
+                                      "task-digest", "response-digest", "missing-file"])
+    def test_reply_contradictions_never_become_transport_success(fault):
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[bool-bytes]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fault = 'bool-bytes'
+
+    @pytest.mark.parametrize("fault", ["digest", "length", "order", "extra-record", "extra-authority",
+                                      "bool-version", "bool-bytes", "float-bytes", "fresh-attempt",
+                                      "task-digest", "response-digest", "missing-file"])
+    def test_reply_contradictions_never_become_transport_success(fault):
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[float-bytes]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fault = 'float-bytes'
+
+    @pytest.mark.parametrize("fault", ["digest", "length", "order", "extra-record", "extra-authority",
+                                      "bool-version", "bool-bytes", "float-bytes", "fresh-attempt",
+                                      "task-digest", "response-digest", "missing-file"])
+    def test_reply_contradictions_never_become_transport_success(fault):
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[fresh-attempt]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fault = 'fresh-attempt'
+
+    @pytest.mark.parametrize("fault", ["digest", "length", "order", "extra-record", "extra-authority",
+                                      "bool-version", "bool-bytes", "float-bytes", "fresh-attempt",
+                                      "task-digest", "response-digest", "missing-file"])
+    def test_reply_contradictions_never_become_transport_success(fault):
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[task-digest]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fault = 'task-digest'
+
+    @pytest.mark.parametrize("fault", ["digest", "length", "order", "extra-record", "extra-authority",
+                                      "bool-version", "bool-bytes", "float-bytes", "fresh-attempt",
+                                      "task-digest", "response-digest", "missing-file"])
+    def test_reply_contradictions_never_become_transport_success(fault):
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[response-digest]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fault = 'response-digest'
+
+    @pytest.mark.parametrize("fault", ["digest", "length", "order", "extra-record", "extra-authority",
+                                      "bool-version", "bool-bytes", "float-bytes", "fresh-attempt",
+                                      "task-digest", "response-digest", "missing-file"])
+    def test_reply_contradictions_never_become_transport_success(fault):
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[missing-file]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fault = 'missing-file'
+
+    @pytest.mark.parametrize("fault", ["digest", "length", "order", "extra-record", "extra-authority",
+                                      "bool-version", "bool-bytes", "float-bytes", "fresh-attempt",
+                                      "task-digest", "response-digest", "missing-file"])
+    def test_reply_contradictions_never_become_transport_success(fault):
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_ambiguous_or_unbounded_json_is_not_an_observation[duplicate]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fault = 'duplicate'
+
+    @pytest.mark.parametrize("fault", ["duplicate", "multiple", "non-ascii", "noncanonical", "oversized"])
+    def test_ambiguous_or_unbounded_json_is_not_an_observation(fault):
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_ambiguous_or_unbounded_json_is_not_an_observation[multiple]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fault = 'multiple'
+
+    @pytest.mark.parametrize("fault", ["duplicate", "multiple", "non-ascii", "noncanonical", "oversized"])
+    def test_ambiguous_or_unbounded_json_is_not_an_observation(fault):
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_ambiguous_or_unbounded_json_is_not_an_observation[non-ascii]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fault = 'non-ascii'
+
+    @pytest.mark.parametrize("fault", ["duplicate", "multiple", "non-ascii", "noncanonical", "oversized"])
+    def test_ambiguous_or_unbounded_json_is_not_an_observation(fault):
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_ambiguous_or_unbounded_json_is_not_an_observation[noncanonical]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fault = 'noncanonical'
+
+    @pytest.mark.parametrize("fault", ["duplicate", "multiple", "non-ascii", "noncanonical", "oversized"])
+    def test_ambiguous_or_unbounded_json_is_not_an_observation(fault):
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_ambiguous_or_unbounded_json_is_not_an_observation[oversized]" time="0.000"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+fault = 'oversized'
+
+    @pytest.mark.parametrize("fault", ["duplicate", "multiple", "non-ascii", "noncanonical", "oversized"])
+    def test_ambiguous_or_unbounded_json_is_not_an_observation(fault):
+&gt;       bound = inputs()
+                ^^^^^^^^
+
+tests/test_reviewer_transport.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_reviewer_transport.py:30: in inputs
+    return module().bind_inputs(fixture, **values)
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase><testcase classname="tests.test_reviewer_transport" name="test_reader_opens_bytes_instead_of_echoing_expected_hashes" time="0.003"><failure message="Failed: pinned transport implementation is missing">def module():
+        try:
+&gt;           return importlib.import_module("reviewer_transport")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_reviewer_transport.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'reviewer_transport', import_ = &lt;function _gcd_import at 0x10158c0e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'reviewer_transport'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-791/test_reader_opens_bytes_instea0')
+
+    def test_reader_opens_bytes_instead_of_echoing_expected_hashes(tmp_path):
+&gt;       m = module()
+            ^^^^^^^^
+
+tests/test_reviewer_transport.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def module():
+        try:
+            return importlib.import_module("reviewer_transport")
+        except ModuleNotFoundError:
+&gt;           pytest.fail("pinned transport implementation is missing")
+E           Failed: pinned transport implementation is missing
+
+tests/test_reviewer_transport.py:20: Failed</failure></testcase></testsuite></testsuites>

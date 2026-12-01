@@ -1,0 +1,34 @@
+{
+  "attribution": "Recorded observations by the originating coordinator and advisory probe author. The packet curator compared files and Git objects without repeating these executions.",
+  "full_unit_before_fix": {
+    "originator": "coordinator",
+    "session": 51446,
+    "child_exits": {"venv": 0, "venv314": 1},
+    "evidence": "raw/reviewer-transport-work/full-unit-working-tree/commands.json",
+    "source_binding": "working tree before pin, measured before and after"
+  },
+  "full_unit_after_fix": {
+    "originator": "coordinator",
+    "session": 70330,
+    "terminal_chunk": "804b8b",
+    "outer_exit_code": 0,
+    "child_exits": {"venv": 0, "venv314": 0},
+    "evidence": "raw/reviewer-transport-work/full-unit-postfix-working-tree/commands.json",
+    "source_binding": "working tree before pin, measured before and after"
+  },
+  "protocol_probes": [
+    {"originator": "advisory probe author", "runtime": "3.12.14", "chunk": "7f95ae", "exit_code": 0, "matches": 1, "rejections": 21},
+    {"originator": "advisory probe author", "runtime": "3.14.4", "chunk": "eb5838", "exit_code": 0, "matches": 1, "rejections": 21}
+  ],
+  "sqlite_forced_gc": [
+    {"originator": "advisory probe author", "runtime": "3.14.4", "phase": "before", "chunk": "b259d5", "exit_code": 0, "test_owned_unclosed": 29},
+    {"originator": "advisory probe author", "runtime": "3.14.4", "phase": "after", "chunk": "a0af36", "exit_code": 0, "test_owned_unclosed": 0}
+  ],
+  "separate_public_hardlink_control": {
+    "originator": "coordinator",
+    "observed_child_exit_in_raw_result": 0,
+    "evidence": "raw/reviewer-transport-work/hardlink-control/result.json"
+  },
+  "model_invocations": 0,
+  "qualification": "HELD"
+}

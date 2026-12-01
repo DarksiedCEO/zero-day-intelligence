@@ -1,0 +1,36 @@
+{
+  "runtime": "3.14.4 (main, Apr  7 2026, 13:13:20) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "allocated": {
+    "probe.py:54": 1,
+    "probe.py:58": 1,
+    "ledger.py:258": 116,
+    "test_ledger.py:88": 1,
+    "test_ledger.py:274": 1,
+    "test_ledger.py:357": 3,
+    "test_ledger.py:366": 3,
+    "test_ledger.py:390": 2,
+    "test_ledger.py:478": 1,
+    "test_persistence_ack.py:21": 6,
+    "test_persistence_ack.py:29": 6,
+    "test_persistence_ack.py:45": 1,
+    "test_persistence_ack.py:88": 1,
+    "test_persistence_ack.py:97": 1,
+    "test_persistence_ack.py:126": 1,
+    "test_persistence_ack.py:135": 1,
+    "test_persistence_ack.py:137": 1
+  },
+  "warning_count_by_allocation": {
+    "probe.py:54": 1
+  },
+  "raw": [
+    {
+      "case": "open_control",
+      "allocation": "probe.py:54",
+      "warning": "unclosed database in <sqlite3.Connection object at 0x10b37ef20>"
+    }
+  ],
+  "snapshots": {
+    "test_persistence_ack.py": "2180140bc5b93083f2f07fcaf7f615addaf4133f271409eb8fd79f24ddf37387",
+    "test_ledger.py": "401a618a5412ad8e94f38dc2068c75b24f820e6ae9eb27acc3e2d58ae5164373"
+  }
+}
