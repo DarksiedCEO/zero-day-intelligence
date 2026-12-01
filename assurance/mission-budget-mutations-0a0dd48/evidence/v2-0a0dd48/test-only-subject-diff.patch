@@ -1,0 +1,48 @@
+diff --git a/tests/test_mission_budget_lab.py b/tests/test_mission_budget_lab.py
+index b76c587..ece68cb 100644
+--- a/tests/test_mission_budget_lab.py
++++ b/tests/test_mission_budget_lab.py
+@@ -159,6 +159,43 @@ def test_authority_identity_scope_and_expiry_are_checked_before_io(tmp_path, mon
+     assert not list(tmp_path.iterdir())
+ 
+ 
++def test_equivalent_copied_work_grant_is_denied_before_owner_storage(tmp_path, monkeypatch):
++    m = api()
++    b, grants = owner(tmp_path / "absent.sqlite")
++
++    def entered_storage():
++        pytest.fail("copied grant reached the owner's storage entry")
++
++    monkeypatch.setattr(b, "_connect", entered_storage)
++    with pytest.raises(m.BudgetDenied):
++        b.reserve(grants[m.Role.WORK].model_copy(), req())
++    assert b.synthetic_dispatches == 0
++    assert not list(tmp_path.iterdir())
++
++
++def test_changed_store_generation_cannot_acknowledge_an_original_claim(tmp_path, monkeypatch):
++    m = api()
++    b, grants = configured(tmp_path)
++    request = req()
++    b.reserve(grants[m.Role.WORK], request)
++    original = sqlite3.connect
++
++    class ChangedGeneration(sqlite3.Connection):
++        def commit(self):
++            super().commit()
++            self.execute("UPDATE budget_store SET generation=?", ("e" * 64,))
++
++    def changed_connect(*args, **kwargs):
++        return original(*args, **kwargs, factory=ChangedGeneration)
++
++    monkeypatch.setattr(sqlite3, "connect", changed_connect)
++    with pytest.raises(m.BudgetUncertain):
++        b.claim(grants[m.Role.WORK], request)
++    assert b.synthetic_dispatches == 0
++    monkeypatch.setattr(sqlite3, "connect", original)
++    assert b.attempt(grants[m.Role.READ], request.operation_key).state == "CLAIMED_HELD"
++
++
+ def test_reserve_replay_full_operation_identity_and_balance(tmp_path):
+     m = api()
+     b, g = configured(tmp_path)

@@ -1,0 +1,68 @@
+{
+  "lane": "314",
+  "mutation": {
+    "name": "clock-callback-inside-counter-lock",
+    "path": "tools/mission_budget_lab.py",
+    "old": "                self._authorize(grant, role)\n                with self._lock:\n                    self._dispatches += 1",
+    "new": "                with self._lock:\n                    self._authorize(grant, role)\n                    self._dispatches += 1",
+    "test": "test_mission_budget_lab.py::test_clock_can_observe_public_counter_without_deadlocking_claim",
+    "native": false,
+    "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+    "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+  },
+  "state": "KILLED",
+  "raw_canonical_classification": "KILLED",
+  "patch_sha256": "e4f47958951babb5359eac514b05595102dbec68ae6096926f81ce24d198f37c",
+  "target_before_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+  "native_control": false,
+  "baseline": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-execution-2cf726f/checkout/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/clock-callback-inside-counter-lock/baseline",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/clock-callback-inside-counter-lock/snapshot-5n3azqkb/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_clock_can_observe_public_counter_without_deadlocking_claim",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/clock-callback-inside-counter-lock/baseline/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/clock-callback-inside-counter-lock/snapshot-5n3azqkb/subject",
+    "returncode": 0,
+    "classification": "SURVIVED",
+    "stdout_sha256": "09229b326b028651d725fa47cd1bae9fd8e0145ff8779bdb84ae2762c00ab737",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "9cc91dc434d5664f3ab1762dcf3a756350c5324c92beb730174ad97dcae2e08b",
+    "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exception_plugin_sha256": "19712e0351f0c4b07a214885c758bf154f2a2b2aeb963c5fcac7eff735ba1914"
+  },
+  "target_after_sha256": "db6132a6d1f809f6dc3a665b3e1c99c55a7ebc1d25860559492445220d16136f",
+  "mutant": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-execution-2cf726f/checkout/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/clock-callback-inside-counter-lock/mutant",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/clock-callback-inside-counter-lock/snapshot-5n3azqkb/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_clock_can_observe_public_counter_without_deadlocking_claim",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/clock-callback-inside-counter-lock/mutant/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/clock-callback-inside-counter-lock/snapshot-5n3azqkb/subject",
+    "returncode": 1,
+    "classification": "KILLED",
+    "stdout_sha256": "544e0929e24321ac44145ecb01cf5bec7f85e9cb6e75e17397e50287a871aa1a",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "293e3140622115a3711ce8d2c1e67570bc80c5b360dcf810fcbca0d420c7de9b",
+    "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+    "exception_plugin_sha256": "1f42f23fc47daa6ea2b84f3ad8750b90183dcffe06ccd0a88f21fac0f7f9197d"
+  }
+}

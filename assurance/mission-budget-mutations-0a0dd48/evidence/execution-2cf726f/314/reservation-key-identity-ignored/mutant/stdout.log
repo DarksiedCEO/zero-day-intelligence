@@ -1,0 +1,22 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_reserve_replay_full_operation_identity_and_balance ____________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-869/test_reserve_replay_full_opera0')
+
+    def test_reserve_replay_full_operation_identity_and_balance(tmp_path):
+        m = api()
+        b, g = configured(tmp_path)
+        a = req("first", 300_000)
+        receipt = b.reserve(g[m.Role.WORK], a)
+        assert receipt.state == "RESERVED"
+        assert b.reserve(g[m.Role.WORK], a) == receipt
+        for changed in (req("first", 299_999), req("first", 300_000, "d" * 64)):
+>           with pytest.raises(m.BudgetConflict):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE BudgetConflict
+
+tests/test_mission_budget_lab.py:170: Failed
+=========================== short test summary info ============================
+FAILED tests/test_mission_budget_lab.py::test_reserve_replay_full_operation_identity_and_balance
+1 failed in 0.09s

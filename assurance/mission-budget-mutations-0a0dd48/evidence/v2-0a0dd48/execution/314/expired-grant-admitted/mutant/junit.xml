@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.091" timestamp="2026-11-30T22:51:57.243808-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_mission_budget_lab" name="test_claim_commit_confirmed_after_grant_expiry_cannot_simulate" time="0.050"><failure message="Failed: DID NOT RAISE BudgetDenied">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-928/test_claim_commit_confirmed_af0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10935d0f0&gt;
+
+    def test_claim_commit_confirmed_after_grant_expiry_cannot_simulate(tmp_path, monkeypatch):
+        m = api()
+        path = tmp_path / "budget.sqlite"
+        b, g = configured(tmp_path)
+        r = req()
+        b.reserve(g[m.Role.WORK], r)
+        ticks = [NOW]
+        controlled, cg = owner(path, clock=lambda: ticks[-1])
+        original = sqlite3.connect
+        class Expiring(sqlite3.Connection):
+            def commit(self):
+                super().commit()
+                ticks.append(NOW + timedelta(hours=1))
+        with monkeypatch.context() as mp:
+            mp.setattr(sqlite3, "connect", lambda *a, **kw: original(*a, **kw, factory=Expiring))
+&gt;           with pytest.raises(m.BudgetDenied):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE BudgetDenied
+
+tests/test_mission_budget_lab.py:718: Failed</failure></testcase></testsuite></testsuites>

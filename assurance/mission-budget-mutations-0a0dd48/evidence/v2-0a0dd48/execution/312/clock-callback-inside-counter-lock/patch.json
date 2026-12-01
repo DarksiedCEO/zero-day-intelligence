@@ -1,0 +1,10 @@
+{
+  "name": "clock-callback-inside-counter-lock",
+  "path": "tools/mission_budget_lab.py",
+  "old": "                self._authorize(grant, role)\n                with self._lock:\n                    self._dispatches += 1",
+  "new": "                with self._lock:\n                    self._authorize(grant, role)\n                    self._dispatches += 1",
+  "test": "test_mission_budget_lab.py::test_clock_can_observe_public_counter_without_deadlocking_claim",
+  "native": false,
+  "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "designated_test_sha256": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+}

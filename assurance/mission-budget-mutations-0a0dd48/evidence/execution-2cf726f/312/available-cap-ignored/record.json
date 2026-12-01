@@ -1,0 +1,68 @@
+{
+  "lane": "312",
+  "mutation": {
+    "name": "available-cap-ignored",
+    "path": "tools/mission_budget_lab.py",
+    "old": "or request.maximum_micro_usd > balance.available",
+    "new": "or False",
+    "test": "test_mission_budget_lab.py::test_reserve_replay_full_operation_identity_and_balance",
+    "native": false,
+    "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+    "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+  },
+  "state": "KILLED",
+  "raw_canonical_classification": "KILLED",
+  "patch_sha256": "1736475e4b238e1aa7b8891956514e562e87bda29ab8737d1265ebb9b6261614",
+  "target_before_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+  "native_control": false,
+  "baseline": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-execution-2cf726f/checkout/.venv/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/available-cap-ignored/baseline",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/available-cap-ignored/snapshot-7irwrmmw/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_reserve_replay_full_operation_identity_and_balance",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/available-cap-ignored/baseline/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/available-cap-ignored/snapshot-7irwrmmw/subject",
+    "returncode": 0,
+    "classification": "SURVIVED",
+    "stdout_sha256": "99a24796443a1d07f66a424f8116a06a2079063af758e7d3c87801c191ad2ecd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "1b66ba33f26b1decc09005ec1bc7306bc140e1191564d4c3723646b3b4cf3630",
+    "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exception_plugin_sha256": "30aeded72cc5264a6ae642374f277de39d37e3e2a32eaebca5988d01806a5145"
+  },
+  "target_after_sha256": "3628ed7e65d285c756defbd669b6eafe7e6f56a6a3e38491657f6fc1a5de9b35",
+  "mutant": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-execution-2cf726f/checkout/.venv/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/available-cap-ignored/mutant",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/available-cap-ignored/snapshot-7irwrmmw/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_reserve_replay_full_operation_identity_and_balance",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/available-cap-ignored/mutant/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/available-cap-ignored/snapshot-7irwrmmw/subject",
+    "returncode": 1,
+    "classification": "KILLED",
+    "stdout_sha256": "019a3a2dba80fb4a5f5f5d082417939e808c748664f8b1b02485c22e8eedd555",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "e36134580059afcba58f2082464687fb1201268ef098c0e8bb00712639904838",
+    "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+    "exception_plugin_sha256": "7de3a04f06db7941fd59b29b964829a0fcd085c255ceb2b15b1578ce0d0046ca"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "lane": "314",
+  "mutation": {
+    "name": "expired-grant-admitted",
+    "path": "tools/mission_budget_lab.py",
+    "old": "or instant_microseconds(now) >= instant_microseconds(checked.expires_at)",
+    "new": "or False",
+    "test": "test_mission_budget_lab.py::test_claim_commit_confirmed_after_grant_expiry_cannot_simulate",
+    "native": false,
+    "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+    "designated_test_sha256": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+  },
+  "state": "KILLED",
+  "raw_canonical_classification": "KILLED",
+  "patch_sha256": "a5ab759f26c75d414719372571713b8aa946cb8c9210131420d14a9792782c94",
+  "target_before_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "test_sha256": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174",
+  "native_control": false,
+  "baseline": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/checkout-0a0dd48/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/expired-grant-admitted/baseline",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/expired-grant-admitted/snapshot-txfz7mdw/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_claim_commit_confirmed_after_grant_expiry_cannot_simulate",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/expired-grant-admitted/baseline/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/expired-grant-admitted/snapshot-txfz7mdw/subject",
+    "returncode": 0,
+    "classification": "SURVIVED",
+    "stdout_sha256": "59907462a8d5fd93406cdf4c7d1eb2f7b7a96664ae85c4ec202693d419cd019e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "3fc805d443297f9c320055205737241343be231902d1b5228d494e8c62b9cba4",
+    "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exception_plugin_sha256": "638cd5ed69d8d91caee37aa4b1f524a299ce834c68ed7ef665ab50b74bb267c3"
+  },
+  "target_after_sha256": "8ba2f67f3b9922ca369a4c5a553708cd1e7c2f45afeeaaf3d371b2f3cfee4f63",
+  "mutant": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/checkout-0a0dd48/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/expired-grant-admitted/mutant",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/expired-grant-admitted/snapshot-txfz7mdw/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_claim_commit_confirmed_after_grant_expiry_cannot_simulate",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/expired-grant-admitted/mutant/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/expired-grant-admitted/snapshot-txfz7mdw/subject",
+    "returncode": 1,
+    "classification": "KILLED",
+    "stdout_sha256": "1a9a7bc0e27150074e899cc43a05502b9a25134280cfda9206d03bcead57db8c",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "5f16c5b7000ed50d73382590fc530d7269b3e4f63f2d74bb471766fd2c09b96f",
+    "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+    "exception_plugin_sha256": "05d0a8bea6427b9e7f86010a23b0991ff050a6200ec0cc9e73b2f8a026dc2b88"
+  }
+}

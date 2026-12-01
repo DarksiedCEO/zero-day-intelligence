@@ -1,0 +1,1667 @@
+F.............................FFFFFFFFF.....FFFFFF...                    [100%]
+=================================== FAILURES ===================================
+____ test_golden_recompute_raw_history_and_portable_scope_without_producer _____
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...104c1dbaacfe01a4abfd9aea42ad71","store_generation":"c48ffb6b94458e23c91121a9e99afa00d0c4a1182c07eb1a7ab4efb155435b45"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 4 validation errors for Manifest
+E           producer.commit
+E             Input should be '403a149816767488821fbbd0d61fc39cd685ddbf' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.tree
+E             Input should be '9bcbc15f0da0f5e8644e044ead609cc71354cfab' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.blob
+E             Input should be '60fcd758eb93a549630a4f2aa13acf17d3bc5e9f' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.sha256
+E             Input should be 'f6b31ca0dedc1358fa08c144c15bd8c558c27b281e0e1dfb2c4b649ea5d3933a' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+
+tools/audit_mission_budget_lab.py:194: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-822/test_golden_recompute_raw_hist0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b080680>
+
+    def test_golden_recompute_raw_history_and_portable_scope_without_producer(tmp_path, monkeypatch):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        owned(path, mission="other")
+        manifest = wire(capture(path, scope))
+        with closing(sqlite3.connect(path)) as db:
+            original = [r[0] for r in db.execute("SELECT payload FROM budget_event WHERE mission=? "
+                                                  "ORDER BY seq", ("selected",))]
+        actual = path.read_bytes()
+        reader = builtins.__import__
+        def block_producer(name, *args, **kw):
+            if name == "mission_budget_lab":
+                pytest.fail("auditor imported producer")
+            return reader(name, *args, **kw)
+        monkeypatch.setattr(builtins, "__import__", block_producer)
+        with monkeypatch.context() as mp:
+            mp.delitem(sys.modules, "audit_mission_budget_lab", raising=False)
+            m = api()
+>           report = m.audit_snapshot(path, manifest)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:447: in audit_snapshot
+    manifest = _decode(Manifest, manifest_wire, MAX_BODY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...104c1dbaacfe01a4abfd9aea42ad71","store_generation":"c48ffb6b94458e23c91121a9e99afa00d0c4a1182c07eb1a7ab4efb155435b45"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:196: AuditRejected
+____ test_portable_export_recomputes_summary_and_selected_history[summary] _____
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...d4737094229948bce17643b5d5d19c","store_generation":"cb284e07692c1a93042533220384b3512c8401ebf21a5bca550a36b20b12c71c"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 4 validation errors for Manifest
+E           producer.commit
+E             Input should be '403a149816767488821fbbd0d61fc39cd685ddbf' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.tree
+E             Input should be '9bcbc15f0da0f5e8644e044ead609cc71354cfab' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.blob
+E             Input should be '60fcd758eb93a549630a4f2aa13acf17d3bc5e9f' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.sha256
+E             Input should be 'f6b31ca0dedc1358fa08c144c15bd8c558c27b281e0e1dfb2c4b649ea5d3933a' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+
+tools/audit_mission_budget_lab.py:194: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-822/test_portable_export_recompute0')
+fault = 'summary'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        m = api()
+>       data = json.loads(m.audit_snapshot(path, manifest).export_wire)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:447: in audit_snapshot
+    manifest = _decode(Manifest, manifest_wire, MAX_BODY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...d4737094229948bce17643b5d5d19c","store_generation":"cb284e07692c1a93042533220384b3512c8401ebf21a5bca550a36b20b12c71c"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:196: AuditRejected
+_____ test_portable_export_recomputes_summary_and_selected_history[dtype] ______
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...70b2bac9ba9678f0cf40c1ec333ad4","store_generation":"cce16ae6154be71fa5896564c7ce5b08950f27158ce8b023435dd83fb7eb9e62"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 4 validation errors for Manifest
+E           producer.commit
+E             Input should be '403a149816767488821fbbd0d61fc39cd685ddbf' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.tree
+E             Input should be '9bcbc15f0da0f5e8644e044ead609cc71354cfab' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.blob
+E             Input should be '60fcd758eb93a549630a4f2aa13acf17d3bc5e9f' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.sha256
+E             Input should be 'f6b31ca0dedc1358fa08c144c15bd8c558c27b281e0e1dfb2c4b649ea5d3933a' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+
+tools/audit_mission_budget_lab.py:194: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-822/test_portable_export_recompute1')
+fault = 'dtype'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        m = api()
+>       data = json.loads(m.audit_snapshot(path, manifest).export_wire)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:447: in audit_snapshot
+    manifest = _decode(Manifest, manifest_wire, MAX_BODY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...70b2bac9ba9678f0cf40c1ec333ad4","store_generation":"cce16ae6154be71fa5896564c7ce5b08950f27158ce8b023435dd83fb7eb9e62"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:196: AuditRejected
+______ test_portable_export_recomputes_summary_and_selected_history[row] _______
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...78200c9892a3203425e79d3d53674f","store_generation":"e3dbd522963ffa4f5f34f52f343f94962117aed4c240d69f2a229193429b8695"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 4 validation errors for Manifest
+E           producer.commit
+E             Input should be '403a149816767488821fbbd0d61fc39cd685ddbf' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.tree
+E             Input should be '9bcbc15f0da0f5e8644e044ead609cc71354cfab' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.blob
+E             Input should be '60fcd758eb93a549630a4f2aa13acf17d3bc5e9f' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.sha256
+E             Input should be 'f6b31ca0dedc1358fa08c144c15bd8c558c27b281e0e1dfb2c4b649ea5d3933a' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+
+tools/audit_mission_budget_lab.py:194: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-822/test_portable_export_recompute2')
+fault = 'row'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        m = api()
+>       data = json.loads(m.audit_snapshot(path, manifest).export_wire)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:447: in audit_snapshot
+    manifest = _decode(Manifest, manifest_wire, MAX_BODY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...78200c9892a3203425e79d3d53674f","store_generation":"e3dbd522963ffa4f5f34f52f343f94962117aed4c240d69f2a229193429b8695"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:196: AuditRejected
+_____ test_portable_export_recomputes_summary_and_selected_history[order] ______
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...bfa71755d773c457e43af6190eead6","store_generation":"deb9e8da41e59683a0ed273d93c8bf52903760fd7ec2abf7ed7cf8c5143d0755"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 4 validation errors for Manifest
+E           producer.commit
+E             Input should be '403a149816767488821fbbd0d61fc39cd685ddbf' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.tree
+E             Input should be '9bcbc15f0da0f5e8644e044ead609cc71354cfab' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.blob
+E             Input should be '60fcd758eb93a549630a4f2aa13acf17d3bc5e9f' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.sha256
+E             Input should be 'f6b31ca0dedc1358fa08c144c15bd8c558c27b281e0e1dfb2c4b649ea5d3933a' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+
+tools/audit_mission_budget_lab.py:194: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-822/test_portable_export_recompute3')
+fault = 'order'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        m = api()
+>       data = json.loads(m.audit_snapshot(path, manifest).export_wire)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:447: in audit_snapshot
+    manifest = _decode(Manifest, manifest_wire, MAX_BODY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...bfa71755d773c457e43af6190eead6","store_generation":"deb9e8da41e59683a0ed273d93c8bf52903760fd7ec2abf7ed7cf8c5143d0755"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:196: AuditRejected
+_____ test_portable_export_recomputes_summary_and_selected_history[digest] _____
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...f3e90b07ad6c4060162d8f2e85a64e","store_generation":"76a27378978fbf4c5fa575239cb78d5cc1e4fefdcba69fbe54c2c9d98a05a4e7"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 4 validation errors for Manifest
+E           producer.commit
+E             Input should be '403a149816767488821fbbd0d61fc39cd685ddbf' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.tree
+E             Input should be '9bcbc15f0da0f5e8644e044ead609cc71354cfab' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.blob
+E             Input should be '60fcd758eb93a549630a4f2aa13acf17d3bc5e9f' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.sha256
+E             Input should be 'f6b31ca0dedc1358fa08c144c15bd8c558c27b281e0e1dfb2c4b649ea5d3933a' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+
+tools/audit_mission_budget_lab.py:194: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-822/test_portable_export_recompute4')
+fault = 'digest'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        m = api()
+>       data = json.loads(m.audit_snapshot(path, manifest).export_wire)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:447: in audit_snapshot
+    manifest = _decode(Manifest, manifest_wire, MAX_BODY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...f3e90b07ad6c4060162d8f2e85a64e","store_generation":"76a27378978fbf4c5fa575239cb78d5cc1e4fefdcba69fbe54c2c9d98a05a4e7"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:196: AuditRejected
+_____ test_portable_export_recomputes_summary_and_selected_history[scope] ______
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...b2ffe3e2784e7b0e9db719de0a00e9","store_generation":"e879c0273e5e4549d8ae01626cbefd7ad66b1ad624b49fb67ba18102367d15d1"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 4 validation errors for Manifest
+E           producer.commit
+E             Input should be '403a149816767488821fbbd0d61fc39cd685ddbf' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.tree
+E             Input should be '9bcbc15f0da0f5e8644e044ead609cc71354cfab' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.blob
+E             Input should be '60fcd758eb93a549630a4f2aa13acf17d3bc5e9f' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.sha256
+E             Input should be 'f6b31ca0dedc1358fa08c144c15bd8c558c27b281e0e1dfb2c4b649ea5d3933a' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+
+tools/audit_mission_budget_lab.py:194: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-822/test_portable_export_recompute5')
+fault = 'scope'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        m = api()
+>       data = json.loads(m.audit_snapshot(path, manifest).export_wire)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:447: in audit_snapshot
+    manifest = _decode(Manifest, manifest_wire, MAX_BODY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...b2ffe3e2784e7b0e9db719de0a00e9","store_generation":"e879c0273e5e4549d8ae01626cbefd7ad66b1ad624b49fb67ba18102367d15d1"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:196: AuditRejected
+____ test_portable_export_recomputes_summary_and_selected_history[coverage] ____
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...147145e1e15c627be673ac91534550","store_generation":"d053bb5025825b276ab157a329f086e902685d3069858c8704a36f9499d34762"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 4 validation errors for Manifest
+E           producer.commit
+E             Input should be '403a149816767488821fbbd0d61fc39cd685ddbf' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.tree
+E             Input should be '9bcbc15f0da0f5e8644e044ead609cc71354cfab' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.blob
+E             Input should be '60fcd758eb93a549630a4f2aa13acf17d3bc5e9f' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.sha256
+E             Input should be 'f6b31ca0dedc1358fa08c144c15bd8c558c27b281e0e1dfb2c4b649ea5d3933a' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+
+tools/audit_mission_budget_lab.py:194: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-822/test_portable_export_recompute6')
+fault = 'coverage'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        m = api()
+>       data = json.loads(m.audit_snapshot(path, manifest).export_wire)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:447: in audit_snapshot
+    manifest = _decode(Manifest, manifest_wire, MAX_BODY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...147145e1e15c627be673ac91534550","store_generation":"d053bb5025825b276ab157a329f086e902685d3069858c8704a36f9499d34762"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:196: AuditRejected
+_____ test_portable_export_recomputes_summary_and_selected_history[extra] ______
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...3a4334cfeac97911b2925dd987d1bb","store_generation":"ef7008b2934fb4be2aa82328640dba4e0f4a68a5b5f3f12eefaa19ecd08766cd"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 4 validation errors for Manifest
+E           producer.commit
+E             Input should be '403a149816767488821fbbd0d61fc39cd685ddbf' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.tree
+E             Input should be '9bcbc15f0da0f5e8644e044ead609cc71354cfab' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.blob
+E             Input should be '60fcd758eb93a549630a4f2aa13acf17d3bc5e9f' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.sha256
+E             Input should be 'f6b31ca0dedc1358fa08c144c15bd8c558c27b281e0e1dfb2c4b649ea5d3933a' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+
+tools/audit_mission_budget_lab.py:194: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-822/test_portable_export_recompute7')
+fault = 'extra'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        m = api()
+>       data = json.loads(m.audit_snapshot(path, manifest).export_wire)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:447: in audit_snapshot
+    manifest = _decode(Manifest, manifest_wire, MAX_BODY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...3a4334cfeac97911b2925dd987d1bb","store_generation":"ef7008b2934fb4be2aa82328640dba4e0f4a68a5b5f3f12eefaa19ecd08766cd"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:196: AuditRejected
+_____ test_portable_export_recomputes_summary_and_selected_history[empty] ______
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...93d85ae6b5a8cdd4f0dc7988caacac","store_generation":"4695957d0bdc16b535b5a008aed91dc3e2ffbf2ba8fab3a11411e8078664d0b1"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 4 validation errors for Manifest
+E           producer.commit
+E             Input should be '403a149816767488821fbbd0d61fc39cd685ddbf' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.tree
+E             Input should be '9bcbc15f0da0f5e8644e044ead609cc71354cfab' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.blob
+E             Input should be '60fcd758eb93a549630a4f2aa13acf17d3bc5e9f' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.sha256
+E             Input should be 'f6b31ca0dedc1358fa08c144c15bd8c558c27b281e0e1dfb2c4b649ea5d3933a' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+
+tools/audit_mission_budget_lab.py:194: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-822/test_portable_export_recompute8')
+fault = 'empty'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        m = api()
+>       data = json.loads(m.audit_snapshot(path, manifest).export_wire)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:447: in audit_snapshot
+    manifest = _decode(Manifest, manifest_wire, MAX_BODY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...93d85ae6b5a8cdd4f0dc7988caacac","store_generation":"4695957d0bdc16b535b5a008aed91dc3e2ffbf2ba8fab3a11411e8078664d0b1"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:196: AuditRejected
+____ test_offset_and_microsecond_timestamps_preserve_original_lexical_form _____
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...b181e7d0e6f79b48efe2965b642bd8","store_generation":"d5b9d73658ba011b87ee453686aa4a41094b4848b14d9b6dcd6885cc331be181"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 4 validation errors for Manifest
+E           producer.commit
+E             Input should be '403a149816767488821fbbd0d61fc39cd685ddbf' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.tree
+E             Input should be '9bcbc15f0da0f5e8644e044ead609cc71354cfab' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.blob
+E             Input should be '60fcd758eb93a549630a4f2aa13acf17d3bc5e9f' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.sha256
+E             Input should be 'f6b31ca0dedc1358fa08c144c15bd8c558c27b281e0e1dfb2c4b649ea5d3933a' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+
+tools/audit_mission_budget_lab.py:194: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-822/test_offset_and_microsecond_ti0')
+
+    def test_offset_and_microsecond_timestamps_preserve_original_lexical_form(tmp_path):
+        path = tmp_path / "budget.sqlite"
+        dt = datetime(2026, 11, 1, 1, 2, 3, 1200, tzinfo=timezone(-timedelta(hours=3, minutes=30)))
+        _, scope, *_ = owned(path, initialize=True, now=dt)
+        manifest = wire(capture(path, scope))
+>       result = api().audit_snapshot(path, manifest)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:268: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:447: in audit_snapshot
+    manifest = _decode(Manifest, manifest_wire, MAX_BODY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...b181e7d0e6f79b48efe2965b642bd8","store_generation":"d5b9d73658ba011b87ee453686aa4a41094b4848b14d9b6dcd6885cc331be181"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:196: AuditRejected
+_______ test_earlier_format_compatible_producer_is_not_the_audit_profile _______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-822/test_earlier_format_compatible0')
+
+    def test_earlier_format_compatible_producer_is_not_the_audit_profile(tmp_path):
+        path = tmp_path / "budget.sqlite"
+        cap = capture(path, fixture(path))
+        cap["producer"] = {"commit": "403a149816767488821fbbd0d61fc39cd685ddbf",
+                           "tree": "9bcbc15f0da0f5e8644e044ead609cc71354cfab",
+                           "blob": "60fcd758eb93a549630a4f2aa13acf17d3bc5e9f",
+                           "sha256": "f6b31ca0dedc1358fa08c144c15bd8c558c27b281e0e1dfb2c4b649ea5d3933a"}
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_mission_budget_audit.py:280: Failed
+______ test_single_mission_portable_export_cannot_claim_extra_store_rows _______
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...dbc32c8e4ffdeaf60e898277892927","store_generation":"f9f32b8e91c36c594b18a049590b1b9265a2e721f0ca621b257a7c0aa9041e1a"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 4 validation errors for Manifest
+E           producer.commit
+E             Input should be '403a149816767488821fbbd0d61fc39cd685ddbf' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.tree
+E             Input should be '9bcbc15f0da0f5e8644e044ead609cc71354cfab' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.blob
+E             Input should be '60fcd758eb93a549630a4f2aa13acf17d3bc5e9f' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.sha256
+E             Input should be 'f6b31ca0dedc1358fa08c144c15bd8c558c27b281e0e1dfb2c4b649ea5d3933a' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+
+tools/audit_mission_budget_lab.py:194: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-822/test_single_mission_portable_e0')
+
+    def test_single_mission_portable_export_cannot_claim_extra_store_rows(tmp_path):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        m = api()
+>       value = json.loads(m.audit_snapshot(path, manifest).export_wire)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:288: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:447: in audit_snapshot
+    manifest = _decode(Manifest, manifest_wire, MAX_BODY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...dbc32c8e4ffdeaf60e898277892927","store_generation":"f9f32b8e91c36c594b18a049590b1b9265a2e721f0ca621b257a7c0aa9041e1a"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:196: AuditRejected
+___________ test_no_file_sqlite_open_and_security_settings_observed ____________
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...0aabb20c8c02273a0c4761f94c7312","store_generation":"0616b32153abbd8826de8a1a42bc6e3b582c2415500f5c7437e5756f10d602ea"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 4 validation errors for Manifest
+E           producer.commit
+E             Input should be '403a149816767488821fbbd0d61fc39cd685ddbf' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.tree
+E             Input should be '9bcbc15f0da0f5e8644e044ead609cc71354cfab' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.blob
+E             Input should be '60fcd758eb93a549630a4f2aa13acf17d3bc5e9f' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.sha256
+E             Input should be 'f6b31ca0dedc1358fa08c144c15bd8c558c27b281e0e1dfb2c4b649ea5d3933a' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+
+tools/audit_mission_budget_lab.py:194: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-822/test_no_file_sqlite_open_and_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b44d130>
+
+    def test_no_file_sqlite_open_and_security_settings_observed(tmp_path, monkeypatch):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        source_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        m = api()
+        original = sqlite3.connect
+        observations = []
+        class Observed(sqlite3.Connection):
+            def execute(self, stmt, *args, **kw):
+                if "sqlite_schema" in stmt:
+                    observations.append((super().execute("PRAGMA query_only").fetchone()[0],
+                                         super().execute("PRAGMA trusted_schema").fetchone()[0],
+                                         self.getconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION)))
+                return super().execute(stmt, *args, **kw)
+        def connect(where, *args, **kw):
+            assert where == ":memory:"
+            return original(where, *args, **kw, factory=Observed)
+        monkeypatch.setattr(sqlite3, "connect", connect)
+        os.chmod(path, 0o400)
+        try:
+>           assert m.audit_snapshot(path, manifest).store_events == 9
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:314: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:447: in audit_snapshot
+    manifest = _decode(Manifest, manifest_wire, MAX_BODY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...0aabb20c8c02273a0c4761f94c7312","store_generation":"0616b32153abbd8826de8a1a42bc6e3b582c2415500f5c7437e5756f10d602ea"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:196: AuditRejected
+_____ test_nonselected_mission_is_checked_and_nonce_is_scoped_per_mission ______
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...03d4f9c164bc03f94ed3606d800486","store_generation":"a68b005a16858f0301fba80b4431f40bc4fe088cffb85a70d3942d89d98ca585"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 4 validation errors for Manifest
+E           producer.commit
+E             Input should be '403a149816767488821fbbd0d61fc39cd685ddbf' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.tree
+E             Input should be '9bcbc15f0da0f5e8644e044ead609cc71354cfab' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.blob
+E             Input should be '60fcd758eb93a549630a4f2aa13acf17d3bc5e9f' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.sha256
+E             Input should be 'f6b31ca0dedc1358fa08c144c15bd8c558c27b281e0e1dfb2c4b649ea5d3933a' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+
+tools/audit_mission_budget_lab.py:194: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-822/test_nonselected_mission_is_ch0')
+
+    def test_nonselected_mission_is_checked_and_nonce_is_scoped_per_mission(tmp_path):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        other, _, grants, p = owned(path, mission="another")
+        other.reserve(grants[p.Role.WORK], request(p, "another", 10))
+        with closing(sqlite3.connect(path)) as db:
+            nonce = json.loads(db.execute("SELECT payload FROM budget_event WHERE seq=1 "
+                                          "AND mission='selected'").fetchone()[0])["write_id"]
+        update_event(path, 1, lambda x: dict(x, write_id=nonce), "another")
+>       result = api().audit_snapshot(path, wire(capture(path, scope)))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:330: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:447: in audit_snapshot
+    manifest = _decode(Manifest, manifest_wire, MAX_BODY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...03d4f9c164bc03f94ed3606d800486","store_generation":"a68b005a16858f0301fba80b4431f40bc4fe088cffb85a70d3942d89d98ca585"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:196: AuditRejected
+__________ test_same_cost_id_in_different_tenant_and_zero_settlement ___________
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...b131aa23282111a05a4ed78d267ae2","store_generation":"df025c2b9604f97a4236feb19cb58249a18c92a0ad1e1f7a05dffa25998cab90"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 4 validation errors for Manifest
+E           producer.commit
+E             Input should be '403a149816767488821fbbd0d61fc39cd685ddbf' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.tree
+E             Input should be '9bcbc15f0da0f5e8644e044ead609cc71354cfab' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.blob
+E             Input should be '60fcd758eb93a549630a4f2aa13acf17d3bc5e9f' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+E           producer.sha256
+E             Input should be 'f6b31ca0dedc1358fa08c144c15bd8c558c27b281e0e1dfb2c4b649ea5d3933a' [type=literal_error]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+
+tools/audit_mission_budget_lab.py:194: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-822/test_same_cost_id_in_different0')
+
+    def test_same_cost_id_in_different_tenant_and_zero_settlement(tmp_path):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        other, _, grants, p = owned(path, tenant="other")
+        r = request(p, "another", 10)
+        other.reserve(grants[p.Role.WORK], r)
+        other.claim(grants[p.Role.WORK], r)
+        other.settle(grants[p.Role.RECONCILE], r,
+                     p.Cost(actual_micro_usd=0, record_id="synthetic-bill", evidence_sha256="d"*64))
+        manifest = wire(capture(path, scope))
+>       assert api().audit_snapshot(path, manifest).store_events == 13
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:347: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:447: in audit_snapshot
+    manifest = _decode(Manifest, manifest_wire, MAX_BODY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...b131aa23282111a05a4ed78d267ae2","store_generation":"df025c2b9604f97a4236feb19cb58249a18c92a0ad1e1f7a05dffa25998cab90"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:196: AuditRejected
+=========================== short test summary info ============================
+FAILED tests/test_mission_budget_audit.py::test_golden_recompute_raw_history_and_portable_scope_without_producer
+FAILED tests/test_mission_budget_audit.py::test_portable_export_recomputes_summary_and_selected_history[summary]
+FAILED tests/test_mission_budget_audit.py::test_portable_export_recomputes_summary_and_selected_history[dtype]
+FAILED tests/test_mission_budget_audit.py::test_portable_export_recomputes_summary_and_selected_history[row]
+FAILED tests/test_mission_budget_audit.py::test_portable_export_recomputes_summary_and_selected_history[order]
+FAILED tests/test_mission_budget_audit.py::test_portable_export_recomputes_summary_and_selected_history[digest]
+FAILED tests/test_mission_budget_audit.py::test_portable_export_recomputes_summary_and_selected_history[scope]
+FAILED tests/test_mission_budget_audit.py::test_portable_export_recomputes_summary_and_selected_history[coverage]
+FAILED tests/test_mission_budget_audit.py::test_portable_export_recomputes_summary_and_selected_history[extra]
+FAILED tests/test_mission_budget_audit.py::test_portable_export_recomputes_summary_and_selected_history[empty]
+FAILED tests/test_mission_budget_audit.py::test_offset_and_microsecond_timestamps_preserve_original_lexical_form
+FAILED tests/test_mission_budget_audit.py::test_earlier_format_compatible_producer_is_not_the_audit_profile
+FAILED tests/test_mission_budget_audit.py::test_single_mission_portable_export_cannot_claim_extra_store_rows
+FAILED tests/test_mission_budget_audit.py::test_no_file_sqlite_open_and_security_settings_observed
+FAILED tests/test_mission_budget_audit.py::test_nonselected_mission_is_checked_and_nonce_is_scoped_per_mission
+FAILED tests/test_mission_budget_audit.py::test_same_cost_id_in_different_tenant_and_zero_settlement
+16 failed, 37 passed in 0.62s

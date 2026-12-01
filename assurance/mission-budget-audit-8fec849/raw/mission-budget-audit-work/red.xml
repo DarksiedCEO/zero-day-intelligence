@@ -1,0 +1,3140 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="45" skipped="0" tests="45" time="0.594" timestamp="2026-11-30T22:34:38.938704-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_mission_budget_audit" name="test_golden_recompute_raw_history_and_portable_scope_without_producer" time="0.050"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_golden_recompute_raw_hist0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x106f11fd0&gt;
+
+    def test_golden_recompute_raw_history_and_portable_scope_without_producer(tmp_path, monkeypatch):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        owned(path, mission="other")
+        manifest = wire(capture(path, scope))
+        with closing(sqlite3.connect(path)) as db:
+            original = [r[0] for r in db.execute("SELECT payload FROM budget_event WHERE mission=? "
+                                                  "ORDER BY seq", ("selected",))]
+        actual = path.read_bytes()
+        reader = builtins.__import__
+        def block_producer(name, *args, **kw):
+            if name == "mission_budget_lab":
+                pytest.fail("auditor imported producer")
+            return reader(name, *args, **kw)
+        monkeypatch.setattr(builtins, "__import__", block_producer)
+        with monkeypatch.context() as mp:
+            mp.delitem(sys.modules, "audit_mission_budget_lab", raising=False)
+&gt;           m = api()
+                ^^^^^
+
+tests/test_mission_budget_audit.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_foreign_producer_profile_fails_before_open[commit]" time="0.008"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_foreign_producer_profile_0')
+field = 'commit'
+
+    @pytest.mark.parametrize("field", ["commit", "tree", "blob", "sha256"])
+    def test_foreign_producer_profile_fails_before_open(tmp_path, field):
+        path = tmp_path / "budget.sqlite"
+        cap = capture(path, fixture(path))
+        cap["producer"] = dict(PIN, **{field: "0" * len(PIN[field])})
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(tmp_path / "missing.sqlite", wire(cap))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_foreign_producer_profile_fails_before_open[tree]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_foreign_producer_profile_1')
+field = 'tree'
+
+    @pytest.mark.parametrize("field", ["commit", "tree", "blob", "sha256"])
+    def test_foreign_producer_profile_fails_before_open(tmp_path, field):
+        path = tmp_path / "budget.sqlite"
+        cap = capture(path, fixture(path))
+        cap["producer"] = dict(PIN, **{field: "0" * len(PIN[field])})
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(tmp_path / "missing.sqlite", wire(cap))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_foreign_producer_profile_fails_before_open[blob]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_foreign_producer_profile_2')
+field = 'blob'
+
+    @pytest.mark.parametrize("field", ["commit", "tree", "blob", "sha256"])
+    def test_foreign_producer_profile_fails_before_open(tmp_path, field):
+        path = tmp_path / "budget.sqlite"
+        cap = capture(path, fixture(path))
+        cap["producer"] = dict(PIN, **{field: "0" * len(PIN[field])})
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(tmp_path / "missing.sqlite", wire(cap))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_foreign_producer_profile_fails_before_open[sha256]" time="0.008"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_foreign_producer_profile_3')
+field = 'sha256'
+
+    @pytest.mark.parametrize("field", ["commit", "tree", "blob", "sha256"])
+    def test_foreign_producer_profile_fails_before_open(tmp_path, field):
+        path = tmp_path / "budget.sqlite"
+        cap = capture(path, fixture(path))
+        cap["producer"] = dict(PIN, **{field: "0" * len(PIN[field])})
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(tmp_path / "missing.sqlite", wire(cap))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_capture_identity_and_manifest_shape_fail_closed[length]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_capture_identity_and_mani0')
+fault = 'length'
+
+    @pytest.mark.parametrize("fault", ["length", "digest", "scope", "generation", "declared_execution",
+                                       "numeric_bool", "duplicate", "noncanonical", "manifest_limit"])
+    def test_capture_identity_and_manifest_shape_fail_closed(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        cap = capture(path, fixture(path))
+        if fault == "length":
+            cap["snapshot_bytes"] += 1
+        elif fault == "digest":
+            cap["snapshot_sha256"] = "0"*64
+        elif fault == "scope":
+            cap["scope"]["mission_id"] = "missing"
+        elif fault == "generation":
+            cap["store_generation"] = "0"*64
+        elif fault == "declared_execution":
+            cap["producer_execution_evidence"] = "VERIFIED"
+        elif fault == "numeric_bool":
+            cap["format_version"] = True
+        data = wire(cap)
+        if fault == "duplicate":
+            data = data.replace(b'{"capture_id":', b'{"capture_id":"other","capture_id":')
+        elif fault == "noncanonical":
+            data += b" "
+        elif fault == "manifest_limit":
+            data = b" " * 4097
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, data)
+            ^^^^^
+
+tests/test_mission_budget_audit.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_capture_identity_and_manifest_shape_fail_closed[digest]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_capture_identity_and_mani1')
+fault = 'digest'
+
+    @pytest.mark.parametrize("fault", ["length", "digest", "scope", "generation", "declared_execution",
+                                       "numeric_bool", "duplicate", "noncanonical", "manifest_limit"])
+    def test_capture_identity_and_manifest_shape_fail_closed(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        cap = capture(path, fixture(path))
+        if fault == "length":
+            cap["snapshot_bytes"] += 1
+        elif fault == "digest":
+            cap["snapshot_sha256"] = "0"*64
+        elif fault == "scope":
+            cap["scope"]["mission_id"] = "missing"
+        elif fault == "generation":
+            cap["store_generation"] = "0"*64
+        elif fault == "declared_execution":
+            cap["producer_execution_evidence"] = "VERIFIED"
+        elif fault == "numeric_bool":
+            cap["format_version"] = True
+        data = wire(cap)
+        if fault == "duplicate":
+            data = data.replace(b'{"capture_id":', b'{"capture_id":"other","capture_id":')
+        elif fault == "noncanonical":
+            data += b" "
+        elif fault == "manifest_limit":
+            data = b" " * 4097
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, data)
+            ^^^^^
+
+tests/test_mission_budget_audit.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_capture_identity_and_manifest_shape_fail_closed[scope]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_capture_identity_and_mani2')
+fault = 'scope'
+
+    @pytest.mark.parametrize("fault", ["length", "digest", "scope", "generation", "declared_execution",
+                                       "numeric_bool", "duplicate", "noncanonical", "manifest_limit"])
+    def test_capture_identity_and_manifest_shape_fail_closed(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        cap = capture(path, fixture(path))
+        if fault == "length":
+            cap["snapshot_bytes"] += 1
+        elif fault == "digest":
+            cap["snapshot_sha256"] = "0"*64
+        elif fault == "scope":
+            cap["scope"]["mission_id"] = "missing"
+        elif fault == "generation":
+            cap["store_generation"] = "0"*64
+        elif fault == "declared_execution":
+            cap["producer_execution_evidence"] = "VERIFIED"
+        elif fault == "numeric_bool":
+            cap["format_version"] = True
+        data = wire(cap)
+        if fault == "duplicate":
+            data = data.replace(b'{"capture_id":', b'{"capture_id":"other","capture_id":')
+        elif fault == "noncanonical":
+            data += b" "
+        elif fault == "manifest_limit":
+            data = b" " * 4097
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, data)
+            ^^^^^
+
+tests/test_mission_budget_audit.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_capture_identity_and_manifest_shape_fail_closed[generation]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_capture_identity_and_mani3')
+fault = 'generation'
+
+    @pytest.mark.parametrize("fault", ["length", "digest", "scope", "generation", "declared_execution",
+                                       "numeric_bool", "duplicate", "noncanonical", "manifest_limit"])
+    def test_capture_identity_and_manifest_shape_fail_closed(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        cap = capture(path, fixture(path))
+        if fault == "length":
+            cap["snapshot_bytes"] += 1
+        elif fault == "digest":
+            cap["snapshot_sha256"] = "0"*64
+        elif fault == "scope":
+            cap["scope"]["mission_id"] = "missing"
+        elif fault == "generation":
+            cap["store_generation"] = "0"*64
+        elif fault == "declared_execution":
+            cap["producer_execution_evidence"] = "VERIFIED"
+        elif fault == "numeric_bool":
+            cap["format_version"] = True
+        data = wire(cap)
+        if fault == "duplicate":
+            data = data.replace(b'{"capture_id":', b'{"capture_id":"other","capture_id":')
+        elif fault == "noncanonical":
+            data += b" "
+        elif fault == "manifest_limit":
+            data = b" " * 4097
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, data)
+            ^^^^^
+
+tests/test_mission_budget_audit.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_capture_identity_and_manifest_shape_fail_closed[declared_execution]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_capture_identity_and_mani4')
+fault = 'declared_execution'
+
+    @pytest.mark.parametrize("fault", ["length", "digest", "scope", "generation", "declared_execution",
+                                       "numeric_bool", "duplicate", "noncanonical", "manifest_limit"])
+    def test_capture_identity_and_manifest_shape_fail_closed(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        cap = capture(path, fixture(path))
+        if fault == "length":
+            cap["snapshot_bytes"] += 1
+        elif fault == "digest":
+            cap["snapshot_sha256"] = "0"*64
+        elif fault == "scope":
+            cap["scope"]["mission_id"] = "missing"
+        elif fault == "generation":
+            cap["store_generation"] = "0"*64
+        elif fault == "declared_execution":
+            cap["producer_execution_evidence"] = "VERIFIED"
+        elif fault == "numeric_bool":
+            cap["format_version"] = True
+        data = wire(cap)
+        if fault == "duplicate":
+            data = data.replace(b'{"capture_id":', b'{"capture_id":"other","capture_id":')
+        elif fault == "noncanonical":
+            data += b" "
+        elif fault == "manifest_limit":
+            data = b" " * 4097
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, data)
+            ^^^^^
+
+tests/test_mission_budget_audit.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_capture_identity_and_manifest_shape_fail_closed[numeric_bool]" time="0.010"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_capture_identity_and_mani5')
+fault = 'numeric_bool'
+
+    @pytest.mark.parametrize("fault", ["length", "digest", "scope", "generation", "declared_execution",
+                                       "numeric_bool", "duplicate", "noncanonical", "manifest_limit"])
+    def test_capture_identity_and_manifest_shape_fail_closed(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        cap = capture(path, fixture(path))
+        if fault == "length":
+            cap["snapshot_bytes"] += 1
+        elif fault == "digest":
+            cap["snapshot_sha256"] = "0"*64
+        elif fault == "scope":
+            cap["scope"]["mission_id"] = "missing"
+        elif fault == "generation":
+            cap["store_generation"] = "0"*64
+        elif fault == "declared_execution":
+            cap["producer_execution_evidence"] = "VERIFIED"
+        elif fault == "numeric_bool":
+            cap["format_version"] = True
+        data = wire(cap)
+        if fault == "duplicate":
+            data = data.replace(b'{"capture_id":', b'{"capture_id":"other","capture_id":')
+        elif fault == "noncanonical":
+            data += b" "
+        elif fault == "manifest_limit":
+            data = b" " * 4097
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, data)
+            ^^^^^
+
+tests/test_mission_budget_audit.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_capture_identity_and_manifest_shape_fail_closed[duplicate]" time="0.008"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_capture_identity_and_mani6')
+fault = 'duplicate'
+
+    @pytest.mark.parametrize("fault", ["length", "digest", "scope", "generation", "declared_execution",
+                                       "numeric_bool", "duplicate", "noncanonical", "manifest_limit"])
+    def test_capture_identity_and_manifest_shape_fail_closed(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        cap = capture(path, fixture(path))
+        if fault == "length":
+            cap["snapshot_bytes"] += 1
+        elif fault == "digest":
+            cap["snapshot_sha256"] = "0"*64
+        elif fault == "scope":
+            cap["scope"]["mission_id"] = "missing"
+        elif fault == "generation":
+            cap["store_generation"] = "0"*64
+        elif fault == "declared_execution":
+            cap["producer_execution_evidence"] = "VERIFIED"
+        elif fault == "numeric_bool":
+            cap["format_version"] = True
+        data = wire(cap)
+        if fault == "duplicate":
+            data = data.replace(b'{"capture_id":', b'{"capture_id":"other","capture_id":')
+        elif fault == "noncanonical":
+            data += b" "
+        elif fault == "manifest_limit":
+            data = b" " * 4097
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, data)
+            ^^^^^
+
+tests/test_mission_budget_audit.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_capture_identity_and_manifest_shape_fail_closed[noncanonical]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_capture_identity_and_mani7')
+fault = 'noncanonical'
+
+    @pytest.mark.parametrize("fault", ["length", "digest", "scope", "generation", "declared_execution",
+                                       "numeric_bool", "duplicate", "noncanonical", "manifest_limit"])
+    def test_capture_identity_and_manifest_shape_fail_closed(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        cap = capture(path, fixture(path))
+        if fault == "length":
+            cap["snapshot_bytes"] += 1
+        elif fault == "digest":
+            cap["snapshot_sha256"] = "0"*64
+        elif fault == "scope":
+            cap["scope"]["mission_id"] = "missing"
+        elif fault == "generation":
+            cap["store_generation"] = "0"*64
+        elif fault == "declared_execution":
+            cap["producer_execution_evidence"] = "VERIFIED"
+        elif fault == "numeric_bool":
+            cap["format_version"] = True
+        data = wire(cap)
+        if fault == "duplicate":
+            data = data.replace(b'{"capture_id":', b'{"capture_id":"other","capture_id":')
+        elif fault == "noncanonical":
+            data += b" "
+        elif fault == "manifest_limit":
+            data = b" " * 4097
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, data)
+            ^^^^^
+
+tests/test_mission_budget_audit.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_capture_identity_and_manifest_shape_fail_closed[manifest_limit]" time="0.009"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_capture_identity_and_mani8')
+fault = 'manifest_limit'
+
+    @pytest.mark.parametrize("fault", ["length", "digest", "scope", "generation", "declared_execution",
+                                       "numeric_bool", "duplicate", "noncanonical", "manifest_limit"])
+    def test_capture_identity_and_manifest_shape_fail_closed(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        cap = capture(path, fixture(path))
+        if fault == "length":
+            cap["snapshot_bytes"] += 1
+        elif fault == "digest":
+            cap["snapshot_sha256"] = "0"*64
+        elif fault == "scope":
+            cap["scope"]["mission_id"] = "missing"
+        elif fault == "generation":
+            cap["store_generation"] = "0"*64
+        elif fault == "declared_execution":
+            cap["producer_execution_evidence"] = "VERIFIED"
+        elif fault == "numeric_bool":
+            cap["format_version"] = True
+        data = wire(cap)
+        if fault == "duplicate":
+            data = data.replace(b'{"capture_id":', b'{"capture_id":"other","capture_id":')
+        elif fault == "noncanonical":
+            data += b" "
+        elif fault == "manifest_limit":
+            data = b" " * 4097
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, data)
+            ^^^^^
+
+tests/test_mission_budget_audit.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_malformed_decisions_and_inconsistent_history_rejected[cap_below_prior_hold]" time="0.008"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_malformed_decisions_and_i0')
+fault = 'cap_below_prior_hold'
+
+    @pytest.mark.parametrize("fault", ["cap_below_prior_hold", "duplicate_nonce", "bad_time",
+                                       "time_spelling", "decreasing", "kind", "wrong_scope", "bool",
+                                       "missing_label", "ref_change", "cost_different", "physical_cost",
+                                       "gap", "extra_schema", "duplicate_json", "reordered_shape"])
+    def test_malformed_decisions_and_inconsistent_history_rejected(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        def altered(x):
+            c = x["command"]
+            if fault == "cap_below_prior_hold":
+                c["cap"] = 380_000
+            elif fault == "duplicate_nonce":
+                with closing(sqlite3.connect(path)) as db:
+                    x["write_id"] = json.loads(db.execute("SELECT payload FROM budget_event "
+                                                          "WHERE seq=1").fetchone()[0])["write_id"]
+            elif fault == "bad_time":
+                x["at"] = "2026-01-01"
+            elif fault == "time_spelling":
+                x["at"] = "2026-01-01T00:00:00+00:00"
+            elif fault == "decreasing":
+                x["at"] = "2025-12-31T23:59:59Z"
+            elif fault == "kind":
+                c["kind"] = "claim"
+            elif fault == "wrong_scope":
+                x["scope"]["mission_id"] = "not-selected"
+            elif fault == "bool":
+                c["request"]["maximum_micro_usd"] = True
+            elif fault == "missing_label":
+                del c["kind"]
+            elif fault == "ref_change":
+                c["request"]["tariff_id"] = "another-tariff"
+            elif fault == "cost_different":
+                c["cost"]["actual_micro_usd"] = 400_001
+            elif fault == "duplicate_json":
+                return wire(x).replace(b'"at":', b'"at":"2026-01-01T00:00:00Z","at":')
+            elif fault == "reordered_shape":
+                return b" " + wire(x)
+            return x
+        if fault in ("physical_cost", "gap", "extra_schema"):
+            with closing(sqlite3.connect(path)) as db, db:
+                if fault == "physical_cost":
+                    db.execute("UPDATE budget_event SET cost_id='other' WHERE seq=4")
+                elif fault == "gap":
+                    db.execute("DELETE FROM budget_event WHERE seq=3")
+                else:
+                    db.execute("CREATE INDEX wrong ON budget_event(seq)")
+        else:
+            seq = 1 if fault == "cap_below_prior_hold" else (4 if fault == "cost_different" else 2)
+            update_event(path, seq, altered)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, wire(capture(path, scope)))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_malformed_decisions_and_inconsistent_history_rejected[duplicate_nonce]" time="0.010"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_malformed_decisions_and_i1')
+fault = 'duplicate_nonce'
+
+    @pytest.mark.parametrize("fault", ["cap_below_prior_hold", "duplicate_nonce", "bad_time",
+                                       "time_spelling", "decreasing", "kind", "wrong_scope", "bool",
+                                       "missing_label", "ref_change", "cost_different", "physical_cost",
+                                       "gap", "extra_schema", "duplicate_json", "reordered_shape"])
+    def test_malformed_decisions_and_inconsistent_history_rejected(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        def altered(x):
+            c = x["command"]
+            if fault == "cap_below_prior_hold":
+                c["cap"] = 380_000
+            elif fault == "duplicate_nonce":
+                with closing(sqlite3.connect(path)) as db:
+                    x["write_id"] = json.loads(db.execute("SELECT payload FROM budget_event "
+                                                          "WHERE seq=1").fetchone()[0])["write_id"]
+            elif fault == "bad_time":
+                x["at"] = "2026-01-01"
+            elif fault == "time_spelling":
+                x["at"] = "2026-01-01T00:00:00+00:00"
+            elif fault == "decreasing":
+                x["at"] = "2025-12-31T23:59:59Z"
+            elif fault == "kind":
+                c["kind"] = "claim"
+            elif fault == "wrong_scope":
+                x["scope"]["mission_id"] = "not-selected"
+            elif fault == "bool":
+                c["request"]["maximum_micro_usd"] = True
+            elif fault == "missing_label":
+                del c["kind"]
+            elif fault == "ref_change":
+                c["request"]["tariff_id"] = "another-tariff"
+            elif fault == "cost_different":
+                c["cost"]["actual_micro_usd"] = 400_001
+            elif fault == "duplicate_json":
+                return wire(x).replace(b'"at":', b'"at":"2026-01-01T00:00:00Z","at":')
+            elif fault == "reordered_shape":
+                return b" " + wire(x)
+            return x
+        if fault in ("physical_cost", "gap", "extra_schema"):
+            with closing(sqlite3.connect(path)) as db, db:
+                if fault == "physical_cost":
+                    db.execute("UPDATE budget_event SET cost_id='other' WHERE seq=4")
+                elif fault == "gap":
+                    db.execute("DELETE FROM budget_event WHERE seq=3")
+                else:
+                    db.execute("CREATE INDEX wrong ON budget_event(seq)")
+        else:
+            seq = 1 if fault == "cap_below_prior_hold" else (4 if fault == "cost_different" else 2)
+            update_event(path, seq, altered)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, wire(capture(path, scope)))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_malformed_decisions_and_inconsistent_history_rejected[bad_time]" time="0.010"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_malformed_decisions_and_i2')
+fault = 'bad_time'
+
+    @pytest.mark.parametrize("fault", ["cap_below_prior_hold", "duplicate_nonce", "bad_time",
+                                       "time_spelling", "decreasing", "kind", "wrong_scope", "bool",
+                                       "missing_label", "ref_change", "cost_different", "physical_cost",
+                                       "gap", "extra_schema", "duplicate_json", "reordered_shape"])
+    def test_malformed_decisions_and_inconsistent_history_rejected(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        def altered(x):
+            c = x["command"]
+            if fault == "cap_below_prior_hold":
+                c["cap"] = 380_000
+            elif fault == "duplicate_nonce":
+                with closing(sqlite3.connect(path)) as db:
+                    x["write_id"] = json.loads(db.execute("SELECT payload FROM budget_event "
+                                                          "WHERE seq=1").fetchone()[0])["write_id"]
+            elif fault == "bad_time":
+                x["at"] = "2026-01-01"
+            elif fault == "time_spelling":
+                x["at"] = "2026-01-01T00:00:00+00:00"
+            elif fault == "decreasing":
+                x["at"] = "2025-12-31T23:59:59Z"
+            elif fault == "kind":
+                c["kind"] = "claim"
+            elif fault == "wrong_scope":
+                x["scope"]["mission_id"] = "not-selected"
+            elif fault == "bool":
+                c["request"]["maximum_micro_usd"] = True
+            elif fault == "missing_label":
+                del c["kind"]
+            elif fault == "ref_change":
+                c["request"]["tariff_id"] = "another-tariff"
+            elif fault == "cost_different":
+                c["cost"]["actual_micro_usd"] = 400_001
+            elif fault == "duplicate_json":
+                return wire(x).replace(b'"at":', b'"at":"2026-01-01T00:00:00Z","at":')
+            elif fault == "reordered_shape":
+                return b" " + wire(x)
+            return x
+        if fault in ("physical_cost", "gap", "extra_schema"):
+            with closing(sqlite3.connect(path)) as db, db:
+                if fault == "physical_cost":
+                    db.execute("UPDATE budget_event SET cost_id='other' WHERE seq=4")
+                elif fault == "gap":
+                    db.execute("DELETE FROM budget_event WHERE seq=3")
+                else:
+                    db.execute("CREATE INDEX wrong ON budget_event(seq)")
+        else:
+            seq = 1 if fault == "cap_below_prior_hold" else (4 if fault == "cost_different" else 2)
+            update_event(path, seq, altered)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, wire(capture(path, scope)))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_malformed_decisions_and_inconsistent_history_rejected[time_spelling]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_malformed_decisions_and_i3')
+fault = 'time_spelling'
+
+    @pytest.mark.parametrize("fault", ["cap_below_prior_hold", "duplicate_nonce", "bad_time",
+                                       "time_spelling", "decreasing", "kind", "wrong_scope", "bool",
+                                       "missing_label", "ref_change", "cost_different", "physical_cost",
+                                       "gap", "extra_schema", "duplicate_json", "reordered_shape"])
+    def test_malformed_decisions_and_inconsistent_history_rejected(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        def altered(x):
+            c = x["command"]
+            if fault == "cap_below_prior_hold":
+                c["cap"] = 380_000
+            elif fault == "duplicate_nonce":
+                with closing(sqlite3.connect(path)) as db:
+                    x["write_id"] = json.loads(db.execute("SELECT payload FROM budget_event "
+                                                          "WHERE seq=1").fetchone()[0])["write_id"]
+            elif fault == "bad_time":
+                x["at"] = "2026-01-01"
+            elif fault == "time_spelling":
+                x["at"] = "2026-01-01T00:00:00+00:00"
+            elif fault == "decreasing":
+                x["at"] = "2025-12-31T23:59:59Z"
+            elif fault == "kind":
+                c["kind"] = "claim"
+            elif fault == "wrong_scope":
+                x["scope"]["mission_id"] = "not-selected"
+            elif fault == "bool":
+                c["request"]["maximum_micro_usd"] = True
+            elif fault == "missing_label":
+                del c["kind"]
+            elif fault == "ref_change":
+                c["request"]["tariff_id"] = "another-tariff"
+            elif fault == "cost_different":
+                c["cost"]["actual_micro_usd"] = 400_001
+            elif fault == "duplicate_json":
+                return wire(x).replace(b'"at":', b'"at":"2026-01-01T00:00:00Z","at":')
+            elif fault == "reordered_shape":
+                return b" " + wire(x)
+            return x
+        if fault in ("physical_cost", "gap", "extra_schema"):
+            with closing(sqlite3.connect(path)) as db, db:
+                if fault == "physical_cost":
+                    db.execute("UPDATE budget_event SET cost_id='other' WHERE seq=4")
+                elif fault == "gap":
+                    db.execute("DELETE FROM budget_event WHERE seq=3")
+                else:
+                    db.execute("CREATE INDEX wrong ON budget_event(seq)")
+        else:
+            seq = 1 if fault == "cap_below_prior_hold" else (4 if fault == "cost_different" else 2)
+            update_event(path, seq, altered)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, wire(capture(path, scope)))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_malformed_decisions_and_inconsistent_history_rejected[decreasing]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_malformed_decisions_and_i4')
+fault = 'decreasing'
+
+    @pytest.mark.parametrize("fault", ["cap_below_prior_hold", "duplicate_nonce", "bad_time",
+                                       "time_spelling", "decreasing", "kind", "wrong_scope", "bool",
+                                       "missing_label", "ref_change", "cost_different", "physical_cost",
+                                       "gap", "extra_schema", "duplicate_json", "reordered_shape"])
+    def test_malformed_decisions_and_inconsistent_history_rejected(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        def altered(x):
+            c = x["command"]
+            if fault == "cap_below_prior_hold":
+                c["cap"] = 380_000
+            elif fault == "duplicate_nonce":
+                with closing(sqlite3.connect(path)) as db:
+                    x["write_id"] = json.loads(db.execute("SELECT payload FROM budget_event "
+                                                          "WHERE seq=1").fetchone()[0])["write_id"]
+            elif fault == "bad_time":
+                x["at"] = "2026-01-01"
+            elif fault == "time_spelling":
+                x["at"] = "2026-01-01T00:00:00+00:00"
+            elif fault == "decreasing":
+                x["at"] = "2025-12-31T23:59:59Z"
+            elif fault == "kind":
+                c["kind"] = "claim"
+            elif fault == "wrong_scope":
+                x["scope"]["mission_id"] = "not-selected"
+            elif fault == "bool":
+                c["request"]["maximum_micro_usd"] = True
+            elif fault == "missing_label":
+                del c["kind"]
+            elif fault == "ref_change":
+                c["request"]["tariff_id"] = "another-tariff"
+            elif fault == "cost_different":
+                c["cost"]["actual_micro_usd"] = 400_001
+            elif fault == "duplicate_json":
+                return wire(x).replace(b'"at":', b'"at":"2026-01-01T00:00:00Z","at":')
+            elif fault == "reordered_shape":
+                return b" " + wire(x)
+            return x
+        if fault in ("physical_cost", "gap", "extra_schema"):
+            with closing(sqlite3.connect(path)) as db, db:
+                if fault == "physical_cost":
+                    db.execute("UPDATE budget_event SET cost_id='other' WHERE seq=4")
+                elif fault == "gap":
+                    db.execute("DELETE FROM budget_event WHERE seq=3")
+                else:
+                    db.execute("CREATE INDEX wrong ON budget_event(seq)")
+        else:
+            seq = 1 if fault == "cap_below_prior_hold" else (4 if fault == "cost_different" else 2)
+            update_event(path, seq, altered)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, wire(capture(path, scope)))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_malformed_decisions_and_inconsistent_history_rejected[kind]" time="0.009"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_malformed_decisions_and_i5')
+fault = 'kind'
+
+    @pytest.mark.parametrize("fault", ["cap_below_prior_hold", "duplicate_nonce", "bad_time",
+                                       "time_spelling", "decreasing", "kind", "wrong_scope", "bool",
+                                       "missing_label", "ref_change", "cost_different", "physical_cost",
+                                       "gap", "extra_schema", "duplicate_json", "reordered_shape"])
+    def test_malformed_decisions_and_inconsistent_history_rejected(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        def altered(x):
+            c = x["command"]
+            if fault == "cap_below_prior_hold":
+                c["cap"] = 380_000
+            elif fault == "duplicate_nonce":
+                with closing(sqlite3.connect(path)) as db:
+                    x["write_id"] = json.loads(db.execute("SELECT payload FROM budget_event "
+                                                          "WHERE seq=1").fetchone()[0])["write_id"]
+            elif fault == "bad_time":
+                x["at"] = "2026-01-01"
+            elif fault == "time_spelling":
+                x["at"] = "2026-01-01T00:00:00+00:00"
+            elif fault == "decreasing":
+                x["at"] = "2025-12-31T23:59:59Z"
+            elif fault == "kind":
+                c["kind"] = "claim"
+            elif fault == "wrong_scope":
+                x["scope"]["mission_id"] = "not-selected"
+            elif fault == "bool":
+                c["request"]["maximum_micro_usd"] = True
+            elif fault == "missing_label":
+                del c["kind"]
+            elif fault == "ref_change":
+                c["request"]["tariff_id"] = "another-tariff"
+            elif fault == "cost_different":
+                c["cost"]["actual_micro_usd"] = 400_001
+            elif fault == "duplicate_json":
+                return wire(x).replace(b'"at":', b'"at":"2026-01-01T00:00:00Z","at":')
+            elif fault == "reordered_shape":
+                return b" " + wire(x)
+            return x
+        if fault in ("physical_cost", "gap", "extra_schema"):
+            with closing(sqlite3.connect(path)) as db, db:
+                if fault == "physical_cost":
+                    db.execute("UPDATE budget_event SET cost_id='other' WHERE seq=4")
+                elif fault == "gap":
+                    db.execute("DELETE FROM budget_event WHERE seq=3")
+                else:
+                    db.execute("CREATE INDEX wrong ON budget_event(seq)")
+        else:
+            seq = 1 if fault == "cap_below_prior_hold" else (4 if fault == "cost_different" else 2)
+            update_event(path, seq, altered)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, wire(capture(path, scope)))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_malformed_decisions_and_inconsistent_history_rejected[wrong_scope]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_malformed_decisions_and_i6')
+fault = 'wrong_scope'
+
+    @pytest.mark.parametrize("fault", ["cap_below_prior_hold", "duplicate_nonce", "bad_time",
+                                       "time_spelling", "decreasing", "kind", "wrong_scope", "bool",
+                                       "missing_label", "ref_change", "cost_different", "physical_cost",
+                                       "gap", "extra_schema", "duplicate_json", "reordered_shape"])
+    def test_malformed_decisions_and_inconsistent_history_rejected(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        def altered(x):
+            c = x["command"]
+            if fault == "cap_below_prior_hold":
+                c["cap"] = 380_000
+            elif fault == "duplicate_nonce":
+                with closing(sqlite3.connect(path)) as db:
+                    x["write_id"] = json.loads(db.execute("SELECT payload FROM budget_event "
+                                                          "WHERE seq=1").fetchone()[0])["write_id"]
+            elif fault == "bad_time":
+                x["at"] = "2026-01-01"
+            elif fault == "time_spelling":
+                x["at"] = "2026-01-01T00:00:00+00:00"
+            elif fault == "decreasing":
+                x["at"] = "2025-12-31T23:59:59Z"
+            elif fault == "kind":
+                c["kind"] = "claim"
+            elif fault == "wrong_scope":
+                x["scope"]["mission_id"] = "not-selected"
+            elif fault == "bool":
+                c["request"]["maximum_micro_usd"] = True
+            elif fault == "missing_label":
+                del c["kind"]
+            elif fault == "ref_change":
+                c["request"]["tariff_id"] = "another-tariff"
+            elif fault == "cost_different":
+                c["cost"]["actual_micro_usd"] = 400_001
+            elif fault == "duplicate_json":
+                return wire(x).replace(b'"at":', b'"at":"2026-01-01T00:00:00Z","at":')
+            elif fault == "reordered_shape":
+                return b" " + wire(x)
+            return x
+        if fault in ("physical_cost", "gap", "extra_schema"):
+            with closing(sqlite3.connect(path)) as db, db:
+                if fault == "physical_cost":
+                    db.execute("UPDATE budget_event SET cost_id='other' WHERE seq=4")
+                elif fault == "gap":
+                    db.execute("DELETE FROM budget_event WHERE seq=3")
+                else:
+                    db.execute("CREATE INDEX wrong ON budget_event(seq)")
+        else:
+            seq = 1 if fault == "cap_below_prior_hold" else (4 if fault == "cost_different" else 2)
+            update_event(path, seq, altered)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, wire(capture(path, scope)))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_malformed_decisions_and_inconsistent_history_rejected[bool]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_malformed_decisions_and_i7')
+fault = 'bool'
+
+    @pytest.mark.parametrize("fault", ["cap_below_prior_hold", "duplicate_nonce", "bad_time",
+                                       "time_spelling", "decreasing", "kind", "wrong_scope", "bool",
+                                       "missing_label", "ref_change", "cost_different", "physical_cost",
+                                       "gap", "extra_schema", "duplicate_json", "reordered_shape"])
+    def test_malformed_decisions_and_inconsistent_history_rejected(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        def altered(x):
+            c = x["command"]
+            if fault == "cap_below_prior_hold":
+                c["cap"] = 380_000
+            elif fault == "duplicate_nonce":
+                with closing(sqlite3.connect(path)) as db:
+                    x["write_id"] = json.loads(db.execute("SELECT payload FROM budget_event "
+                                                          "WHERE seq=1").fetchone()[0])["write_id"]
+            elif fault == "bad_time":
+                x["at"] = "2026-01-01"
+            elif fault == "time_spelling":
+                x["at"] = "2026-01-01T00:00:00+00:00"
+            elif fault == "decreasing":
+                x["at"] = "2025-12-31T23:59:59Z"
+            elif fault == "kind":
+                c["kind"] = "claim"
+            elif fault == "wrong_scope":
+                x["scope"]["mission_id"] = "not-selected"
+            elif fault == "bool":
+                c["request"]["maximum_micro_usd"] = True
+            elif fault == "missing_label":
+                del c["kind"]
+            elif fault == "ref_change":
+                c["request"]["tariff_id"] = "another-tariff"
+            elif fault == "cost_different":
+                c["cost"]["actual_micro_usd"] = 400_001
+            elif fault == "duplicate_json":
+                return wire(x).replace(b'"at":', b'"at":"2026-01-01T00:00:00Z","at":')
+            elif fault == "reordered_shape":
+                return b" " + wire(x)
+            return x
+        if fault in ("physical_cost", "gap", "extra_schema"):
+            with closing(sqlite3.connect(path)) as db, db:
+                if fault == "physical_cost":
+                    db.execute("UPDATE budget_event SET cost_id='other' WHERE seq=4")
+                elif fault == "gap":
+                    db.execute("DELETE FROM budget_event WHERE seq=3")
+                else:
+                    db.execute("CREATE INDEX wrong ON budget_event(seq)")
+        else:
+            seq = 1 if fault == "cap_below_prior_hold" else (4 if fault == "cost_different" else 2)
+            update_event(path, seq, altered)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, wire(capture(path, scope)))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_malformed_decisions_and_inconsistent_history_rejected[missing_label]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_malformed_decisions_and_i8')
+fault = 'missing_label'
+
+    @pytest.mark.parametrize("fault", ["cap_below_prior_hold", "duplicate_nonce", "bad_time",
+                                       "time_spelling", "decreasing", "kind", "wrong_scope", "bool",
+                                       "missing_label", "ref_change", "cost_different", "physical_cost",
+                                       "gap", "extra_schema", "duplicate_json", "reordered_shape"])
+    def test_malformed_decisions_and_inconsistent_history_rejected(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        def altered(x):
+            c = x["command"]
+            if fault == "cap_below_prior_hold":
+                c["cap"] = 380_000
+            elif fault == "duplicate_nonce":
+                with closing(sqlite3.connect(path)) as db:
+                    x["write_id"] = json.loads(db.execute("SELECT payload FROM budget_event "
+                                                          "WHERE seq=1").fetchone()[0])["write_id"]
+            elif fault == "bad_time":
+                x["at"] = "2026-01-01"
+            elif fault == "time_spelling":
+                x["at"] = "2026-01-01T00:00:00+00:00"
+            elif fault == "decreasing":
+                x["at"] = "2025-12-31T23:59:59Z"
+            elif fault == "kind":
+                c["kind"] = "claim"
+            elif fault == "wrong_scope":
+                x["scope"]["mission_id"] = "not-selected"
+            elif fault == "bool":
+                c["request"]["maximum_micro_usd"] = True
+            elif fault == "missing_label":
+                del c["kind"]
+            elif fault == "ref_change":
+                c["request"]["tariff_id"] = "another-tariff"
+            elif fault == "cost_different":
+                c["cost"]["actual_micro_usd"] = 400_001
+            elif fault == "duplicate_json":
+                return wire(x).replace(b'"at":', b'"at":"2026-01-01T00:00:00Z","at":')
+            elif fault == "reordered_shape":
+                return b" " + wire(x)
+            return x
+        if fault in ("physical_cost", "gap", "extra_schema"):
+            with closing(sqlite3.connect(path)) as db, db:
+                if fault == "physical_cost":
+                    db.execute("UPDATE budget_event SET cost_id='other' WHERE seq=4")
+                elif fault == "gap":
+                    db.execute("DELETE FROM budget_event WHERE seq=3")
+                else:
+                    db.execute("CREATE INDEX wrong ON budget_event(seq)")
+        else:
+            seq = 1 if fault == "cap_below_prior_hold" else (4 if fault == "cost_different" else 2)
+            update_event(path, seq, altered)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, wire(capture(path, scope)))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_malformed_decisions_and_inconsistent_history_rejected[ref_change]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_malformed_decisions_and_i9')
+fault = 'ref_change'
+
+    @pytest.mark.parametrize("fault", ["cap_below_prior_hold", "duplicate_nonce", "bad_time",
+                                       "time_spelling", "decreasing", "kind", "wrong_scope", "bool",
+                                       "missing_label", "ref_change", "cost_different", "physical_cost",
+                                       "gap", "extra_schema", "duplicate_json", "reordered_shape"])
+    def test_malformed_decisions_and_inconsistent_history_rejected(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        def altered(x):
+            c = x["command"]
+            if fault == "cap_below_prior_hold":
+                c["cap"] = 380_000
+            elif fault == "duplicate_nonce":
+                with closing(sqlite3.connect(path)) as db:
+                    x["write_id"] = json.loads(db.execute("SELECT payload FROM budget_event "
+                                                          "WHERE seq=1").fetchone()[0])["write_id"]
+            elif fault == "bad_time":
+                x["at"] = "2026-01-01"
+            elif fault == "time_spelling":
+                x["at"] = "2026-01-01T00:00:00+00:00"
+            elif fault == "decreasing":
+                x["at"] = "2025-12-31T23:59:59Z"
+            elif fault == "kind":
+                c["kind"] = "claim"
+            elif fault == "wrong_scope":
+                x["scope"]["mission_id"] = "not-selected"
+            elif fault == "bool":
+                c["request"]["maximum_micro_usd"] = True
+            elif fault == "missing_label":
+                del c["kind"]
+            elif fault == "ref_change":
+                c["request"]["tariff_id"] = "another-tariff"
+            elif fault == "cost_different":
+                c["cost"]["actual_micro_usd"] = 400_001
+            elif fault == "duplicate_json":
+                return wire(x).replace(b'"at":', b'"at":"2026-01-01T00:00:00Z","at":')
+            elif fault == "reordered_shape":
+                return b" " + wire(x)
+            return x
+        if fault in ("physical_cost", "gap", "extra_schema"):
+            with closing(sqlite3.connect(path)) as db, db:
+                if fault == "physical_cost":
+                    db.execute("UPDATE budget_event SET cost_id='other' WHERE seq=4")
+                elif fault == "gap":
+                    db.execute("DELETE FROM budget_event WHERE seq=3")
+                else:
+                    db.execute("CREATE INDEX wrong ON budget_event(seq)")
+        else:
+            seq = 1 if fault == "cap_below_prior_hold" else (4 if fault == "cost_different" else 2)
+            update_event(path, seq, altered)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, wire(capture(path, scope)))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_malformed_decisions_and_inconsistent_history_rejected[cost_different]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_malformed_decisions_and_i10')
+fault = 'cost_different'
+
+    @pytest.mark.parametrize("fault", ["cap_below_prior_hold", "duplicate_nonce", "bad_time",
+                                       "time_spelling", "decreasing", "kind", "wrong_scope", "bool",
+                                       "missing_label", "ref_change", "cost_different", "physical_cost",
+                                       "gap", "extra_schema", "duplicate_json", "reordered_shape"])
+    def test_malformed_decisions_and_inconsistent_history_rejected(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        def altered(x):
+            c = x["command"]
+            if fault == "cap_below_prior_hold":
+                c["cap"] = 380_000
+            elif fault == "duplicate_nonce":
+                with closing(sqlite3.connect(path)) as db:
+                    x["write_id"] = json.loads(db.execute("SELECT payload FROM budget_event "
+                                                          "WHERE seq=1").fetchone()[0])["write_id"]
+            elif fault == "bad_time":
+                x["at"] = "2026-01-01"
+            elif fault == "time_spelling":
+                x["at"] = "2026-01-01T00:00:00+00:00"
+            elif fault == "decreasing":
+                x["at"] = "2025-12-31T23:59:59Z"
+            elif fault == "kind":
+                c["kind"] = "claim"
+            elif fault == "wrong_scope":
+                x["scope"]["mission_id"] = "not-selected"
+            elif fault == "bool":
+                c["request"]["maximum_micro_usd"] = True
+            elif fault == "missing_label":
+                del c["kind"]
+            elif fault == "ref_change":
+                c["request"]["tariff_id"] = "another-tariff"
+            elif fault == "cost_different":
+                c["cost"]["actual_micro_usd"] = 400_001
+            elif fault == "duplicate_json":
+                return wire(x).replace(b'"at":', b'"at":"2026-01-01T00:00:00Z","at":')
+            elif fault == "reordered_shape":
+                return b" " + wire(x)
+            return x
+        if fault in ("physical_cost", "gap", "extra_schema"):
+            with closing(sqlite3.connect(path)) as db, db:
+                if fault == "physical_cost":
+                    db.execute("UPDATE budget_event SET cost_id='other' WHERE seq=4")
+                elif fault == "gap":
+                    db.execute("DELETE FROM budget_event WHERE seq=3")
+                else:
+                    db.execute("CREATE INDEX wrong ON budget_event(seq)")
+        else:
+            seq = 1 if fault == "cap_below_prior_hold" else (4 if fault == "cost_different" else 2)
+            update_event(path, seq, altered)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, wire(capture(path, scope)))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_malformed_decisions_and_inconsistent_history_rejected[physical_cost]" time="0.009"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_malformed_decisions_and_i11')
+fault = 'physical_cost'
+
+    @pytest.mark.parametrize("fault", ["cap_below_prior_hold", "duplicate_nonce", "bad_time",
+                                       "time_spelling", "decreasing", "kind", "wrong_scope", "bool",
+                                       "missing_label", "ref_change", "cost_different", "physical_cost",
+                                       "gap", "extra_schema", "duplicate_json", "reordered_shape"])
+    def test_malformed_decisions_and_inconsistent_history_rejected(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        def altered(x):
+            c = x["command"]
+            if fault == "cap_below_prior_hold":
+                c["cap"] = 380_000
+            elif fault == "duplicate_nonce":
+                with closing(sqlite3.connect(path)) as db:
+                    x["write_id"] = json.loads(db.execute("SELECT payload FROM budget_event "
+                                                          "WHERE seq=1").fetchone()[0])["write_id"]
+            elif fault == "bad_time":
+                x["at"] = "2026-01-01"
+            elif fault == "time_spelling":
+                x["at"] = "2026-01-01T00:00:00+00:00"
+            elif fault == "decreasing":
+                x["at"] = "2025-12-31T23:59:59Z"
+            elif fault == "kind":
+                c["kind"] = "claim"
+            elif fault == "wrong_scope":
+                x["scope"]["mission_id"] = "not-selected"
+            elif fault == "bool":
+                c["request"]["maximum_micro_usd"] = True
+            elif fault == "missing_label":
+                del c["kind"]
+            elif fault == "ref_change":
+                c["request"]["tariff_id"] = "another-tariff"
+            elif fault == "cost_different":
+                c["cost"]["actual_micro_usd"] = 400_001
+            elif fault == "duplicate_json":
+                return wire(x).replace(b'"at":', b'"at":"2026-01-01T00:00:00Z","at":')
+            elif fault == "reordered_shape":
+                return b" " + wire(x)
+            return x
+        if fault in ("physical_cost", "gap", "extra_schema"):
+            with closing(sqlite3.connect(path)) as db, db:
+                if fault == "physical_cost":
+                    db.execute("UPDATE budget_event SET cost_id='other' WHERE seq=4")
+                elif fault == "gap":
+                    db.execute("DELETE FROM budget_event WHERE seq=3")
+                else:
+                    db.execute("CREATE INDEX wrong ON budget_event(seq)")
+        else:
+            seq = 1 if fault == "cap_below_prior_hold" else (4 if fault == "cost_different" else 2)
+            update_event(path, seq, altered)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, wire(capture(path, scope)))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_malformed_decisions_and_inconsistent_history_rejected[gap]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_malformed_decisions_and_i12')
+fault = 'gap'
+
+    @pytest.mark.parametrize("fault", ["cap_below_prior_hold", "duplicate_nonce", "bad_time",
+                                       "time_spelling", "decreasing", "kind", "wrong_scope", "bool",
+                                       "missing_label", "ref_change", "cost_different", "physical_cost",
+                                       "gap", "extra_schema", "duplicate_json", "reordered_shape"])
+    def test_malformed_decisions_and_inconsistent_history_rejected(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        def altered(x):
+            c = x["command"]
+            if fault == "cap_below_prior_hold":
+                c["cap"] = 380_000
+            elif fault == "duplicate_nonce":
+                with closing(sqlite3.connect(path)) as db:
+                    x["write_id"] = json.loads(db.execute("SELECT payload FROM budget_event "
+                                                          "WHERE seq=1").fetchone()[0])["write_id"]
+            elif fault == "bad_time":
+                x["at"] = "2026-01-01"
+            elif fault == "time_spelling":
+                x["at"] = "2026-01-01T00:00:00+00:00"
+            elif fault == "decreasing":
+                x["at"] = "2025-12-31T23:59:59Z"
+            elif fault == "kind":
+                c["kind"] = "claim"
+            elif fault == "wrong_scope":
+                x["scope"]["mission_id"] = "not-selected"
+            elif fault == "bool":
+                c["request"]["maximum_micro_usd"] = True
+            elif fault == "missing_label":
+                del c["kind"]
+            elif fault == "ref_change":
+                c["request"]["tariff_id"] = "another-tariff"
+            elif fault == "cost_different":
+                c["cost"]["actual_micro_usd"] = 400_001
+            elif fault == "duplicate_json":
+                return wire(x).replace(b'"at":', b'"at":"2026-01-01T00:00:00Z","at":')
+            elif fault == "reordered_shape":
+                return b" " + wire(x)
+            return x
+        if fault in ("physical_cost", "gap", "extra_schema"):
+            with closing(sqlite3.connect(path)) as db, db:
+                if fault == "physical_cost":
+                    db.execute("UPDATE budget_event SET cost_id='other' WHERE seq=4")
+                elif fault == "gap":
+                    db.execute("DELETE FROM budget_event WHERE seq=3")
+                else:
+                    db.execute("CREATE INDEX wrong ON budget_event(seq)")
+        else:
+            seq = 1 if fault == "cap_below_prior_hold" else (4 if fault == "cost_different" else 2)
+            update_event(path, seq, altered)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, wire(capture(path, scope)))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_malformed_decisions_and_inconsistent_history_rejected[extra_schema]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_malformed_decisions_and_i13')
+fault = 'extra_schema'
+
+    @pytest.mark.parametrize("fault", ["cap_below_prior_hold", "duplicate_nonce", "bad_time",
+                                       "time_spelling", "decreasing", "kind", "wrong_scope", "bool",
+                                       "missing_label", "ref_change", "cost_different", "physical_cost",
+                                       "gap", "extra_schema", "duplicate_json", "reordered_shape"])
+    def test_malformed_decisions_and_inconsistent_history_rejected(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        def altered(x):
+            c = x["command"]
+            if fault == "cap_below_prior_hold":
+                c["cap"] = 380_000
+            elif fault == "duplicate_nonce":
+                with closing(sqlite3.connect(path)) as db:
+                    x["write_id"] = json.loads(db.execute("SELECT payload FROM budget_event "
+                                                          "WHERE seq=1").fetchone()[0])["write_id"]
+            elif fault == "bad_time":
+                x["at"] = "2026-01-01"
+            elif fault == "time_spelling":
+                x["at"] = "2026-01-01T00:00:00+00:00"
+            elif fault == "decreasing":
+                x["at"] = "2025-12-31T23:59:59Z"
+            elif fault == "kind":
+                c["kind"] = "claim"
+            elif fault == "wrong_scope":
+                x["scope"]["mission_id"] = "not-selected"
+            elif fault == "bool":
+                c["request"]["maximum_micro_usd"] = True
+            elif fault == "missing_label":
+                del c["kind"]
+            elif fault == "ref_change":
+                c["request"]["tariff_id"] = "another-tariff"
+            elif fault == "cost_different":
+                c["cost"]["actual_micro_usd"] = 400_001
+            elif fault == "duplicate_json":
+                return wire(x).replace(b'"at":', b'"at":"2026-01-01T00:00:00Z","at":')
+            elif fault == "reordered_shape":
+                return b" " + wire(x)
+            return x
+        if fault in ("physical_cost", "gap", "extra_schema"):
+            with closing(sqlite3.connect(path)) as db, db:
+                if fault == "physical_cost":
+                    db.execute("UPDATE budget_event SET cost_id='other' WHERE seq=4")
+                elif fault == "gap":
+                    db.execute("DELETE FROM budget_event WHERE seq=3")
+                else:
+                    db.execute("CREATE INDEX wrong ON budget_event(seq)")
+        else:
+            seq = 1 if fault == "cap_below_prior_hold" else (4 if fault == "cost_different" else 2)
+            update_event(path, seq, altered)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, wire(capture(path, scope)))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_malformed_decisions_and_inconsistent_history_rejected[duplicate_json]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_malformed_decisions_and_i14')
+fault = 'duplicate_json'
+
+    @pytest.mark.parametrize("fault", ["cap_below_prior_hold", "duplicate_nonce", "bad_time",
+                                       "time_spelling", "decreasing", "kind", "wrong_scope", "bool",
+                                       "missing_label", "ref_change", "cost_different", "physical_cost",
+                                       "gap", "extra_schema", "duplicate_json", "reordered_shape"])
+    def test_malformed_decisions_and_inconsistent_history_rejected(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        def altered(x):
+            c = x["command"]
+            if fault == "cap_below_prior_hold":
+                c["cap"] = 380_000
+            elif fault == "duplicate_nonce":
+                with closing(sqlite3.connect(path)) as db:
+                    x["write_id"] = json.loads(db.execute("SELECT payload FROM budget_event "
+                                                          "WHERE seq=1").fetchone()[0])["write_id"]
+            elif fault == "bad_time":
+                x["at"] = "2026-01-01"
+            elif fault == "time_spelling":
+                x["at"] = "2026-01-01T00:00:00+00:00"
+            elif fault == "decreasing":
+                x["at"] = "2025-12-31T23:59:59Z"
+            elif fault == "kind":
+                c["kind"] = "claim"
+            elif fault == "wrong_scope":
+                x["scope"]["mission_id"] = "not-selected"
+            elif fault == "bool":
+                c["request"]["maximum_micro_usd"] = True
+            elif fault == "missing_label":
+                del c["kind"]
+            elif fault == "ref_change":
+                c["request"]["tariff_id"] = "another-tariff"
+            elif fault == "cost_different":
+                c["cost"]["actual_micro_usd"] = 400_001
+            elif fault == "duplicate_json":
+                return wire(x).replace(b'"at":', b'"at":"2026-01-01T00:00:00Z","at":')
+            elif fault == "reordered_shape":
+                return b" " + wire(x)
+            return x
+        if fault in ("physical_cost", "gap", "extra_schema"):
+            with closing(sqlite3.connect(path)) as db, db:
+                if fault == "physical_cost":
+                    db.execute("UPDATE budget_event SET cost_id='other' WHERE seq=4")
+                elif fault == "gap":
+                    db.execute("DELETE FROM budget_event WHERE seq=3")
+                else:
+                    db.execute("CREATE INDEX wrong ON budget_event(seq)")
+        else:
+            seq = 1 if fault == "cap_below_prior_hold" else (4 if fault == "cost_different" else 2)
+            update_event(path, seq, altered)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, wire(capture(path, scope)))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_malformed_decisions_and_inconsistent_history_rejected[reordered_shape]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_malformed_decisions_and_i15')
+fault = 'reordered_shape'
+
+    @pytest.mark.parametrize("fault", ["cap_below_prior_hold", "duplicate_nonce", "bad_time",
+                                       "time_spelling", "decreasing", "kind", "wrong_scope", "bool",
+                                       "missing_label", "ref_change", "cost_different", "physical_cost",
+                                       "gap", "extra_schema", "duplicate_json", "reordered_shape"])
+    def test_malformed_decisions_and_inconsistent_history_rejected(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        def altered(x):
+            c = x["command"]
+            if fault == "cap_below_prior_hold":
+                c["cap"] = 380_000
+            elif fault == "duplicate_nonce":
+                with closing(sqlite3.connect(path)) as db:
+                    x["write_id"] = json.loads(db.execute("SELECT payload FROM budget_event "
+                                                          "WHERE seq=1").fetchone()[0])["write_id"]
+            elif fault == "bad_time":
+                x["at"] = "2026-01-01"
+            elif fault == "time_spelling":
+                x["at"] = "2026-01-01T00:00:00+00:00"
+            elif fault == "decreasing":
+                x["at"] = "2025-12-31T23:59:59Z"
+            elif fault == "kind":
+                c["kind"] = "claim"
+            elif fault == "wrong_scope":
+                x["scope"]["mission_id"] = "not-selected"
+            elif fault == "bool":
+                c["request"]["maximum_micro_usd"] = True
+            elif fault == "missing_label":
+                del c["kind"]
+            elif fault == "ref_change":
+                c["request"]["tariff_id"] = "another-tariff"
+            elif fault == "cost_different":
+                c["cost"]["actual_micro_usd"] = 400_001
+            elif fault == "duplicate_json":
+                return wire(x).replace(b'"at":', b'"at":"2026-01-01T00:00:00Z","at":')
+            elif fault == "reordered_shape":
+                return b" " + wire(x)
+            return x
+        if fault in ("physical_cost", "gap", "extra_schema"):
+            with closing(sqlite3.connect(path)) as db, db:
+                if fault == "physical_cost":
+                    db.execute("UPDATE budget_event SET cost_id='other' WHERE seq=4")
+                elif fault == "gap":
+                    db.execute("DELETE FROM budget_event WHERE seq=3")
+                else:
+                    db.execute("CREATE INDEX wrong ON budget_event(seq)")
+        else:
+            seq = 1 if fault == "cap_below_prior_hold" else (4 if fault == "cost_different" else 2)
+            update_event(path, seq, altered)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, wire(capture(path, scope)))
+            ^^^^^
+
+tests/test_mission_budget_audit.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_portable_export_recomputes_summary_and_selected_history[summary]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_portable_export_recompute0')
+fault = 'summary'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+&gt;       m = api()
+            ^^^^^
+
+tests/test_mission_budget_audit.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_portable_export_recomputes_summary_and_selected_history[dtype]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_portable_export_recompute1')
+fault = 'dtype'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+&gt;       m = api()
+            ^^^^^
+
+tests/test_mission_budget_audit.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_portable_export_recomputes_summary_and_selected_history[row]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_portable_export_recompute2')
+fault = 'row'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+&gt;       m = api()
+            ^^^^^
+
+tests/test_mission_budget_audit.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_portable_export_recomputes_summary_and_selected_history[order]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_portable_export_recompute3')
+fault = 'order'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+&gt;       m = api()
+            ^^^^^
+
+tests/test_mission_budget_audit.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_portable_export_recomputes_summary_and_selected_history[digest]" time="0.008"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_portable_export_recompute4')
+fault = 'digest'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+&gt;       m = api()
+            ^^^^^
+
+tests/test_mission_budget_audit.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_portable_export_recomputes_summary_and_selected_history[scope]" time="0.008"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_portable_export_recompute5')
+fault = 'scope'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+&gt;       m = api()
+            ^^^^^
+
+tests/test_mission_budget_audit.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_portable_export_recomputes_summary_and_selected_history[coverage]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_portable_export_recompute6')
+fault = 'coverage'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+&gt;       m = api()
+            ^^^^^
+
+tests/test_mission_budget_audit.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_portable_export_recomputes_summary_and_selected_history[extra]" time="0.008"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_portable_export_recompute7')
+fault = 'extra'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+&gt;       m = api()
+            ^^^^^
+
+tests/test_mission_budget_audit.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_portable_export_recomputes_summary_and_selected_history[empty]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_portable_export_recompute8')
+fault = 'empty'
+
+    @pytest.mark.parametrize("fault", ["summary", "dtype", "row", "order", "digest", "scope",
+                                       "coverage", "extra", "empty"])
+    def test_portable_export_recomputes_summary_and_selected_history(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+&gt;       m = api()
+            ^^^^^
+
+tests/test_mission_budget_audit.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_capture_with_side_files_never_opens_sqlite[-wal]" time="0.008"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_capture_with_side_files_n0')
+suffix = '-wal'
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x107416570&gt;
+
+    @pytest.mark.parametrize("suffix", ["-wal", "-shm", "-journal"])
+    def test_capture_with_side_files_never_opens_sqlite(tmp_path, suffix, monkeypatch):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        (tmp_path / (path.name + suffix)).write_bytes(b"synthetic side file")
+        monkeypatch.setattr(sqlite3, "connect", lambda *args, **kw: pytest.fail("opened SQLite"))
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, manifest)
+            ^^^^^
+
+tests/test_mission_budget_audit.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_capture_with_side_files_never_opens_sqlite[-shm]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_capture_with_side_files_n1')
+suffix = '-shm'
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x107416420&gt;
+
+    @pytest.mark.parametrize("suffix", ["-wal", "-shm", "-journal"])
+    def test_capture_with_side_files_never_opens_sqlite(tmp_path, suffix, monkeypatch):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        (tmp_path / (path.name + suffix)).write_bytes(b"synthetic side file")
+        monkeypatch.setattr(sqlite3, "connect", lambda *args, **kw: pytest.fail("opened SQLite"))
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, manifest)
+            ^^^^^
+
+tests/test_mission_budget_audit.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_capture_with_side_files_never_opens_sqlite[-journal]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_capture_with_side_files_n2')
+suffix = '-journal'
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1073e05c0&gt;
+
+    @pytest.mark.parametrize("suffix", ["-wal", "-shm", "-journal"])
+    def test_capture_with_side_files_never_opens_sqlite(tmp_path, suffix, monkeypatch):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        (tmp_path / (path.name + suffix)).write_bytes(b"synthetic side file")
+        monkeypatch.setattr(sqlite3, "connect", lambda *args, **kw: pytest.fail("opened SQLite"))
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(path, manifest)
+            ^^^^^
+
+tests/test_mission_budget_audit.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_capture_aliases_deny_before_sqlite[sym]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_capture_aliases_deny_befo0')
+alias = 'sym'
+
+    @pytest.mark.parametrize("alias", ["sym", "hard"])
+    def test_capture_aliases_deny_before_sqlite(tmp_path, alias):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        linked = tmp_path / "alias.sqlite"
+        if alias == "sym":
+            linked.symlink_to(path)
+        else:
+            os.link(path, linked)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(linked, manifest)
+            ^^^^^
+
+tests/test_mission_budget_audit.py:260: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_capture_aliases_deny_before_sqlite[hard]" time="0.007"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_capture_aliases_deny_befo1')
+alias = 'hard'
+
+    @pytest.mark.parametrize("alias", ["sym", "hard"])
+    def test_capture_aliases_deny_before_sqlite(tmp_path, alias):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        linked = tmp_path / "alias.sqlite"
+        if alias == "sym":
+            linked.symlink_to(path)
+        else:
+            os.link(path, linked)
+        with pytest.raises(ValueError):
+&gt;           api().audit_snapshot(linked, manifest)
+            ^^^^^
+
+tests/test_mission_budget_audit.py:260: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase><testcase classname="tests.test_mission_budget_audit" name="test_offset_and_microsecond_timestamps_preserve_original_lexical_form" time="0.002"><failure message="Failed: independent budget snapshot auditor is missing">def api():
+        try:
+&gt;           return importlib.import_module("audit_mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_mission_budget_audit.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'audit_mission_budget_lab'
+import_ = &lt;function _gcd_import at 0x1019d40e0&gt;
+
+&gt;   ???
+E   ModuleNotFoundError: No module named 'audit_mission_budget_lab'
+
+&lt;frozen importlib._bootstrap&gt;:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-816/test_offset_and_microsecond_ti0')
+
+    def test_offset_and_microsecond_timestamps_preserve_original_lexical_form(tmp_path):
+        path = tmp_path / "budget.sqlite"
+        dt = datetime(2026, 11, 1, 1, 2, 3, 1200, tzinfo=timezone(-timedelta(hours=3, minutes=30)))
+        _, scope, *_ = owned(path, initialize=True, now=dt)
+        manifest = wire(capture(path, scope))
+&gt;       result = api().audit_snapshot(path, manifest)
+                 ^^^^^
+
+tests/test_mission_budget_audit.py:268: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("audit_mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "audit_mission_budget_lab":
+                raise
+&gt;           pytest.fail("independent budget snapshot auditor is missing")
+E           Failed: independent budget snapshot auditor is missing
+
+tests/test_mission_budget_audit.py:30: Failed</failure></testcase></testsuite></testsuites>

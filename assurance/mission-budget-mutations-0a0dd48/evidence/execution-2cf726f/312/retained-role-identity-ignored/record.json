@@ -1,0 +1,68 @@
+{
+  "lane": "312",
+  "mutation": {
+    "name": "retained-role-identity-ignored",
+    "path": "tools/mission_budget_lab.py",
+    "old": "self._grants.get(role) is not grant",
+    "new": "False",
+    "test": "test_mission_budget_lab.py::test_authority_identity_scope_and_expiry_are_checked_before_io",
+    "native": false,
+    "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+    "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+  },
+  "state": "INCONCLUSIVE",
+  "raw_canonical_classification": "INCONCLUSIVE",
+  "patch_sha256": "2786e34dacb48db1127de1d555896f4880493c6d90295a5dc99ae757a90367ea",
+  "target_before_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+  "native_control": false,
+  "baseline": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-execution-2cf726f/checkout/.venv/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/retained-role-identity-ignored/baseline",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/retained-role-identity-ignored/snapshot-b9iifp0s/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_authority_identity_scope_and_expiry_are_checked_before_io",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/retained-role-identity-ignored/baseline/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/retained-role-identity-ignored/snapshot-b9iifp0s/subject",
+    "returncode": 0,
+    "classification": "SURVIVED",
+    "stdout_sha256": "0dff5a7b4f7b627aa5d5ba9609862b0c83a9c34efeac8569b0ff66edb0c0e2d9",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "cc3d6933f5e99c05613795f35ba50cd711a06908ea7d106dee74f6b9346b2bff",
+    "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exception_plugin_sha256": "0945fee8b35461c8972d14362b7157f809e8165bd75d09f7b8d9043254bada1e"
+  },
+  "target_after_sha256": "9cf4d0814f147150783cc17cc3005bb360196e9165404a3ba44a944a601e2c4f",
+  "mutant": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-execution-2cf726f/checkout/.venv/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/retained-role-identity-ignored/mutant",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/retained-role-identity-ignored/snapshot-b9iifp0s/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_authority_identity_scope_and_expiry_are_checked_before_io",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/retained-role-identity-ignored/mutant/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/retained-role-identity-ignored/snapshot-b9iifp0s/subject",
+    "returncode": 1,
+    "classification": "INCONCLUSIVE",
+    "stdout_sha256": "36327c170ab66ae24c111224ce30d5f9f8d5768288bf0cb86125a1ae6ab087eb",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "91253b252dfd377fcf042c2d6f14045989b6fa766edec5f431f8e39842abb518",
+    "exception_classes_sha256": "97a1582ddcd0b9e45145002ca777aea63be26db1b78ea35ae02d69b2645d651f",
+    "exception_plugin_sha256": "48bba99d540eb2266ea0da7667ac7e30b353ec272d37754b1a15d775d8d2ab61"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "lane": "314",
+  "mutation": {
+    "name": "missing-cap-silently-defaulted",
+    "path": "tools/mission_budget_lab.py",
+    "old": "        balance = self.balance()",
+    "new": "        if self.config is None:\n            self.config = Configuration(self.scope, \"micro\", 500_000, at)\n        balance = self.balance()",
+    "test": "test_mission_budget_lab.py::test_default_deny_and_immutable_cap",
+    "native": false,
+    "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+    "designated_test_sha256": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+  },
+  "state": "KILLED",
+  "raw_canonical_classification": "KILLED",
+  "patch_sha256": "8bdbc94b90c91c4cf85fced02d3774b2379930f64a14dca1f0027a957aead978",
+  "target_before_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "test_sha256": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174",
+  "native_control": false,
+  "baseline": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/checkout-0a0dd48/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/missing-cap-silently-defaulted/baseline",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/missing-cap-silently-defaulted/snapshot-3ef_4k_e/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_default_deny_and_immutable_cap",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/missing-cap-silently-defaulted/baseline/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/missing-cap-silently-defaulted/snapshot-3ef_4k_e/subject",
+    "returncode": 0,
+    "classification": "SURVIVED",
+    "stdout_sha256": "59907462a8d5fd93406cdf4c7d1eb2f7b7a96664ae85c4ec202693d419cd019e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "e62f6bd295266298ffe69b6405b107fef62145cfa3cbac2b75243698ee274787",
+    "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exception_plugin_sha256": "a89bfc9cc13fea9f5d4ff0c60293bfce847f2b497be47e19a003b2c252bee5fe"
+  },
+  "target_after_sha256": "09681047e81e645e1911f70f87f0a0247d343fa54a87c444c35d6a7993b11497",
+  "mutant": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/checkout-0a0dd48/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/missing-cap-silently-defaulted/mutant",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/missing-cap-silently-defaulted/snapshot-3ef_4k_e/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_default_deny_and_immutable_cap",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/missing-cap-silently-defaulted/mutant/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/missing-cap-silently-defaulted/snapshot-3ef_4k_e/subject",
+    "returncode": 1,
+    "classification": "KILLED",
+    "stdout_sha256": "372c959f1335c89b97c4a84569035728c893632a46adad7fa21dd2408e7fee8a",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "55f836a0749fd2c195c5371ffb7aa2b3292e8410e7eee3b7e27a05dbff095980",
+    "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+    "exception_plugin_sha256": "931d27b1878047621720e3f2d10e446d34dedfb8012418b3bbed9245d56c0036"
+  }
+}

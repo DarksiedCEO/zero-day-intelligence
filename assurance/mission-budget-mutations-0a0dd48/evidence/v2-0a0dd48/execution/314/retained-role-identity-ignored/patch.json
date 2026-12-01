@@ -1,0 +1,10 @@
+{
+  "name": "retained-role-identity-ignored",
+  "path": "tools/mission_budget_lab.py",
+  "old": "self._grants.get(role) is not grant",
+  "new": "False",
+  "test": "test_mission_budget_lab.py::test_equivalent_copied_work_grant_is_denied_before_owner_storage",
+  "native": false,
+  "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "designated_test_sha256": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+}

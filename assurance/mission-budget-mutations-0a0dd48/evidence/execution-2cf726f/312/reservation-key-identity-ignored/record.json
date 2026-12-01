@@ -1,0 +1,68 @@
+{
+  "lane": "312",
+  "mutation": {
+    "name": "reservation-key-identity-ignored",
+    "path": "tools/mission_budget_lab.py",
+    "old": "if previous is not None and previous.request != request:",
+    "new": "if False:",
+    "test": "test_mission_budget_lab.py::test_reserve_replay_full_operation_identity_and_balance",
+    "native": false,
+    "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+    "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+  },
+  "state": "KILLED",
+  "raw_canonical_classification": "KILLED",
+  "patch_sha256": "69cc79e4556bd2889aa133060ac34b263ad4cf1424299650562728d30ee76bea",
+  "target_before_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+  "native_control": false,
+  "baseline": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-execution-2cf726f/checkout/.venv/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/reservation-key-identity-ignored/baseline",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/reservation-key-identity-ignored/snapshot-37cx7u7p/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_reserve_replay_full_operation_identity_and_balance",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/reservation-key-identity-ignored/baseline/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/reservation-key-identity-ignored/snapshot-37cx7u7p/subject",
+    "returncode": 0,
+    "classification": "SURVIVED",
+    "stdout_sha256": "99a24796443a1d07f66a424f8116a06a2079063af758e7d3c87801c191ad2ecd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "1c8e36e213f621d31f9357a5705e8e04f3cffdcbcd8719feefa928ad883c4db0",
+    "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exception_plugin_sha256": "0d2d38494bbc70b5faf9ebeb234e2033e57927b7cafe206d0f03d8bdd3115549"
+  },
+  "target_after_sha256": "bfe6564da53db8bb2a6a959a69dfd6f1f3e1f5c1b63577063745f64498f7873e",
+  "mutant": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-execution-2cf726f/checkout/.venv/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/reservation-key-identity-ignored/mutant",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/reservation-key-identity-ignored/snapshot-37cx7u7p/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_reserve_replay_full_operation_identity_and_balance",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/reservation-key-identity-ignored/mutant/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/reservation-key-identity-ignored/snapshot-37cx7u7p/subject",
+    "returncode": 1,
+    "classification": "KILLED",
+    "stdout_sha256": "57ef09e4e36d8ae37470cc668b43e0556078a214fc3a1d422503e150a050cd08",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "000419fd6c427755bf0fc57f571df8c8dd8cd527c1dfe1df494a8b0259c64584",
+    "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+    "exception_plugin_sha256": "f33adf87b6d5103412d24d94d5a71ad45f8d19cdf2c34c8a91a5b6542a1da29f"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "lane": "314",
+  "mutation": {
+    "name": "durable-decision-prefix-ignored",
+    "path": "tools/mission_budget_lab.py",
+    "old": "if rows[:len(expected)] != expected:",
+    "new": "if False:",
+    "test": "test_mission_budget_lab.py::test_same_clock_competing_commit_cannot_confirm_another_owners_claim",
+    "native": false,
+    "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+    "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+  },
+  "state": "KILLED",
+  "raw_canonical_classification": "KILLED",
+  "patch_sha256": "f5f1990593402fcf038129eea8d50372e90f0ea381211e9e29978b471266a0c2",
+  "target_before_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+  "native_control": false,
+  "baseline": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-execution-2cf726f/checkout/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/durable-decision-prefix-ignored/baseline",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/durable-decision-prefix-ignored/snapshot-0r6cwxs5/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_same_clock_competing_commit_cannot_confirm_another_owners_claim",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/durable-decision-prefix-ignored/baseline/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/durable-decision-prefix-ignored/snapshot-0r6cwxs5/subject",
+    "returncode": 0,
+    "classification": "SURVIVED",
+    "stdout_sha256": "59907462a8d5fd93406cdf4c7d1eb2f7b7a96664ae85c4ec202693d419cd019e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "18834f7e78bf247a7be5c4718d33d8bcaeed390daf931f8bf6972809ac1afa49",
+    "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exception_plugin_sha256": "6740645a4576f16076fdf55f31b5f989b65d9f60266eb26bdbefd457f49168d7"
+  },
+  "target_after_sha256": "939f4e787d3e2852f5f6904878efa8a764183429fc801f13dc371eb88ced74f3",
+  "mutant": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-execution-2cf726f/checkout/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/durable-decision-prefix-ignored/mutant",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/durable-decision-prefix-ignored/snapshot-0r6cwxs5/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_same_clock_competing_commit_cannot_confirm_another_owners_claim",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/durable-decision-prefix-ignored/mutant/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/durable-decision-prefix-ignored/snapshot-0r6cwxs5/subject",
+    "returncode": 1,
+    "classification": "KILLED",
+    "stdout_sha256": "20a2ace35e17260b45fcdb76c7de57373ee61b4271393f8b8385c00f3772300c",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "605c5d89d1ff43d7dc9ff180f2c7e07154744472191c6fe32e7b83b2f10ba4d2",
+    "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+    "exception_plugin_sha256": "b6c2b53e12f96ad664a7e230f3059dbca3fa128c1eedbb8561ca119070dade90"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "lane": "312",
+  "mutation": {
+    "name": "store-generation-ignored",
+    "path": "tools/mission_budget_lab.py",
+    "old": "if generation is not None and actual != generation:",
+    "new": "if False:",
+    "test": "test_mission_budget_lab.py::test_changed_store_generation_cannot_acknowledge_an_original_claim",
+    "native": false,
+    "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+    "designated_test_sha256": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+  },
+  "state": "KILLED",
+  "raw_canonical_classification": "KILLED",
+  "patch_sha256": "38381e5c2f106622a204272916676c10e8e1db476481fc026b80b302e8b2e274",
+  "target_before_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "test_sha256": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174",
+  "native_control": false,
+  "baseline": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/checkout-0a0dd48/.venv/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/312/store-generation-ignored/baseline",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/312/store-generation-ignored/snapshot-er794n2y/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_changed_store_generation_cannot_acknowledge_an_original_claim",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/312/store-generation-ignored/baseline/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/312/store-generation-ignored/snapshot-er794n2y/subject",
+    "returncode": 0,
+    "classification": "SURVIVED",
+    "stdout_sha256": "99a24796443a1d07f66a424f8116a06a2079063af758e7d3c87801c191ad2ecd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "e5a64e761c9397a7c6d44b662acbec3e68014b1968077e26b5a0d824aaee072f",
+    "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exception_plugin_sha256": "bd2980f65876a8892d5db5d24b348a6b0b6f0bc4cb739ed7fb6b59d4e325b3d4"
+  },
+  "target_after_sha256": "babf8e11db7591e7b0e6c00247385c487d0f15fcdcc93eaa72fe2501393ebb50",
+  "mutant": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/checkout-0a0dd48/.venv/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/312/store-generation-ignored/mutant",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/312/store-generation-ignored/snapshot-er794n2y/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_changed_store_generation_cannot_acknowledge_an_original_claim",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/312/store-generation-ignored/mutant/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/312/store-generation-ignored/snapshot-er794n2y/subject",
+    "returncode": 1,
+    "classification": "KILLED",
+    "stdout_sha256": "349f1ac0bb3500e2e267552b3bb5ad5b571f035435846f46ffa8223a5287fec8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "277f816e359c0b5fa989ecdfcddb61d2c997decd2c8399297428a8616d40e850",
+    "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+    "exception_plugin_sha256": "dac1e0376226785a4d8e24e3f7e2931afaedf4afb040a34b41f04708246e42ae"
+  }
+}

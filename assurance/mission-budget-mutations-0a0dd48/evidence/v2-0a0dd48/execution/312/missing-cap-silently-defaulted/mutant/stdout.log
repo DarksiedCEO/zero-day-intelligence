@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_default_deny_and_immutable_cap ______________________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-922/test_default_deny_and_immutabl0')
+
+    def test_default_deny_and_immutable_cap(tmp_path):
+        m = api()
+        b, g = owner(tmp_path / "budget.sqlite", initialize=True)
+>       with pytest.raises(m.BudgetDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BudgetDenied
+
+tests/test_mission_budget_lab.py:99: Failed
+=========================== short test summary info ============================
+FAILED tests/test_mission_budget_lab.py::test_default_deny_and_immutable_cap
+1 failed in 0.07s

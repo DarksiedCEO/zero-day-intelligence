@@ -1,0 +1,24 @@
+{
+  "state": "PASSED",
+  "commit": "0a0dd48a2ed1071899177d95fd3a0f0d5a9b1e3b",
+  "tree": "28238a3bda6b7ca3ac7b70e6e0bbb4bd6ab4f6d3",
+  "source_binding": "PINNED_CLEAN",
+  "source_unchanged": true,
+  "clean_baselines": 28,
+  "mutants_killed": 28,
+  "actual_mutant_classes": {
+    "pytest.fail": 24,
+    "builtins.AssertionError": 4
+  },
+  "parent_session": 74086,
+  "parent_observed_exit": 0,
+  "parent_observation_chunk": "283b25",
+  "attribution": "Builder-observed tool return, no independent attestation",
+  "source_path_changes_from_original_round": [
+    "tests/test_mission_budget_lab.py"
+  ],
+  "original_campaign_preserved": "24KILLED/2INCONCLUSIVE/2SURVIVED",
+  "qualification": "HELD",
+  "model_invocations": 0,
+  "real_spend": 0
+}

@@ -1,0 +1,68 @@
+{
+  "scope": "Final portable verifier only; no subject test rerun",
+  "verifier_sha256": "f5fa6502cb5c80ed84ef74b25e2d6fc6bfe4dc87be05d6f644114eca830cbbff",
+  "controls": [
+    {
+      "name": "optimization-refused",
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-O",
+        "-B",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/assurance/mission-budget-mutations-0a0dd48/verify.py"
+      ],
+      "observed_exit": 2,
+      "expected_exit": 2,
+      "stdout": "",
+      "stderr": "verification refused: -O/-OO unsupported\n"
+    },
+    {
+      "name": "double-optimization-refused",
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-OO",
+        "-B",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/assurance/mission-budget-mutations-0a0dd48/verify.py"
+      ],
+      "observed_exit": 2,
+      "expected_exit": 2,
+      "stdout": "",
+      "stderr": "verification refused: -O/-OO unsupported\n"
+    },
+    {
+      "name": "missing-binding-original-inventory",
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/budget-packet-final-negative-6aswkk0w/packet/verify.py"
+      ],
+      "observed_exit": 1,
+      "expected_exit": 1,
+      "stdout": "",
+      "stderr": "{\"packet_consistency\": \"FAILED\", \"error\": \"ValueError: missing inventoried file\"}\n"
+    },
+    {
+      "name": "missing-binding-rebuilt-inventory",
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/budget-packet-final-negative-6aswkk0w/packet/verify.py"
+      ],
+      "observed_exit": 1,
+      "expected_exit": 1,
+      "stdout": "",
+      "stderr": "{\"packet_consistency\": \"FAILED\", \"error\": \"FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/budget-packet-final-negative-6aswkk0w/packet/git-bindings.json'\"}\n"
+    },
+    {
+      "name": "missing-scoped-source-map-entry",
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/budget-packet-final-negative-6aswkk0w/packet/verify.py"
+      ],
+      "observed_exit": 1,
+      "expected_exit": 1,
+      "stdout": "",
+      "stderr": "{\"packet_consistency\": \"FAILED\", \"error\": \"ValueError: source map omitted/added pinned scoped input\"}\n"
+    }
+  ]
+}

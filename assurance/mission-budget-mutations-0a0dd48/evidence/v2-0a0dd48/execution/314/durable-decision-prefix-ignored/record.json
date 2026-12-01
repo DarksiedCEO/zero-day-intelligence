@@ -1,0 +1,68 @@
+{
+  "lane": "314",
+  "mutation": {
+    "name": "durable-decision-prefix-ignored",
+    "path": "tools/mission_budget_lab.py",
+    "old": "if rows[:len(expected)] != expected:",
+    "new": "if False:",
+    "test": "test_mission_budget_lab.py::test_same_clock_competing_commit_cannot_confirm_another_owners_claim",
+    "native": false,
+    "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+    "designated_test_sha256": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+  },
+  "state": "KILLED",
+  "raw_canonical_classification": "KILLED",
+  "patch_sha256": "8363ab6b75316dc6cb8d67d012332ff5489a0afba9c4ebfa90abec671eeab00b",
+  "target_before_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "test_sha256": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174",
+  "native_control": false,
+  "baseline": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/checkout-0a0dd48/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/durable-decision-prefix-ignored/baseline",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/durable-decision-prefix-ignored/snapshot-eyf_2fg1/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_same_clock_competing_commit_cannot_confirm_another_owners_claim",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/durable-decision-prefix-ignored/baseline/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/durable-decision-prefix-ignored/snapshot-eyf_2fg1/subject",
+    "returncode": 0,
+    "classification": "SURVIVED",
+    "stdout_sha256": "59907462a8d5fd93406cdf4c7d1eb2f7b7a96664ae85c4ec202693d419cd019e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "eea6337b3803ca51e0cba34d8b5553fb4def1c166aed2092369714162f115db4",
+    "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exception_plugin_sha256": "95f7c935a4edeabbf1707e2ec5eb2aa40b04d4aa9f3abf8bdc037e3103f98846"
+  },
+  "target_after_sha256": "939f4e787d3e2852f5f6904878efa8a764183429fc801f13dc371eb88ced74f3",
+  "mutant": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/checkout-0a0dd48/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/durable-decision-prefix-ignored/mutant",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/durable-decision-prefix-ignored/snapshot-eyf_2fg1/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_same_clock_competing_commit_cannot_confirm_another_owners_claim",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/durable-decision-prefix-ignored/mutant/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/durable-decision-prefix-ignored/snapshot-eyf_2fg1/subject",
+    "returncode": 1,
+    "classification": "KILLED",
+    "stdout_sha256": "4626a65dda54b1e88f1416df1e66cf3252b4358779e62f831d914d0c0d1ef745",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "42d8087a70ef8b48a8c74e97113ba3df974972a2afff5d7d5f5e3bf888424039",
+    "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+    "exception_plugin_sha256": "774ee0e8aded79494c69627b1e9fc44ad32254d48732dfdce3033e68a2b14221"
+  }
+}

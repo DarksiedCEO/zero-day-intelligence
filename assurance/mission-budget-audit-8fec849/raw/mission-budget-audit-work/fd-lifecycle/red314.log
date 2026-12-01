@@ -1,0 +1,106 @@
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+________ test_audit_snapshot_closes_its_original_descriptor[directory] _________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-831/test_audit_snapshot_closes_its0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b848180>
+case = 'directory'
+
+    @pytest.mark.parametrize("case", ["directory", "stream_setup_error", "regular_file"])
+    def test_audit_snapshot_closes_its_original_descriptor(tmp_path, monkeypatch, case):
+        import errno
+    
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        selected = path
+        if case == "directory":
+            selected = tmp_path / "ordinary-directory"
+            selected.mkdir()
+        reference = selected.stat()
+        real_open = os.open
+        handles = []
+        def observe_open(name, *args, **kw):
+            fd = real_open(name, *args, **kw)
+            if name == selected:
+                handles.append(fd)
+            return fd
+        def failed_stream(*args, **kw):
+            raise OSError("stream construction failed")
+        m = api()
+        with monkeypatch.context() as scope:
+            scope.setattr(os, "open", observe_open)
+            if case == "stream_setup_error":
+                scope.setattr(os, "fdopen", failed_stream)
+            if case == "regular_file":
+                assert m.audit_snapshot(selected, manifest).store_events == 9
+            else:
+                with pytest.raises(m.AuditRejected):
+                    m.audit_snapshot(selected, manifest)
+        assert len(handles) == 1
+        fd, = handles
+        try:
+            status = os.fstat(fd)
+        except OSError as exc:
+            assert exc.errno == errno.EBADF
+        else:
+            # Clean up only the captured fixture descriptor even when the regression is present.
+            if (status.st_dev, status.st_ino) == (reference.st_dev, reference.st_ino):
+                os.close(fd)
+>           pytest.fail("captured snapshot descriptor remained open after the audit call")
+E           Failed: captured snapshot descriptor remained open after the audit call
+
+tests/test_mission_budget_audit.py:600: Failed
+____ test_audit_snapshot_closes_its_original_descriptor[stream_setup_error] ____
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-831/test_audit_snapshot_closes_its1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10bce6210>
+case = 'stream_setup_error'
+
+    @pytest.mark.parametrize("case", ["directory", "stream_setup_error", "regular_file"])
+    def test_audit_snapshot_closes_its_original_descriptor(tmp_path, monkeypatch, case):
+        import errno
+    
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        selected = path
+        if case == "directory":
+            selected = tmp_path / "ordinary-directory"
+            selected.mkdir()
+        reference = selected.stat()
+        real_open = os.open
+        handles = []
+        def observe_open(name, *args, **kw):
+            fd = real_open(name, *args, **kw)
+            if name == selected:
+                handles.append(fd)
+            return fd
+        def failed_stream(*args, **kw):
+            raise OSError("stream construction failed")
+        m = api()
+        with monkeypatch.context() as scope:
+            scope.setattr(os, "open", observe_open)
+            if case == "stream_setup_error":
+                scope.setattr(os, "fdopen", failed_stream)
+            if case == "regular_file":
+                assert m.audit_snapshot(selected, manifest).store_events == 9
+            else:
+                with pytest.raises(m.AuditRejected):
+                    m.audit_snapshot(selected, manifest)
+        assert len(handles) == 1
+        fd, = handles
+        try:
+            status = os.fstat(fd)
+        except OSError as exc:
+            assert exc.errno == errno.EBADF
+        else:
+            # Clean up only the captured fixture descriptor even when the regression is present.
+            if (status.st_dev, status.st_ino) == (reference.st_dev, reference.st_ino):
+                os.close(fd)
+>           pytest.fail("captured snapshot descriptor remained open after the audit call")
+E           Failed: captured snapshot descriptor remained open after the audit call
+
+tests/test_mission_budget_audit.py:600: Failed
+=========================== short test summary info ============================
+FAILED tests/test_mission_budget_audit.py::test_audit_snapshot_closes_its_original_descriptor[directory]
+FAILED tests/test_mission_budget_audit.py::test_audit_snapshot_closes_its_original_descriptor[stream_setup_error]
+2 failed, 1 passed, 68 deselected in 0.22s

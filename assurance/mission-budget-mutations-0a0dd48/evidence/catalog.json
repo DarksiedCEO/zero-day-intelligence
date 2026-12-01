@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "prepared_pin": "2cf726f16d3fdfd261cf382f48f720b6496fb1a2",
+  "prepared_tree": "23e149c6854f37ab9f0bb75ee88e0ed0fb2cca6f",
+  "mutations": [
+    {
+      "name": "retained-role-identity-ignored",
+      "path": "tools/mission_budget_lab.py",
+      "old": "self._grants.get(role) is not grant",
+      "new": "False",
+      "test": "test_mission_budget_lab.py::test_authority_identity_scope_and_expiry_are_checked_before_io",
+      "native": false,
+      "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+      "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+    },
+    {
+      "name": "expired-grant-admitted",
+      "path": "tools/mission_budget_lab.py",
+      "old": "or instant_microseconds(now) >= instant_microseconds(checked.expires_at)",
+      "new": "or False",
+      "test": "test_mission_budget_lab.py::test_claim_commit_confirmed_after_grant_expiry_cannot_simulate",
+      "native": false,
+      "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+      "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+    },
+    {
+      "name": "available-cap-ignored",
+      "path": "tools/mission_budget_lab.py",
+      "old": "or request.maximum_micro_usd > balance.available",
+      "new": "or False",
+      "test": "test_mission_budget_lab.py::test_reserve_replay_full_operation_identity_and_balance",
+      "native": false,
+      "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+      "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+    },
+    {
+      "name": "reservation-key-identity-ignored",
+      "path": "tools/mission_budget_lab.py",
+      "old": "if previous is not None and previous.request != request:",
+      "new": "if False:",
+      "test": "test_mission_budget_lab.py::test_reserve_replay_full_operation_identity_and_balance",
+      "native": false,
+      "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+      "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+    },
+    {
+      "name": "claim-replay-counts-fresh",
+      "path": "tools/mission_budget_lab.py",
+      "old": "            if previous.state != \"RESERVED\":\n                return False\n",
+      "new": "            if False:\n                return False\n",
+      "test": "test_mission_budget_lab.py::test_claim_settle_and_reopen_preserve_original_record_and_time",
+      "native": false,
+      "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+      "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+    },
+    {
+      "name": "claimed-hold-released-unsent",
+      "path": "tools/mission_budget_lab.py",
+      "old": "            if previous.state != \"RESERVED\":\n                raise BudgetConflict(\"claimed reservation cannot be released as unsent\")",
+      "new": "            if False:\n                raise BudgetConflict(\"claimed reservation cannot be released as unsent\")",
+      "test": "test_mission_budget_lab.py::test_claim_settle_and_reopen_preserve_original_record_and_time",
+      "native": false,
+      "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+      "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+    },
+    {
+      "name": "settlement-overcharge-admitted",
+      "path": "tools/mission_budget_lab.py",
+      "old": "if cost.actual_micro_usd > request.maximum_micro_usd:",
+      "new": "if False:",
+      "test": "test_mission_budget_lab.py::test_claim_settle_and_reopen_preserve_original_record_and_time",
+      "native": false,
+      "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+      "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+    },
+    {
+      "name": "durable-decision-prefix-ignored",
+      "path": "tools/mission_budget_lab.py",
+      "old": "if rows[:len(expected)] != expected:",
+      "new": "if False:",
+      "test": "test_mission_budget_lab.py::test_same_clock_competing_commit_cannot_confirm_another_owners_claim",
+      "native": false,
+      "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+      "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+    },
+    {
+      "name": "decision-nonce-derived-from-command",
+      "path": "tools/mission_budget_lab.py",
+      "old": "                write_id = secrets.token_hex(32)",
+      "new": "                write_id = __import__(\"hashlib\").sha256(str(command).encode()).hexdigest()",
+      "test": "test_mission_budget_lab.py::test_same_clock_competing_commit_cannot_confirm_another_owners_claim",
+      "native": false,
+      "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+      "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+    },
+    {
+      "name": "store-generation-ignored",
+      "path": "tools/mission_budget_lab.py",
+      "old": "if generation is not None and actual != generation:",
+      "new": "if False:",
+      "test": "test_mission_budget_lab.py::test_same_clock_competing_commit_cannot_confirm_another_owners_claim",
+      "native": false,
+      "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+      "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+    },
+    {
+      "name": "claim-counter-before-confirmation",
+      "path": "tools/mission_budget_lab.py",
+      "old": "        with self._committed_view(grant, role, generation) as confirmed:\n",
+      "new": "        if command.kind == \"claim\":\n            with self._lock:\n                self._dispatches += 1\n        with self._committed_view(grant, role, generation) as confirmed:\n",
+      "test": "test_mission_budget_lab.py::test_lost_postcommit_readback_remains_held_without_dispatch",
+      "native": false,
+      "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+      "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+    },
+    {
+      "name": "clock-callback-inside-counter-lock",
+      "path": "tools/mission_budget_lab.py",
+      "old": "                self._authorize(grant, role)\n                with self._lock:\n                    self._dispatches += 1",
+      "new": "                with self._lock:\n                    self._authorize(grant, role)\n                    self._dispatches += 1",
+      "test": "test_mission_budget_lab.py::test_clock_can_observe_public_counter_without_deadlocking_claim",
+      "native": false,
+      "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+      "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+    },
+    {
+      "name": "missing-cap-silently-defaulted",
+      "path": "tools/mission_budget_lab.py",
+      "old": "        balance = self.balance()",
+      "new": "        if self.config is None:\n            self.config = Configuration(self.scope, \"micro\", 500_000, at)\n        balance = self.balance()",
+      "test": "test_mission_budget_lab.py::test_default_deny_and_immutable_cap",
+      "native": false,
+      "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+      "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+    },
+    {
+      "name": "tier-ceiling-ignored",
+      "path": "tools/mission_budget_lab.py",
+      "old": "if self.cap > CEILINGS[self.tier]:",
+      "new": "if False:",
+      "test": "test_mission_budget_lab.py::test_tier_requires_explicit_cap_at_or_below_ceiling[micro-500000]",
+      "native": false,
+      "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+      "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+    }
+  ]
+}

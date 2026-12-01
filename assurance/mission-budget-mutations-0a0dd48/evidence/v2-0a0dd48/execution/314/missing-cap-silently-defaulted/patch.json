@@ -1,0 +1,10 @@
+{
+  "name": "missing-cap-silently-defaulted",
+  "path": "tools/mission_budget_lab.py",
+  "old": "        balance = self.balance()",
+  "new": "        if self.config is None:\n            self.config = Configuration(self.scope, \"micro\", 500_000, at)\n        balance = self.balance()",
+  "test": "test_mission_budget_lab.py::test_default_deny_and_immutable_cap",
+  "native": false,
+  "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "designated_test_sha256": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+}

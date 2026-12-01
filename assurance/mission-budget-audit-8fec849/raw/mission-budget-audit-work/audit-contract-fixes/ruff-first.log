@@ -1,0 +1,11 @@
+E501 Line too long (101 > 100)
+   --> tools/audit_mission_budget_lab.py:491:101
+    |
+489 |                           releases=sum(op.phase == "RELEASED_UNSENT" for op in facts.values()),
+490 |                           settlements=sum(op.cost is not None for op in facts.values()),
+491 |                           unresolved_claims=sum(op.phase == "CLAIMED_HELD" for op in facts.values()),
+    |                                                                                                     ^
+492 |                           operations=tuple(facts.values()))
+    |
+
+Found 1 error.

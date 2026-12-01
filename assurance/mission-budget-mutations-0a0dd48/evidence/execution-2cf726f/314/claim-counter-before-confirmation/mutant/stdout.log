@@ -1,0 +1,31 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_lost_postcommit_readback_remains_held_without_dispatch __________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-883/test_lost_postcommit_readback_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106d9d0f0>
+
+    def test_lost_postcommit_readback_remains_held_without_dispatch(tmp_path, monkeypatch):
+        m = api()
+        b, g = configured(tmp_path)
+        r = req()
+        b.reserve(g[m.Role.WORK], r)
+        original = sqlite3.connect
+        calls = []
+        def connect(*args, **kw):
+            calls.append(1)
+            if len(calls) == 2:
+                raise sqlite3.OperationalError("confirmation temporarily unavailable")
+            return original(*args, **kw)
+        with monkeypatch.context() as mp:
+            mp.setattr(sqlite3, "connect", connect)
+            with pytest.raises(m.BudgetUncertain):
+                b.claim(g[m.Role.WORK], r)
+>       assert b.synthetic_dispatches == 0
+E       assert 1 == 0
+E        +  where 1 = <mission_budget_lab.BudgetLedger object at 0x1073a82f0>.synthetic_dispatches
+
+tests/test_mission_budget_lab.py:647: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_mission_budget_lab.py::test_lost_postcommit_readback_remains_held_without_dispatch
+1 failed in 0.09s

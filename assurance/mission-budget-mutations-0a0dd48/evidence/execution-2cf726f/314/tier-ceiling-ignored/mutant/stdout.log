@@ -1,0 +1,22 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_tier_requires_explicit_cap_at_or_below_ceiling[micro-500000] _______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-889/test_tier_requires_explicit_ca0')
+tier = 'micro', maximum = 500000
+
+    @pytest.mark.parametrize(("tier", "maximum"), [
+        ("micro", 500_000), ("standard", 5_000_000),
+        ("advanced", 25_000_000), ("deep", 100_000_000),
+    ])
+    def test_tier_requires_explicit_cap_at_or_below_ceiling(tmp_path, tier, maximum):
+        m = api()
+        b, g = owner(tmp_path / "budget.sqlite", initialize=True)
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_mission_budget_lab.py:117: Failed
+=========================== short test summary info ============================
+FAILED tests/test_mission_budget_lab.py::test_tier_requires_explicit_cap_at_or_below_ceiling[micro-500000]
+1 failed in 0.09s

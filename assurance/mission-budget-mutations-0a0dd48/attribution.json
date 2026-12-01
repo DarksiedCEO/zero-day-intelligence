@@ -1,0 +1,24 @@
+{
+  "original_campaign": {
+    "session": 87775,
+    "observed_parent_exit": 1,
+    "chunk": "a09bb5"
+  },
+  "strengthened_campaign": {
+    "session": 74086,
+    "observed_parent_exit": 0,
+    "chunk": "283b25"
+  },
+  "gap_probes": {
+    "observed_combined_shell_exit": 0,
+    "chunk": "4ff7db",
+    "per_lane_wait_receipts": "NOT_CAPTURED",
+    "note": "Two sequential commands shared one shell; retained lane stdout/JSON/empty stderr establish observed probe output, not separate tool wait receipts."
+  },
+  "authority": "Builder observations only; no independent attestation",
+  "restricted_install": {
+    "observed_combined_parent_exit": 2,
+    "chunk": "cc4fbc"
+  },
+  "approved_installs": "Each child actual return is recorded in evidence/install-receipts-0a0dd48.json"
+}

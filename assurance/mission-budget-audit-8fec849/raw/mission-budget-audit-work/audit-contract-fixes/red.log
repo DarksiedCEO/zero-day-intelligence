@@ -1,0 +1,671 @@
+.......................................................................F [ 76%]
+F.FFF....FFFFFFFFFFFFF                                                   [100%]
+=================================== FAILURES ===================================
+_____ test_invalid_physical_billing_identifier_is_a_public_audit_rejection _____
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_invalid_physical_billing_0')
+
+    def test_invalid_physical_billing_identifier_is_a_public_audit_rejection(tmp_path):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        with closing(sqlite3.connect(path)) as db, db:
+            db.execute("UPDATE budget_event SET cost_id='synthetic invoice' WHERE seq=4")
+        m = api()
+        with pytest.raises(m.AuditRejected) as rejected:
+>           m.audit_snapshot(path, wire(capture(path, scope)))
+
+tests/test_mission_budget_audit.py:610: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:469: in audit_snapshot
+    groups = _read_rows(db)
+             ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db = <sqlite3.Connection object at 0x10aba6e30>
+
+    def _read_rows(db: sqlite3.Connection) -> dict[Key, list[ExportRow]]:
+        # No index is trusted as proof of uniqueness. Bound key lengths before fetching text.
+        metadata = db.execute(
+            "SELECT rowid, "
+            "CASE WHEN typeof(tenant)='text' AND length(CAST(tenant AS BLOB)) BETWEEN 1 AND 64 "
+            "THEN tenant END, "
+            "CASE WHEN typeof(mission)='text' AND length(CAST(mission AS BLOB)) BETWEEN 1 AND 64 "
+            "THEN mission END, CASE WHEN typeof(seq)='integer' THEN seq END, "
+            "CASE WHEN typeof(payload)='blob' THEN length(payload) END, cost_id IS NULL, "
+            "CASE WHEN typeof(cost_id)='text' AND length(CAST(cost_id AS BLOB)) BETWEEN 1 AND 64 "
+            "THEN cost_id END FROM budget_event NOT INDEXED LIMIT ?", (MAX_ROWS + 1,)
+        ).fetchall()
+        if len(metadata) > MAX_ROWS:
+            raise OutsideAuditProfile("store row cap exceeded")
+        lookup: dict[int, tuple[Key, int, int, str | None]] = {}
+        sequences: dict[Key, set[int]] = defaultdict(set)
+        charges: set[tuple[str, str]] = set()
+        for rowid, tenant, mission, seq, size, no_cost, cost in metadata:
+            if (not isinstance(tenant, str) or not isinstance(mission, str)
+                    or not isinstance(seq, int) or not 1 <= seq <= MAX_MISSION_ROWS
+                    or not isinstance(size, int) or not 1 <= size <= MAX_BODY
+                    or not no_cost and not isinstance(cost, str)):
+                raise AuditRejected("invalid budget row metadata")
+            key = (tenant, mission)
+            if seq in sequences[key]:
+                raise AuditRejected("duplicate physical sequence")
+            sequences[key].add(seq)
+            if len(sequences) > MAX_MISSIONS:
+                raise OutsideAuditProfile("mission count exceeds audit limit")
+            if cost is not None:
+                if (tenant, cost) in charges:
+                    raise AuditRejected("duplicate physical billing ID in tenant")
+                charges.add((tenant, cost))
+            lookup[rowid] = (key, seq, size, cost)
+        if any(max(seqs) != len(seqs) for seqs in sequences.values()):
+            raise AuditRejected("incomplete mission sequence")
+        groups: dict[Key, list[ExportRow]] = defaultdict(list)
+        for rowid, payload in db.execute("SELECT rowid,payload FROM budget_event NOT INDEXED LIMIT ?",
+                                         (MAX_ROWS + 1,)):
+            location = lookup.pop(rowid, None)
+            if location is None:
+                raise AuditRejected("row metadata changed")
+            key, seq, size, cost = location
+            if type(payload) is not bytes or len(payload) != size or not payload.isascii():
+                raise AuditRejected("row body differs from verified metadata")
+>           groups[key].append(ExportRow(seq=seq, cost_id=cost, payload_ascii=payload.decode("ascii")))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 1 validation error for ExportRow
+E           cost_id
+E             String should match pattern '^[A-Za-z0-9_-]+$' [type=string_pattern_mismatch]
+E               For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+
+tools/audit_mission_budget_lab.py:367: ValidationError
+_ test_recognized_analyze_statistics_are_only_an_outside_profile_result[False] _
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_recognized_analyze_statis0')
+unexpected_table = False
+
+    @pytest.mark.parametrize("unexpected_table", [False, True])
+    def test_recognized_analyze_statistics_are_only_an_outside_profile_result(
+        tmp_path, unexpected_table
+    ):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        with closing(sqlite3.connect(path)) as db, db:
+            if unexpected_table:
+                db.execute("CREATE TABLE unexpected(value TEXT)")
+            db.execute("ANALYZE")
+            assert db.execute("PRAGMA quick_check(1)").fetchone() == ("ok",)
+        m = api()
+        with pytest.raises(m.AuditRejected) as rejected:
+            m.audit_snapshot(path, wire(capture(path, scope)))
+>       assert type(rejected.value) is (m.AuditRejected if unexpected_table else m.OutsideAuditProfile)
+E       AssertionError: assert <class 'audit_mission_budget_lab.AuditRejected'> is <class 'audit_mission_budget_lab.OutsideAuditProfile'>
+E        +  where <class 'audit_mission_budget_lab.AuditRejected'> = type(AuditRejected('unrecognized format 2 schema'))
+E        +    where AuditRejected('unrecognized format 2 schema') = <ExceptionInfo AuditRejected('unrecognized format 2 schema') tblen=3>.value
+
+tests/test_mission_budget_audit.py:628: AssertionError
+_ test_declared_snapshot_above_profile_has_precise_public_classification[snapshot] _
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...52e9fe0eacfafff081e380c6b273e0","store_generation":"769801f2a7d770389d395a2fa183932814da5e682bce4109de48b7cdc2fff135"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 1 validation error for Manifest
+E           snapshot_bytes
+E             Input should be less than or equal to 33554432 [type=less_than_equal]
+E               For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal
+
+tools/audit_mission_budget_lab.py:198: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_declared_snapshot_above_p0')
+entry = 'snapshot'
+
+    @pytest.mark.parametrize("entry", ["snapshot", "export_external", "export_embedded"])
+    def test_declared_snapshot_above_profile_has_precise_public_classification(tmp_path, entry):
+        path = tmp_path / "budget.sqlite"
+        manifest = capture(path, fixture(path))
+        m = api()
+        normal_wire = wire(manifest)
+        exported = m.audit_snapshot(path, normal_wire).export_wire
+        large = dict(manifest, snapshot_bytes=32 * 1024 * 1024 + 1)
+        with pytest.raises(m.OutsideAuditProfile):
+            if entry == "snapshot":
+>               m.audit_snapshot(path, wire(large))
+
+tests/test_mission_budget_audit.py:641: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:465: in audit_snapshot
+    manifest = _decode(Manifest, manifest_wire, MAX_BODY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...52e9fe0eacfafff081e380c6b273e0","store_generation":"769801f2a7d770389d395a2fa183932814da5e682bce4109de48b7cdc2fff135"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:200: AuditRejected
+_ test_declared_snapshot_above_profile_has_precise_public_classification[export_external] _
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...541a797a6e3544d12869f0db888478","store_generation":"4e2b77a72478778f0d2a2583cfa1859d0f2a472db9d469a9bca817ca656ee738"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 1 validation error for Manifest
+E           snapshot_bytes
+E             Input should be less than or equal to 33554432 [type=less_than_equal]
+E               For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal
+
+tools/audit_mission_budget_lab.py:198: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_declared_snapshot_above_p1')
+entry = 'export_external'
+
+    @pytest.mark.parametrize("entry", ["snapshot", "export_external", "export_embedded"])
+    def test_declared_snapshot_above_profile_has_precise_public_classification(tmp_path, entry):
+        path = tmp_path / "budget.sqlite"
+        manifest = capture(path, fixture(path))
+        m = api()
+        normal_wire = wire(manifest)
+        exported = m.audit_snapshot(path, normal_wire).export_wire
+        large = dict(manifest, snapshot_bytes=32 * 1024 * 1024 + 1)
+        with pytest.raises(m.OutsideAuditProfile):
+            if entry == "snapshot":
+                m.audit_snapshot(path, wire(large))
+            elif entry == "export_external":
+>               m.verify_export(exported, wire(large))
+
+tests/test_mission_budget_audit.py:643: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:498: in verify_export
+    manifest = _decode(Manifest, manifest_wire, MAX_BODY)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab.Manifest'>
+data = b'{"capture_id":"synthetic-run","format_version":1,"mode":"QUIESCENT_SINGLE_FILE","producer":{"blob":"9e12e2e7fdf741bc...541a797a6e3544d12869f0db888478","store_generation":"4e2b77a72478778f0d2a2583cfa1859d0f2a472db9d469a9bca817ca656ee738"}'
+limit = 4096
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:200: AuditRejected
+_ test_declared_snapshot_above_profile_has_precise_public_classification[export_embedded] _
+
+model = <class 'audit_mission_budget_lab._Export'>
+data = b'{"format_version":1,"history_sha256":"73b9a4ead539e46a9599f152c0864404c00a2575b9ed6fe01ced18c7bbf1f159","manifest":{...bbbbbbbbbbbbbbbbbb","tariff_id":"synthetic-v1"},"reserved_at":"2026-01-01T00:00:00Z"}],"spent":120000,"tier":"micro"}}'
+limit = 33554432
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+>           value = model.model_validate_json(data)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           pydantic_core._pydantic_core.ValidationError: 1 validation error for _Export
+E           manifest.snapshot_bytes
+E             Input should be less than or equal to 33554432 [type=less_than_equal]
+E               For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal
+
+tools/audit_mission_budget_lab.py:198: ValidationError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_declared_snapshot_above_p2')
+entry = 'export_embedded'
+
+    @pytest.mark.parametrize("entry", ["snapshot", "export_external", "export_embedded"])
+    def test_declared_snapshot_above_profile_has_precise_public_classification(tmp_path, entry):
+        path = tmp_path / "budget.sqlite"
+        manifest = capture(path, fixture(path))
+        m = api()
+        normal_wire = wire(manifest)
+        exported = m.audit_snapshot(path, normal_wire).export_wire
+        large = dict(manifest, snapshot_bytes=32 * 1024 * 1024 + 1)
+        with pytest.raises(m.OutsideAuditProfile):
+            if entry == "snapshot":
+                m.audit_snapshot(path, wire(large))
+            elif entry == "export_external":
+                m.verify_export(exported, wire(large))
+            else:
+                data = json.loads(exported)
+                data["manifest"] = large
+>               m.verify_export(wire(data), normal_wire)
+
+tests/test_mission_budget_audit.py:647: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/audit_mission_budget_lab.py:499: in verify_export
+    export = _decode(_Export, export_wire, MAX_EXPORT)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <class 'audit_mission_budget_lab._Export'>
+data = b'{"format_version":1,"history_sha256":"73b9a4ead539e46a9599f152c0864404c00a2575b9ed6fe01ced18c7bbf1f159","manifest":{...bbbbbbbbbbbbbbbbbb","tariff_id":"synthetic-v1"},"reserved_at":"2026-01-01T00:00:00Z"}],"spent":120000,"tier":"micro"}}'
+limit = 33554432
+
+    def _decode[T: _Model](model: type[T], data: bytes, limit: int) -> T:
+        if type(data) is not bytes or len(data) > limit:
+            raise OutsideAuditProfile("bounded bytes required")
+        if not data.startswith(b"{") or not data.endswith(b"}") or not data.isascii():
+            raise AuditRejected("canonical ASCII object required")
+        depth = tokens = 0
+        quoted = escaped = False
+        start = 0
+        for i, char in enumerate(data):
+            if quoted:
+                if i - start > 2 * MAX_BODY + 2:
+                    raise OutsideAuditProfile("string exceeds audit parsing limit")
+                if escaped:
+                    escaped = False
+                elif char == 92:
+                    escaped = True
+                elif char == 34:
+                    quoted = False
+            elif char == 34:
+                quoted, start = True, i
+            elif char in b"{}[],:":
+                tokens += 1
+                depth += int(char in b"{[") - int(char in b"}]")
+                if not 0 <= depth <= 16 or tokens > 160_000:
+                    raise OutsideAuditProfile("JSON structure exceeds audit parsing limit")
+        try:
+            value = model.model_validate_json(data)
+        except ValueError as exc:
+>           raise AuditRejected("invalid audit wire structure") from exc
+E           audit_mission_budget_lab.AuditRejected: invalid audit wire structure
+
+tools/audit_mission_budget_lab.py:200: AuditRejected
+___ test_independent_operation_counts_and_actual_or_declared_tenant_coverage ___
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_independent_operation_cou0')
+
+    def test_independent_operation_counts_and_actual_or_declared_tenant_coverage(tmp_path):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        owned(path, mission="other")
+        owned(path, tenant="another")
+        m = api()
+        manifest = wire(capture(path, scope))
+        actual = m.audit_snapshot(path, manifest)
+        portable = m.verify_export(actual.export_wire, manifest)
+        expected = [("another", 1, 1), ("public", 2, 10)]
+>       assert [(c.tenant_id, c.missions, c.events) for c in actual.tenant_coverage] == expected
+                                                             ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'SnapshotAudit' object has no attribute 'tenant_coverage'
+
+tests/test_mission_budget_audit.py:670: AttributeError
+______ test_changed_operation_counts_deny_portable_verification[reserves] ______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_changed_operation_counts_0')
+field = 'reserves'
+
+    @pytest.mark.parametrize("field", ["reserves", "claims", "releases", "settlements",
+                                       "unresolved_claims"])
+    def test_changed_operation_counts_deny_portable_verification(tmp_path, field):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        m = api()
+        export = json.loads(m.audit_snapshot(path, manifest).export_wire)
+>       export["summary"][field] += 1
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'reserves'
+
+tests/test_mission_budget_audit.py:685: KeyError
+_______ test_changed_operation_counts_deny_portable_verification[claims] _______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_changed_operation_counts_1')
+field = 'claims'
+
+    @pytest.mark.parametrize("field", ["reserves", "claims", "releases", "settlements",
+                                       "unresolved_claims"])
+    def test_changed_operation_counts_deny_portable_verification(tmp_path, field):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        m = api()
+        export = json.loads(m.audit_snapshot(path, manifest).export_wire)
+>       export["summary"][field] += 1
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'claims'
+
+tests/test_mission_budget_audit.py:685: KeyError
+______ test_changed_operation_counts_deny_portable_verification[releases] ______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_changed_operation_counts_2')
+field = 'releases'
+
+    @pytest.mark.parametrize("field", ["reserves", "claims", "releases", "settlements",
+                                       "unresolved_claims"])
+    def test_changed_operation_counts_deny_portable_verification(tmp_path, field):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        m = api()
+        export = json.loads(m.audit_snapshot(path, manifest).export_wire)
+>       export["summary"][field] += 1
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'releases'
+
+tests/test_mission_budget_audit.py:685: KeyError
+____ test_changed_operation_counts_deny_portable_verification[settlements] _____
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_changed_operation_counts_3')
+field = 'settlements'
+
+    @pytest.mark.parametrize("field", ["reserves", "claims", "releases", "settlements",
+                                       "unresolved_claims"])
+    def test_changed_operation_counts_deny_portable_verification(tmp_path, field):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        m = api()
+        export = json.loads(m.audit_snapshot(path, manifest).export_wire)
+>       export["summary"][field] += 1
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'settlements'
+
+tests/test_mission_budget_audit.py:685: KeyError
+_ test_changed_operation_counts_deny_portable_verification[unresolved_claims] __
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_changed_operation_counts_4')
+field = 'unresolved_claims'
+
+    @pytest.mark.parametrize("field", ["reserves", "claims", "releases", "settlements",
+                                       "unresolved_claims"])
+    def test_changed_operation_counts_deny_portable_verification(tmp_path, field):
+        path = tmp_path / "budget.sqlite"
+        manifest = wire(capture(path, fixture(path)))
+        m = api()
+        export = json.loads(m.audit_snapshot(path, manifest).export_wire)
+>       export["summary"][field] += 1
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'unresolved_claims'
+
+tests/test_mission_budget_audit.py:685: KeyError
+___ test_declared_per_tenant_coverage_must_be_internally_possible[duplicate] ___
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_declared_per_tenant_cover0')
+fault = 'duplicate'
+
+    @pytest.mark.parametrize("fault", ["duplicate", "event_total", "mission_total", "missing_selected",
+                                       "too_few_selected_rows", "impossible_other", "reordered"])
+    def test_declared_per_tenant_coverage_must_be_internally_possible(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        owned(path, tenant="another")
+        manifest = wire(capture(path, scope))
+        m = api()
+        export = json.loads(m.audit_snapshot(path, manifest).export_wire)
+>       groups = export["declared_tenant_coverage"]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'declared_tenant_coverage'
+
+tests/test_mission_budget_audit.py:699: KeyError
+__ test_declared_per_tenant_coverage_must_be_internally_possible[event_total] __
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_declared_per_tenant_cover1')
+fault = 'event_total'
+
+    @pytest.mark.parametrize("fault", ["duplicate", "event_total", "mission_total", "missing_selected",
+                                       "too_few_selected_rows", "impossible_other", "reordered"])
+    def test_declared_per_tenant_coverage_must_be_internally_possible(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        owned(path, tenant="another")
+        manifest = wire(capture(path, scope))
+        m = api()
+        export = json.loads(m.audit_snapshot(path, manifest).export_wire)
+>       groups = export["declared_tenant_coverage"]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'declared_tenant_coverage'
+
+tests/test_mission_budget_audit.py:699: KeyError
+_ test_declared_per_tenant_coverage_must_be_internally_possible[mission_total] _
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_declared_per_tenant_cover2')
+fault = 'mission_total'
+
+    @pytest.mark.parametrize("fault", ["duplicate", "event_total", "mission_total", "missing_selected",
+                                       "too_few_selected_rows", "impossible_other", "reordered"])
+    def test_declared_per_tenant_coverage_must_be_internally_possible(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        owned(path, tenant="another")
+        manifest = wire(capture(path, scope))
+        m = api()
+        export = json.loads(m.audit_snapshot(path, manifest).export_wire)
+>       groups = export["declared_tenant_coverage"]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'declared_tenant_coverage'
+
+tests/test_mission_budget_audit.py:699: KeyError
+_ test_declared_per_tenant_coverage_must_be_internally_possible[missing_selected] _
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_declared_per_tenant_cover3')
+fault = 'missing_selected'
+
+    @pytest.mark.parametrize("fault", ["duplicate", "event_total", "mission_total", "missing_selected",
+                                       "too_few_selected_rows", "impossible_other", "reordered"])
+    def test_declared_per_tenant_coverage_must_be_internally_possible(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        owned(path, tenant="another")
+        manifest = wire(capture(path, scope))
+        m = api()
+        export = json.loads(m.audit_snapshot(path, manifest).export_wire)
+>       groups = export["declared_tenant_coverage"]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'declared_tenant_coverage'
+
+tests/test_mission_budget_audit.py:699: KeyError
+_ test_declared_per_tenant_coverage_must_be_internally_possible[too_few_selected_rows] _
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_declared_per_tenant_cover4')
+fault = 'too_few_selected_rows'
+
+    @pytest.mark.parametrize("fault", ["duplicate", "event_total", "mission_total", "missing_selected",
+                                       "too_few_selected_rows", "impossible_other", "reordered"])
+    def test_declared_per_tenant_coverage_must_be_internally_possible(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        owned(path, tenant="another")
+        manifest = wire(capture(path, scope))
+        m = api()
+        export = json.loads(m.audit_snapshot(path, manifest).export_wire)
+>       groups = export["declared_tenant_coverage"]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'declared_tenant_coverage'
+
+tests/test_mission_budget_audit.py:699: KeyError
+_ test_declared_per_tenant_coverage_must_be_internally_possible[impossible_other] _
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_declared_per_tenant_cover5')
+fault = 'impossible_other'
+
+    @pytest.mark.parametrize("fault", ["duplicate", "event_total", "mission_total", "missing_selected",
+                                       "too_few_selected_rows", "impossible_other", "reordered"])
+    def test_declared_per_tenant_coverage_must_be_internally_possible(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        owned(path, tenant="another")
+        manifest = wire(capture(path, scope))
+        m = api()
+        export = json.loads(m.audit_snapshot(path, manifest).export_wire)
+>       groups = export["declared_tenant_coverage"]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'declared_tenant_coverage'
+
+tests/test_mission_budget_audit.py:699: KeyError
+___ test_declared_per_tenant_coverage_must_be_internally_possible[reordered] ___
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-890/test_declared_per_tenant_cover6')
+fault = 'reordered'
+
+    @pytest.mark.parametrize("fault", ["duplicate", "event_total", "mission_total", "missing_selected",
+                                       "too_few_selected_rows", "impossible_other", "reordered"])
+    def test_declared_per_tenant_coverage_must_be_internally_possible(tmp_path, fault):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        owned(path, tenant="another")
+        manifest = wire(capture(path, scope))
+        m = api()
+        export = json.loads(m.audit_snapshot(path, manifest).export_wire)
+>       groups = export["declared_tenant_coverage"]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'declared_tenant_coverage'
+
+tests/test_mission_budget_audit.py:699: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_mission_budget_audit.py::test_invalid_physical_billing_identifier_is_a_public_audit_rejection
+FAILED tests/test_mission_budget_audit.py::test_recognized_analyze_statistics_are_only_an_outside_profile_result[False]
+FAILED tests/test_mission_budget_audit.py::test_declared_snapshot_above_profile_has_precise_public_classification[snapshot]
+FAILED tests/test_mission_budget_audit.py::test_declared_snapshot_above_profile_has_precise_public_classification[export_external]
+FAILED tests/test_mission_budget_audit.py::test_declared_snapshot_above_profile_has_precise_public_classification[export_embedded]
+FAILED tests/test_mission_budget_audit.py::test_independent_operation_counts_and_actual_or_declared_tenant_coverage
+FAILED tests/test_mission_budget_audit.py::test_changed_operation_counts_deny_portable_verification[reserves]
+FAILED tests/test_mission_budget_audit.py::test_changed_operation_counts_deny_portable_verification[claims]
+FAILED tests/test_mission_budget_audit.py::test_changed_operation_counts_deny_portable_verification[releases]
+FAILED tests/test_mission_budget_audit.py::test_changed_operation_counts_deny_portable_verification[settlements]
+FAILED tests/test_mission_budget_audit.py::test_changed_operation_counts_deny_portable_verification[unresolved_claims]
+FAILED tests/test_mission_budget_audit.py::test_declared_per_tenant_coverage_must_be_internally_possible[duplicate]
+FAILED tests/test_mission_budget_audit.py::test_declared_per_tenant_coverage_must_be_internally_possible[event_total]
+FAILED tests/test_mission_budget_audit.py::test_declared_per_tenant_coverage_must_be_internally_possible[mission_total]
+FAILED tests/test_mission_budget_audit.py::test_declared_per_tenant_coverage_must_be_internally_possible[missing_selected]
+FAILED tests/test_mission_budget_audit.py::test_declared_per_tenant_coverage_must_be_internally_possible[too_few_selected_rows]
+FAILED tests/test_mission_budget_audit.py::test_declared_per_tenant_coverage_must_be_internally_possible[impossible_other]
+FAILED tests/test_mission_budget_audit.py::test_declared_per_tenant_coverage_must_be_internally_possible[reordered]
+18 failed, 76 passed in 1.48s

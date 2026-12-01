@@ -1,0 +1,10 @@
+{
+  "name": "durable-decision-prefix-ignored",
+  "path": "tools/mission_budget_lab.py",
+  "old": "if rows[:len(expected)] != expected:",
+  "new": "if False:",
+  "test": "test_mission_budget_lab.py::test_same_clock_competing_commit_cannot_confirm_another_owners_claim",
+  "native": false,
+  "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+}

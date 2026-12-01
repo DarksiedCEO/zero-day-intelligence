@@ -1,0 +1,10 @@
+{
+  "name": "available-cap-ignored",
+  "path": "tools/mission_budget_lab.py",
+  "old": "or request.maximum_micro_usd > balance.available",
+  "new": "or False",
+  "test": "test_mission_budget_lab.py::test_reserve_replay_full_operation_identity_and_balance",
+  "native": false,
+  "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+}

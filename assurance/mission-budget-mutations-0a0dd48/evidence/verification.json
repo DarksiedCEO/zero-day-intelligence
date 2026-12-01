@@ -1,0 +1,33 @@
+{
+  "scope": "BUILDER_MUTATION_CALIBRATION_ONLY",
+  "state": "NOT_PASSED",
+  "commit": "2cf726f16d3fdfd261cf382f48f720b6496fb1a2",
+  "tree": "23e149c6854f37ab9f0bb75ee88e0ed0fb2cca6f",
+  "source_binding": "PINNED_CLEAN",
+  "source_unchanged": true,
+  "catalog_entries": 14,
+  "lanes": [
+    "312",
+    "314"
+  ],
+  "baseline_testcases": 28,
+  "mutant_testcases": 28,
+  "classifications": {
+    "INCONCLUSIVE": 2,
+    "KILLED": 24,
+    "SURVIVED": 2
+  },
+  "actual_mutant_failure_classes": {
+    "builtins.FileNotFoundError": 2,
+    "pytest.fail": 20,
+    "builtins.AssertionError": 4
+  },
+  "parent_session": 87775,
+  "parent_observed_exit": 1,
+  "parent_observation_chunk": "a09bb5",
+  "attribution": "Builder-observed tool return, no independent attestation",
+  "qualification": "HELD",
+  "model_invocations": 0,
+  "real_spend": 0,
+  "gap_probe_reclassifies_campaign": false
+}

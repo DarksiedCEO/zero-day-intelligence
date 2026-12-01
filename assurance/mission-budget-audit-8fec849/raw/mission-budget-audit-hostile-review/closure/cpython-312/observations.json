@@ -1,0 +1,67 @@
+{
+  "above_snapshot_profile": {
+    "audit_rejected": true,
+    "error_type": "OutsideAuditProfile",
+    "message": "declared snapshot exceeds the byte limit",
+    "outside_profile": true,
+    "status": "rejected"
+  },
+  "auditor_sha256": "b0ba1d96245b2e3bb71f8ab0ce6a6482ae50b6628455710d8738b17be567158c",
+  "invalid_physical_cost": {
+    "audit": {
+      "audit_rejected": true,
+      "error_type": "AuditRejected",
+      "message": "invalid typed audit data",
+      "outside_profile": false,
+      "status": "rejected"
+    },
+    "updated": 1
+  },
+  "normal": {
+    "available": 345000,
+    "declared_producer_execution": "UNVERIFIED",
+    "events": 10,
+    "export_coverage": "SELECTED_MISSION_ONLY",
+    "held": 35000,
+    "missions": 2,
+    "snapshot_coverage": "WHOLE_SNAPSHOT",
+    "spent": 120000
+  },
+  "ordinary_directory": {
+    "open_fds_after": 4,
+    "open_fds_before": 4,
+    "result": {
+      "audit_rejected": true,
+      "error_type": "AuditRejected",
+      "message": "snapshot must be a single-link regular file",
+      "outside_profile": false,
+      "status": "rejected"
+    }
+  },
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "sqlite_analyze": {
+    "audit": {
+      "audit_rejected": true,
+      "error_type": "OutsideAuditProfile",
+      "message": "SQLite ANALYZE statistics are outside this audit profile",
+      "outside_profile": true,
+      "status": "rejected"
+    },
+    "producer_balance": [
+      120000,
+      35000,
+      345000
+    ],
+    "quick_check": [
+      [
+        "ok"
+      ]
+    ],
+    "sqlite_statistics_tables": [
+      [
+        "sqlite_stat1"
+      ]
+    ]
+  }
+}

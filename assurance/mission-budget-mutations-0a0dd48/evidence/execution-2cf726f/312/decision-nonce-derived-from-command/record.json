@@ -1,0 +1,68 @@
+{
+  "lane": "312",
+  "mutation": {
+    "name": "decision-nonce-derived-from-command",
+    "path": "tools/mission_budget_lab.py",
+    "old": "                write_id = secrets.token_hex(32)",
+    "new": "                write_id = __import__(\"hashlib\").sha256(str(command).encode()).hexdigest()",
+    "test": "test_mission_budget_lab.py::test_same_clock_competing_commit_cannot_confirm_another_owners_claim",
+    "native": false,
+    "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+    "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+  },
+  "state": "KILLED",
+  "raw_canonical_classification": "KILLED",
+  "patch_sha256": "8ef40ee3e568f878b53600d23074e74386cf7acb9f5c7540ba54ce5b253d310a",
+  "target_before_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+  "native_control": false,
+  "baseline": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-execution-2cf726f/checkout/.venv/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/decision-nonce-derived-from-command/baseline",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/decision-nonce-derived-from-command/snapshot-d231iz_4/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_same_clock_competing_commit_cannot_confirm_another_owners_claim",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/decision-nonce-derived-from-command/baseline/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/decision-nonce-derived-from-command/snapshot-d231iz_4/subject",
+    "returncode": 0,
+    "classification": "SURVIVED",
+    "stdout_sha256": "99a24796443a1d07f66a424f8116a06a2079063af758e7d3c87801c191ad2ecd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "98c3f0f58feadd943c809e41bc88bd45ab6636ae0222979e2e1f2a8abcb0ea61",
+    "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exception_plugin_sha256": "e89f5b6d50367dbd195595b19227373ea0a3bad6be017c9dff1f02e462b3d229"
+  },
+  "target_after_sha256": "467c40e6a4d6b2cf5937349410d3eaa173c17bc5c0f53a60cb9dd4773f0392ba",
+  "mutant": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-execution-2cf726f/checkout/.venv/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/decision-nonce-derived-from-command/mutant",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/decision-nonce-derived-from-command/snapshot-d231iz_4/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_same_clock_competing_commit_cannot_confirm_another_owners_claim",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/decision-nonce-derived-from-command/mutant/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/312/decision-nonce-derived-from-command/snapshot-d231iz_4/subject",
+    "returncode": 1,
+    "classification": "KILLED",
+    "stdout_sha256": "21712501024fd2509b18f974517fb90139a9588869c19fe717da1477e32962f3",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "f6c5b8906df5c5a441ea806526f85379456376129326f129f1e56381052a330b",
+    "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+    "exception_plugin_sha256": "0565d686aac5f369747bdb80414da9c6f0b1d3c698e294ece9c9a20b2dc74bf5"
+  }
+}

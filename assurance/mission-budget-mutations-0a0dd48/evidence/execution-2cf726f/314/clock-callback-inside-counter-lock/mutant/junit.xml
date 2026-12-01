@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3.080" timestamp="2026-11-30T22:47:29.649164-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_mission_budget_lab" name="test_clock_can_observe_public_counter_without_deadlocking_claim" time="3.011"><failure message="Failed: clock observing the public counter deadlocked a claim">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-885/test_clock_can_observe_public_0')
+
+    def test_clock_can_observe_public_counter_without_deadlocking_claim(tmp_path):
+        program = '''
+    import sys
+    from pathlib import Path
+    from datetime import UTC, datetime, timedelta
+    sys.path[:0] = [sys.argv[1] + "/src", sys.argv[1] + "/tools"]
+    from mission_budget_lab import BudgetLedger, Grant, Request, Role, Scope
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    scope = Scope(mode="OFFLINE_SIMULATION", ledger_id="lab", tenant_id="public",
+                  mission_id="clock", definition_sha256="a" * 64)
+    grants = {r: Grant(scope=scope, role=r, expires_at=now + timedelta(hours=1)) for r in Role}
+    def clock():
+        book.synthetic_dispatches
+        return now
+    book = BudgetLedger(Path(sys.argv[2]), scope, tuple(grants.values()), clock=clock)
+    book.initialize(grants[Role.CONFIGURE])
+    book.configure(grants[Role.CONFIGURE], "micro", 10)
+    request = Request(operation_key="one", request_sha256="b" * 64,
+                      maximum_micro_usd=5, tariff_id="synthetic-v1", adapter_id="counter-v1")
+    book.reserve(grants[Role.WORK], request)
+    print(book.claim(grants[Role.WORK], request).fresh, book.synthetic_dispatches)
+    '''
+        try:
+&gt;           result = subprocess.run(  # noqa: S603 -- fixed trusted synthetic observer, no user code
+                [sys.executable, "-I", "-c", program, str(Path(__file__).resolve().parents[1]),
+                 str(tmp_path / "observer.sqlite")],
+                capture_output=True, timeout=3, check=False,
+            )
+
+tests/test_mission_budget_lab.py:85: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py:557: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py:1221: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py:2154: in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Popen: returncode: -9 args: ['/Users/andrelove/Documents/ChatGPT/Z Best Med...&gt;
+endtime = 212216.46984775, orig_timeout = 3, stdout_seq = [], stderr_seq = []
+skip_check_and_raise = False
+
+    def _check_timeout(self, endtime, orig_timeout, stdout_seq, stderr_seq,
+                       skip_check_and_raise=False):
+        """Convenience for checking if a timeout has expired."""
+        if endtime is None:
+            return
+        if skip_check_and_raise or _time() &gt; endtime:
+&gt;           raise TimeoutExpired(
+                    self.args, orig_timeout,
+                    output=b''.join(stdout_seq) if stdout_seq else None,
+                    stderr=b''.join(stderr_seq) if stderr_seq else None)
+E           subprocess.TimeoutExpired: Command '['/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-execution-2cf726f/checkout/.venv314/bin/python', '-I', '-c', '\nimport sys\nfrom pathlib import Path\nfrom datetime import UTC, datetime, timedelta\nsys.path[:0] = [sys.argv[1] + "/src", sys.argv[1] + "/tools"]\nfrom mission_budget_lab import BudgetLedger, Grant, Request, Role, Scope\nnow = datetime(2026, 1, 1, tzinfo=UTC)\nscope = Scope(mode="OFFLINE_SIMULATION", ledger_id="lab", tenant_id="public",\n              mission_id="clock", definition_sha256="a" * 64)\ngrants = {r: Grant(scope=scope, role=r, expires_at=now + timedelta(hours=1)) for r in Role}\ndef clock():\n    book.synthetic_dispatches\n    return now\nbook = BudgetLedger(Path(sys.argv[2]), scope, tuple(grants.values()), clock=clock)\nbook.initialize(grants[Role.CONFIGURE])\nbook.configure(grants[Role.CONFIGURE], "micro", 10)\nrequest = Request(operation_key="one", request_sha256="b" * 64,\n                  maximum_micro_usd=5, tariff_id="synthetic-v1", adapter_id="counter-v1")\nbook.reserve(grants[Role.WORK], request)\nprint(book.claim(grants[Role.WORK], request).fresh, book.synthetic_dispatches)\n', '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/clock-callback-inside-counter-lock/snapshot-5n3azqkb/subject', '/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-885/test_clock_can_observe_public_0/observer.sqlite']' timed out after 3 seconds
+
+/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py:1268: TimeoutExpired
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-885/test_clock_can_observe_public_0')
+
+    def test_clock_can_observe_public_counter_without_deadlocking_claim(tmp_path):
+        program = '''
+    import sys
+    from pathlib import Path
+    from datetime import UTC, datetime, timedelta
+    sys.path[:0] = [sys.argv[1] + "/src", sys.argv[1] + "/tools"]
+    from mission_budget_lab import BudgetLedger, Grant, Request, Role, Scope
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    scope = Scope(mode="OFFLINE_SIMULATION", ledger_id="lab", tenant_id="public",
+                  mission_id="clock", definition_sha256="a" * 64)
+    grants = {r: Grant(scope=scope, role=r, expires_at=now + timedelta(hours=1)) for r in Role}
+    def clock():
+        book.synthetic_dispatches
+        return now
+    book = BudgetLedger(Path(sys.argv[2]), scope, tuple(grants.values()), clock=clock)
+    book.initialize(grants[Role.CONFIGURE])
+    book.configure(grants[Role.CONFIGURE], "micro", 10)
+    request = Request(operation_key="one", request_sha256="b" * 64,
+                      maximum_micro_usd=5, tariff_id="synthetic-v1", adapter_id="counter-v1")
+    book.reserve(grants[Role.WORK], request)
+    print(book.claim(grants[Role.WORK], request).fresh, book.synthetic_dispatches)
+    '''
+        try:
+            result = subprocess.run(  # noqa: S603 -- fixed trusted synthetic observer, no user code
+                [sys.executable, "-I", "-c", program, str(Path(__file__).resolve().parents[1]),
+                 str(tmp_path / "observer.sqlite")],
+                capture_output=True, timeout=3, check=False,
+            )
+        except subprocess.TimeoutExpired:
+&gt;           pytest.fail("clock observing the public counter deadlocked a claim")
+E           Failed: clock observing the public counter deadlocked a claim
+
+tests/test_mission_budget_lab.py:91: Failed</failure></testcase></testsuite></testsuites>

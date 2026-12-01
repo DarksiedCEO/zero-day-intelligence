@@ -1,0 +1,147 @@
+{
+  "old_catalog_sha256": "7bd67bb780128c6aa411ca76d0dd4872f34d3466fdb354591fb5fba298acc612",
+  "new_catalog_sha256": "fa05fa17b84ddec51c94833e0ce2fc68d0f50b769b69e7fefdcb19b5be38c934",
+  "source_patches_unchanged": true,
+  "harness_bytes_unchanged": true,
+  "metadata_changes": [
+    "version",
+    "prepared_pin",
+    "prepared_tree"
+  ],
+  "mutations": [
+    {
+      "name": "retained-role-identity-ignored",
+      "changed_fields": {
+        "test": {
+          "before": "test_mission_budget_lab.py::test_authority_identity_scope_and_expiry_are_checked_before_io",
+          "after": "test_mission_budget_lab.py::test_equivalent_copied_work_grant_is_denied_before_owner_storage"
+        },
+        "designated_test_sha256": {
+          "before": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+          "after": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+        }
+      }
+    },
+    {
+      "name": "expired-grant-admitted",
+      "changed_fields": {
+        "designated_test_sha256": {
+          "before": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+          "after": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+        }
+      }
+    },
+    {
+      "name": "available-cap-ignored",
+      "changed_fields": {
+        "designated_test_sha256": {
+          "before": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+          "after": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+        }
+      }
+    },
+    {
+      "name": "reservation-key-identity-ignored",
+      "changed_fields": {
+        "designated_test_sha256": {
+          "before": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+          "after": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+        }
+      }
+    },
+    {
+      "name": "claim-replay-counts-fresh",
+      "changed_fields": {
+        "designated_test_sha256": {
+          "before": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+          "after": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+        }
+      }
+    },
+    {
+      "name": "claimed-hold-released-unsent",
+      "changed_fields": {
+        "designated_test_sha256": {
+          "before": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+          "after": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+        }
+      }
+    },
+    {
+      "name": "settlement-overcharge-admitted",
+      "changed_fields": {
+        "designated_test_sha256": {
+          "before": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+          "after": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+        }
+      }
+    },
+    {
+      "name": "durable-decision-prefix-ignored",
+      "changed_fields": {
+        "designated_test_sha256": {
+          "before": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+          "after": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+        }
+      }
+    },
+    {
+      "name": "decision-nonce-derived-from-command",
+      "changed_fields": {
+        "designated_test_sha256": {
+          "before": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+          "after": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+        }
+      }
+    },
+    {
+      "name": "store-generation-ignored",
+      "changed_fields": {
+        "test": {
+          "before": "test_mission_budget_lab.py::test_same_clock_competing_commit_cannot_confirm_another_owners_claim",
+          "after": "test_mission_budget_lab.py::test_changed_store_generation_cannot_acknowledge_an_original_claim"
+        },
+        "designated_test_sha256": {
+          "before": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+          "after": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+        }
+      }
+    },
+    {
+      "name": "claim-counter-before-confirmation",
+      "changed_fields": {
+        "designated_test_sha256": {
+          "before": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+          "after": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+        }
+      }
+    },
+    {
+      "name": "clock-callback-inside-counter-lock",
+      "changed_fields": {
+        "designated_test_sha256": {
+          "before": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+          "after": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+        }
+      }
+    },
+    {
+      "name": "missing-cap-silently-defaulted",
+      "changed_fields": {
+        "designated_test_sha256": {
+          "before": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+          "after": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+        }
+      }
+    },
+    {
+      "name": "tier-ceiling-ignored",
+      "changed_fields": {
+        "designated_test_sha256": {
+          "before": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+          "after": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+        }
+      }
+    }
+  ]
+}

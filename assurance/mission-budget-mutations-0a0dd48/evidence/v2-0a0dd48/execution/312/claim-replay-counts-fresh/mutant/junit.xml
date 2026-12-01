@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.073" timestamp="2026-11-30T22:51:49.319934-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_mission_budget_lab" name="test_claim_settle_and_reopen_preserve_original_record_and_time" time="0.038"><failure message="AssertionError: assert (not True)&#10; +  where True = Claim(attempt=Attempt(scope=Scope(mode='OFFLINE_SIMULATION', ledger_id='lab', tenant_id='public', mission_id='m1', def..., claimed_at=datetime.datetime(2026, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), closed_at=None, cost=None), fresh=True).fresh">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-906/test_claim_settle_and_reopen_p0')
+
+    def test_claim_settle_and_reopen_preserve_original_record_and_time(tmp_path):
+        m = api()
+        b, g = configured(tmp_path)
+        r = req(amount=500_000)
+        b.reserve(g[m.Role.WORK], r)
+        first = b.claim(g[m.Role.WORK], r)
+        assert first.fresh and first.attempt.state == "CLAIMED_HELD"
+        again = b.claim(g[m.Role.WORK], r)
+&gt;       assert not again.fresh and again.attempt == first.attempt and b.synthetic_dispatches == 1
+E       AssertionError: assert (not True)
+E        +  where True = Claim(attempt=Attempt(scope=Scope(mode='OFFLINE_SIMULATION', ledger_id='lab', tenant_id='public', mission_id='m1', def..., claimed_at=datetime.datetime(2026, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), closed_at=None, cost=None), fresh=True).fresh
+
+tests/test_mission_budget_lab.py:224: AssertionError</failure></testcase></testsuite></testsuites>

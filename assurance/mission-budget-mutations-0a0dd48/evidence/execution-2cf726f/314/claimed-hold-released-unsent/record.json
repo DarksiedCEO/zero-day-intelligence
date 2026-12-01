@@ -1,0 +1,68 @@
+{
+  "lane": "314",
+  "mutation": {
+    "name": "claimed-hold-released-unsent",
+    "path": "tools/mission_budget_lab.py",
+    "old": "            if previous.state != \"RESERVED\":\n                raise BudgetConflict(\"claimed reservation cannot be released as unsent\")",
+    "new": "            if False:\n                raise BudgetConflict(\"claimed reservation cannot be released as unsent\")",
+    "test": "test_mission_budget_lab.py::test_claim_settle_and_reopen_preserve_original_record_and_time",
+    "native": false,
+    "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+    "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+  },
+  "state": "KILLED",
+  "raw_canonical_classification": "KILLED",
+  "patch_sha256": "fb3c06065277aa2adf7e24fb53920a86be6055171e990aabbd2a3864ec615acc",
+  "target_before_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+  "native_control": false,
+  "baseline": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-execution-2cf726f/checkout/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/claimed-hold-released-unsent/baseline",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/claimed-hold-released-unsent/snapshot-h2g8yh1y/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_claim_settle_and_reopen_preserve_original_record_and_time",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/claimed-hold-released-unsent/baseline/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/claimed-hold-released-unsent/snapshot-h2g8yh1y/subject",
+    "returncode": 0,
+    "classification": "SURVIVED",
+    "stdout_sha256": "59907462a8d5fd93406cdf4c7d1eb2f7b7a96664ae85c4ec202693d419cd019e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "d6a8fd225dc3b8dfc4e1eeee0119139c8332b06eef411daaa1d79cbdc7748828",
+    "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exception_plugin_sha256": "7f14edbd5894edf45d7236bf38b7ce5e8feea000e0574473b756c59ea1648af7"
+  },
+  "target_after_sha256": "ec400ac9047876e0d01ebfcf42a419f8eafd3bfe413ee34c77775f0a9823eded",
+  "mutant": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-execution-2cf726f/checkout/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/claimed-hold-released-unsent/mutant",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/claimed-hold-released-unsent/snapshot-h2g8yh1y/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_claim_settle_and_reopen_preserve_original_record_and_time",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/claimed-hold-released-unsent/mutant/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/claimed-hold-released-unsent/snapshot-h2g8yh1y/subject",
+    "returncode": 1,
+    "classification": "KILLED",
+    "stdout_sha256": "1c8858726a7d6417d5c28327aaeb7c8a9d15f6968e9174b990fecb4202706aef",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "b0da94df3e8714401de730f342e075cb2aadad78fbf1fd6102ee587418de45d7",
+    "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+    "exception_plugin_sha256": "5e923876161852e33ed71a4b306d3fedad85ba0706e66842d045750e4d61aa0f"
+  }
+}

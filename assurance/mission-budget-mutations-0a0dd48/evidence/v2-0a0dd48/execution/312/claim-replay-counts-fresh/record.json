@@ -1,0 +1,68 @@
+{
+  "lane": "312",
+  "mutation": {
+    "name": "claim-replay-counts-fresh",
+    "path": "tools/mission_budget_lab.py",
+    "old": "            if previous.state != \"RESERVED\":\n                return False\n",
+    "new": "            if False:\n                return False\n",
+    "test": "test_mission_budget_lab.py::test_claim_settle_and_reopen_preserve_original_record_and_time",
+    "native": false,
+    "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+    "designated_test_sha256": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+  },
+  "state": "KILLED",
+  "raw_canonical_classification": "KILLED",
+  "patch_sha256": "639018a76d8ecc1f56bdfaf2cdc764633b605954fd7ae2293bcf64e73d69c67b",
+  "target_before_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "test_sha256": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174",
+  "native_control": false,
+  "baseline": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/checkout-0a0dd48/.venv/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/312/claim-replay-counts-fresh/baseline",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/312/claim-replay-counts-fresh/snapshot-__st8crm/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_claim_settle_and_reopen_preserve_original_record_and_time",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/312/claim-replay-counts-fresh/baseline/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/312/claim-replay-counts-fresh/snapshot-__st8crm/subject",
+    "returncode": 0,
+    "classification": "SURVIVED",
+    "stdout_sha256": "99a24796443a1d07f66a424f8116a06a2079063af758e7d3c87801c191ad2ecd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "7fba88e6a3101947d8c744e28a27a1911ce8a341100aa9299aec9bcebc6036de",
+    "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exception_plugin_sha256": "e84cac2ebd1741d005186489d6732bc522cce911aa5b613806066f099e50ed52"
+  },
+  "target_after_sha256": "f8e5fa5288207c974c62ef21336a4b610f2cd5ee012ebd2f976a2fecb46f5ed2",
+  "mutant": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/checkout-0a0dd48/.venv/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/312/claim-replay-counts-fresh/mutant",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/312/claim-replay-counts-fresh/snapshot-__st8crm/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_claim_settle_and_reopen_preserve_original_record_and_time",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/312/claim-replay-counts-fresh/mutant/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/312/claim-replay-counts-fresh/snapshot-__st8crm/subject",
+    "returncode": 1,
+    "classification": "KILLED",
+    "stdout_sha256": "8fc43f9d05fee7bc042ba724f7a6ec67693dc6ce06e413e5fc99d47f0e37a9f8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "47856f399ab2bd6ce64b102539bf7d93a025b46c5f3fd68095807734481a45f0",
+    "exception_classes_sha256": "00c9fd36632867e42dfeb79e6446a8c1c7c8f756a16a001209f008c6fa600047",
+    "exception_plugin_sha256": "ae69528f581dbb6ca46f1b7ccdb127508bfa37d26c59cc1a133e81a0d8a40faf"
+  }
+}

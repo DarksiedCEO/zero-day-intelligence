@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.086" timestamp="2026-11-30T22:52:05.550544-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_mission_budget_lab" name="test_default_deny_and_immutable_cap" time="0.047"><failure message="Failed: DID NOT RAISE BudgetDenied">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-950/test_default_deny_and_immutabl0')
+
+    def test_default_deny_and_immutable_cap(tmp_path):
+        m = api()
+        b, g = owner(tmp_path / "budget.sqlite", initialize=True)
+&gt;       with pytest.raises(m.BudgetDenied):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BudgetDenied
+
+tests/test_mission_budget_lab.py:99: Failed</failure></testcase></testsuite></testsuites>

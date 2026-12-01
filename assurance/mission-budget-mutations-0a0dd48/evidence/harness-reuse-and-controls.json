@@ -1,0 +1,19 @@
+{
+  "prior_proven_harness_sha256": "507d017b2044488aeaee492a24384687dab5b54d934f70f950dec50aecc9b708",
+  "new_harness_sha256": "2f83ee66f0cc1830f6737bb7e965e2f39e8b425ca27927e76c65ebc2b612ff3a",
+  "changes": [
+    "18-entry count ->14-entry count",
+    "docstring transport ->budget"
+  ],
+  "logic_unchanged": true,
+  "pure_singlecase_controls": [
+    "correct",
+    "wrong-case",
+    "wrong-module",
+    "two-cases",
+    "error",
+    "skip",
+    "empty"
+  ],
+  "subject_tests_run_by_validation": 0
+}

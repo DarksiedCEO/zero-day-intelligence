@@ -1,0 +1,10 @@
+{
+  "name": "claim-counter-before-confirmation",
+  "path": "tools/mission_budget_lab.py",
+  "old": "        with self._committed_view(grant, role, generation) as confirmed:\n",
+  "new": "        if command.kind == \"claim\":\n            with self._lock:\n                self._dispatches += 1\n        with self._committed_view(grant, role, generation) as confirmed:\n",
+  "test": "test_mission_budget_lab.py::test_lost_postcommit_readback_remains_held_without_dispatch",
+  "native": false,
+  "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+}

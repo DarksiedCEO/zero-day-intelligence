@@ -1,0 +1,136 @@
+{
+  "working_tree_base": "7624c06915ab72bf7e0cfc8e0245a75d749dfff2",
+  "source_binding": "Working-tree source before/after; no pinned execution of new auditor",
+  "producer_profile": {
+    "commit": "2cf726f16d3fdfd261cf382f48f720b6496fb1a2",
+    "tree": "23e149c6854f37ab9f0bb75ee88e0ed0fb2cca6f",
+    "blob": "9e12e2e7fdf741bc5d4491b87ccd21e5209ed5cf",
+    "sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25"
+  },
+  "pytest_warning_policy": "-W error",
+  "tests": {
+    "red": {
+      "tool_chunk": "870733",
+      "exit_code": 1,
+      "junit": {
+        "tests": 45,
+        "errors": 0,
+        "failures": 45,
+        "skipped": 0
+      }
+    },
+    "green-first": {
+      "tool_chunk": "e89063",
+      "exit_code": 0,
+      "junit": {
+        "tests": 45,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "pin-red": {
+      "tool_chunk": "e7e950",
+      "exit_code": 1,
+      "junit": {
+        "tests": 53,
+        "errors": 0,
+        "failures": 16,
+        "skipped": 0
+      }
+    },
+    "physical-red": {
+      "tool_chunk": "24b9c3",
+      "exit_code": 1,
+      "junit": {
+        "tests": 53,
+        "errors": 0,
+        "failures": 2,
+        "skipped": 0
+      }
+    },
+    "physical-green": {
+      "tool_chunk": "0c8005",
+      "exit_code": 0,
+      "junit": {
+        "tests": 53,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "bounds": {
+      "tool_chunk": "305bad",
+      "exit_code": 0,
+      "junit": {
+        "tests": 65,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "disclosure-red": {
+      "tool_chunk": "b4dbb3",
+      "exit_code": 1,
+      "junit": {
+        "tests": 68,
+        "errors": 0,
+        "failures": 2,
+        "skipped": 0
+      }
+    },
+    "disclosure-green": {
+      "tool_chunk": "227811",
+      "exit_code": 0,
+      "junit": {
+        "tests": 68,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "final312": {
+      "tool_chunk": "86f4e5",
+      "exit_code": 0,
+      "junit": {
+        "tests": 68,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "final314": {
+      "tool_chunk": "97c242",
+      "exit_code": 0,
+      "junit": {
+        "tests": 68,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "ruff": {
+    "chunk": "de4d26",
+    "exit_code": 0
+  },
+  "mypy": {
+    "chunk": "ce5078",
+    "exit_code": 0,
+    "command": "MYPYPATH=src .venv/bin/mypy --strict --follow-imports=silent tools/audit_mission_budget_lab.py"
+  },
+  "capture": {
+    "chunk": "488f0e",
+    "exit_code": 0
+  },
+  "example_readbacks": {
+    "312": {
+      "chunk": "acaee9",
+      "exit_code": 0
+    },
+    "314": {
+      "chunk": "ccded6",
+      "exit_code": 0
+    }
+  }
+}

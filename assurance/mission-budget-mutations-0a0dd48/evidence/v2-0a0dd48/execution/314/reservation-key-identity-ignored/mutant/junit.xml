@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.087" timestamp="2026-11-30T22:51:58.213257-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_mission_budget_lab" name="test_reserve_replay_full_operation_identity_and_balance" time="0.049"><failure message="Failed: DID NOT RAISE BudgetConflict">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-932/test_reserve_replay_full_opera0')
+
+    def test_reserve_replay_full_operation_identity_and_balance(tmp_path):
+        m = api()
+        b, g = configured(tmp_path)
+        a = req("first", 300_000)
+        receipt = b.reserve(g[m.Role.WORK], a)
+        assert receipt.state == "RESERVED"
+        assert b.reserve(g[m.Role.WORK], a) == receipt
+        for changed in (req("first", 299_999), req("first", 300_000, "d" * 64)):
+&gt;           with pytest.raises(m.BudgetConflict):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE BudgetConflict
+
+tests/test_mission_budget_lab.py:207: Failed</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,33 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_same_clock_competing_commit_cannot_confirm_another_owners_claim _____
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-851/test_same_clock_competing_comm0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109102c90>
+
+    def test_same_clock_competing_commit_cannot_confirm_another_owners_claim(tmp_path, monkeypatch):
+        m = api()
+        b, g = configured(tmp_path)
+        r = req()
+        b.reserve(g[m.Role.WORK], r)
+        other, og = owner(tmp_path / "budget.sqlite")
+        original = sqlite3.connect
+        class CompetingClaim(sqlite3.Connection):
+            def commit(self):
+                self.rollback()
+                assert other.claim(og[m.Role.WORK], r).fresh
+        next_writer = [CompetingClaim]
+        def connect(*args, **kw):
+            if next_writer:
+                kw["factory"] = next_writer.pop()
+            return original(*args, **kw)
+        with monkeypatch.context() as mp:
+            mp.setattr(sqlite3, "connect", connect)
+>           with pytest.raises(m.BudgetUncertain):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE BudgetUncertain
+
+tests/test_mission_budget_lab.py:595: Failed
+=========================== short test summary info ============================
+FAILED tests/test_mission_budget_lab.py::test_same_clock_competing_commit_cannot_confirm_another_owners_claim
+1 failed in 0.08s

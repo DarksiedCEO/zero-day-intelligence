@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_claim_settle_and_reopen_preserve_original_record_and_time ________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-845/test_claim_settle_and_reopen_p0')
+
+    def test_claim_settle_and_reopen_preserve_original_record_and_time(tmp_path):
+        m = api()
+        b, g = configured(tmp_path)
+        r = req(amount=500_000)
+        b.reserve(g[m.Role.WORK], r)
+        first = b.claim(g[m.Role.WORK], r)
+        assert first.fresh and first.attempt.state == "CLAIMED_HELD"
+        again = b.claim(g[m.Role.WORK], r)
+        assert not again.fresh and again.attempt == first.attempt and b.synthetic_dispatches == 1
+>       with pytest.raises(m.BudgetConflict):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BudgetConflict
+
+tests/test_mission_budget_lab.py:188: Failed
+=========================== short test summary info ============================
+FAILED tests/test_mission_budget_lab.py::test_claim_settle_and_reopen_preserve_original_record_and_time
+1 failed in 0.07s

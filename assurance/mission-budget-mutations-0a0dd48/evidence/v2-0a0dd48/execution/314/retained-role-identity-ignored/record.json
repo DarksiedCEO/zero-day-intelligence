@@ -1,0 +1,68 @@
+{
+  "lane": "314",
+  "mutation": {
+    "name": "retained-role-identity-ignored",
+    "path": "tools/mission_budget_lab.py",
+    "old": "self._grants.get(role) is not grant",
+    "new": "False",
+    "test": "test_mission_budget_lab.py::test_equivalent_copied_work_grant_is_denied_before_owner_storage",
+    "native": false,
+    "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+    "designated_test_sha256": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174"
+  },
+  "state": "KILLED",
+  "raw_canonical_classification": "KILLED",
+  "patch_sha256": "23294ea04bb19013148dcf9c493b882db21c4e2e6dc9c274555f53ce483fd204",
+  "target_before_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "test_sha256": "aac6f02c5d6f5061969f5aa4e921a5ae98afb8caf9c4be5869ce7a4858a14174",
+  "native_control": false,
+  "baseline": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/checkout-0a0dd48/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/retained-role-identity-ignored/baseline",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/retained-role-identity-ignored/snapshot-fm7y27qn/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_equivalent_copied_work_grant_is_denied_before_owner_storage",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/retained-role-identity-ignored/baseline/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/retained-role-identity-ignored/snapshot-fm7y27qn/subject",
+    "returncode": 0,
+    "classification": "SURVIVED",
+    "stdout_sha256": "b6533422d1630740f5655134f45127452989eca69913155ff0cdf6331ecfe21d",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "eceaf333cc1fbfc177214c56eb06e7e9286234981fc26b8e41ed5cc8c6895de5",
+    "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exception_plugin_sha256": "52dbc34a7f589713bb3e6b25b78d764695a3aab75274972f51190c4cb8cfe5a8"
+  },
+  "target_after_sha256": "9cf4d0814f147150783cc17cc3005bb360196e9165404a3ba44a944a601e2c4f",
+  "mutant": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/checkout-0a0dd48/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/retained-role-identity-ignored/mutant",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/retained-role-identity-ignored/snapshot-fm7y27qn/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_equivalent_copied_work_grant_is_denied_before_owner_storage",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/retained-role-identity-ignored/mutant/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/v2-0a0dd48/execution/314/retained-role-identity-ignored/snapshot-fm7y27qn/subject",
+    "returncode": 1,
+    "classification": "KILLED",
+    "stdout_sha256": "5260a4ec83e395e673db4c0e8455c48185f7091f082310ef73c1ecffa2327f18",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "5eccef37b8e010dc30bc9372a4d9fe0592ee0d2407dc841b3aa4bec4355f2a4d",
+    "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+    "exception_plugin_sha256": "9c9b48ff7ba781962d8e0cad40d9c1792c75579271d97cb8d9e155b26f0fb5f5"
+  }
+}

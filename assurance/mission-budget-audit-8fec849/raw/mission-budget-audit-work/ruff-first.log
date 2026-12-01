@@ -1,0 +1,45 @@
+E501 Line too long (103 > 100)
+   --> tools/audit_mission_budget_lab.py:277:101
+    |
+275 |             yield db
+276 |     except sqlite3.Error as exc:
+277 |         if getattr(exc, "sqlite_errorcode", None) in (sqlite3.SQLITE_INTERRUPT, sqlite3.SQLITE_TOOBIG):
+    |                                                                                                     ^^^
+278 |             raise OutsideAuditProfile("SQLite audit operation exceeded limits") from exc
+279 |         raise AuditRejected("SQLite audit image or query failed") from exc
+    |
+
+E501 Line too long (101 > 100)
+   --> tools/audit_mission_budget_lab.py:406:101
+    |
+404 |             if req.maximum_micro_usd + sum(map(_used, facts.values())) > config.cap:
+405 |                 raise AuditRejected("reservation exceeded capacity at its decision")
+406 |             facts[req.operation_key] = Operation(request=req, phase="RESERVED", reserved_at=event.at,
+    |                                                                                                     ^
+407 |                                                  claimed_at=None, closed_at=None, cost=None)
+408 |         elif prior is None or prior.request != req:
+    |
+
+E501 Line too long (102 > 100)
+   --> tools/audit_mission_budget_lab.py:417:101
+    |
+415 |                 "phase": "RELEASED_UNSENT", "closed_at": event.at})
+416 |         elif isinstance(cmd, _Bill) and prior.phase == "CLAIMED_HELD":
+417 |             if cmd.cost.actual_micro_usd > req.maximum_micro_usd or cmd.cost.record_id in local_costs:
+    |                                                                                                     ^^
+418 |                 raise AuditRejected("invalid settlement amount or reused record")
+419 |             local_costs.add(cmd.cost.record_id)
+    |
+
+E501 Line too long (102 > 100)
+   --> tools/audit_mission_budget_lab.py:437:101
+    |
+435 |         h.update(len(data).to_bytes(4, "big"))
+436 |         h.update(data)
+437 |     for body in (_wire(manifest.producer), _wire(manifest.scope), manifest.store_generation.encode()):
+    |                                                                                                     ^^
+438 |         frame(body)
+439 |     for row in rows:
+    |
+
+Found 4 errors.

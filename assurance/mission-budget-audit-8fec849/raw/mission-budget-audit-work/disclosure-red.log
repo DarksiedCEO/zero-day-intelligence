@@ -1,0 +1,32 @@
+.................................................................F.F     [100%]
+=================================== FAILURES ===================================
+______ test_scope_and_producer_execution_limit_travel_with_offline_bytes _______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-826/test_scope_and_producer_execut0')
+
+    def test_scope_and_producer_execution_limit_travel_with_offline_bytes(tmp_path):
+        path = tmp_path / "budget.sqlite"
+        scope = fixture(path)
+        manifest = wire(capture(path, scope))
+        m = api()
+        report = m.audit_snapshot(path, manifest)
+        data = json.loads(report.export_wire)
+>       assert report.producer_profile_verified
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'SnapshotAudit' object has no attribute 'producer_profile_verified'
+
+tests/test_mission_budget_audit.py:532: AttributeError
+________ test_running_api_module_as_a_program_does_not_report_an_audit _________
+
+    def test_running_api_module_as_a_program_does_not_report_an_audit():
+        import runpy
+    
+>       with pytest.raises(SystemExit) as error:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SystemExit
+
+tests/test_mission_budget_audit.py:554: Failed
+=========================== short test summary info ============================
+FAILED tests/test_mission_budget_audit.py::test_scope_and_producer_execution_limit_travel_with_offline_bytes
+FAILED tests/test_mission_budget_audit.py::test_running_api_module_as_a_program_does_not_report_an_audit
+2 failed, 66 passed in 1.23s

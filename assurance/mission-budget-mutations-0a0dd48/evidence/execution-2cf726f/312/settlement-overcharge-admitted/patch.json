@@ -1,0 +1,10 @@
+{
+  "name": "settlement-overcharge-admitted",
+  "path": "tools/mission_budget_lab.py",
+  "old": "if cost.actual_micro_usd > request.maximum_micro_usd:",
+  "new": "if False:",
+  "test": "test_mission_budget_lab.py::test_claim_settle_and_reopen_preserve_original_record_and_time",
+  "native": false,
+  "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+}

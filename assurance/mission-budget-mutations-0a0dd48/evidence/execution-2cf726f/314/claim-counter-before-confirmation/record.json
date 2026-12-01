@@ -1,0 +1,68 @@
+{
+  "lane": "314",
+  "mutation": {
+    "name": "claim-counter-before-confirmation",
+    "path": "tools/mission_budget_lab.py",
+    "old": "        with self._committed_view(grant, role, generation) as confirmed:\n",
+    "new": "        if command.kind == \"claim\":\n            with self._lock:\n                self._dispatches += 1\n        with self._committed_view(grant, role, generation) as confirmed:\n",
+    "test": "test_mission_budget_lab.py::test_lost_postcommit_readback_remains_held_without_dispatch",
+    "native": false,
+    "prepared_source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+    "designated_test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5"
+  },
+  "state": "KILLED",
+  "raw_canonical_classification": "KILLED",
+  "patch_sha256": "c8a60e2d5c51ce0eb06bc6cf068de7deab8897a30624eacf494d0722b7dc4aae",
+  "target_before_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+  "test_sha256": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+  "native_control": false,
+  "baseline": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-execution-2cf726f/checkout/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/claim-counter-before-confirmation/baseline",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/claim-counter-before-confirmation/snapshot-n0fi_afv/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_lost_postcommit_readback_remains_held_without_dispatch",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/claim-counter-before-confirmation/baseline/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/claim-counter-before-confirmation/snapshot-n0fi_afv/subject",
+    "returncode": 0,
+    "classification": "SURVIVED",
+    "stdout_sha256": "59907462a8d5fd93406cdf4c7d1eb2f7b7a96664ae85c4ec202693d419cd019e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "2dac3f5319e07fcbfd57930e02f2e6991542571a949265013e135236227b73dc",
+    "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exception_plugin_sha256": "b196d6630104a6a806568dd5698f7a5b98c30496d87b51d05f25b9920db1ccfb"
+  },
+  "target_after_sha256": "af8131fa1b98343e310769c0c8561e8a1e9e2b9148468607c6fe2ac1f58c0d5d",
+  "mutant": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-execution-2cf726f/checkout/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/claim-counter-before-confirmation/mutant",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/claim-counter-before-confirmation/snapshot-n0fi_afv/subject/pyproject.toml",
+      "tests/test_mission_budget_lab.py::test_lost_postcommit_readback_remains_held_without_dispatch",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/claim-counter-before-confirmation/mutant/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/mission-budget-mutations/execution-2cf726f/314/claim-counter-before-confirmation/snapshot-n0fi_afv/subject",
+    "returncode": 1,
+    "classification": "KILLED",
+    "stdout_sha256": "0318b858d9af3b34c4b5601ee336578cf960777ad5e924b2bd7fbd5f895fffa8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "8fc89a1c2daa53869e047526946cf412d3f12eb3b93cb6084dee60b5473e3e6d",
+    "exception_classes_sha256": "00c9fd36632867e42dfeb79e6446a8c1c7c8f756a16a001209f008c6fa600047",
+    "exception_plugin_sha256": "98654711d8079721e3b691d9dad90593ef6775452077340d1b166babb2586ded"
+  }
+}

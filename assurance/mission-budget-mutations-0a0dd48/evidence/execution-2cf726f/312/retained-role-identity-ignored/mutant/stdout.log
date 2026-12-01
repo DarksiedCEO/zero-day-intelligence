@@ -1,0 +1,55 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_authority_identity_scope_and_expiry_are_checked_before_io ________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-835/test_authority_identity_scope_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107045ee0>
+
+    def test_authority_identity_scope_and_expiry_are_checked_before_io(tmp_path, monkeypatch):
+        m = api()
+        b, g = owner(tmp_path / "budget.sqlite")
+        expired, eg = owner(tmp_path / "no.sqlite", clock=lambda: NOW + timedelta(hours=1))
+        foreign = owner(tmp_path / "different.sqlite", tenant="other")[1][m.Role.WORK]
+        monkeypatch.setattr(sqlite3, "connect", lambda *a, **kw: pytest.fail("early SQLite I/O"))
+        for wrong in (None, object(), g[m.Role.READ], foreign, g[m.Role.WORK].model_copy()):
+            with pytest.raises(m.BudgetDenied):
+>               b.reserve(wrong, req())
+
+tests/test_mission_budget_lab.py:156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/mission_budget_lab.py:483: in reserve
+    state, _ = self._decide(grant, Role.WORK, command)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/mission_budget_lab.py:429: in _decide
+    with self._transaction(grant, role) as db:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tools/mission_budget_lab.py:303: in _transaction
+    with closing(self._connect()) as db:
+                 ^^^^^^^^^^^^^^^
+tools/mission_budget_lab.py:293: in _connect
+    info = self._path.lstat()
+           ^^^^^^^^^^^^^^^^^^
+/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:847: in lstat
+    return self.stat(follow_symlinks=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-835/test_authority_identity_scope_0/budget.sqlite')
+follow_symlinks = False
+
+    def stat(self, *, follow_symlinks=True):
+        """
+        Return the result of the stat() system call on this path, like
+        os.stat() does.
+        """
+>       return os.stat(self, follow_symlinks=follow_symlinks)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-835/test_authority_identity_scope_0/budget.sqlite'
+
+/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py:840: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_mission_budget_lab.py::test_authority_identity_scope_and_expiry_are_checked_before_io
+1 failed in 0.08s

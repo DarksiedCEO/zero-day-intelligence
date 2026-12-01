@@ -1,0 +1,67 @@
+{
+  "above_snapshot_profile": {
+    "audit_rejected": true,
+    "error_type": "AuditRejected",
+    "message": "invalid audit wire structure",
+    "outside_profile": false,
+    "status": "rejected"
+  },
+  "auditor_sha256": "2e93dbf1d43a6fc044dc649058b3bc77d4c5daddd7a3c757a455c903ba0b9429",
+  "invalid_physical_cost": {
+    "audit": {
+      "audit_rejected": false,
+      "error_type": "ValidationError",
+      "message": "1 validation error for ExportRow\ncost_id\n  String should match pattern '^[A-Za-z0-9_-]+$' [type=string_pattern_mismatch]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch",
+      "outside_profile": false,
+      "status": "rejected"
+    },
+    "updated": 1
+  },
+  "normal": {
+    "available": 345000,
+    "declared_producer_execution": "UNVERIFIED",
+    "events": 10,
+    "export_coverage": "SELECTED_MISSION_ONLY",
+    "held": 35000,
+    "missions": 2,
+    "snapshot_coverage": "WHOLE_SNAPSHOT",
+    "spent": 120000
+  },
+  "ordinary_directory": {
+    "open_fds_after": 5,
+    "open_fds_before": 4,
+    "result": {
+      "audit_rejected": true,
+      "error_type": "AuditRejected",
+      "message": "snapshot is not an accessible regular capture",
+      "outside_profile": false,
+      "status": "rejected"
+    }
+  },
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "sqlite_analyze": {
+    "audit": {
+      "audit_rejected": true,
+      "error_type": "AuditRejected",
+      "message": "unrecognized format 2 schema",
+      "outside_profile": false,
+      "status": "rejected"
+    },
+    "producer_balance": [
+      120000,
+      35000,
+      345000
+    ],
+    "quick_check": [
+      [
+        "ok"
+      ]
+    ],
+    "sqlite_statistics_tables": [
+      [
+        "sqlite_stat1"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "scope": "ADVISORY_GAP_PROBE_NOT_A_CATALOG_RECLASSIFICATION",
+  "cases": [
+    {
+      "acknowledged": false,
+      "exception": "BudgetDenied",
+      "message": "retained scoped role required",
+      "name": "retained-role-identity-ignored",
+      "variant": "baseline",
+      "source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+      "synthetic_dispatches": 0
+    },
+    {
+      "acknowledged": true,
+      "state": "RESERVED",
+      "name": "retained-role-identity-ignored",
+      "variant": "mutant",
+      "source_sha256": "9cf4d0814f147150783cc17cc3005bb360196e9165404a3ba44a944a601e2c4f",
+      "synthetic_dispatches": 0
+    },
+    {
+      "acknowledged": false,
+      "exception": "BudgetUncertain",
+      "message": "durable budget decision could not be confirmed",
+      "name": "store-generation-ignored",
+      "variant": "baseline",
+      "source_sha256": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+      "synthetic_dispatches": 0
+    },
+    {
+      "acknowledged": true,
+      "fresh": true,
+      "state": "CLAIMED_HELD",
+      "name": "store-generation-ignored",
+      "variant": "mutant",
+      "source_sha256": "babf8e11db7591e7b0e6c00247385c487d0f15fcdcc93eaa72fe2501393ebb50",
+      "synthetic_dispatches": 1
+    }
+  ],
+  "real_spend": 0,
+  "model_invocations": 0
+}

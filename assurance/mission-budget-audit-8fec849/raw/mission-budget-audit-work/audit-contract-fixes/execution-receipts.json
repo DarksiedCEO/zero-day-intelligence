@@ -1,0 +1,107 @@
+{
+  "tests": {
+    "fd-lifecycle/red312": {
+      "exit_code": 1,
+      "tool_chunk": "d9140d",
+      "junit": {
+        "tests": 3,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "fd-lifecycle/red314": {
+      "exit_code": 1,
+      "tool_chunk": "9d2032",
+      "junit": {
+        "tests": 3,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "fd-lifecycle/green312": {
+      "exit_code": 0,
+      "tool_chunk": "b6d991",
+      "junit": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "fd-lifecycle/green314": {
+      "exit_code": 0,
+      "tool_chunk": "e5b4d5",
+      "junit": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "audit-contract-fixes/red": {
+      "exit_code": 1,
+      "tool_chunk": "d85b9a",
+      "junit": {
+        "tests": 94,
+        "failures": 18,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "audit-contract-fixes/green-first": {
+      "exit_code": 0,
+      "tool_chunk": "7d1fc6",
+      "junit": {
+        "tests": 94,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "audit-contract-fixes/final312": {
+      "exit_code": 0,
+      "tool_chunk": "f75379",
+      "junit": {
+        "tests": 94,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "audit-contract-fixes/final314": {
+      "exit_code": 0,
+      "tool_chunk": "dce31d",
+      "junit": {
+        "tests": 94,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "ruff": {
+    "chunk": "374e74",
+    "exit_code": 0
+  },
+  "mypy": {
+    "chunk": "9410e2",
+    "exit_code": 0,
+    "command": "MYPYPATH=src .venv/bin/mypy --strict --follow-imports=silent tools/audit_mission_budget_lab.py"
+  },
+  "new_exports": {
+    "312": {
+      "chunk": "ffec4e",
+      "exit_code": 0
+    },
+    "314": {
+      "chunk": "107d22",
+      "exit_code": 0
+    },
+    "wire_sha256": "f8d9733417b218b6eebab0692dbdeebcd12767aeea8a12fb6fcedd545dbfffc9",
+    "history_sha256": "aebbe6324f99173b46ca4a2bae7c8ebbd245b602180a1a210691d9fc0dcf16ba"
+  },
+  "binding": "Working-tree measured before/after focused verification; no pinned execution of auditor.",
+  "original_68_case_capture": "Retained untouched in parent directory. Only new exports include per-tenant and direct operation counts."
+}
