@@ -67,10 +67,13 @@ trusted evidence label, emit an AEGIS finding or grant itself authority.
 - `failure.json` and `operator-failure.json`: best-effort diagnostics for the
   corresponding owner. Diagnostic persistence failure never becomes success.
 
-Mandatory records are written privately, fsynced, read back, then exclusively
-published. A collision preserves existing bytes and fails. Successful exclusive
-publication is the commit point. Optional console output cannot reverse a
-published success. A postflight failure may leave an inner transport receipt,
+Terminal success records are privately staged, fsynced, read back, then
+exclusively published. Initial reservations and failure diagnostics are created
+exclusively at their final names; interrupted writes can leave them incomplete.
+The reserved directory is still never adopted or redispatched. A collision
+preserves existing bytes and fails. Successful exclusive terminal publication
+is the commit point. Optional console output cannot reverse a published success.
+A postflight failure may leave an inner transport receipt,
 but cannot publish `operator.json`. Refused preflight creates no attempt.
 If the inner owner fails or loses a reservation race, the outer owner does not
 append to a directory it has not acquired.

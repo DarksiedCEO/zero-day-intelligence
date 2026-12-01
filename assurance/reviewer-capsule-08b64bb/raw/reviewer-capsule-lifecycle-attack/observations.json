@@ -1,0 +1,28 @@
+{
+  "clock": {
+    "failure_exists": false,
+    "failure_has_control_detail": false,
+    "failure_has_returned_startup": false,
+    "message": "synthetic clock read failed",
+    "raised": "OSError",
+    "receipt_exists": false,
+    "reservation_exists": false,
+    "top_level_entries": []
+  },
+  "startup": {
+    "failure_exists": true,
+    "failure_has_control_detail": false,
+    "failure_has_returned_startup": false,
+    "message": "complete startup controls required",
+    "raised": "SandboxViolation",
+    "receipt_exists": false,
+    "reservation_exists": true,
+    "top_level_entries": [
+      "excluded",
+      "failure.json",
+      "inputs",
+      "reservation.json",
+      "scratch"
+    ]
+  }
+}

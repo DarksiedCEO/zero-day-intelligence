@@ -1,0 +1,32 @@
+[
+  {
+    "control": "same_operation_key_scope_separation",
+    "result": "PASS",
+    "scopes": 3
+  },
+  {
+    "control": "copied_grant",
+    "result": "DENIED"
+  },
+  {
+    "control": "unchecked_negative_amount",
+    "result": "DENIED"
+  },
+  {
+    "control": "unchecked_bool_amount",
+    "result": "DENIED"
+  },
+  {
+    "control": "eight_competing_reservations",
+    "result": "PASS",
+    "reserved": 4,
+    "denied": 4,
+    "held": 500000
+  },
+  {
+    "control": "eight_competing_claims_healthy_commit",
+    "result": "PASS",
+    "fresh": 1,
+    "synthetic_dispatches": 1
+  }
+]

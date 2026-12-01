@@ -1,0 +1,39 @@
+{
+  "runtime": "3.14.4 (main, Apr  7 2026, 13:13:20) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "subject_sha256": "f6b31ca0dedc1358fa08c144c15bd8c558c27b281e0e1dfb2c4b649ea5d3933a",
+  "observations": [
+    {
+      "fault": "healthy",
+      "first": [
+        "acknowledged",
+        true
+      ],
+      "first_count": 1,
+      "state_after_first": "CLAIMED_HELD",
+      "second_fresh": false,
+      "second_count": 0
+    },
+    {
+      "fault": "no_commit",
+      "first": [
+        "BudgetUncertain",
+        null
+      ],
+      "first_count": 0,
+      "state_after_first": "RESERVED",
+      "second_fresh": true,
+      "second_count": 1
+    },
+    {
+      "fault": "silent_rollback",
+      "first": [
+        "BudgetUncertain",
+        null
+      ],
+      "first_count": 0,
+      "state_after_first": "RESERVED",
+      "second_fresh": true,
+      "second_count": 1
+    }
+  ]
+}

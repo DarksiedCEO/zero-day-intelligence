@@ -1,0 +1,78 @@
+{
+  "focused_junits": {
+    "capsule-failure-retention-red": {
+      "failed": [
+        "test_post_return_input_change_cannot_publish_transport_success"
+      ],
+      "tests": 1
+    },
+    "capsule-lifecycle-314-green-final": {
+      "failed": [],
+      "tests": 43
+    },
+    "capsule-lifecycle-green": {
+      "failed": [
+        "test_real_capsule_runs_one_transport_and_holds_reviewer_activation[public-a]",
+        "test_real_capsule_runs_one_transport_and_holds_reviewer_activation[public-b]"
+      ],
+      "tests": 43
+    },
+    "capsule-lifecycle-green-final": {
+      "failed": [],
+      "tests": 43
+    },
+    "capsule-lifecycle-red": {
+      "failed": [
+        "test_failed_startup_retains_the_returned_control_and_diagnostic",
+        "test_initial_clock_failure_keeps_an_inspectable_reserved_attempt",
+        "test_task_preflight_error_never_counts_an_uncalled_runner"
+      ],
+      "tests": 3
+    },
+    "capsule-native-314": {
+      "failed": [],
+      "tests": 40
+    },
+    "capsule-native-first": {
+      "failed": [
+        "test_real_capsule_runs_one_transport_and_holds_reviewer_activation[public-a]",
+        "test_real_capsule_runs_one_transport_and_holds_reviewer_activation[public-b]"
+      ],
+      "tests": 11
+    },
+    "capsule-native-green-first": {
+      "failed": [],
+      "tests": 40
+    },
+    "capsule-red": {
+      "failed": [
+        "test_real_capsule_runs_one_transport_and_holds_reviewer_activation[public-a]",
+        "test_real_capsule_runs_one_transport_and_holds_reviewer_activation[public-b]",
+        "test_existing_or_incomplete_attempt_is_preserved_without_dispatch",
+        "test_one_true_startup_check_is_not_complete_isolation",
+        "test_post_return_input_change_cannot_publish_transport_success",
+        "test_silent_receipt_write_corruption_is_detected_before_publication",
+        "test_terminal_collision_preserves_existing_bytes_and_reports_failure",
+        "test_unknown_selection_is_rejected_before_attempt_creation[../answers]",
+        "test_unknown_selection_is_rejected_before_attempt_creation[unknown]",
+        "test_unknown_selection_is_rejected_before_attempt_creation[True]",
+        "test_unknown_selection_is_rejected_before_attempt_creation[None]"
+      ],
+      "tests": 11
+    }
+  },
+  "matrix_comparison": {
+    "full-unit-capsule-fixed-working-tree": {},
+    "full-unit-capsule-working-tree": {
+      "tests/test_reviewer_capsule.py": {
+        "observed": "d8ff957fd58f266b0dde10af45a4b1776a35f0240b11f0459f7a849424fef9f7",
+        "pinned": "22f5ac4bfc853672b054d023847b23fb2855ecc6fb385feda20f29e9419585c5"
+      },
+      "tools/reviewer_capsule.py": {
+        "observed": "eb58315fff33fc2e5a6c30086042630af4e97143774879232a07e7f0fd158bfc",
+        "pinned": "f2c027dd38e30df1a0e488fd7161a817987bb88ce87bf260152f562defb96bc2"
+      }
+    }
+  },
+  "raw_origins": 91
+}

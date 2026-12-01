@@ -1,0 +1,101 @@
+......................................F                                  [100%]
+=================================== FAILURES ===================================
+___________ test_unchecked_string_amount_has_controlled_value_denial ___________
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-804/test_unchecked_string_amount_h0')
+
+    def test_unchecked_string_amount_has_controlled_value_denial(tmp_path):
+        m = api()
+        b, g = configured(tmp_path)
+        bad = req().model_copy(update={"maximum_micro_usd": "400000"})
+        with pytest.raises(ValueError):
+>           b.reserve(g[m.Role.WORK], bad)
+
+tests/test_mission_budget_lab.py:488: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/mission_budget_lab.py:429: in reserve
+    command = _Transition(kind="reserve", request=_checked(Request, request))
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/mission_budget_lab.py:249: in _checked
+    return cls.model_validate(item.model_dump())
+                              ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Request(operation_key='one', request_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', maximum_micro_usd='400000', tariff_id='synthetic-v1', adapter_id='counter-v1')
+mode = 'python', include = None, exclude = None, context = None, by_alias = None
+exclude_unset = False, exclude_defaults = False, exclude_none = False
+exclude_computed_fields = False, round_trip = False, warnings = True
+fallback = None, serialize_as_any = False, polymorphic_serialization = None
+
+    def model_dump(
+        self,
+        *,
+        mode: Literal['json', 'python'] | str = 'python',
+        include: IncEx | None = None,
+        exclude: IncEx | None = None,
+        context: Any | None = None,
+        by_alias: bool | None = None,
+        exclude_unset: bool = False,
+        exclude_defaults: bool = False,
+        exclude_none: bool = False,
+        exclude_computed_fields: bool = False,
+        round_trip: bool = False,
+        warnings: bool | Literal['none', 'warn', 'error'] = True,
+        fallback: Callable[[Any], Any] | None = None,
+        serialize_as_any: bool = False,
+        polymorphic_serialization: bool | None = None,
+    ) -> Dict[str, Any]:  # noqa: UP006
+        """!!! abstract "Usage Documentation"
+            [`model_dump`](../concepts/serialization.md#python-mode)
+    
+        Generate a dictionary representation of the model, optionally specifying which fields to include or exclude.
+    
+        Args:
+            mode: The mode in which `to_python` should run.
+                If mode is 'json', the output will only contain JSON serializable types.
+                If mode is 'python', the output may contain non-JSON-serializable Python objects.
+            include: A set of fields to include in the output.
+            exclude: A set of fields to exclude from the output.
+            context: Additional context to pass to the serializer.
+            by_alias: Whether to use the field's alias in the dictionary key if defined.
+            exclude_unset: Whether to exclude fields that have not been explicitly set.
+            exclude_defaults: Whether to exclude fields that are set to their default value.
+            exclude_none: Whether to exclude fields that have a value of `None`.
+            exclude_computed_fields: Whether to exclude computed fields.
+                While this can be useful for round-tripping, it is usually recommended to use the dedicated
+                `round_trip` parameter instead.
+            round_trip: If True, dumped values should be valid as input for non-idempotent types such as Json[T].
+            warnings: How to handle serialization errors. False/"none" ignores them, True/"warn" logs errors,
+                "error" raises a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError].
+            fallback: A function to call when an unknown value is encountered. If not provided,
+                a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError] error is raised.
+            serialize_as_any: Whether to serialize fields with duck-typing serialization behavior.
+            polymorphic_serialization: Whether to use model and dataclass polymorphic serialization for this call.
+    
+        Returns:
+            A dictionary representation of the model.
+        """
+>       return self.__pydantic_serializer__.to_python(
+            self,
+            mode=mode,
+            by_alias=by_alias,
+            include=include,
+            exclude=exclude,
+            context=context,
+            exclude_unset=exclude_unset,
+            exclude_defaults=exclude_defaults,
+            exclude_none=exclude_none,
+            exclude_computed_fields=exclude_computed_fields,
+            round_trip=round_trip,
+            warnings=warnings,
+            fallback=fallback,
+            serialize_as_any=serialize_as_any,
+            polymorphic_serialization=polymorphic_serialization,
+        )
+E       UserWarning: Pydantic serializer warnings:
+E         PydanticSerializationUnexpectedValue(Expected `int` - serialized value may not be as expected [field_name='maximum_micro_usd', input_value='400000', input_type=str])
+
+.venv/lib/python3.12/site-packages/pydantic/main.py:520: UserWarning
+=========================== short test summary info ============================
+FAILED tests/test_mission_budget_lab.py::test_unchecked_string_amount_has_controlled_value_denial
+1 failed, 38 passed in 1.43s

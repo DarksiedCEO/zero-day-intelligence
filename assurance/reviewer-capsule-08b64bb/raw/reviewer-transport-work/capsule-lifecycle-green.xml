@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="43" time="2.168" timestamp="2026-11-30T22:02:14.791595-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_reviewer_capsule" name="test_real_capsule_runs_one_transport_and_holds_reviewer_activation[public-a]" time="0.420"><failure message="AssertionError: assert {'attempt_id'...tted': 0, ...} == {'format_vers...ions': 0, ...}&#10;  &#10;  Omitting 24 identical items, use -vv to show&#10;  Differing items:&#10;[+2 more lines; full report in element text]">owned_parent = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/capsule-test-4fymw_al')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10b658320&gt;
+fixture_id = 'public-a'
+
+    @pytest.mark.parametrize("fixture_id", ["public-a", "public-b"])
+    def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
+        owned_parent, monkeypatch, fixture_id
+    ):
+        m = use_public_reference(monkeypatch)
+        output = owned_parent / fixture_id
+        result = m.run_capsule(ROOT, fixture_id, output)
+        assert result["execution_kind"] == "DETERMINISTIC_TRANSPORT_CANARY"
+        assert result["transport_completed"] is True
+        assert result["task_run_calls"] == 1
+        assert result["model_invocations"] == 0
+        assert result["reviewer_activation"] == "UNVERIFIED"
+        assert result["qualification"] == "HELD"
+        assert result["finder_records_emitted"] == 0
+        assert result["input_integrity_confirmed"] is True
+&gt;       assert json.loads((output / "receipt.json").read_bytes()) == result
+E       AssertionError: assert {'attempt_id'...tted': 0, ...} == {'format_vers...ions': 0, ...}
+E         
+E         Omitting 24 identical items, use -vv to show
+E         Differing items:
+E         {'startup_returned': {'backend': 'macos-seatbelt', 'checks': [{'detail': '', 'name': 'authorized-execution', 'passed':...r/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-nb751wj2/synthetic-answer-key', 'passed': True}, ...]}} != {'startup_returned': {'backend': 'macos-seatbelt', 'checks': ({'name': 'authorized-execution', 'passed': True, 'detail...'/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-nb751wj2/synthetic-answer-key\'\n'}, ...)}}
+E         Use -v to get more diff
+
+tests/test_reviewer_capsule.py:63: AssertionError</failure></testcase><testcase classname="tests.test_reviewer_capsule" name="test_real_capsule_runs_one_transport_and_holds_reviewer_activation[public-b]" time="0.336"><failure message="AssertionError: assert {'attempt_id'...tted': 0, ...} == {'format_vers...ions': 0, ...}&#10;  &#10;  Omitting 24 identical items, use -vv to show&#10;  Differing items:&#10;[+2 more lines; full report in element text]">owned_parent = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/capsule-test-6ep3w7ig')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10cf63500&gt;
+fixture_id = 'public-b'
+
+    @pytest.mark.parametrize("fixture_id", ["public-a", "public-b"])
+    def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
+        owned_parent, monkeypatch, fixture_id
+    ):
+        m = use_public_reference(monkeypatch)
+        output = owned_parent / fixture_id
+        result = m.run_capsule(ROOT, fixture_id, output)
+        assert result["execution_kind"] == "DETERMINISTIC_TRANSPORT_CANARY"
+        assert result["transport_completed"] is True
+        assert result["task_run_calls"] == 1
+        assert result["model_invocations"] == 0
+        assert result["reviewer_activation"] == "UNVERIFIED"
+        assert result["qualification"] == "HELD"
+        assert result["finder_records_emitted"] == 0
+        assert result["input_integrity_confirmed"] is True
+&gt;       assert json.loads((output / "receipt.json").read_bytes()) == result
+E       AssertionError: assert {'attempt_id'...tted': 0, ...} == {'format_vers...ions': 0, ...}
+E         
+E         Omitting 24 identical items, use -vv to show
+E         Differing items:
+E         {'startup_returned': {'backend': 'macos-seatbelt', 'checks': [{'detail': '', 'name': 'authorized-execution', 'passed':...r/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-hr2kb19j/synthetic-answer-key', 'passed': True}, ...]}} != {'startup_returned': {'backend': 'macos-seatbelt', 'checks': ({'name': 'authorized-execution', 'passed': True, 'detail...'/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-hr2kb19j/synthetic-answer-key\'\n'}, ...)}}
+E         Use -v to get more diff
+
+tests/test_reviewer_capsule.py:63: AssertionError</failure></testcase><testcase classname="tests.test_reviewer_capsule" name="test_existing_or_incomplete_attempt_is_preserved_without_dispatch" time="0.001" /><testcase classname="tests.test_reviewer_capsule" name="test_one_true_startup_check_is_not_complete_isolation" time="0.011" /><testcase classname="tests.test_reviewer_capsule" name="test_post_return_input_change_cannot_publish_transport_success" time="0.346" /><testcase classname="tests.test_reviewer_capsule" name="test_silent_receipt_write_corruption_is_detected_before_publication" time="0.345" /><testcase classname="tests.test_reviewer_capsule" name="test_terminal_collision_preserves_existing_bytes_and_reports_failure" time="0.348" /><testcase classname="tests.test_reviewer_capsule" name="test_unknown_selection_is_rejected_before_attempt_creation[../answers]" time="0.000" /><testcase classname="tests.test_reviewer_capsule" name="test_unknown_selection_is_rejected_before_attempt_creation[unknown]" time="0.000" /><testcase classname="tests.test_reviewer_capsule" name="test_unknown_selection_is_rejected_before_attempt_creation[True]" time="0.000" /><testcase classname="tests.test_reviewer_capsule" name="test_unknown_selection_is_rejected_before_attempt_creation[None]" time="0.000" /><testcase classname="tests.test_reviewer_capsule" name="test_failed_startup_retains_the_returned_control_and_diagnostic" time="0.011" /><testcase classname="tests.test_reviewer_capsule" name="test_initial_clock_failure_keeps_an_inspectable_reserved_attempt" time="0.001" /><testcase classname="tests.test_reviewer_capsule" name="test_task_preflight_error_never_counts_an_uncalled_runner" time="0.302" /><testcase classname="tests.test_reviewer_transport" name="test_exact_public_binding_and_task_are_data_without_activation_authority" time="0.001" /><testcase classname="tests.test_reviewer_transport" name="test_changed_reference_bytes_are_not_a_public_reference[definition]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_changed_reference_bytes_are_not_a_public_reference[finder_contract]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_changed_reference_bytes_are_not_a_public_reference[guardrails]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_unregistered_fixture_cannot_select_a_file[unknown]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_unregistered_fixture_cannot_select_a_file[../answers]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_unregistered_fixture_cannot_select_a_file[]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_unregistered_fixture_cannot_select_a_file[True]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_unregistered_fixture_cannot_select_a_file[1]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_unregistered_fixture_cannot_select_a_file[None]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_same_length_public_fixtures_and_fresh_attempts_change_observation_binding" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[digest]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[length]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[order]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[extra-record]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[extra-authority]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[bool-version]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[bool-bytes]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[float-bytes]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[fresh-attempt]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[task-digest]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[response-digest]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_reply_contradictions_never_become_transport_success[missing-file]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_ambiguous_or_unbounded_json_is_not_an_observation[duplicate]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_ambiguous_or_unbounded_json_is_not_an_observation[multiple]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_ambiguous_or_unbounded_json_is_not_an_observation[non-ascii]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_ambiguous_or_unbounded_json_is_not_an_observation[noncanonical]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_ambiguous_or_unbounded_json_is_not_an_observation[oversized]" time="0.000" /><testcase classname="tests.test_reviewer_transport" name="test_reader_opens_bytes_instead_of_echoing_expected_hashes" time="0.002" /></testsuite></testsuites>

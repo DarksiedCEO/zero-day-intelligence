@@ -1,0 +1,25 @@
+[
+  {
+    "name": "client-version",
+    "argv": [
+      "/usr/local/bin/docker",
+      "--version"
+    ],
+    "exit_code": 0,
+    "stdout": "Docker version 29.9.2, build a82e528\n",
+    "stderr": ""
+  },
+  {
+    "name": "selected-endpoint",
+    "argv": [
+      "/usr/local/bin/docker",
+      "context",
+      "inspect",
+      "--format",
+      "{{(index .Endpoints \"docker\").Host}}"
+    ],
+    "exit_code": 0,
+    "stdout": "unix:///Users/andrelove/.docker/run/docker.sock\n",
+    "stderr": ""
+  }
+]

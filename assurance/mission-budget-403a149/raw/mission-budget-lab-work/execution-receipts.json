@@ -1,0 +1,110 @@
+{
+  "base_during_final": "08b64bb59d581fc914eff908a872134122fd2acf",
+  "source_binding": "working-tree focused verification with four matching before/after SHA-256",
+  "warning_policy": "-W error",
+  "full_suite": "coordinator-owned and not executed by this builder",
+  "pytest": {
+    "red": {
+      "exit_code": 1,
+      "tool_chunk": "024ff9",
+      "junit": {
+        "tests": 28,
+        "failures": 28,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "green-first": {
+      "exit_code": 0,
+      "tool_chunk": "638d2c",
+      "junit": {
+        "tests": 28,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "retry-red": {
+      "exit_code": 1,
+      "tool_chunk": "8992ba",
+      "junit": {
+        "tests": 34,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "retry-green": {
+      "exit_code": 0,
+      "tool_chunk": "27cca2",
+      "junit": {
+        "tests": 34,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "shape-red": {
+      "exit_code": 1,
+      "tool_chunk": "439c26",
+      "junit": {
+        "tests": 39,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "shape-green": {
+      "exit_code": 0,
+      "tool_chunk": "5bc1c3",
+      "junit": {
+        "tests": 39,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "green314": {
+      "exit_code": 0,
+      "tool_chunk": "411cb9",
+      "junit": {
+        "tests": 39,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "final312": {
+      "exit_code": 0,
+      "tool_chunk": "adae83",
+      "junit": {
+        "tests": 39,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "final314": {
+      "exit_code": 0,
+      "tool_chunk": "f99c8d",
+      "junit": {
+        "tests": 39,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "static": {
+    "ruff": {
+      "command": ".venv/bin/ruff check tools/mission_budget_lab.py tests/test_mission_budget_lab.py",
+      "exit_code": 0,
+      "chunk": "4cf284"
+    },
+    "mypy": {
+      "command": "MYPYPATH=src .venv/bin/mypy --strict --follow-imports=silent tools/mission_budget_lab.py",
+      "exit_code": 0,
+      "chunk": "671087"
+    }
+  }
+}

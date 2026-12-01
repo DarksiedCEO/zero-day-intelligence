@@ -1,0 +1,66 @@
+{
+  "source_binding": "UNCHANGED_WORKING_TREE_NOT_PINNED",
+  "base_commit_before": "08b64bb59d581fc914eff908a872134122fd2acf",
+  "base_commit_after": "08b64bb59d581fc914eff908a872134122fd2acf",
+  "commands": [
+    {
+      "lane": ".venv",
+      "command": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "-I",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-W",
+        "error",
+        "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-work/full-unit-operator-budget-working-tree/venv/junit.xml"
+      ],
+      "environment": {
+        "PATH": "/bin:/usr/bin",
+        "LANG": "C.UTF-8",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+        "GENESIS_TEST_SDK": "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk"
+      },
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+      "started_utc": "2026-12-01T06:26:09.573494+00:00",
+      "pid": 4881,
+      "timed_out": false,
+      "exit_code": 0,
+      "finished_wait_utc": "2026-12-01T06:28:56.408381+00:00"
+    },
+    {
+      "lane": ".venv314",
+      "command": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "-I",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-W",
+        "error",
+        "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-work/full-unit-operator-budget-working-tree/venv314/junit.xml"
+      ],
+      "environment": {
+        "PATH": "/bin:/usr/bin",
+        "LANG": "C.UTF-8",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+        "GENESIS_TEST_SDK": "/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk"
+      },
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+      "started_utc": "2026-12-01T06:26:09.574819+00:00",
+      "pid": 4882,
+      "timed_out": false,
+      "exit_code": 0,
+      "finished_wait_utc": "2026-12-01T06:29:00.050470+00:00"
+    }
+  ],
+  "source_unchanged": true,
+  "path_set_recomputed": true,
+  "harness_sha256": "78c2b4fb5a22939567d6a07e3285fcdca196db13597bed70df0f102ad44d6857"
+}

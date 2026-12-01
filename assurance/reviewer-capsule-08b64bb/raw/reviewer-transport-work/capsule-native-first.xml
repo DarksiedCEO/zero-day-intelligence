@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="11" time="1.774" timestamp="2026-11-30T21:45:55.607102-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_reviewer_capsule" name="test_real_capsule_runs_one_transport_and_holds_reviewer_activation[public-a]" time="0.410"><failure message="AssertionError: assert {'attempt_id'...tted': 0, ...} == {'format_vers...ions': 0, ...}&#10;  &#10;  Omitting 22 identical items, use -vv to show&#10;  Differing items:&#10;[+2 more lines; full report in element text]">owned_parent = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/capsule-test-amm3y99s')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10b78bc20&gt;
+fixture_id = 'public-a'
+
+    @pytest.mark.parametrize("fixture_id", ["public-a", "public-b"])
+    def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
+        owned_parent, monkeypatch, fixture_id
+    ):
+        m = use_public_reference(monkeypatch)
+        output = owned_parent / fixture_id
+        result = m.run_capsule(ROOT, fixture_id, output)
+        assert result["execution_kind"] == "DETERMINISTIC_TRANSPORT_CANARY"
+        assert result["transport_completed"] is True
+        assert result["task_run_calls"] == 1
+        assert result["model_invocations"] == 0
+        assert result["reviewer_activation"] == "UNVERIFIED"
+        assert result["qualification"] == "HELD"
+        assert result["finder_records_emitted"] == 0
+        assert result["input_integrity_confirmed"] is True
+&gt;       assert json.loads((output / "receipt.json").read_bytes()) == result
+E       AssertionError: assert {'attempt_id'...tted': 0, ...} == {'format_vers...ions': 0, ...}
+E         
+E         Omitting 22 identical items, use -vv to show
+E         Differing items:
+E         {'startup': {'backend': 'macos-seatbelt', 'checks': [{'detail': '', 'name': 'authorized-execution', 'passed': True}, {...r/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-ct6chduk/synthetic-answer-key', 'passed': True}, ...]}} != {'startup': {'backend': 'macos-seatbelt', 'checks': ({'name': 'authorized-execution', 'passed': True, 'detail': ''}, {...'/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-ct6chduk/synthetic-answer-key\'\n'}, ...)}}
+E         Use -v to get more diff
+
+tests/test_reviewer_capsule.py:63: AssertionError</failure></testcase><testcase classname="tests.test_reviewer_capsule" name="test_real_capsule_runs_one_transport_and_holds_reviewer_activation[public-b]" time="0.332"><failure message="AssertionError: assert {'attempt_id'...tted': 0, ...} == {'format_vers...ions': 0, ...}&#10;  &#10;  Omitting 22 identical items, use -vv to show&#10;  Differing items:&#10;[+2 more lines; full report in element text]">owned_parent = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/capsule-test-g9ges7bk')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10d0d6ab0&gt;
+fixture_id = 'public-b'
+
+    @pytest.mark.parametrize("fixture_id", ["public-a", "public-b"])
+    def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
+        owned_parent, monkeypatch, fixture_id
+    ):
+        m = use_public_reference(monkeypatch)
+        output = owned_parent / fixture_id
+        result = m.run_capsule(ROOT, fixture_id, output)
+        assert result["execution_kind"] == "DETERMINISTIC_TRANSPORT_CANARY"
+        assert result["transport_completed"] is True
+        assert result["task_run_calls"] == 1
+        assert result["model_invocations"] == 0
+        assert result["reviewer_activation"] == "UNVERIFIED"
+        assert result["qualification"] == "HELD"
+        assert result["finder_records_emitted"] == 0
+        assert result["input_integrity_confirmed"] is True
+&gt;       assert json.loads((output / "receipt.json").read_bytes()) == result
+E       AssertionError: assert {'attempt_id'...tted': 0, ...} == {'format_vers...ions': 0, ...}
+E         
+E         Omitting 22 identical items, use -vv to show
+E         Differing items:
+E         {'startup': {'backend': 'macos-seatbelt', 'checks': [{'detail': '', 'name': 'authorized-execution', 'passed': True}, {...r/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-yqi4jwu9/synthetic-answer-key', 'passed': True}, ...]}} != {'startup': {'backend': 'macos-seatbelt', 'checks': ({'name': 'authorized-execution', 'passed': True, 'detail': ''}, {...'/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/genesis-isolation-yqi4jwu9/synthetic-answer-key\'\n'}, ...)}}
+E         Use -v to get more diff
+
+tests/test_reviewer_capsule.py:63: AssertionError</failure></testcase><testcase classname="tests.test_reviewer_capsule" name="test_existing_or_incomplete_attempt_is_preserved_without_dispatch" time="0.001" /><testcase classname="tests.test_reviewer_capsule" name="test_one_true_startup_check_is_not_complete_isolation" time="0.010" /><testcase classname="tests.test_reviewer_capsule" name="test_post_return_input_change_cannot_publish_transport_success" time="0.328" /><testcase classname="tests.test_reviewer_capsule" name="test_silent_receipt_write_corruption_is_detected_before_publication" time="0.324" /><testcase classname="tests.test_reviewer_capsule" name="test_terminal_collision_preserves_existing_bytes_and_reports_failure" time="0.339" /><testcase classname="tests.test_reviewer_capsule" name="test_unknown_selection_is_rejected_before_attempt_creation[../answers]" time="0.000" /><testcase classname="tests.test_reviewer_capsule" name="test_unknown_selection_is_rejected_before_attempt_creation[unknown]" time="0.000" /><testcase classname="tests.test_reviewer_capsule" name="test_unknown_selection_is_rejected_before_attempt_creation[True]" time="0.000" /><testcase classname="tests.test_reviewer_capsule" name="test_unknown_selection_is_rejected_before_attempt_creation[None]" time="0.000" /></testsuite></testsuites>

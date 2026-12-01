@@ -1,0 +1,12 @@
+E501 Line too long (102 > 100)
+   --> tools/mission_budget_lab.py:326:101
+    |
+324 |             db.execute(_HEADER)
+325 |             db.execute(_EVENTS)
+326 |             db.execute("INSERT INTO budget_store VALUES (2,?,?)", (self._scope.ledger_id, generation))
+    |                                                                                                     ^^
+327 |             self._validate_store(db, generation)
+328 |         with self._committed_view(grant, Role.CONFIGURE, generation):
+    |
+
+Found 1 error.

@@ -1,0 +1,32 @@
+# Offline mission-budget ledger
+
+The tool accounts for synthetic integer USD microunits in a fresh SQLite laboratory store. A granted cap is immutable per tenant, mission and definition. The ledger holds a request’s maximum before claim, permits release of unsent work, and settles a claimed attempt only against a separate reconciliation grant. The difference between the hold and confirmed synthetic cost becomes available again. The only simulated dispatch effect is an in-process counter. No integration with the discovery controller, provider access or spending authority is implied.
+
+## Failure and correction
+
+The initial 28 tests all failed with the implementation absent and then passed with the first implementation. Expanded controls exposed configuration retry and unchecked-input rejection defects. Their red and green JUnit and log pairs remain under `raw/mission-budget-lab-work/`. The initial implementation passed 39 focused cases on each supported interpreter under `-W error`.
+
+An advisory reviewer then injected two realistic failure responses into the SQLite adapter’s commit method. One returned normally with the transaction still open. The other rolled back and returned normally. Under either fault a fresh claim incremented the first owner’s counter even though a separate reopened connection observed RESERVED. A later healthy claim incremented a second owner’s counter. The original reporter observed two total dispatches in each fault case and one in the healthy control on both runtimes. Its scripts intentionally exited 0 when detecting the defect. Source copies, counters, original terminal observations, a nested inventory and separate cross-scope/capacity controls are retained under `raw/mission-budget-hostile-review/`. The injected conditions show an incorrect acknowledgement. They do not establish normal SQLite corruption.
+
+The remediated format 2 assigns a random 256-bit ID to each fresh decision. After the originating writer closes, an independent connection checks the same store generation and the exact committed history prefix. Later valid decisions may follow that prefix. A competing owner's equal request and identical timestamp cannot confirm the original write. The independent connection holds a write lock through the local phase/grant check and counter increment. A claim already settled before confirmation suppresses local dispatch. A missing acknowledgement or unverifiable readback raises uncertainty. If a claim actually committed, reopening never recreates a dispatch permission. Fresh format 2 files are provisioned explicitly. Format 1 is refused without rewriting history.
+
+| Working-tree check | CPython 3.12.14 | CPython 3.14.4 |
+|---|---|---|
+| Reviewed implementation, focused | 39 passed | 39 passed |
+| Advisory synthetic fault counter | Healthy total 1, each fault total 2 | Healthy total 1, each fault total 2 |
+| Corrected implementation, focused | 57 passed | 57 passed |
+| Corrected synthetic counter | Healthy total 1, each fault total 1 | Healthy total 1, each fault total 1 |
+
+The correction first produced a targeted red with 15 failed and 40 passing cases. The final focused runs returned exit 0 in chunks `88bdbb` and `b82e93`. Both direct counter probes returned exit 0 in chunks `a7f742` and `0ab886`. For both faults the first owner reported BudgetUncertain and counted zero. A fresh direct read returned RESERVED. Only the later deliberate healthy claim counted one. Additional controls cover an error after a real commit, expiry after commit, later settlement, changed schema, deterministic grant identity, a full 1,024-operation mission, duplicate or conflicting billing records, late confirmation failure and concurrent attempts. Scoped strict mypy and Ruff passed. The pre-fix and post-fix proof records are disjoint.
+
+The original proposal and the exact measured test/implementation bytes, JUnit, logs, and process observations are retained. `checks.py` reads the captured evidence and verifies source bindings without executing the ledger. The pre-fix advisory and post-fix builder checks have separate operators. These are local engineering results. Independent certification, external billing authenticity and real-world exactly-once behavior remain unverified.
+
+## Checkpoint and full unit matrix
+
+The budget implementation was committed as `403a149816767488821fbbd0d61fc39cd685ddbf`, tree `9bcbc15f0da0f5e8644e044ead609cc71354cfab`. The following operator CLI commit was `34ce1d96016ce73f33783cefedbaf7a28ebf5144`, tree `3660734dafca7b3d873bdacedee78c7390164cc3`. All four budget deliverables have identical Git blob IDs across the two commits. The measured focused tool, tests and usage document match those Git blobs byte for byte. Before committing, the coordinator removed two trailing spaces on each of two plan headings. Restoring precisely those four spaces reproduces the measured pre-commit plan SHA-256. Both digests are recorded in `checkpoint.json`.
+
+The coordinator’s full matrix actually executed on a working tree based on `08b64bb59d581fc914eff908a872134122fd2acf`. Its supervisor recomputed the path set at both ends. All 123 sampled paths and SHA-256 digests were unchanged between the samples. Of those, 122 code/configuration/reference paths match the combined 34ce1d9 Git tree exactly. Comparing against the budget-only 403a149 tree gives 120 matching paths and two additional paths from the then-uncommitted CLI implementation and test. The remaining measured path is the executed supervisor in artifacts, which has its own raw SHA-256. The matrix did not execute against either later pinned checkout.
+
+CPython 3.12.14 and 3.14.4 each returned exit 0 under `-W error` with 1,309 unit tests, no failures, errors or skips. The coordinator observed wrapper session 57003 end in chunk 9dec65 with exit 0. Original per-child commands, waits, environments, JUnit, stdout/stderr, source maps and the actual supervisor are under `raw/reviewer-transport-work/`. No pinned-run or independently qualified execution is inferred.
+
+Run `python -I -B assurance/mission-budget-403a149/checks.py` from the repository to compare packet bytes and local pinned Git objects. `raw-origins.json` records the captured file origins and SHA-256 values. `matrix-binding.json` records the later comparisons. The packet inventory covers every regular file, including the reviewer’s nested inventory, except the root `inventory.json` itself.

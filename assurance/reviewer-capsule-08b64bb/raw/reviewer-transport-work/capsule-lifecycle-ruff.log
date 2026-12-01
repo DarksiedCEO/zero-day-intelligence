@@ -1,0 +1,12 @@
+E501 Line too long (101 > 100)
+   --> tests/test_reviewer_capsule.py:216:101
+    |
+214 | def test_task_preflight_error_never_counts_an_uncalled_runner(owned_parent, monkeypatch):
+215 |     m = use_public_reference(monkeypatch)
+216 |     original_scope, original_snapshot, original_run = m._scope, m._snapshot_inputs, SandboxRunner.run
+    |                                                                                                     ^
+217 |     state = {"scope_accepted": False}
+218 |     assigned = []
+    |
+
+Found 1 error.

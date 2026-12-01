@@ -1,4 +1,6 @@
 """Check the retained bytes against local pinned Git objects. Executes no project code."""
+if not __debug__:
+    raise SystemExit("Optimized Python removes required checks; run without -O or -OO.")
 import hashlib
 import json
 import subprocess

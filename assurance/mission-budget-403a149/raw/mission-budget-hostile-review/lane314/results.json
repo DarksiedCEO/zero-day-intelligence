@@ -1,0 +1,36 @@
+{
+  "observed_at": "2026-12-01T06:21:56.693062+00:00",
+  "cases": [
+    {
+      "fault": "none",
+      "first_fresh": true,
+      "first_returned_state": "CLAIMED_HELD",
+      "persisted_after_first": "CLAIMED_HELD",
+      "second_fresh": false,
+      "first_dispatch_count": 1,
+      "second_dispatch_count": 0,
+      "total_synthetic_dispatch_count": 1
+    },
+    {
+      "fault": "normal_return_no_commit",
+      "first_fresh": true,
+      "first_returned_state": "CLAIMED_HELD",
+      "persisted_after_first": "RESERVED",
+      "second_fresh": true,
+      "first_dispatch_count": 1,
+      "second_dispatch_count": 1,
+      "total_synthetic_dispatch_count": 2
+    },
+    {
+      "fault": "normal_return_rollback",
+      "first_fresh": true,
+      "first_returned_state": "CLAIMED_HELD",
+      "persisted_after_first": "RESERVED",
+      "second_fresh": true,
+      "first_dispatch_count": 1,
+      "second_dispatch_count": 1,
+      "total_synthetic_dispatch_count": 2
+    }
+  ],
+  "source_sha256": "083133692533ddd2d4a6c411b288a1475011e2879cc9017b93e96bb09c48d43b"
+}

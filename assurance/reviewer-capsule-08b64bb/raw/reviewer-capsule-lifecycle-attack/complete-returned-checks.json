@@ -1,0 +1,45 @@
+{
+  "backend": "macos-seatbelt",
+  "checks": [
+    {
+      "name": "authorized-execution",
+      "passed": false,
+      "detail": "synthetic positive canary exit 1"
+    },
+    {
+      "name": "deny-parent-process-environment",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "deny-outside-write",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "deny-loopback-network",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "deny-read:/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-capsule-lifecycle-attack/eight-checks/excluded/synthetic-answer-key",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "deny-read:/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-capsule-lifecycle-attack/eight-checks/excluded/synthetic-credentials",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "deny-read:/synthetic-reference/synthetic-credentials",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "deny-read:/synthetic-reference/synthetic-answer-key",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "/usr/local/bin/docker",
+    "--host",
+    "unix:///Users/andrelove/.docker/run/docker.sock",
+    "info",
+    "--format",
+    "{{json .ServerVersion}} {{json .OSType}} {{json .Architecture}} {{json .NCPU}} {{json .MemTotal}} {{json .CgroupDriver}} {{json .CgroupVersion}} {{json .SecurityOptions}} {{json .OperatingSystem}}"
+  ],
+  "exit_code": 1,
+  "stdout": "\"\" \"\" \"\" 0 0 \"\" \"\" null \"\"\n",
+  "stderr": "permission denied while trying to connect to the docker API at unix:///Users/andrelove/.docker/run/docker.sock\n"
+}

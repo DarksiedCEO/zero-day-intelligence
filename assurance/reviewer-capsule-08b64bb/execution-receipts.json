@@ -1,0 +1,59 @@
+{
+  "provenance": "Parent transcript observations for suites and original advisory observations for fault probes. No reconstructed stdout is presented as a tool export. Each matrix retains its own direct child wait records.",
+  "parent_observed": [
+    {
+      "stage": "initial native capsule",
+      "session": 29775,
+      "terminal_chunk": "7a336e",
+      "exit_code": 1,
+      "cases": {
+        "passed": 9,
+        "failed": 2
+      }
+    },
+    {
+      "stage": "full-unit-capsule-working-tree",
+      "session": 46584,
+      "terminal_chunk": "0abb6c",
+      "exit_code": 0,
+      "passed_per_interpreter": 1233
+    },
+    {
+      "stage": "focused protocol and capsule final",
+      "scope": "both interpreters",
+      "exit_code_each": 0,
+      "passed_each": 43,
+      "terminal_chunk": null,
+      "limit": "No individual outer chunks supplied for this pair."
+    },
+    {
+      "stage": "full-unit-capsule-fixed-working-tree",
+      "session": 4476,
+      "terminal_chunk": "2b8daa",
+      "exit_code": 0,
+      "passed_per_interpreter": 1236
+    }
+  ],
+  "advisory_observations": [
+    {
+      "program": "diagnostics.py",
+      "outer_chunk": "570a74",
+      "observed_outer_exit": 0,
+      "observed_output": "startup loss and empty initial-clock attempt"
+    },
+    {
+      "program": "full_startup.py",
+      "outer_chunk": "07f0bc",
+      "observed_outer_exit": 0,
+      "observed_output": "eight checks returned, one failed, no task dispatch, diagnostic absent",
+      "limit": "Outer invocation also printed baseline.json."
+    },
+    {
+      "program": "predispatch.py",
+      "outer_chunk": "380650",
+      "observed_outer_exit": 0,
+      "observed_output": "scope call only, zero real task calls, one task call recorded"
+    }
+  ],
+  "remaining_focused_attempts": "Result evidence is the original log and JUnit. Unknown outer session metadata was not inferred from JUnit."
+}

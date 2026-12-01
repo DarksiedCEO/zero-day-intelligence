@@ -1,0 +1,27 @@
+............................F.....                                       [100%]
+=================================== FAILURES ===================================
+______ test_configuration_retry_returns_original_decision_after_new_work _______
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-802/test_configuration_retry_retur0')
+
+    def test_configuration_retry_returns_original_decision_after_new_work(tmp_path):
+        m = api()
+        b, g = owner(tmp_path / "budget.sqlite", initialize=True)
+        initial = b.configure(g[m.Role.CONFIGURE], "micro", 400_000)
+        b.reserve(g[m.Role.WORK], req())
+        later, lg = owner(tmp_path / "budget.sqlite", clock=lambda: NOW + timedelta(minutes=1))
+        repeated = later.configure(lg[m.Role.CONFIGURE], "micro", 400_000)
+>       assert initial == repeated and repeated.configured_at == NOW
+E       AssertionError: assert (Balance(scope...ld=0, spent=0) == Balance(scope...0000, spent=0)
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Differing attributes:
+E         ['held']
+E         
+E         Drill down into differing attribute held:
+E           held: 0 != 400000)
+
+tests/test_mission_budget_lab.py:339: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_mission_budget_lab.py::test_configuration_retry_returns_original_decision_after_new_work
+1 failed, 33 passed in 0.20s

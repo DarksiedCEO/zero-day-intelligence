@@ -1,0 +1,31 @@
+{
+  "path_binaries": {
+    "docker": "/usr/local/bin/docker",
+    "podman": null,
+    "limactl": null,
+    "vfkit": null,
+    "qemu-system-aarch64": null,
+    "qemu-system-x86_64": null,
+    "colima": null,
+    "lima": null,
+    "nerdctl": null,
+    "container": null,
+    "multipass": null,
+    "orb": null
+  },
+  "known_path_exists": {
+    "/Applications/Docker.app": true,
+    "/Applications/Podman Desktop.app": false,
+    "/Applications/OrbStack.app": false,
+    "/opt/homebrew/bin/docker": false,
+    "/usr/local/bin/docker": true,
+    "/opt/homebrew/bin/limactl": false,
+    "/opt/homebrew/bin/vfkit": false
+  },
+  "endpoint_env_present": {
+    "DOCKER_HOST": false,
+    "DOCKER_CONTEXT": false,
+    "CONTAINER_HOST": false,
+    "CONTAINER_CONNECTION": false
+  }
+}

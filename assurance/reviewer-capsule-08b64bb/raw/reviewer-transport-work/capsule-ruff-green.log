@@ -1,0 +1,12 @@
+E501 Line too long (101 > 100)
+   --> tools/reviewer_capsule.py:276:101
+    |
+274 |             "sampled_scratch_limit_bytes": runner.max_scratch_bytes,
+275 |             "scratch_entry_limit": runner.max_scratch_entries,
+276 |             "limits": "sampled memory/scratch thresholds; trusted host and runtime; not hard quotas",
+    |                                                                                                     ^
+277 |         }
+278 |         record["startup"] = _startup(runner.self_test(canaries), canaries)
+    |
+
+Found 1 error.

@@ -1,0 +1,1381 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFF                                             [100%]
+=================================== FAILURES ===================================
+_____________________ test_default_deny_and_immutable_cap ______________________
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_default_deny_and_immutabl0')
+
+    def test_default_deny_and_immutable_cap(tmp_path):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+______ test_tier_requires_explicit_cap_at_or_below_ceiling[micro-500000] _______
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_tier_requires_explicit_ca0')
+tier = 'micro', maximum = 500000
+
+    @pytest.mark.parametrize(("tier", "maximum"), [
+        ("micro", 500_000), ("standard", 5_000_000),
+        ("advanced", 25_000_000), ("deep", 100_000_000),
+    ])
+    def test_tier_requires_explicit_cap_at_or_below_ceiling(tmp_path, tier, maximum):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+____ test_tier_requires_explicit_cap_at_or_below_ceiling[standard-5000000] _____
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_tier_requires_explicit_ca1')
+tier = 'standard', maximum = 5000000
+
+    @pytest.mark.parametrize(("tier", "maximum"), [
+        ("micro", 500_000), ("standard", 5_000_000),
+        ("advanced", 25_000_000), ("deep", 100_000_000),
+    ])
+    def test_tier_requires_explicit_cap_at_or_below_ceiling(tmp_path, tier, maximum):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+____ test_tier_requires_explicit_cap_at_or_below_ceiling[advanced-25000000] ____
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_tier_requires_explicit_ca2')
+tier = 'advanced', maximum = 25000000
+
+    @pytest.mark.parametrize(("tier", "maximum"), [
+        ("micro", 500_000), ("standard", 5_000_000),
+        ("advanced", 25_000_000), ("deep", 100_000_000),
+    ])
+    def test_tier_requires_explicit_cap_at_or_below_ceiling(tmp_path, tier, maximum):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+_____ test_tier_requires_explicit_cap_at_or_below_ceiling[deep-100000000] ______
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_tier_requires_explicit_ca3')
+tier = 'deep', maximum = 100000000
+
+    @pytest.mark.parametrize(("tier", "maximum"), [
+        ("micro", 500_000), ("standard", 5_000_000),
+        ("advanced", 25_000_000), ("deep", 100_000_000),
+    ])
+    def test_tier_requires_explicit_cap_at_or_below_ceiling(tmp_path, tier, maximum):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+___________________ test_money_never_coerces_or_wraps[True] ____________________
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_money_never_coerces_or_wr0')
+bad = True
+
+    @pytest.mark.parametrize("bad", [True, False, 1.0, "1", -1, 2**63, None])
+    def test_money_never_coerces_or_wraps(tmp_path, bad):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+___________________ test_money_never_coerces_or_wraps[False] ___________________
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_money_never_coerces_or_wr1')
+bad = False
+
+    @pytest.mark.parametrize("bad", [True, False, 1.0, "1", -1, 2**63, None])
+    def test_money_never_coerces_or_wraps(tmp_path, bad):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+____________________ test_money_never_coerces_or_wraps[1.0] ____________________
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_money_never_coerces_or_wr2')
+bad = 1.0
+
+    @pytest.mark.parametrize("bad", [True, False, 1.0, "1", -1, 2**63, None])
+    def test_money_never_coerces_or_wraps(tmp_path, bad):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+_____________________ test_money_never_coerces_or_wraps[1] _____________________
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_money_never_coerces_or_wr3')
+bad = '1'
+
+    @pytest.mark.parametrize("bad", [True, False, 1.0, "1", -1, 2**63, None])
+    def test_money_never_coerces_or_wraps(tmp_path, bad):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+____________________ test_money_never_coerces_or_wraps[-1] _____________________
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_money_never_coerces_or_wr4')
+bad = -1
+
+    @pytest.mark.parametrize("bad", [True, False, 1.0, "1", -1, 2**63, None])
+    def test_money_never_coerces_or_wraps(tmp_path, bad):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+____________ test_money_never_coerces_or_wraps[9223372036854775808] ____________
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_money_never_coerces_or_wr5')
+bad = 9223372036854775808
+
+    @pytest.mark.parametrize("bad", [True, False, 1.0, "1", -1, 2**63, None])
+    def test_money_never_coerces_or_wraps(tmp_path, bad):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+___________________ test_money_never_coerces_or_wraps[None] ____________________
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_money_never_coerces_or_wr6')
+bad = None
+
+    @pytest.mark.parametrize("bad", [True, False, 1.0, "1", -1, 2**63, None])
+    def test_money_never_coerces_or_wraps(tmp_path, bad):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+_______________ test_missing_zero_reserve_and_unchecked_request ________________
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_missing_zero_reserve_and_0')
+
+    def test_missing_zero_reserve_and_unchecked_request(tmp_path):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+________ test_authority_identity_scope_and_expiry_are_checked_before_io ________
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_authority_identity_scope_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1094e1370>
+
+    def test_authority_identity_scope_and_expiry_are_checked_before_io(tmp_path, monkeypatch):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+___________ test_reserve_replay_full_operation_identity_and_balance ____________
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_reserve_replay_full_opera0')
+
+    def test_reserve_replay_full_operation_identity_and_balance(tmp_path):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+________ test_claim_settle_and_reopen_preserve_original_record_and_time ________
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_claim_settle_and_reopen_p0')
+
+    def test_claim_settle_and_reopen_preserve_original_record_and_time(tmp_path):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+___________ test_release_permanent_and_tenant_billing_deduplication ____________
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_release_permanent_and_ten0')
+
+    def test_release_permanent_and_tenant_billing_deduplication(tmp_path):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+_______________ test_scope_definition_and_store_id_do_not_alias ________________
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_scope_definition_and_stor0')
+
+    def test_scope_definition_and_store_id_do_not_alias(tmp_path):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+_________ test_competing_owners_serialize_capacity_and_once_only_claim _________
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_competing_owners_serializ0')
+
+    def test_competing_owners_serialize_capacity_and_once_only_claim(tmp_path):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+____________ test_suppressed_event_without_persisted_row_rolls_back ____________
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_suppressed_event_without_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1094cd580>
+
+    def test_suppressed_event_without_persisted_row_rolls_back(tmp_path, monkeypatch):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:240: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+_____ test_uncertain_commit_recovers_status_without_sending[False-reserve] _____
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_uncertain_commit_recovers0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1094ce6c0>
+operation = 'reserve', committed = False
+
+    @pytest.mark.parametrize("operation", ["reserve", "claim", "settle"])
+    @pytest.mark.parametrize("committed", [False, True])
+    def test_uncertain_commit_recovers_status_without_sending(tmp_path, monkeypatch, operation, committed):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:259: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+______ test_uncertain_commit_recovers_status_without_sending[False-claim] ______
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_uncertain_commit_recovers1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10933ed20>
+operation = 'claim', committed = False
+
+    @pytest.mark.parametrize("operation", ["reserve", "claim", "settle"])
+    @pytest.mark.parametrize("committed", [False, True])
+    def test_uncertain_commit_recovers_status_without_sending(tmp_path, monkeypatch, operation, committed):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:259: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+_____ test_uncertain_commit_recovers_status_without_sending[False-settle] ______
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_uncertain_commit_recovers2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10933c770>
+operation = 'settle', committed = False
+
+    @pytest.mark.parametrize("operation", ["reserve", "claim", "settle"])
+    @pytest.mark.parametrize("committed", [False, True])
+    def test_uncertain_commit_recovers_status_without_sending(tmp_path, monkeypatch, operation, committed):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:259: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+_____ test_uncertain_commit_recovers_status_without_sending[True-reserve] ______
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_uncertain_commit_recovers3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10933d550>
+operation = 'reserve', committed = True
+
+    @pytest.mark.parametrize("operation", ["reserve", "claim", "settle"])
+    @pytest.mark.parametrize("committed", [False, True])
+    def test_uncertain_commit_recovers_status_without_sending(tmp_path, monkeypatch, operation, committed):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:259: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+______ test_uncertain_commit_recovers_status_without_sending[True-claim] _______
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_uncertain_commit_recovers4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10933c260>
+operation = 'claim', committed = True
+
+    @pytest.mark.parametrize("operation", ["reserve", "claim", "settle"])
+    @pytest.mark.parametrize("committed", [False, True])
+    def test_uncertain_commit_recovers_status_without_sending(tmp_path, monkeypatch, operation, committed):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:259: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+______ test_uncertain_commit_recovers_status_without_sending[True-settle] ______
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_uncertain_commit_recovers5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1092e3650>
+operation = 'settle', committed = True
+
+    @pytest.mark.parametrize("operation", ["reserve", "claim", "settle"])
+    @pytest.mark.parametrize("committed", [False, True])
+    def test_uncertain_commit_recovers_status_without_sending(tmp_path, monkeypatch, operation, committed):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:259: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+_______ test_reopen_rejects_unexpected_schema_and_corrupt_stored_record ________
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_reopen_rejects_unexpected0')
+
+    def test_reopen_rejects_unexpected_schema_and_corrupt_stored_record(tmp_path):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+____ test_grant_rechecked_after_database_acquisition_and_connections_close _____
+
+    def api():
+        try:
+>           return importlib.import_module("mission_budget_lab")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'mission_budget_lab', import_ = <function _gcd_import at 0x103e000e0>
+
+>   ???
+E   ModuleNotFoundError: No module named 'mission_budget_lab'
+
+<frozen importlib._bootstrap>:1324: ModuleNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-800/test_grant_rechecked_after_dat0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1092e3ef0>
+
+    def test_grant_rechecked_after_database_acquisition_and_connections_close(tmp_path, monkeypatch):
+>       m = api()
+            ^^^^^
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def api():
+        try:
+            return importlib.import_module("mission_budget_lab")
+        except ModuleNotFoundError as exc:
+            if exc.name != "mission_budget_lab":
+                raise
+>           pytest.fail("offline BudgetLedger component is missing")
+E           Failed: offline BudgetLedger component is missing
+
+artifacts/mission-budget-lab-work/test_mission_budget_lab.py:25: Failed
+=========================== short test summary info ============================
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_default_deny_and_immutable_cap
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_tier_requires_explicit_cap_at_or_below_ceiling[micro-500000]
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_tier_requires_explicit_cap_at_or_below_ceiling[standard-5000000]
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_tier_requires_explicit_cap_at_or_below_ceiling[advanced-25000000]
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_tier_requires_explicit_cap_at_or_below_ceiling[deep-100000000]
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_money_never_coerces_or_wraps[True]
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_money_never_coerces_or_wraps[False]
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_money_never_coerces_or_wraps[1.0]
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_money_never_coerces_or_wraps[1]
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_money_never_coerces_or_wraps[-1]
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_money_never_coerces_or_wraps[9223372036854775808]
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_money_never_coerces_or_wraps[None]
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_missing_zero_reserve_and_unchecked_request
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_authority_identity_scope_and_expiry_are_checked_before_io
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_reserve_replay_full_operation_identity_and_balance
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_claim_settle_and_reopen_preserve_original_record_and_time
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_release_permanent_and_tenant_billing_deduplication
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_scope_definition_and_store_id_do_not_alias
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_competing_owners_serialize_capacity_and_once_only_claim
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_suppressed_event_without_persisted_row_rolls_back
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_uncertain_commit_recovers_status_without_sending[False-reserve]
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_uncertain_commit_recovers_status_without_sending[False-claim]
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_uncertain_commit_recovers_status_without_sending[False-settle]
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_uncertain_commit_recovers_status_without_sending[True-reserve]
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_uncertain_commit_recovers_status_without_sending[True-claim]
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_uncertain_commit_recovers_status_without_sending[True-settle]
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_reopen_rejects_unexpected_schema_and_corrupt_stored_record
+FAILED artifacts/mission-budget-lab-work/test_mission_budget_lab.py::test_grant_rechecked_after_database_acquisition_and_connections_close
+28 failed in 0.29s

@@ -1,0 +1,302 @@
+[
+  {
+    "abi": "312",
+    "mode": "positive",
+    "argv": [
+      "/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/bin/python3.12",
+      "-I",
+      "-S",
+      "-B",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py",
+      "positive"
+    ],
+    "read_roots": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs",
+      "/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none"
+    ],
+    "write_root": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/scratch-312-positive",
+    "timeout_seconds": 10,
+    "max_output_bytes": 65536,
+    "started_at": "2026-12-01T06:02:02.881506+00:00",
+    "returncode": 1,
+    "stdout_decoded": "{\"phase\": \"started\", \"mode\": \"positive\", \"executable\": \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/bin/python3.12\", \"base_prefix\": \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none\", \"isolated\": 1, \"no_site\": 1, \"dont_write_bytecode\": true}\n{\"phase\": \"before_real_ctypes_import\", \"mode\": \"positive\", \"sys_path\": [\"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12\", \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/lib-dynload\", \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/site\"]}\n",
+    "stderr_decoded": "Traceback (most recent call last):\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py\", line 22, in <module>\n    import ctypes,ctypes.util\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/ctypes/__init__.py\", line 31, in <module>\n    if int(_os.uname().release.split('.')[0]) < 8:\n           ^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted\n",
+    "ended_at": "2026-12-01T06:02:02.914148+00:00",
+    "elapsed_seconds": 0.0326547919830773
+  },
+  {
+    "abi": "312",
+    "mode": "missing_library",
+    "argv": [
+      "/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/bin/python3.12",
+      "-I",
+      "-S",
+      "-B",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py",
+      "missing_library"
+    ],
+    "read_roots": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs",
+      "/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none"
+    ],
+    "write_root": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/scratch-312-missing_library",
+    "timeout_seconds": 10,
+    "max_output_bytes": 65536,
+    "started_at": "2026-12-01T06:02:02.914570+00:00",
+    "returncode": 20,
+    "stdout_decoded": "{\"phase\": \"started\", \"mode\": \"missing_library\", \"executable\": \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/bin/python3.12\", \"base_prefix\": \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none\", \"isolated\": 1, \"no_site\": 1, \"dont_write_bytecode\": true}\n{\"phase\": \"GUARD_DENIED\", \"mode\": \"missing_library\", \"reason\": \"missing_or_unsafe_library\"}\n",
+    "stderr_decoded": "",
+    "ended_at": "2026-12-01T06:02:02.945397+00:00",
+    "elapsed_seconds": 0.03084120899438858
+  },
+  {
+    "abi": "312",
+    "mode": "wrong_hash",
+    "argv": [
+      "/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/bin/python3.12",
+      "-I",
+      "-S",
+      "-B",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py",
+      "wrong_hash"
+    ],
+    "read_roots": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs",
+      "/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none"
+    ],
+    "write_root": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/scratch-312-wrong_hash",
+    "timeout_seconds": 10,
+    "max_output_bytes": 65536,
+    "started_at": "2026-12-01T06:02:02.945923+00:00",
+    "returncode": 20,
+    "stdout_decoded": "{\"phase\": \"started\", \"mode\": \"wrong_hash\", \"executable\": \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/bin/python3.12\", \"base_prefix\": \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none\", \"isolated\": 1, \"no_site\": 1, \"dont_write_bytecode\": true}\n{\"phase\": \"GUARD_DENIED\", \"mode\": \"wrong_hash\", \"reason\": \"library_hash_mismatch\"}\n",
+    "stderr_decoded": "",
+    "ended_at": "2026-12-01T06:02:02.977833+00:00",
+    "elapsed_seconds": 0.03192412501084618
+  },
+  {
+    "abi": "312",
+    "mode": "wrong_path",
+    "argv": [
+      "/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/bin/python3.12",
+      "-I",
+      "-S",
+      "-B",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py",
+      "wrong_path"
+    ],
+    "read_roots": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs",
+      "/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none"
+    ],
+    "write_root": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/scratch-312-wrong_path",
+    "timeout_seconds": 10,
+    "max_output_bytes": 65536,
+    "started_at": "2026-12-01T06:02:02.978317+00:00",
+    "returncode": 20,
+    "stdout_decoded": "{\"phase\": \"started\", \"mode\": \"wrong_path\", \"executable\": \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/bin/python3.12\", \"base_prefix\": \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none\", \"isolated\": 1, \"no_site\": 1, \"dont_write_bytecode\": true}\n{\"phase\": \"GUARD_DENIED\", \"mode\": \"wrong_path\", \"reason\": \"library_path_mismatch\"}\n",
+    "stderr_decoded": "",
+    "ended_at": "2026-12-01T06:02:03.009973+00:00",
+    "elapsed_seconds": 0.031666875001974404
+  },
+  {
+    "abi": "312",
+    "mode": "invalid_mode",
+    "argv": [
+      "/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/bin/python3.12",
+      "-I",
+      "-S",
+      "-B",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py",
+      "invalid_mode"
+    ],
+    "read_roots": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs",
+      "/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none"
+    ],
+    "write_root": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/scratch-312-invalid_mode",
+    "timeout_seconds": 10,
+    "max_output_bytes": 65536,
+    "started_at": "2026-12-01T06:02:03.010418+00:00",
+    "returncode": 1,
+    "stdout_decoded": "{\"phase\": \"started\", \"mode\": \"invalid_mode\", \"executable\": \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/bin/python3.12\", \"base_prefix\": \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none\", \"isolated\": 1, \"no_site\": 1, \"dont_write_bytecode\": true}\n{\"phase\": \"before_real_ctypes_import\", \"mode\": \"invalid_mode\", \"sys_path\": [\"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12\", \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/lib-dynload\", \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/site\"]}\n",
+    "stderr_decoded": "Traceback (most recent call last):\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py\", line 22, in <module>\n    import ctypes,ctypes.util\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/ctypes/__init__.py\", line 31, in <module>\n    if int(_os.uname().release.split('.')[0]) < 8:\n           ^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted\n",
+    "ended_at": "2026-12-01T06:02:03.042070+00:00",
+    "elapsed_seconds": 0.03166570802568458
+  },
+  {
+    "abi": "312",
+    "mode": "forbidden_dlopen",
+    "argv": [
+      "/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/bin/python3.12",
+      "-I",
+      "-S",
+      "-B",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py",
+      "forbidden_dlopen"
+    ],
+    "read_roots": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs",
+      "/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none"
+    ],
+    "write_root": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/scratch-312-forbidden_dlopen",
+    "timeout_seconds": 10,
+    "max_output_bytes": 65536,
+    "started_at": "2026-12-01T06:02:03.042590+00:00",
+    "returncode": 1,
+    "stdout_decoded": "{\"phase\": \"started\", \"mode\": \"forbidden_dlopen\", \"executable\": \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/bin/python3.12\", \"base_prefix\": \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none\", \"isolated\": 1, \"no_site\": 1, \"dont_write_bytecode\": true}\n{\"phase\": \"before_real_ctypes_import\", \"mode\": \"forbidden_dlopen\", \"sys_path\": [\"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12\", \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/lib-dynload\", \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/site\"]}\n",
+    "stderr_decoded": "Traceback (most recent call last):\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py\", line 22, in <module>\n    import ctypes,ctypes.util\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/ctypes/__init__.py\", line 31, in <module>\n    if int(_os.uname().release.split('.')[0]) < 8:\n           ^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted\n",
+    "ended_at": "2026-12-01T06:02:03.073756+00:00",
+    "elapsed_seconds": 0.031177333992673084
+  },
+  {
+    "abi": "314",
+    "mode": "positive",
+    "argv": [
+      "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/bin/python3.14",
+      "-I",
+      "-S",
+      "-B",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py",
+      "positive"
+    ],
+    "read_roots": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs",
+      "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14"
+    ],
+    "write_root": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/scratch-314-positive",
+    "timeout_seconds": 10,
+    "max_output_bytes": 65536,
+    "started_at": "2026-12-01T06:02:03.074217+00:00",
+    "returncode": 1,
+    "stdout_decoded": "{\"phase\": \"started\", \"mode\": \"positive\", \"executable\": \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/bin/python3.14\", \"base_prefix\": \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14\", \"isolated\": 1, \"no_site\": 1, \"dont_write_bytecode\": true}\n{\"phase\": \"before_real_ctypes_import\", \"mode\": \"positive\", \"sys_path\": [\"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14\", \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload\", \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/site\"]}\n",
+    "stderr_decoded": "Traceback (most recent call last):\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py\", line 22, in <module>\n    import ctypes,ctypes.util\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ctypes/__init__.py\", line 34, in <module>\n    if int(_os.uname().release.split('.')[0]) < 8:\n           ~~~~~~~~~^^\nPermissionError: [Errno 1] Operation not permitted\n",
+    "ended_at": "2026-12-01T06:02:03.119390+00:00",
+    "elapsed_seconds": 0.045187832991359755
+  },
+  {
+    "abi": "314",
+    "mode": "missing_library",
+    "argv": [
+      "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/bin/python3.14",
+      "-I",
+      "-S",
+      "-B",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py",
+      "missing_library"
+    ],
+    "read_roots": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs",
+      "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14"
+    ],
+    "write_root": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/scratch-314-missing_library",
+    "timeout_seconds": 10,
+    "max_output_bytes": 65536,
+    "started_at": "2026-12-01T06:02:03.119948+00:00",
+    "returncode": 20,
+    "stdout_decoded": "{\"phase\": \"started\", \"mode\": \"missing_library\", \"executable\": \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/bin/python3.14\", \"base_prefix\": \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14\", \"isolated\": 1, \"no_site\": 1, \"dont_write_bytecode\": true}\n{\"phase\": \"GUARD_DENIED\", \"mode\": \"missing_library\", \"reason\": \"missing_or_unsafe_library\"}\n",
+    "stderr_decoded": "",
+    "ended_at": "2026-12-01T06:02:03.154128+00:00",
+    "elapsed_seconds": 0.03418950000195764
+  },
+  {
+    "abi": "314",
+    "mode": "wrong_hash",
+    "argv": [
+      "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/bin/python3.14",
+      "-I",
+      "-S",
+      "-B",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py",
+      "wrong_hash"
+    ],
+    "read_roots": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs",
+      "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14"
+    ],
+    "write_root": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/scratch-314-wrong_hash",
+    "timeout_seconds": 10,
+    "max_output_bytes": 65536,
+    "started_at": "2026-12-01T06:02:03.154621+00:00",
+    "returncode": 20,
+    "stdout_decoded": "{\"phase\": \"started\", \"mode\": \"wrong_hash\", \"executable\": \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/bin/python3.14\", \"base_prefix\": \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14\", \"isolated\": 1, \"no_site\": 1, \"dont_write_bytecode\": true}\n{\"phase\": \"GUARD_DENIED\", \"mode\": \"wrong_hash\", \"reason\": \"library_hash_mismatch\"}\n",
+    "stderr_decoded": "",
+    "ended_at": "2026-12-01T06:02:03.189975+00:00",
+    "elapsed_seconds": 0.0353645000141114
+  },
+  {
+    "abi": "314",
+    "mode": "wrong_path",
+    "argv": [
+      "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/bin/python3.14",
+      "-I",
+      "-S",
+      "-B",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py",
+      "wrong_path"
+    ],
+    "read_roots": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs",
+      "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14"
+    ],
+    "write_root": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/scratch-314-wrong_path",
+    "timeout_seconds": 10,
+    "max_output_bytes": 65536,
+    "started_at": "2026-12-01T06:02:03.190502+00:00",
+    "returncode": 20,
+    "stdout_decoded": "{\"phase\": \"started\", \"mode\": \"wrong_path\", \"executable\": \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/bin/python3.14\", \"base_prefix\": \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14\", \"isolated\": 1, \"no_site\": 1, \"dont_write_bytecode\": true}\n{\"phase\": \"GUARD_DENIED\", \"mode\": \"wrong_path\", \"reason\": \"library_path_mismatch\"}\n",
+    "stderr_decoded": "",
+    "ended_at": "2026-12-01T06:02:03.225030+00:00",
+    "elapsed_seconds": 0.03453879200969823
+  },
+  {
+    "abi": "314",
+    "mode": "invalid_mode",
+    "argv": [
+      "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/bin/python3.14",
+      "-I",
+      "-S",
+      "-B",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py",
+      "invalid_mode"
+    ],
+    "read_roots": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs",
+      "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14"
+    ],
+    "write_root": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/scratch-314-invalid_mode",
+    "timeout_seconds": 10,
+    "max_output_bytes": 65536,
+    "started_at": "2026-12-01T06:02:03.225587+00:00",
+    "returncode": 1,
+    "stdout_decoded": "{\"phase\": \"started\", \"mode\": \"invalid_mode\", \"executable\": \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/bin/python3.14\", \"base_prefix\": \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14\", \"isolated\": 1, \"no_site\": 1, \"dont_write_bytecode\": true}\n{\"phase\": \"before_real_ctypes_import\", \"mode\": \"invalid_mode\", \"sys_path\": [\"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14\", \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload\", \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/site\"]}\n",
+    "stderr_decoded": "Traceback (most recent call last):\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py\", line 22, in <module>\n    import ctypes,ctypes.util\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ctypes/__init__.py\", line 34, in <module>\n    if int(_os.uname().release.split('.')[0]) < 8:\n           ~~~~~~~~~^^\nPermissionError: [Errno 1] Operation not permitted\n",
+    "ended_at": "2026-12-01T06:02:03.270141+00:00",
+    "elapsed_seconds": 0.04456383301294409
+  },
+  {
+    "abi": "314",
+    "mode": "forbidden_dlopen",
+    "argv": [
+      "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/bin/python3.14",
+      "-I",
+      "-S",
+      "-B",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py",
+      "forbidden_dlopen"
+    ],
+    "read_roots": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs",
+      "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14"
+    ],
+    "write_root": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/scratch-314-forbidden_dlopen",
+    "timeout_seconds": 10,
+    "max_output_bytes": 65536,
+    "started_at": "2026-12-01T06:02:03.270717+00:00",
+    "returncode": 1,
+    "stdout_decoded": "{\"phase\": \"started\", \"mode\": \"forbidden_dlopen\", \"executable\": \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/bin/python3.14\", \"base_prefix\": \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14\", \"isolated\": 1, \"no_site\": 1, \"dont_write_bytecode\": true}\n{\"phase\": \"before_real_ctypes_import\", \"mode\": \"forbidden_dlopen\", \"sys_path\": [\"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14\", \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/lib-dynload\", \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/site\"]}\n",
+    "stderr_decoded": "Traceback (most recent call last):\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/psycopg-pure-candidate-qualification/inputs/probe.py\", line 22, in <module>\n    import ctypes,ctypes.util\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ctypes/__init__.py\", line 34, in <module>\n    if int(_os.uname().release.split('.')[0]) < 8:\n           ~~~~~~~~~^^\nPermissionError: [Errno 1] Operation not permitted\n",
+    "ended_at": "2026-12-01T06:02:03.316252+00:00",
+    "elapsed_seconds": 0.045546499983174726
+  }
+]

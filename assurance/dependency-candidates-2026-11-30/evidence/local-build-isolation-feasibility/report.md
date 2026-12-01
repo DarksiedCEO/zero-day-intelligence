@@ -1,0 +1,23 @@
+# Local VM/container build feasibility — candidate HELD
+
+Read-only observation on2026-12-01. No VM/container was started, image pulled, workload listed, setting changed, credentials inspected, package executed or IPC touched.
+
+## Actual local observations
+
+* PATH contains /usr/local/bin/docker, resolving to Docker.app's CLI; client reports29.9.2 builda82e528. Binary resolved path/SHA256 retained in binary-identity.json. Docker.app bundle declares4.98.0/build245422.
+* podman, limactl, vfkit, qemu-system-aarch64, qemu-system-x86_64, colima, lima, nerdctl, container, multipass and orb were not found on PATH. Named standard Docker/Podman/OrbStack application/bin paths were checked without recursively searching home or unrelated files. Absence here is not proof of absence everywhere or of no available virtualization API.
+* Selected Docker endpoint is unix:///Users/andrelove/.docker/run/docker.sock, an existing Unix socket. No DOCKER_HOST/DOCKER_CONTEXT override was present. The daemon query explicitly supplied this local socket, avoiding remote-context ambiguity.
+* Restricted read-only info was denied by the filesystem sandbox. The separately approved identical limited-field local query returned exit1: cannot connect to Docker daemon. Thus daemon/runtime availability, VM backend, server version/architecture, memory, CPUs, cgroup enforcement and security options are UNKNOWN. Socket existence and installed client do not prove running VM capability. No zeros/empty strings from this failed query are interpreted as actual resource values. Neither a startup nor a repair was attempted.
+* Offline docker run --help advertises pids-limit, memory, cpus, network, read-only, cap-drop, security-opt, mount, user, ipc, pid and cgroupns flags. That is CLI syntax availability only; no enforcement was tested.
+
+## Boundary and compatibility implications
+
+Docker Desktop uses a Linux VM and host-file-sharing integration on macOS; the VM separates Linux execution from the Mac host, while ordinary containers within it share its Linux kernel. A container PID namespace/cgroup alone is not the architecture's hostile-code isolation boundary. We have not established that this existing Desktop VM is dedicated, ephemeral, has appropriately restricted host sharing, or isolates a build from other VM workloads. Do not inspect unrelated workloads or reuse a shared VM as if it were owned solely by this experiment. [Docker VMM documentation](https://docs.docker.com/desktop/features/vmm/), [Mac permissions](https://docs.docker.com/desktop/setup/install/mac-permission-requirements), [bind mounts](https://docs.docker.com/engine/storage/bind-mounts/).
+
+Linux Docker compilation would produce a Linux extension and cannot directly link the existing Darwin18.7 libpq dylib into a native macOS wheel. It therefore does not directly solve the proposed3.12/3.14 Mac-ABI build. Native qualification would require a separately owned macOS guest with compatible SDK/toolchain, or a separately designed cross-build pipeline with its own validation/licensing risks. No macOS guest image, licensing eligibility or VM manager was discovered/approved. Moving the entire laboratory to Linux is a material platform change, not a dependency-only workaround.
+
+## Reviewable future gate, not a launch instruction
+
+If separately authorized, select an owned ephemeral VM boundary with a hash-pinned guest image and toolchain, no network adapter/egress, no shared host home/docker socket/credentials/devices, and only the private candidate input/output paths. Enforce total VM CPU/memory/disk limits at the hypervisor, plus private PID/IPC namespaces and bounded process counts inside the guest. A Linux build may use network=none, pids-limit, memory/memory-swap, CPUs, nonroot, capability-drop-all, no-new-privileges, read-only root and bounded tmpfs, but these are subordinate defenses inside the owned VM. Defaults are not sufficient: Docker documents unconstrained containers by default. [Resource constraints](https://docs.docker.com/engine/containers/resource_constraints/), [CLI flags](https://docs.docker.com/reference/cli/docker/container/create/).
+
+Require actual negative canaries for host-secret reads, network, host PID signaling, mounts/device/socket access, fork exhaustion and descendant shutdown, followed by verified whole-VM termination. No paid/cloud fallback, global setting changes, weakening of existing policy or historical IPC cleanup is implied. Current result: installed Docker client, unavailable daemon; no immediately usable isolated build runtime proved. Candidate remains HELD. Preserve all failed observations rather than upgrading a feasibility proposal into execution evidence.

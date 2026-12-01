@@ -1,0 +1,45 @@
+{
+  "source_binding": "UNCHANGED_WORKING_TREE_NOT_PINNED",
+  "base_commit": "fede3adf9954f1eb178ec2f342cf439d2c5c3585",
+  "commands": [
+    {
+      "lane": ".venv",
+      "command": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "-I",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-W",
+        "error",
+        "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-work/full-unit-capsule-working-tree/venv/junit.xml"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+      "started_utc": "2026-12-01T05:53:15.199210+00:00",
+      "exit_code": 0,
+      "finished_wait_utc": "2026-12-01T05:56:35.299499+00:00"
+    },
+    {
+      "lane": ".venv314",
+      "command": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "-I",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-W",
+        "error",
+        "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-work/full-unit-capsule-working-tree/venv314/junit.xml"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+      "started_utc": "2026-12-01T05:53:15.201002+00:00",
+      "exit_code": 0,
+      "finished_wait_utc": "2026-12-01T05:56:40.440154+00:00"
+    }
+  ],
+  "source_unchanged": true
+}

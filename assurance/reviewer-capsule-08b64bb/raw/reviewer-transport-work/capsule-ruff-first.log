@@ -1,0 +1,19 @@
+F401 [*] `zero_day.isolation.SandboxUnavailable` imported but unused
+  --> tools/reviewer_capsule.py:42:5
+   |
+40 |     SandboxResult,
+41 |     SandboxRunner,
+42 |     SandboxUnavailable,
+   |     ^^^^^^^^^^^^^^^^^^
+43 |     SandboxViolation,
+44 | )
+   |
+help: Remove unused import: `zero_day.isolation.SandboxUnavailable`
+   |
+41 |     SandboxRunner,
+   -     SandboxUnavailable,
+42 |     SandboxViolation,
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

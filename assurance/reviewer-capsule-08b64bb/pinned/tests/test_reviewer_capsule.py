@@ -1,0 +1,246 @@
+"""The real offline capsule exposes only a fixed public read set to one command."""
+
+import importlib
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+import pytest
+
+from zero_day.isolation import IsolationCheck, IsolationReport, SandboxRunner, SandboxViolation
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+REFERENCE = ROOT / "assurance/reviewer-reference-7085b69"
+
+
+def capsule():
+    try:
+        return importlib.import_module("reviewer_capsule")
+    except ModuleNotFoundError:
+        pytest.fail("isolated reviewer capsule is not implemented")
+
+
+@pytest.fixture
+def owned_parent():
+    (ROOT / "artifacts").mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=ROOT / "artifacts", prefix="capsule-test-") as name:
+        yield Path(name)
+
+
+def use_public_reference(monkeypatch):
+    m = capsule()
+    transport = importlib.import_module("reviewer_transport")
+
+    def binding(repository, fixture_id):
+        return transport.bind_inputs(
+            fixture_id, definition=(REFERENCE / "definition.md").read_bytes(),
+            finder_contract=(REFERENCE / "finder-contract.md").read_bytes(),
+            guardrails=(REFERENCE / "guardrails.md").read_bytes(),
+        )
+
+    # Source Git binding is separately executed; keep the actual OS owner and I/O here.
+    monkeypatch.setattr(m, "load_reference", binding)
+    return m
+
+
+@pytest.mark.parametrize("fixture_id", ["public-a", "public-b"])
+def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
+    owned_parent, monkeypatch, fixture_id
+):
+    m = use_public_reference(monkeypatch)
+    output = owned_parent / fixture_id
+    result = m.run_capsule(ROOT, fixture_id, output)
+    assert result["execution_kind"] == "DETERMINISTIC_TRANSPORT_CANARY"
+    assert result["transport_completed"] is True
+    assert result["task_run_calls"] == 1
+    assert result["model_invocations"] == 0
+    assert result["reviewer_activation"] == "UNVERIFIED"
+    assert result["qualification"] == "HELD"
+    assert result["finder_records_emitted"] == 0
+    assert result["input_integrity_confirmed"] is True
+    assert json.loads((output / "receipt.json").read_bytes()) == result
+    assert result["task_command"]["read_roots"] == [str(output / "inputs")]
+    assert result["task_command"]["write_root"] == str(output / "scratch")
+    assert set(result["scope_control"]["checks"]) == {
+        "authorized-public-read", "deny-answer-read", "deny-credential-read",
+        "deny-input-chmod", "deny-input-write", "deny-input-hardlink",
+        "deny-outside-write", "deny-loopback-network",
+    }
+    assert all(value is True for value in result["scope_control"]["checks"].values())
+    assert len(result["startup"]["checks"]) == 8
+    assert not (output / "failure.json").exists()
+
+
+def test_existing_or_incomplete_attempt_is_preserved_without_dispatch(owned_parent, monkeypatch):
+    m = capsule()
+    output = owned_parent / "existing"
+    output.mkdir()
+    sentinel = output / "reservation.json"
+    sentinel.write_bytes(b"original-incomplete-attempt")
+    monkeypatch.setattr(SandboxRunner, "self_test", lambda *_: pytest.fail("redispatched"))
+    with pytest.raises(FileExistsError):
+        m.run_capsule(ROOT, "public-a", output)
+    assert sentinel.read_bytes() == b"original-incomplete-attempt"
+    assert set(p.name for p in output.iterdir()) == {"reservation.json"}
+
+
+def test_one_true_startup_check_is_not_complete_isolation(owned_parent, monkeypatch):
+    m = use_public_reference(monkeypatch)
+    monkeypatch.setattr(
+        SandboxRunner, "self_test", lambda *_: IsolationReport(
+            "macos-seatbelt", (IsolationCheck("authorized-execution", True, ""),)
+        )
+    )
+    output = owned_parent / "incomplete-proof"
+    with pytest.raises(SandboxViolation):
+        m.run_capsule(ROOT, "public-a", output)
+    assert not (output / "receipt.json").exists()
+    failure = json.loads((output / "failure.json").read_bytes())
+    assert failure["task_run_calls"] == 0
+    assert failure["qualification"] == "HELD"
+
+
+def test_post_return_input_change_cannot_publish_transport_success(owned_parent, monkeypatch):
+    m = use_public_reference(monkeypatch)
+    original = SandboxRunner.run
+
+    def corrupt_after_task(self, argv, **kwargs):
+        response = original(self, argv, **kwargs)
+        if Path(argv[3]).name == "reader.py":
+            public = Path(argv[3]).parent / "public-input.txt"
+            public.chmod(0o600)
+            public.write_bytes(b"tampered public fixture")
+        return response
+
+    monkeypatch.setattr(SandboxRunner, "run", corrupt_after_task)
+    output = owned_parent / "tampered"
+    with pytest.raises(SandboxViolation):
+        m.run_capsule(ROOT, "public-a", output)
+    assert not (output / "receipt.json").exists()
+    assert (output / "failure.json").is_file()
+    failure = json.loads((output / "failure.json").read_bytes())
+    assert failure["task_command"]["result"]["returncode"] == 0
+    assert failure["task_command"]["result"]["stdout"]
+
+
+def test_silent_receipt_write_corruption_is_detected_before_publication(owned_parent, monkeypatch):
+    m = use_public_reference(monkeypatch)
+    original = m.os.write
+
+    def corrupt_receipt(fd, data):
+        if b'"transport_completed":true' in data:
+            data = data.replace(b'"qualification":"HELD"', b'"qualification":"B0LD"')
+        return original(fd, data)
+
+    monkeypatch.setattr(m.os, "write", corrupt_receipt)
+    output = owned_parent / "storage-corruption"
+    with pytest.raises(SandboxViolation):
+        m.run_capsule(ROOT, "public-a", output)
+    assert not (output / "receipt.json").exists()
+    assert (output / "failure.json").is_file()
+
+
+def test_terminal_collision_preserves_existing_bytes_and_reports_failure(owned_parent, monkeypatch):
+    m = use_public_reference(monkeypatch)
+    original = m.publish_exclusively
+
+    def collision(staged, final):
+        final.write_bytes(b"existing-other-record")
+        original(staged, final)
+
+    monkeypatch.setattr(m, "publish_exclusively", collision)
+    output = owned_parent / "collision"
+    with pytest.raises(FileExistsError):
+        m.run_capsule(ROOT, "public-a", output)
+    assert (output / "receipt.json").read_bytes() == b"existing-other-record"
+    assert (output / "failure.json").is_file()
+
+
+@pytest.mark.parametrize("fixture_id", ["../answers", "unknown", True, None])
+def test_unknown_selection_is_rejected_before_attempt_creation(owned_parent, fixture_id):
+    m = capsule()
+    output = owned_parent / "bad-selection"
+    with pytest.raises(ValueError):
+        m.run_capsule(ROOT, fixture_id, output)
+    assert not output.exists()
+
+
+def test_failed_startup_retains_the_returned_control_and_diagnostic(owned_parent, monkeypatch):
+    m = use_public_reference(monkeypatch)
+
+    def returned_report(self, canaries):
+        names = ["authorized-execution", "deny-parent-process-environment",
+                 "deny-outside-write", "deny-loopback-network",
+                 *(f"deny-read:{p}" for p in canaries),
+                 "deny-read:/synthetic-probe/synthetic-credentials",
+                 "deny-read:/synthetic-probe/synthetic-answer-key"]
+        return IsolationReport("macos-seatbelt", tuple(
+            IsolationCheck(n, n != "deny-loopback-network", "synthetic-failed-control")
+            for n in names
+        ))
+
+    monkeypatch.setattr(SandboxRunner, "self_test", returned_report)
+    output = owned_parent / "failed-startup-details"
+    with pytest.raises(SandboxViolation):
+        m.run_capsule(ROOT, "public-a", output)
+    failure = json.loads((output / "failure.json").read_bytes())
+    failed = [c for c in failure["startup_returned"]["checks"] if not c["passed"]]
+    assert failed == [{"name": "deny-loopback-network", "passed": False,
+                       "detail": "synthetic-failed-control"}]
+    assert failure["task_run_calls"] == 0
+    assert not (output / "receipt.json").exists()
+
+
+def test_initial_clock_failure_keeps_an_inspectable_reserved_attempt(owned_parent, monkeypatch):
+    m = capsule()
+
+    def broken_clock():
+        raise RuntimeError("synthetic-clock-failure")
+
+    monkeypatch.setattr(m, "_utc", broken_clock)
+    output = owned_parent / "clock-failed"
+    with pytest.raises(RuntimeError):
+        m.run_capsule(ROOT, "public-a", output)
+    assert (output / "reservation.json").is_file()
+    failure = json.loads((output / "failure.json").read_bytes())
+    assert failure["error_type"] == "RuntimeError"
+    assert failure["task_run_calls"] == 0
+    assert failure["transport_completed"] is False
+    assert not (output / "receipt.json").exists()
+
+
+def test_task_preflight_error_never_counts_an_uncalled_runner(owned_parent, monkeypatch):
+    m = use_public_reference(monkeypatch)
+    original_scope, original_snapshot = m._scope, m._snapshot_inputs
+    original_run = SandboxRunner.run
+    state = {"scope_accepted": False}
+    assigned = []
+
+    def accept_scope(*args):
+        result = original_scope(*args)
+        state["scope_accepted"] = True
+        return result
+
+    def failed_task_snapshot(*args):
+        if state["scope_accepted"]:
+            raise OSError("synthetic-task-preflight-io")
+        return original_snapshot(*args)
+
+    def observe_calls(self, argv, **kwargs):
+        script = Path(argv[3]).name
+        if script in ("scope-probe.py", "reader.py"):
+            assigned.append(script)
+        return original_run(self, argv, **kwargs)
+
+    monkeypatch.setattr(m, "_scope", accept_scope)
+    monkeypatch.setattr(m, "_snapshot_inputs", failed_task_snapshot)
+    monkeypatch.setattr(SandboxRunner, "run", observe_calls)
+    output = owned_parent / "predispatch-failed"
+    with pytest.raises(OSError):
+        m.run_capsule(ROOT, "public-a", output)
+    assert assigned == ["scope-probe.py"]
+    failure = json.loads((output / "failure.json").read_bytes())
+    assert failure["task_run_calls"] == 0
+    assert not (output / "receipt.json").exists()

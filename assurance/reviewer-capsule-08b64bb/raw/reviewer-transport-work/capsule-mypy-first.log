@@ -1,0 +1,8 @@
+tools/reviewer_capsule.py:183: error: Returning Any from function declared to return "dict[str, Any]"  [no-any-return]
+tools/reviewer_capsule.py:237: error: Dict entry 0 has incompatible type "Literal['task.json']": "bytes"; expected "Literal['definition.md', 'finder-contract.md', 'guardrails.md', 'public-input.txt']": "bytes"  [dict-item]
+tools/reviewer_capsule.py:237: error: Dict entry 1 has incompatible type "Literal['reader.py']": "bytes"; expected "Literal['definition.md', 'finder-contract.md', 'guardrails.md', 'public-input.txt']": "bytes"  [dict-item]
+tools/reviewer_capsule.py:237: error: Dict entry 2 has incompatible type "Literal['scope-probe.py']": "bytes"; expected "Literal['definition.md', 'finder-contract.md', 'guardrails.md', 'public-input.txt']": "bytes"  [dict-item]
+tools/reviewer_capsule.py:245: error: Argument 2 to "_snapshot_inputs" has incompatible type "dict[Literal['definition.md', 'finder-contract.md', 'guardrails.md', 'public-input.txt'], bytes]"; expected "dict[str, bytes]"  [arg-type]
+tools/reviewer_capsule.py:262: error: Argument 2 to "_snapshot_inputs" has incompatible type "dict[Literal['definition.md', 'finder-contract.md', 'guardrails.md', 'public-input.txt'], bytes]"; expected "dict[str, bytes]"  [arg-type]
+tools/reviewer_capsule.py:281: error: Argument 2 to "_snapshot_inputs" has incompatible type "dict[Literal['definition.md', 'finder-contract.md', 'guardrails.md', 'public-input.txt'], bytes]"; expected "dict[str, bytes]"  [arg-type]
+Found 7 errors in 1 file (checked 2 source files)

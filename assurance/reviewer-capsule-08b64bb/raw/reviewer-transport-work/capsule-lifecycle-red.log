@@ -1,0 +1,96 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_______ test_failed_startup_retains_the_returned_control_and_diagnostic ________
+
+owned_parent = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/capsule-test-lemvej7q')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107507aa0>
+
+    def test_failed_startup_retains_the_returned_control_and_diagnostic(owned_parent, monkeypatch):
+        m = use_public_reference(monkeypatch)
+    
+        def returned_report(self, canaries):
+            names = ["authorized-execution", "deny-parent-process-environment",
+                     "deny-outside-write", "deny-loopback-network",
+                     *(f"deny-read:{p}" for p in canaries),
+                     "deny-read:/synthetic-probe/synthetic-credentials",
+                     "deny-read:/synthetic-probe/synthetic-answer-key"]
+            return IsolationReport("macos-seatbelt", tuple(
+                IsolationCheck(n, n != "deny-loopback-network", "synthetic-failed-control")
+                for n in names
+            ))
+    
+        monkeypatch.setattr(SandboxRunner, "self_test", returned_report)
+        output = owned_parent / "failed-startup-details"
+        with pytest.raises(SandboxViolation):
+            m.run_capsule(ROOT, "public-a", output)
+        failure = json.loads((output / "failure.json").read_bytes())
+>       failed = [c for c in failure["startup_returned"]["checks"] if not c["passed"]]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'startup_returned'
+
+tests/test_reviewer_capsule.py:189: KeyError
+_______ test_initial_clock_failure_keeps_an_inspectable_reserved_attempt _______
+
+owned_parent = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/capsule-test-s3qrgdng')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10905bd70>
+
+    def test_initial_clock_failure_keeps_an_inspectable_reserved_attempt(owned_parent, monkeypatch):
+        m = capsule()
+    
+        def broken_clock():
+            raise RuntimeError("synthetic-clock-failure")
+    
+        monkeypatch.setattr(m, "_utc", broken_clock)
+        output = owned_parent / "clock-failed"
+        with pytest.raises(RuntimeError):
+            m.run_capsule(ROOT, "public-a", output)
+>       assert (output / "reservation.json").is_file()
+E       AssertionError: assert False
+E        +  where False = is_file()
+E        +    where is_file = (PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/capsule-test-s3qrgdng/clock-failed') / 'reservation.json').is_file
+
+tests/test_reviewer_capsule.py:206: AssertionError
+__________ test_task_preflight_error_never_counts_an_uncalled_runner ___________
+
+owned_parent = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/capsule-test-hrgn_ni2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109058e60>
+
+    def test_task_preflight_error_never_counts_an_uncalled_runner(owned_parent, monkeypatch):
+        m = use_public_reference(monkeypatch)
+        original_scope, original_snapshot, original_run = m._scope, m._snapshot_inputs, SandboxRunner.run
+        state = {"scope_accepted": False}
+        assigned = []
+    
+        def accept_scope(*args):
+            result = original_scope(*args)
+            state["scope_accepted"] = True
+            return result
+    
+        def failed_task_snapshot(*args):
+            if state["scope_accepted"]:
+                raise OSError("synthetic-task-preflight-io")
+            return original_snapshot(*args)
+    
+        def observe_calls(self, argv, **kwargs):
+            script = Path(argv[3]).name
+            if script in ("scope-probe.py", "reader.py"):
+                assigned.append(script)
+            return original_run(self, argv, **kwargs)
+    
+        monkeypatch.setattr(m, "_scope", accept_scope)
+        monkeypatch.setattr(m, "_snapshot_inputs", failed_task_snapshot)
+        monkeypatch.setattr(SandboxRunner, "run", observe_calls)
+        output = owned_parent / "predispatch-failed"
+        with pytest.raises(OSError):
+            m.run_capsule(ROOT, "public-a", output)
+        assert assigned == ["scope-probe.py"]
+        failure = json.loads((output / "failure.json").read_bytes())
+>       assert failure["task_run_calls"] == 0
+E       assert 1 == 0
+
+tests/test_reviewer_capsule.py:244: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_reviewer_capsule.py::test_failed_startup_retains_the_returned_control_and_diagnostic
+FAILED tests/test_reviewer_capsule.py::test_initial_clock_failure_keeps_an_inspectable_reserved_attempt
+FAILED tests/test_reviewer_capsule.py::test_task_preflight_error_never_counts_an_uncalled_runner
+3 failed, 11 deselected in 0.48s

@@ -1,0 +1,85 @@
+E501 Line too long (103 > 100)
+   --> tests/test_mission_budget_lab.py:258:101
+    |
+256 | @pytest.mark.parametrize("operation", ["reserve", "claim", "settle"])
+257 | @pytest.mark.parametrize("committed", [False, True])
+258 | def test_uncertain_commit_recovers_status_without_sending(tmp_path, monkeypatch, operation, committed):
+    |                                                                                                     ^^^
+259 |     m = api()
+260 |     b, g = configured(tmp_path)
+    |
+
+F401 [*] `pydantic.ValidationError` imported but unused
+  --> tools/mission_budget_lab.py:18:42
+   |
+16 | from typing import Annotated, Literal, TypeVar
+17 |
+18 | from pydantic import Field, TypeAdapter, ValidationError, model_validator
+   |                                          ^^^^^^^^^^^^^^^
+19 |
+20 | from zero_day.contracts import Identifier, StrictModel
+   |
+help: Remove unused import: `pydantic.ValidationError`
+   |
+17 |
+   - from pydantic import Field, TypeAdapter, ValidationError, model_validator
+18 + from pydantic import Field, TypeAdapter, model_validator
+19 |
+   |
+
+UP047 Generic function `_checked` should use type parameters
+   --> tools/mission_budget_lab.py:234:5
+    |
+234 | def _checked(cls: type[T], item: T) -> T:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+235 |     if type(item) is not cls:
+236 |         raise ValueError(f"typed {cls.__name__} required")
+    |
+help: Use type parameters
+
+E501 Line too long (103 > 100)
+   --> tools/mission_budget_lab.py:297:101
+    |
+295 |                 db.commit()
+296 |             except sqlite3.Error as exc:
+297 |                 raise BudgetUncertain("commit response uncertain; inspect original scope/key") from exc
+    |                                                                                                     ^^^
+298 |
+299 |     def initialize(self, grant: Grant) -> None:
+    |
+
+E501 Line too long (103 > 100)
+   --> tools/mission_budget_lab.py:336:101
+    |
+334 |         if len(metadata) > limit:
+335 |             raise BudgetCorrupt("too many mission budget decisions")
+336 |         for index, (seq, seq_type, payload_type, size, cost_type, cost_size) in enumerate(metadata, 1):
+    |                                                                                                     ^^^
+337 |             if (seq_type != "integer" or seq != index or payload_type != "blob"
+338 |                     or not 1 <= size <= MAX_EVENT_BYTES or not (
+    |
+
+E501 Line too long (106 > 100)
+   --> tools/mission_budget_lab.py:365:101
+    |
+363 |                 if event.scope != self._scope:
+364 |                     raise ValueError("stored decision scope differs")
+365 |                 if state.last_at and instant_microseconds(event.at) < instant_microseconds(state.last_at):
+    |                                                                                                     ^^^^^^
+366 |                     raise ValueError("decision clock decreased")
+367 |                 if not state.apply(event.command, event.at):
+    |
+
+E501 Line too long (101 > 100)
+   --> tools/mission_budget_lab.py:388:101
+    |
+386 |             fresh = state.apply(command, now)
+387 |             if fresh:
+388 |                 if state.last_at and instant_microseconds(now) < instant_microseconds(state.last_at):
+    |                                                                                                     ^
+389 |                     raise BudgetDenied("budget decision clock decreased")
+390 |                 wire = _wire(_Decision(scope=self._scope, at=now, command=command))
+    |
+
+Found 7 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).
