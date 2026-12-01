@@ -466,8 +466,10 @@ class BudgetLedger:
             if command.kind == "claim":
                 if current.attempts[command.request.operation_key].state != "CLAIMED_HELD":
                     return current, False
+                # The injected clock may observe the public counter. Never call
+                # a host callback while holding its non-reentrant lock.
+                self._authorize(grant, role)
                 with self._lock:
-                    self._authorize(grant, role)
                     self._dispatches += 1
             return state, True
 

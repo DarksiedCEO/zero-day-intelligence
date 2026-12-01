@@ -3,6 +3,7 @@
 import gc
 import importlib
 import sqlite3
+import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
@@ -56,6 +57,40 @@ def cost(amount=120_000, key="bill-1", evidence="c" * 64):
 def funds(b, grant):
     balance = b.balance(grant)
     return balance.spent, balance.held, balance.available
+
+
+def test_clock_can_observe_public_counter_without_deadlocking_claim(tmp_path):
+    program = '''
+import sys
+from pathlib import Path
+from datetime import UTC, datetime, timedelta
+sys.path[:0] = [sys.argv[1] + "/src", sys.argv[1] + "/tools"]
+from mission_budget_lab import BudgetLedger, Grant, Request, Role, Scope
+now = datetime(2026, 1, 1, tzinfo=UTC)
+scope = Scope(mode="OFFLINE_SIMULATION", ledger_id="lab", tenant_id="public",
+              mission_id="clock", definition_sha256="a" * 64)
+grants = {r: Grant(scope=scope, role=r, expires_at=now + timedelta(hours=1)) for r in Role}
+def clock():
+    book.synthetic_dispatches
+    return now
+book = BudgetLedger(Path(sys.argv[2]), scope, tuple(grants.values()), clock=clock)
+book.initialize(grants[Role.CONFIGURE])
+book.configure(grants[Role.CONFIGURE], "micro", 10)
+request = Request(operation_key="one", request_sha256="b" * 64,
+                  maximum_micro_usd=5, tariff_id="synthetic-v1", adapter_id="counter-v1")
+book.reserve(grants[Role.WORK], request)
+print(book.claim(grants[Role.WORK], request).fresh, book.synthetic_dispatches)
+'''
+    try:
+        result = subprocess.run(  # noqa: S603 -- fixed trusted synthetic observer, no user code
+            [sys.executable, "-I", "-c", program, str(Path(__file__).resolve().parents[1]),
+             str(tmp_path / "observer.sqlite")],
+            capture_output=True, timeout=3, check=False,
+        )
+    except subprocess.TimeoutExpired:
+        pytest.fail("clock observing the public counter deadlocked a claim")
+    assert result.returncode == 0, result.stderr.decode(errors="replace")
+    assert result.stdout == b"True 1\n"
 
 
 def test_default_deny_and_immutable_cap(tmp_path):
