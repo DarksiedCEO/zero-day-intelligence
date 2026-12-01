@@ -311,6 +311,8 @@ def _open_image(image: bytes) -> Iterator[sqlite3.Connection]:
                 return int(remaining <= 0)
             db.set_progress_handler(interrupt, 1000)
             yield db
+    except UnicodeDecodeError as exc:
+        raise AuditRejected("SQLite text is not valid UTF-8") from exc
     except sqlite3.NotSupportedError as exc:
         raise OutsideAuditProfile("SQLite build lacks the required audit settings") from exc
     except sqlite3.Error as exc:

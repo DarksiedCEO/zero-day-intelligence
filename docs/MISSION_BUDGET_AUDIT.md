@@ -58,4 +58,6 @@ The reader rejects symlink/hard-linked input files and SQLite journal/WAL/SHM si
 | JSON nesting / structural-token budget | 16 levels / 160,000 tokens |
 | SQLite VM budget | 20,000 callbacks at 1,000 instructions each |
 
+If SQLite cannot decode text while reading the snapshot, the caller receives `AuditRejected` and no portable export. This includes text in the schema catalog and in stored rows.
+
 These are application admission bounds. They do not provide a hard wall-time or OS memory quota. The focused suite exercises a real 32 MiB closed SQLite image, the 4,096-row limit, a 3,073-event mission with 1,024 operations, and 64 independent missions. Run from the repository root with `python -I -B -m pytest -q -p no:cacheprovider -W error tests/test_mission_budget_audit.py`.

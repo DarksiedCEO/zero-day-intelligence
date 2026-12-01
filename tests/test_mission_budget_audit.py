@@ -611,6 +611,44 @@ def test_invalid_physical_billing_identifier_is_a_public_audit_rejection(tmp_pat
     assert type(rejected.value) is m.AuditRejected
 
 
+@pytest.mark.parametrize("field", [b"budget_event", b"synthetic-bill"], ids=["schema", "row"])
+def test_sqlite_text_conversion_failure_rejects_snapshot(tmp_path, monkeypatch, field):
+    path = tmp_path / "budget.sqlite"
+    manifest = wire(capture(path, fixture(path)))
+    before = path.read_bytes()
+    m = api()
+    connect = sqlite3.connect
+    observed = []
+    connections = []
+
+    def decode_field(raw):
+        if raw == field:
+            observed.append(raw)
+            # Exercise the driver's text conversion boundary without parsing a corrupt image.
+            return b"\xdf".decode("utf-8")
+        return raw.decode("utf-8")
+
+    def observed_connect(*args, **kwargs):
+        db = connect(*args, **kwargs)
+        db.text_factory = decode_field
+        connections.append(db)
+        return db
+
+    descriptors = set(os.listdir("/dev/fd"))
+    with monkeypatch.context() as patch:
+        patch.setattr(sqlite3, "connect", observed_connect)
+        with pytest.raises(m.AuditRejected) as rejected:
+            m.audit_snapshot(path, manifest)
+    assert type(rejected.value) is m.AuditRejected
+    assert isinstance(rejected.value.__cause__, UnicodeDecodeError)
+    assert observed == [field]
+    db, = connections
+    with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+        db.execute("SELECT 1")
+    assert set(os.listdir("/dev/fd")) == descriptors
+    assert path.read_bytes() == before and list(tmp_path.iterdir()) == [path]
+
+
 @pytest.mark.parametrize("unexpected_table", [False, True])
 def test_recognized_analyze_statistics_are_only_an_outside_profile_result(
     tmp_path, unexpected_table
