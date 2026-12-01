@@ -1,0 +1,20 @@
+# Offline mission budget audit implementation plan
+
+Use the writing-plans, test-driven-development and executing-plans workflows. The accepted design is `artifacts/mission-budget-auditor-design/design.md`.
+
+**Goal.** Read a quiescent synthetic budget capture without opening the source through SQLite. Produce a portable, scope-bound history and independently recompute balances.
+**Architecture.** Implement the two public functions `audit_snapshot(path, manifest_wire)` and `verify_export(export_wire, manifest_wire)` in `tools/audit_mission_budget_lab.py`. SQLite operates only on bounded bytes deserialized into memory. Local typed models and a per-operation fact reducer are independent of the producer.
+**Boundary.** Read one explicitly authorized format 2 snapshot pinned to producer 2cf726f. Maximum 32 MiB, 4,096 store rows, 64 missions, 3,073 events/1,024 operations per mission and 4,096 bytes per event. Implement no provider/CLI, arbitrary-query hook, source mutation or package change. The coordinator owns the full-suite barrier and commits.
+
+1. Write focused tests in `tests/test_mission_budget_audit.py`. Create healthy data only in a fresh temporary directory, use literal expected balances and retain a real RED run before creating the module.
+2. Implement a strict bounded manifest/portable wire reader, exact producer pin, snapshot descriptor and end-of-read hash/metadata/side-file checks. Require safe SQLite deserialization into a new memory database. Enforce query-only and untrusted schema, fixed queries and bounded metadata before fetching bodies. Reject unsupported or missing profiles.
+3. Verify canonical event shape and timestamps, exact physical/logical identities, scope, nonce and tenant billing uniqueness. Implement a facts-based reducer which checks capacity at each reserve and derives terminal totals from individual operations. Export original event ASCII and deterministic length-framed history digest. The portable reader recomputes the selected summary with strictly local coverage. A producer code identity is a required profile input, and original executed producer provenance remains unverified.
+4. Exercise failure controls for malformed data, impossible transitions, changed physical record ID, cross-scope billing, lexical and numeric shape, boundary caps, file admission, duplicate decisions, independently altered summary/history and a missing selected mission. Run with the producer import blocked during actual verification. Document use, bounds and evidence limitations in `docs/MISSION_BUDGET_AUDIT.md`.
+5. Account for a changed producer profile by rejecting 403a149 and verifying the new Git blob. Retain both the initial profile run and post-change red/green controls.
+6. Run both supported CPython lanes with `-W error`, Ruff, scoped strict mypy and hash-before/after verification. Preserve working-tree results under `artifacts/mission-budget-audit-work/` and notify the coordinator before shared verification.
+
+Review focus includes a solvent final balance after intermediate overspend, a claimed record whose synthetic effect may never have happened, different owners reusing a cost ID within one tenant, maliciously changed summary/digest fields and a selectable manifest that asserts unobserved execution provenance.
+
+## Review follow-up
+
+Preserve the original 68-case evidence and portable example. Add real-descriptor directory and stream-setup failure regressions before fixing ownership, then check success and rejection paths on both interpreters. Require controlled public errors for malformed physical identifiers, precise profile exhaustion for oversized integer snapshot sizes, and a distinct refusal for known SQLite ANALYZE maintenance schemas. Recompute five operation counts from individual facts, derive per-tenant mission/event totals over the full store, and treat per-tenant/store totals as declarations in the portable selected-mission view. Exercise impossible claims and tampered summary counts, and verify new exports from the original unchanged closed snapshot.
