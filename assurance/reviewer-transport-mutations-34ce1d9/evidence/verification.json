@@ -1,0 +1,28 @@
+{
+  "state": "CHECKED_CONSISTENT",
+  "qualification": "BUILDER_MUTATION_CALIBRATION_ONLY",
+  "commit": "34ce1d96016ce73f33783cefedbaf7a28ebf5144",
+  "tree": "3660734dafca7b3d873bdacedee78c7390164cc3",
+  "baseline_testcases": 36,
+  "mutant_testcases": 36,
+  "mutant_failure_classes": {
+    "pytest.fail": 32,
+    "builtins.AssertionError": 4
+  },
+  "killed": 36,
+  "catalog_entries": 18,
+  "lanes": [
+    "312",
+    "314"
+  ],
+  "source_binding": "PINNED_CLEAN",
+  "source_unchanged": true,
+  "initial_stale_root_admission": "INCONCLUSIVE_NO_TESTS",
+  "matching_parent_session": 46505,
+  "matching_parent_observed_exit": 0,
+  "matching_parent_observation_chunk": "6bd124",
+  "initial_parent_session": 9574,
+  "initial_parent_observed_exit": 1,
+  "initial_parent_observation_chunk": "72c051",
+  "attribution": "Builder tool-return observations; not independent attestation"
+}

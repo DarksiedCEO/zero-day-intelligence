@@ -1,0 +1,10 @@
+{
+  "name": "capsule-existing-attempt-adopted",
+  "path": "tools/reviewer_capsule.py",
+  "old": "    output.mkdir(mode=0o700, exist_ok=False)",
+  "new": "    output.mkdir(mode=0o700, exist_ok=True)",
+  "test": "test_reviewer_capsule.py::test_existing_or_incomplete_attempt_is_preserved_without_dispatch",
+  "native": false,
+  "prepared_source_sha256": "f2c027dd38e30df1a0e488fd7161a817987bb88ce87bf260152f562defb96bc2",
+  "designated_test_sha256": "22f5ac4bfc853672b054d023847b23fb2855ecc6fb385feda20f29e9419585c5"
+}

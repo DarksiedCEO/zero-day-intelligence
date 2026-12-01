@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_one_true_startup_check_is_not_complete_isolation _____________
+
+owned_parent = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutat...-34ce1d9-matching/312/capsule-startup-completeness-bypassed/snapshot-r_uvx675/subject/artifacts/capsule-test-dr_yux71')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1072bf470>
+
+    def test_one_true_startup_check_is_not_complete_isolation(owned_parent, monkeypatch):
+        m = use_public_reference(monkeypatch)
+        monkeypatch.setattr(
+            SandboxRunner, "self_test", lambda *_: IsolationReport(
+                "macos-seatbelt", (IsolationCheck("authorized-execution", True, ""),)
+            )
+        )
+        output = owned_parent / "incomplete-proof"
+>       with pytest.raises(SandboxViolation):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SandboxViolation
+
+tests/test_reviewer_capsule.py:97: Failed
+=========================== short test summary info ============================
+FAILED tests/test_reviewer_capsule.py::test_one_true_startup_check_is_not_complete_isolation
+1 failed in 0.18s

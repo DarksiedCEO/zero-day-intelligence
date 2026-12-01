@@ -1,0 +1,24 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_operator_publication_collision_preserves_record _____________
+
+setup_operator = (<module 'run_reviewer_capsule' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifac...on.py': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'}}}, ['preflight', 'transport', 'preflight'])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106a1bce0>
+
+    def test_operator_publication_collision_preserves_record(setup_operator, monkeypatch):
+        m, output, _, _ = setup_operator
+        original = m.publish_exclusively
+    
+        def collision(staged, final):
+            final.write_bytes(b"existing operator record")
+            original(staged, final)
+    
+        monkeypatch.setattr(m, "publish_exclusively", collision)
+>       with pytest.raises(FileExistsError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FileExistsError
+
+tests/test_reviewer_capsule_cli.py:184: Failed
+=========================== short test summary info ============================
+FAILED tests/test_reviewer_capsule_cli.py::test_operator_publication_collision_preserves_record
+1 failed in 0.11s

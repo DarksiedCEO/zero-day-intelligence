@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.116" timestamp="2026-11-30T22:36:45.252049-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_reviewer_capsule_cli" name="test_changed_post_source_keeps_transport_but_no_operator_success" time="0.090"><failure message="Failed: DID NOT RAISE ValueError">setup_operator = (&lt;module 'run_reviewer_capsule' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifac... False, 'files': {'isolation.py': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'}}}, ['transport'])
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x106c1fa80&gt;
+
+    def test_changed_post_source_keeps_transport_but_no_operator_success(setup_operator, monkeypatch):
+        m, output, _, _ = setup_operator
+        index = 0
+    
+        def changed(deadline):
+            nonlocal index
+            index += 1
+            return {"source": {"commit": str(index)}}
+    
+        monkeypatch.setattr(m, "_preflight", changed)
+&gt;       with pytest.raises(ValueError, match="source or installed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_reviewer_capsule_cli.py:85: Failed</failure></testcase></testsuite></testsuites>

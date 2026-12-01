@@ -1,0 +1,51 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_reply_contradictions_never_become_transport_success[digest] _______
+
+fault = 'digest'
+
+    @pytest.mark.parametrize("fault", ["digest", "length", "order", "extra-record", "extra-authority",
+                                      "bool-version", "bool-bytes", "float-bytes", "fresh-attempt",
+                                      "task-digest", "response-digest", "missing-file"])
+    def test_reply_contradictions_never_become_transport_success(fault):
+        bound = inputs()
+        request = task(bound)
+        value = independent_reply(request, bound)
+        if fault == "digest":
+            value["files"][0]["sha256"] = "0" * 64
+        elif fault == "length":
+            value["files"][0]["bytes"] += 1
+        elif fault == "order":
+            value["files"].reverse()
+        elif fault == "extra-record":
+            value["files"].append(value["files"][0])
+        elif fault == "extra-authority":
+            value["qualification"] = "CERTIFIED"
+        elif fault == "bool-version":
+            value["format_version"] = True
+        elif fault == "bool-bytes":
+            value["files"][0]["bytes"] = True
+        elif fault == "float-bytes":
+            value["files"][0]["bytes"] = 10363.0
+        elif fault == "fresh-attempt":
+            value["attempt_id"] = "c" * 32
+        elif fault == "task-digest":
+            value["task_sha256"] = "0" * 64
+        elif fault == "response-digest":
+            value["response_sha256"] = "0" * 64
+        elif fault == "missing-file":
+            value["files"].pop()
+        # Re-hash ordinary field forgeries so the specific identity/shape checks matter.
+        if fault != "response-digest":
+            value.pop("response_sha256")
+            value["response_sha256"] = hashlib.sha256(
+                b"genesis-reviewer-transport-v1\0" + wire(value).rstrip("\n").encode()
+            ).hexdigest()
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_reviewer_transport.py:140: Failed
+=========================== short test summary info ============================
+FAILED tests/test_reviewer_transport.py::test_reply_contradictions_never_become_transport_success[digest]
+1 failed in 0.05s

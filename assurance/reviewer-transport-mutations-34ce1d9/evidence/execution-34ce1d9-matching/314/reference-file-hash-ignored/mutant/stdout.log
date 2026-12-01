@@ -1,0 +1,18 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_changed_reference_bytes_are_not_a_public_reference[definition] ______
+
+name = 'definition'
+
+    @pytest.mark.parametrize("name", ["definition", "finder_contract", "guardrails"])
+    def test_changed_reference_bytes_are_not_a_public_reference(name):
+        original = (REFERENCE / {"definition": "definition.md", "finder_contract": "finder-contract.md",
+                                 "guardrails": "guardrails.md"}[name]).read_bytes()
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_reviewer_transport.py:81: Failed
+=========================== short test summary info ============================
+FAILED tests/test_reviewer_transport.py::test_changed_reference_bytes_are_not_a_public_reference[definition]
+1 failed in 0.05s

@@ -1,0 +1,28 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_ambiguous_or_unbounded_json_is_not_an_observation[noncanonical] _____
+
+fault = 'noncanonical'
+
+    @pytest.mark.parametrize(
+        "fault", ["duplicate", "multiple", "non-ascii", "noncanonical", "oversized"]
+    )
+    def test_ambiguous_or_unbounded_json_is_not_an_observation(fault):
+        bound = inputs()
+        request = task(bound)
+        valid = wire(independent_reply(request, bound))
+        value = {
+            "duplicate": valid.replace('{"attempt_id":', '{"attempt_id":"forged","attempt_id":', 1),
+            "multiple": valid + valid,
+            "non-ascii": valid.replace("CANARY", "CANARY\ufffd"),
+            "noncanonical": " " + valid,
+            "oversized": " " * 4097,
+        }[fault]
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_reviewer_transport.py:158: Failed
+=========================== short test summary info ============================
+FAILED tests/test_reviewer_transport.py::test_ambiguous_or_unbounded_json_is_not_an_observation[noncanonical]
+1 failed in 0.05s

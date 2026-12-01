@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.055" timestamp="2026-11-30T22:36:37.948965-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_reviewer_transport" name="test_changed_reference_bytes_are_not_a_public_reference[definition]" time="0.035"><failure message="Failed: DID NOT RAISE ValueError">name = 'definition'
+
+    @pytest.mark.parametrize("name", ["definition", "finder_contract", "guardrails"])
+    def test_changed_reference_bytes_are_not_a_public_reference(name):
+        original = (REFERENCE / {"definition": "definition.md", "finder_contract": "finder-contract.md",
+                                 "guardrails": "guardrails.md"}[name]).read_bytes()
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_reviewer_transport.py:81: Failed</failure></testcase></testsuite></testsuites>

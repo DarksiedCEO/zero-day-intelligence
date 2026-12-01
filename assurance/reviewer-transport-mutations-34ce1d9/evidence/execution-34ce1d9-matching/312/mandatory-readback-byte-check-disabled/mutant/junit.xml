@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.114" timestamp="2026-11-30T22:36:32.329752-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_reviewer_capsule_cli" name="test_receipt_corruption_cannot_produce_source_bound_success" time="0.086"><failure message="Failed: DID NOT RAISE Exception">setup_operator = (&lt;module 'run_reviewer_capsule' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifac...on.py': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'}}}, ['preflight', 'transport', 'preflight'])
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x106d47da0&gt;
+
+    def test_receipt_corruption_cannot_produce_source_bound_success(setup_operator, monkeypatch):
+        m, output, _, _ = setup_operator
+        original = m.run_capsule
+    
+        def corrupt(*args):
+            result = original(*args)
+            (output / "receipt.json").write_bytes(b"corrupted")
+            return result
+    
+        monkeypatch.setattr(m, "run_capsule", corrupt)
+&gt;       with pytest.raises(Exception, match="readback mismatch"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Exception
+
+tests/test_reviewer_capsule_cli.py:156: Failed</failure></testcase></testsuite></testsuites>

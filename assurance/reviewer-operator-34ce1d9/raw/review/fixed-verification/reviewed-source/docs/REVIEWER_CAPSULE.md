@@ -1,0 +1,91 @@
+# Offline reviewer transport capsule
+
+This sidecar transports three pinned public AEGIS files and one registered
+synthetic fixture to a fixed digest reader. It runs no model and activates no
+AEGIS specialist. All receipts retain `qualification: HELD`,
+`reviewer_activation: UNVERIFIED` and zero model calls. They are builder evidence.
+The independent reviewer isolation, qualification, hidden-holdout custody and
+certification gates remain open.
+
+## Operator invocation
+
+Use a clean, committed checkout on `codex/genesis-implementation` with a regular
+wheel installed into its owned `.venv` or `.venv314`. Run from that checkout root:
+
+```sh
+.venv/bin/python -I -B tools/run_reviewer_capsule.py \
+  --aegis-source '/absolute/path/to/aegis-assurance-source' \
+  --fixture public-a \
+  --output '/absolute/path/to/zero-day-intelligence/artifacts/fresh-attempt'
+```
+
+The output parent must already exist, be canonical and have no symlink route.
+The output must be a fresh absolute path below this checkout's `artifacts`.
+`public-b` is the only other input choice. There is no arbitrary command,
+prompt, provider, credential or hidden dataset argument. No paid call or spending
+authority is provided. A missing native backend fails closed.
+
+Before dispatch and again before operator publication, the operator verifies
+the clean Git commit/tree, tracked Python/tools/test inputs, interpreter and
+regular installed runtime bytes. Untracked Python tests are refused. The
+installed-wheel inspection is a separate isolated Python process; the operator's
+existing laboratory helpers import the pinned source tree. This is an explicit
+builder operator on a trusted checkout, not a loader for hostile checkout code.
+
+## What actually executes
+
+The canonical source is read at commit
+`7085b69661fb7e83557f74e0a75b74c7ca9e8e6a`, tree
+`9c34548e3c5e2c9e4c7c0d8f1b4518f28f4ef784`. The complete 22-definition
+roster's aggregate hash is checked. Only the public `completeness` definition,
+finder contract, guardrails and one closed synthetic fixture are staged. The
+canonical checkout is not modified and no calibration answer is staged or read.
+
+Each attempt reserves its own directory before clocks and records its state.
+Seven fixed staged files are read-only, with separate private scratch and
+excluded synthetic credential/answer canaries. Complete native startup controls
+must pass. A second probe uses the actual task read/write scopes and proves one
+authorized read plus denials for both excluded reads, chmod, input modification,
+hardlink creation, outside writes and loopback networking. Only then does one
+fixed standard-library worker observe the four designated files.
+
+The parent verifies a bounded canonical ASCII reply, fresh attempt binding,
+ordered observed byte counts and hashes, task hash and response hash. It checks
+the exact staged file set and bytes around each command. No worker can assign a
+trusted evidence label, emit an AEGIS finding or grant itself authority.
+
+## Records and failure semantics
+
+- `reservation.json`: the immutable initial attempt identity. Existing and
+  incomplete attempts are never adopted or redispatched.
+- `receipt.json`: the inner transport observation, complete controls, actual
+  command results and local owner identities. Its existence alone does not prove
+  that the outer pinned-source check completed.
+- `operator.json`: authoritative completion of this operator's source-bound
+  transport. It binds the inner receipt hash to matching pre/post Git and
+  installed-runtime manifests.
+- `failure.json` and `operator-failure.json`: best-effort diagnostics for the
+  corresponding owner. Diagnostic persistence failure never becomes success.
+
+Mandatory records are written privately, fsynced, read back, then exclusively
+published. A collision preserves existing bytes and fails. Successful exclusive
+publication is the commit point. Optional console output cannot reverse a
+published success. A postflight failure may leave an inner transport receipt,
+but cannot publish `operator.json`. Refused preflight creates no attempt.
+If the inner owner fails or loses a reservation race, the outer owner does not
+append to a directory it has not acquired.
+
+## Limits
+
+The parent, host, kernel, interpreter installation and canonical public source
+remain trusted. This is not an independent attestation or a boundary against
+the same user's ability to modify the host. Memory and scratch controls are
+sampled bounds, not hard aggregate quotas. The Python runtime has its existing
+explicit read scope. The fixed reader does not model Claude/Opus execution,
+reviewer Bash permissions, tool use or LLM behavior. Synthetic denied-read
+canaries are not protected evaluation keys. No production or independent
+assurance claim follows from a successful transport.
+
+The discovery runtime's versioned source closure is unchanged. This component
+lives under `tools` and is not an integrated production reviewer dispatcher.
+Its tests and provenance must be assessed as a separate laboratory sidecar.

@@ -1,0 +1,39 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "-I",
+        "-B",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/budget-packet-checkpoint-fix/missing-checkpoint-packet/checks.py"
+      ],
+      "status": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/budget-packet-checkpoint-fix/missing-checkpoint-packet/checks.py\", line 70, in <module>\n    target=read(binding)\n           ^^^^^^^^^^^^^\n  File \"/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/budget-packet-checkpoint-fix/missing-checkpoint-packet/checks.py\", line 11, in read\n    return json.loads(path.read_bytes())\n                      ^^^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1019, in read_bytes\n    with self.open(mode='rb') as f:\n         ^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/andrelove/.local/share/uv/python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/budget-packet-checkpoint-fix/missing-checkpoint-packet/checkpoint.json'\n"
+    },
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python",
+        "-I",
+        "-B",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/assurance/mission-budget-403a149/checks.py"
+      ],
+      "status": 0,
+      "stdout": "Verified retained TDD, pre-fix advisory and post-fix counter evidence.\n",
+      "stderr": ""
+    }
+  ],
+  "matched_expectation": true,
+  "before": {
+    "assurance/mission-budget-403a149/checks.py": "255ef24d9fd0925c10cb4edca343927c0841d5bf480c61ab6a0a880a51586082",
+    "artifacts/budget-packet-checkpoint-fix/missing-checkpoint-packet/checks.py": "255ef24d9fd0925c10cb4edca343927c0841d5bf480c61ab6a0a880a51586082",
+    "assurance/mission-budget-403a149/checkpoint.json": "9a67e44a4c21c3a171d95df91f43f4755b247f4d8588d55092432b8261a81be6",
+    "assurance/mission-budget-403a149/inventory.json": "57e01609fdfe50a27d1a07c17b1ea313b5c1fb77f6f3a1c35733f9ff0aa7ce2d"
+  },
+  "after": {
+    "assurance/mission-budget-403a149/checks.py": "255ef24d9fd0925c10cb4edca343927c0841d5bf480c61ab6a0a880a51586082",
+    "artifacts/budget-packet-checkpoint-fix/missing-checkpoint-packet/checks.py": "255ef24d9fd0925c10cb4edca343927c0841d5bf480c61ab6a0a880a51586082",
+    "assurance/mission-budget-403a149/checkpoint.json": "9a67e44a4c21c3a171d95df91f43f4755b247f4d8588d55092432b8261a81be6",
+    "assurance/mission-budget-403a149/inventory.json": "57e01609fdfe50a27d1a07c17b1ea313b5c1fb77f6f3a1c35733f9ff0aa7ce2d"
+  }
+}

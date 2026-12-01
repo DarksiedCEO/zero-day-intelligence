@@ -1,0 +1,159 @@
+[
+  {
+    "name": "identity-before",
+    "argv": [
+      "/usr/bin/git",
+      "rev-parse",
+      "HEAD",
+      "HEAD^{tree}"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout",
+    "extra_env": {},
+    "started_utc": "2026-12-01T06:35:06.801573+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-12-01T06:35:06.815350+00:00"
+  },
+  {
+    "name": "install-venv",
+    "argv": [
+      "/opt/homebrew/bin/uv",
+      "sync",
+      "--frozen",
+      "--no-editable",
+      "--python",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout",
+    "extra_env": {
+      "UV_PROJECT_ENVIRONMENT": ".venv"
+    },
+    "started_utc": "2026-12-01T06:35:06.815574+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-12-01T06:35:06.834950+00:00"
+  },
+  {
+    "name": "venv-public-a",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout/.venv/bin/python",
+      "-I",
+      "-B",
+      "tools/run_reviewer_capsule.py",
+      "--aegis-source",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source",
+      "--fixture",
+      "public-a",
+      "--output",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout/artifacts/venv-public-a"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout",
+    "extra_env": {},
+    "started_utc": "2026-12-01T06:35:06.835163+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-12-01T06:35:13.366841+00:00"
+  },
+  {
+    "name": "venv-public-b",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout/.venv/bin/python",
+      "-I",
+      "-B",
+      "tools/run_reviewer_capsule.py",
+      "--aegis-source",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source",
+      "--fixture",
+      "public-b",
+      "--output",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout/artifacts/venv-public-b"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout",
+    "extra_env": {},
+    "started_utc": "2026-12-01T06:35:13.367350+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-12-01T06:35:17.398492+00:00"
+  },
+  {
+    "name": "install-venv314",
+    "argv": [
+      "/opt/homebrew/bin/uv",
+      "sync",
+      "--frozen",
+      "--no-editable",
+      "--python",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout",
+    "extra_env": {
+      "UV_PROJECT_ENVIRONMENT": ".venv314"
+    },
+    "started_utc": "2026-12-01T06:35:17.398985+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-12-01T06:35:18.231568+00:00"
+  },
+  {
+    "name": "venv314-public-a",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout/.venv314/bin/python",
+      "-I",
+      "-B",
+      "tools/run_reviewer_capsule.py",
+      "--aegis-source",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source",
+      "--fixture",
+      "public-a",
+      "--output",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout/artifacts/venv314-public-a"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout",
+    "extra_env": {},
+    "started_utc": "2026-12-01T06:35:18.231810+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-12-01T06:35:24.074116+00:00"
+  },
+  {
+    "name": "venv314-public-b",
+    "argv": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout/.venv314/bin/python",
+      "-I",
+      "-B",
+      "tools/run_reviewer_capsule.py",
+      "--aegis-source",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/aegis-assurance-source",
+      "--fixture",
+      "public-b",
+      "--output",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout/artifacts/venv314-public-b"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout",
+    "extra_env": {},
+    "started_utc": "2026-12-01T06:35:24.074653+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-12-01T06:35:28.140601+00:00"
+  },
+  {
+    "name": "identity-after",
+    "argv": [
+      "/usr/bin/git",
+      "rev-parse",
+      "HEAD",
+      "HEAD^{tree}"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout",
+    "extra_env": {},
+    "started_utc": "2026-12-01T06:35:28.141162+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-12-01T06:35:28.153148+00:00"
+  },
+  {
+    "name": "clean-after",
+    "argv": [
+      "/usr/bin/git",
+      "status",
+      "--porcelain"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout",
+    "extra_env": {},
+    "started_utc": "2026-12-01T06:35:28.153372+00:00",
+    "exit_code": 0,
+    "finished_utc": "2026-12-01T06:35:28.250366+00:00"
+  }
+]

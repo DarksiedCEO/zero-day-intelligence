@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.423" timestamp="2026-11-30T22:36:29.224227-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_reviewer_capsule" name="test_post_return_input_change_cannot_publish_transport_success" time="0.393"><failure message="Failed: DID NOT RAISE SandboxViolation">owned_parent = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutat...-34ce1d9-matching/312/capsule-post-return-integrity-ignored/snapshot-wiqtebke/subject/artifacts/capsule-test-qzu80uy6')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10aa8f4d0&gt;
+
+    def test_post_return_input_change_cannot_publish_transport_success(owned_parent, monkeypatch):
+        m = use_public_reference(monkeypatch)
+        original = SandboxRunner.run
+    
+        def corrupt_after_task(self, argv, **kwargs):
+            response = original(self, argv, **kwargs)
+            if Path(argv[3]).name == "reader.py":
+                public = Path(argv[3]).parent / "public-input.txt"
+                public.chmod(0o600)
+                public.write_bytes(b"tampered public fixture")
+            return response
+    
+        monkeypatch.setattr(SandboxRunner, "run", corrupt_after_task)
+        output = owned_parent / "tampered"
+&gt;       with pytest.raises(SandboxViolation):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SandboxViolation
+
+tests/test_reviewer_capsule.py:119: Failed</failure></testcase></testsuite></testsuites>

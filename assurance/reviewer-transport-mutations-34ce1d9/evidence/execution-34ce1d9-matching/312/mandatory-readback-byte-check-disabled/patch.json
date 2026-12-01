@@ -1,0 +1,10 @@
+{
+  "name": "mandatory-readback-byte-check-disabled",
+  "path": "tools/reviewer_capsule.py",
+  "old": "    _require(body == expected, \"operator file readback mismatch\")",
+  "new": "    _require(True, \"operator file readback mismatch\")",
+  "test": "test_reviewer_capsule_cli.py::test_receipt_corruption_cannot_produce_source_bound_success",
+  "native": false,
+  "prepared_source_sha256": "f2c027dd38e30df1a0e488fd7161a817987bb88ce87bf260152f562defb96bc2",
+  "designated_test_sha256": "ac661b829187a4c2a4225f5b0bbd0af4dfafd3f073e93a03b35884924a1cfaa7"
+}

@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_operator_write_corruption_is_detected __________________
+
+setup_operator = (<module 'run_reviewer_capsule' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifac...on.py': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'}}}, ['preflight', 'transport', 'preflight'])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106f3ba80>
+
+    def test_operator_write_corruption_is_detected(setup_operator, monkeypatch):
+        m, output, _, _ = setup_operator
+        original = m._write_private
+    
+        def corrupt(path, data):
+            original(path, data.replace(b'"operator_completed":true', b'"operator_completed":null'))
+    
+        monkeypatch.setattr(m, "_write_private", corrupt)
+>       with pytest.raises(Exception, match="readback mismatch"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Exception
+
+tests/test_reviewer_capsule_cli.py:170: Failed
+=========================== short test summary info ============================
+FAILED tests/test_reviewer_capsule_cli.py::test_operator_write_corruption_is_detected
+1 failed in 0.11s

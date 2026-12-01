@@ -1,0 +1,36 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_receipt_changed_during_postflight_cannot_publish_operator[None] _____
+
+setup_operator = (<module 'run_reviewer_capsule' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifac...on.py': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'}}}, ['preflight', 'transport', 'preflight'])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ad64cb0>
+replacement = None
+
+    @pytest.mark.parametrize("replacement", [b"x", None])
+    def test_receipt_changed_during_postflight_cannot_publish_operator(
+        setup_operator, monkeypatch, replacement
+    ):
+        m, output, _, _ = setup_operator
+        original = m._preflight
+    
+        def damaged(deadline):
+            if output.exists():
+                path = output / "receipt.json"
+                if replacement is None:
+                    old = path.read_bytes()
+                    moved = output / "replacement"
+                    moved.write_bytes(old)
+                    moved.replace(path)
+                else:
+                    path.write_bytes(replacement)
+            return original(deadline)
+    
+        monkeypatch.setattr(m, "_preflight", damaged)
+>       with pytest.raises(Exception, match="readback mismatch|identity changed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Exception
+
+tests/test_reviewer_capsule_cli.py:114: Failed
+=========================== short test summary info ============================
+FAILED tests/test_reviewer_capsule_cli.py::test_receipt_changed_during_postflight_cannot_publish_operator[None]
+1 failed in 0.11s

@@ -1,0 +1,62 @@
+{
+  "actual_native_invocations": 4,
+  "combined_unit_matrix": {
+    "documentation_was_outside_matrix_source_set": true,
+    "matched_source_sha256": {
+      "tests/test_reviewer_capsule_cli.py": "ac661b829187a4c2a4225f5b0bbd0af4dfafd3f073e93a03b35884924a1cfaa7",
+      "tools/run_reviewer_capsule.py": "9a3d64df57b02bded57106ca09a4c419a822e447dbef63fe131032cf11323d30"
+    },
+    "passed_each": 1309,
+    "portable_location": "assurance/mission-budget-403a149/raw/reviewer-transport-work/full-unit-operator-budget-working-tree",
+    "source_before_and_after_equal": true,
+    "working_tree_only": true
+  },
+  "harnesses": {
+    "resume_pinned_operator.py": "c95108954ccc4db409f0d9439a1e9e6265a03c680ea67df59d23ff77e3def5d4",
+    "run_pinned_operator.py": "a2d0090d43076b0a1aba81de11c6bf3735bc2a67eb16f7bd8d1a84e0b22937e3"
+  },
+  "model_invocations": 0,
+  "outer_receipts": {
+    "attribution": "Coordinator directly observed these original outer tool sessions. This metadata is transcribed. The native harness raw argv and direct child outcomes are independently archived.",
+    "failed_offline": {
+      "exit": 1,
+      "session": 23897,
+      "terminal_chunk": "562a23"
+    },
+    "focused_16_per_interpreter": {
+      "venv": {
+        "chunk": "5aa069",
+        "exit": 0
+      },
+      "venv314": {
+        "chunk": "0f75cd",
+        "exit": 0
+      }
+    },
+    "native_run": {
+      "exit": 0,
+      "session": 47225,
+      "terminal_chunk": "74aa93"
+    },
+    "separate_online_312": {
+      "argv": [
+        "uv",
+        "sync",
+        "--frozen",
+        "--no-editable",
+        "--python",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python"
+      ],
+      "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout",
+      "exit": 0,
+      "initial_chunk": "a32b04",
+      "notes": "Parent observed a regular frozen install of 21 packages. No standalone raw stdout/stderr saved for this invocation. The later resumed 3.12 sync reports checking 21 packages.",
+      "session": 12835,
+      "terminal_chunk": "621155"
+    }
+  },
+  "qualification": "HELD",
+  "reviewer_activation": "UNVERIFIED",
+  "subject_commit": "34ce1d96016ce73f33783cefedbaf7a28ebf5144",
+  "subject_tree": "3660734dafca7b3d873bdacedee78c7390164cc3"
+}

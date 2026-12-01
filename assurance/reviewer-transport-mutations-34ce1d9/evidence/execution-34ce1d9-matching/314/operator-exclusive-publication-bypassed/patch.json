@@ -1,0 +1,10 @@
+{
+  "name": "operator-exclusive-publication-bypassed",
+  "path": "tools/run_reviewer_capsule.py",
+  "old": "        publish_exclusively(pending, output / \"operator.json\")",
+  "new": "        pending.replace(output / \"operator.json\")",
+  "test": "test_reviewer_capsule_cli.py::test_operator_publication_collision_preserves_record",
+  "native": false,
+  "prepared_source_sha256": "9a3d64df57b02bded57106ca09a4c419a822e447dbef63fe131032cf11323d30",
+  "designated_test_sha256": "ac661b829187a4c2a4225f5b0bbd0af4dfafd3f073e93a03b35884924a1cfaa7"
+}

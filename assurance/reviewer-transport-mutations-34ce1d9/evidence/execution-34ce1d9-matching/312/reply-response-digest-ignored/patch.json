@@ -1,0 +1,10 @@
+{
+  "name": "reply-response-digest-ignored",
+  "path": "tools/reviewer_transport.py",
+  "old": "if reply.response_sha256 != digest(DOMAIN + preimage):",
+  "new": "if False:",
+  "test": "test_reviewer_transport.py::test_reply_contradictions_never_become_transport_success[response-digest]",
+  "native": false,
+  "prepared_source_sha256": "41b05328ff5bd47a14a08a6d4b6eb0851985248fd0175f04725c44548fd7eded",
+  "designated_test_sha256": "e58945c8a21d2f56d6337815bdaac43a789632cbe100ffd213ef3ba9b10b76b3"
+}

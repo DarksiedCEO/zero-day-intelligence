@@ -1,0 +1,54 @@
+[
+  {
+    "name": "clone",
+    "argv": [
+      "/usr/bin/git",
+      "clone",
+      "--local",
+      "--no-hardlinks",
+      "--branch",
+      "codex/genesis-implementation",
+      "--single-branch",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence",
+    "started_utc": "2026-12-01T06:31:28.873398+00:00",
+    "finished_utc": "2026-12-01T06:31:30.912569+00:00",
+    "exit_code": 0,
+    "extra_environment": {}
+  },
+  {
+    "name": "identity-before",
+    "argv": [
+      "/usr/bin/git",
+      "rev-parse",
+      "HEAD",
+      "HEAD^{tree}"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout",
+    "started_utc": "2026-12-01T06:31:30.912790+00:00",
+    "finished_utc": "2026-12-01T06:31:30.928913+00:00",
+    "exit_code": 0,
+    "extra_environment": {}
+  },
+  {
+    "name": "install-venv",
+    "argv": [
+      "/opt/homebrew/bin/uv",
+      "sync",
+      "--offline",
+      "--frozen",
+      "--no-editable",
+      "--python",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv/bin/python"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout",
+    "started_utc": "2026-12-01T06:31:30.929191+00:00",
+    "finished_utc": "2026-12-01T06:31:31.098716+00:00",
+    "exit_code": 1,
+    "extra_environment": {
+      "UV_PROJECT_ENVIRONMENT": ".venv"
+    }
+  }
+]

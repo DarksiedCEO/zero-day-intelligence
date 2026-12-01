@@ -1,0 +1,10 @@
+{
+  "name": "capsule-post-return-integrity-ignored",
+  "path": "tools/reviewer_capsule.py",
+  "old": "            _require(_snapshot_inputs(inputs, files) == original, \"inputs changed after return\")\n",
+  "new": "",
+  "test": "test_reviewer_capsule.py::test_post_return_input_change_cannot_publish_transport_success",
+  "native": true,
+  "prepared_source_sha256": "f2c027dd38e30df1a0e488fd7161a817987bb88ce87bf260152f562defb96bc2",
+  "designated_test_sha256": "22f5ac4bfc853672b054d023847b23fb2855ecc6fb385feda20f29e9419585c5"
+}

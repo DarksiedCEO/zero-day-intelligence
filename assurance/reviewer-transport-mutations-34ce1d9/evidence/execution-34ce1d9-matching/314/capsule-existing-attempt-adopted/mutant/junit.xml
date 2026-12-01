@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.115" timestamp="2026-11-30T22:36:44.681336-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_reviewer_capsule" name="test_existing_or_incomplete_attempt_is_preserved_without_dispatch" time="0.085"><failure message="AssertionError: assert {'failure.jso...rvation.json'} == {'reservation.json'}&#10;  &#10;  Extra items in the left set:&#10;  'failure.json'&#10;  Use -v to get more diff">owned_parent = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutat...ution-34ce1d9-matching/314/capsule-existing-attempt-adopted/snapshot-ccb85pa8/subject/artifacts/capsule-test-m037mwky')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1095bc510&gt;
+
+    def test_existing_or_incomplete_attempt_is_preserved_without_dispatch(owned_parent, monkeypatch):
+        m = capsule()
+        output = owned_parent / "existing"
+        output.mkdir()
+        sentinel = output / "reservation.json"
+        sentinel.write_bytes(b"original-incomplete-attempt")
+        monkeypatch.setattr(SandboxRunner, "self_test", lambda *_: pytest.fail("redispatched"))
+        with pytest.raises(FileExistsError):
+            m.run_capsule(ROOT, "public-a", output)
+        assert sentinel.read_bytes() == b"original-incomplete-attempt"
+&gt;       assert set(p.name for p in output.iterdir()) == {"reservation.json"}
+E       AssertionError: assert {'failure.jso...rvation.json'} == {'reservation.json'}
+E         
+E         Extra items in the left set:
+E         'failure.json'
+E         Use -v to get more diff
+
+tests/test_reviewer_capsule.py:86: AssertionError</failure></testcase></testsuite></testsuites>

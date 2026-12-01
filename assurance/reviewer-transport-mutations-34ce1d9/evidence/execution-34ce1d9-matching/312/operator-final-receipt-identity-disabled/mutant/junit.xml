@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.112" timestamp="2026-11-30T22:36:33.767063-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_reviewer_capsule_cli" name="test_receipt_changed_during_postflight_cannot_publish_operator[None]" time="0.085"><failure message="Failed: DID NOT RAISE Exception">setup_operator = (&lt;module 'run_reviewer_capsule' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifac...on.py': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'}}}, ['preflight', 'transport', 'preflight'])
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10ad64cb0&gt;
+replacement = None
+
+    @pytest.mark.parametrize("replacement", [b"x", None])
+    def test_receipt_changed_during_postflight_cannot_publish_operator(
+        setup_operator, monkeypatch, replacement
+    ):
+        m, output, _, _ = setup_operator
+        original = m._preflight
+    
+        def damaged(deadline):
+            if output.exists():
+                path = output / "receipt.json"
+                if replacement is None:
+                    old = path.read_bytes()
+                    moved = output / "replacement"
+                    moved.write_bytes(old)
+                    moved.replace(path)
+                else:
+                    path.write_bytes(replacement)
+            return original(deadline)
+    
+        monkeypatch.setattr(m, "_preflight", damaged)
+&gt;       with pytest.raises(Exception, match="readback mismatch|identity changed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Exception
+
+tests/test_reviewer_capsule_cli.py:114: Failed</failure></testcase></testsuite></testsuites>

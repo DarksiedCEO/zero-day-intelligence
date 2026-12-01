@@ -1,0 +1,68 @@
+{
+  "lane": "314",
+  "mutation": {
+    "name": "mandatory-readback-byte-check-disabled",
+    "path": "tools/reviewer_capsule.py",
+    "old": "    _require(body == expected, \"operator file readback mismatch\")",
+    "new": "    _require(True, \"operator file readback mismatch\")",
+    "test": "test_reviewer_capsule_cli.py::test_receipt_corruption_cannot_produce_source_bound_success",
+    "native": false,
+    "prepared_source_sha256": "f2c027dd38e30df1a0e488fd7161a817987bb88ce87bf260152f562defb96bc2",
+    "designated_test_sha256": "ac661b829187a4c2a4225f5b0bbd0af4dfafd3f073e93a03b35884924a1cfaa7"
+  },
+  "state": "KILLED",
+  "raw_canonical_classification": "KILLED",
+  "patch_sha256": "b6c4d0c9fc6deaa04028abfecdae9a7362651fa274e2cfc616503aaf74805ad6",
+  "target_before_sha256": "f2c027dd38e30df1a0e488fd7161a817987bb88ce87bf260152f562defb96bc2",
+  "test_sha256": "ac661b829187a4c2a4225f5b0bbd0af4dfafd3f073e93a03b35884924a1cfaa7",
+  "native_control": false,
+  "baseline": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutations/execution-34ce1d9-matching/314/mandatory-readback-byte-check-disabled/baseline",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutations/execution-34ce1d9-matching/314/mandatory-readback-byte-check-disabled/snapshot-5i0c475n/subject/pyproject.toml",
+      "tests/test_reviewer_capsule_cli.py::test_receipt_corruption_cannot_produce_source_bound_success",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutations/execution-34ce1d9-matching/314/mandatory-readback-byte-check-disabled/baseline/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutations/execution-34ce1d9-matching/314/mandatory-readback-byte-check-disabled/snapshot-5i0c475n/subject",
+    "returncode": 0,
+    "classification": "SURVIVED",
+    "stdout_sha256": "09229b326b028651d725fa47cd1bae9fd8e0145ff8779bdb84ae2762c00ab737",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "ade0d6a2510c61549c072771ec17bb7b1428d992c2c166b24122e22e2e8e7790",
+    "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exception_plugin_sha256": "685be974f8b5a660cde91891765392b4bf6efeb4d267e6abcbc3a9e08b5ca25d"
+  },
+  "target_after_sha256": "6afeb7852e444cdc37a1e022e050a491801ef5845eae28d676fa5312b7b74d6b",
+  "mutant": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout/.venv314/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutations/execution-34ce1d9-matching/314/mandatory-readback-byte-check-disabled/mutant",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutations/execution-34ce1d9-matching/314/mandatory-readback-byte-check-disabled/snapshot-5i0c475n/subject/pyproject.toml",
+      "tests/test_reviewer_capsule_cli.py::test_receipt_corruption_cannot_produce_source_bound_success",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutations/execution-34ce1d9-matching/314/mandatory-readback-byte-check-disabled/mutant/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutations/execution-34ce1d9-matching/314/mandatory-readback-byte-check-disabled/snapshot-5i0c475n/subject",
+    "returncode": 1,
+    "classification": "KILLED",
+    "stdout_sha256": "8167fac817123c48279ff9e8fc0889ed9b593bd6202cf4864e9f4bf1a5af8630",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "f025928765126ffe88859bed5b68702932ebf4f1f754a8c9aa611cc9d86a04d9",
+    "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+    "exception_plugin_sha256": "5ec4c6fba0cdfe87eb770f89dd49cf5c9c6d3f1f840f8271fe4ec5ee7716b28d"
+  }
+}

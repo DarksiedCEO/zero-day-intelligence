@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.186" timestamp="2026-11-30T22:36:28.348603-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_reviewer_capsule" name="test_one_true_startup_check_is_not_complete_isolation" time="0.157"><failure message="Failed: DID NOT RAISE SandboxViolation">owned_parent = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutat...-34ce1d9-matching/312/capsule-startup-completeness-bypassed/snapshot-r_uvx675/subject/artifacts/capsule-test-dr_yux71')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x1072bf470&gt;
+
+    def test_one_true_startup_check_is_not_complete_isolation(owned_parent, monkeypatch):
+        m = use_public_reference(monkeypatch)
+        monkeypatch.setattr(
+            SandboxRunner, "self_test", lambda *_: IsolationReport(
+                "macos-seatbelt", (IsolationCheck("authorized-execution", True, ""),)
+            )
+        )
+        output = owned_parent / "incomplete-proof"
+&gt;       with pytest.raises(SandboxViolation):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SandboxViolation
+
+tests/test_reviewer_capsule.py:97: Failed</failure></testcase></testsuite></testsuites>

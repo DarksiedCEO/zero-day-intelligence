@@ -1,0 +1,185 @@
+{
+  "finished_utc": "2026-12-01T06:37:23.371259+00:00",
+  "lane": "314",
+  "before": {
+    "tools/mission_budget_lab.py": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+    "tests/test_mission_budget_lab.py": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+    "docs/REVIEWER_CAPSULE.md": "edbc61d07ca58a9afda30c4da0955d679500d31eba822ed112119c135730e35d",
+    "tools/reviewer_capsule.py": "f2c027dd38e30df1a0e488fd7161a817987bb88ce87bf260152f562defb96bc2",
+    "assurance/reviewer-transport-fede3ad/checks.py": "8447e24229f431d3f502cdbc244417042fea00f931087714776b05d3b3cd3516",
+    "assurance/reviewer-capsule-08b64bb/verify.py": "6604e60e8bf68ef2682bde4586363c9c0504c590573a8164aaab3f8a5a26c867",
+    "assurance/dependency-candidates-2026-11-30/verify_inventory.py": "fe10d8b692325d509036ccd75e2c6b8535d76746c156b3e0e6d9ac59415de35e"
+  },
+  "after": {
+    "tools/mission_budget_lab.py": "ac066528b07552bda88f391fef65f331a8601bb72cef3e291941e6860a2dee25",
+    "tests/test_mission_budget_lab.py": "e5788a77899f8c77b5c09cb8e9c9fbf071af92d5125789026ed3d58ae02c5ae5",
+    "docs/REVIEWER_CAPSULE.md": "edbc61d07ca58a9afda30c4da0955d679500d31eba822ed112119c135730e35d",
+    "tools/reviewer_capsule.py": "f2c027dd38e30df1a0e488fd7161a817987bb88ce87bf260152f562defb96bc2",
+    "assurance/reviewer-transport-fede3ad/checks.py": "8447e24229f431d3f502cdbc244417042fea00f931087714776b05d3b3cd3516",
+    "assurance/reviewer-capsule-08b64bb/verify.py": "6604e60e8bf68ef2682bde4586363c9c0504c590573a8164aaab3f8a5a26c867",
+    "assurance/dependency-candidates-2026-11-30/verify_inventory.py": "fe10d8b692325d509036ccd75e2c6b8535d76746c156b3e0e6d9ac59415de35e"
+  },
+  "expected_observed": true,
+  "commands": [
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "-I",
+        "-B",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/overnight-branch-review/local_clock_observer.py"
+      ],
+      "expected": 0,
+      "status": 0,
+      "stdout": "{\"claim_returned_within_one_second\": true, \"observer_calls_completed\": 27, \"python\": \"3.14.4\", \"suspended_call_chain\": []}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "-I",
+        "-B",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/overnight-branch-review/reservation_io.py"
+      ],
+      "expected": 0,
+      "status": 0,
+      "stdout": "{\"failed_stage\": \"reservation\", \"python\": \"3.14.4\", \"receipt_present\": false, \"reservation_final_bytes\": \"{\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "-W",
+        "error",
+        "--basetemp=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/overnight-branch-review/closure-pytest-314",
+        "tests/test_mission_budget_lab.py::test_clock_can_observe_public_counter_without_deadlocking_claim",
+        "tests/test_mission_budget_lab.py::test_confirmation_accepts_newer_decisions_without_dispatching_a_closed_claim",
+        "tests/test_mission_budget_lab.py::test_claim_commit_confirmed_after_grant_expiry_cannot_simulate"
+      ],
+      "expected": 0,
+      "status": 0,
+      "stdout": "....                                                                     [100%]\n4 passed in 0.25s\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "-I",
+        "-B",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/assurance/reviewer-transport-fede3ad/checks.py"
+      ],
+      "expected": 0,
+      "status": 0,
+      "stdout": "Verified 80 packet files, 116 Git objects, both working-tree matrices, public references and probe controls.\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "-I",
+        "-B",
+        "-O",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/assurance/reviewer-transport-fede3ad/checks.py"
+      ],
+      "expected": 1,
+      "status": 1,
+      "stdout": "",
+      "stderr": "Optimized Python removes required checks; run without -O or -OO.\n"
+    },
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "-I",
+        "-B",
+        "-OO",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/assurance/reviewer-transport-fede3ad/checks.py"
+      ],
+      "expected": 1,
+      "status": 1,
+      "stdout": "",
+      "stderr": "Optimized Python removes required checks; run without -O or -OO.\n"
+    },
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "-I",
+        "-B",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/assurance/reviewer-capsule-08b64bb/verify.py"
+      ],
+      "expected": 0,
+      "status": 0,
+      "stdout": "{\"bytes\": 1117049, \"inventory_sha256\": \"6d3fbc38f151318826605d9a76322ce6a7ebecd9324eb42733d24d6649707fc0\", \"raw_origins\": 91, \"verified_payloads\": 106, \"working_tree_only\": true}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "-I",
+        "-B",
+        "-O",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/assurance/reviewer-capsule-08b64bb/verify.py"
+      ],
+      "expected": 1,
+      "status": 1,
+      "stdout": "",
+      "stderr": "Optimized Python removes required checks; run without -O or -OO.\n"
+    },
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "-I",
+        "-B",
+        "-OO",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/assurance/reviewer-capsule-08b64bb/verify.py"
+      ],
+      "expected": 1,
+      "status": 1,
+      "stdout": "",
+      "stderr": "Optimized Python removes required checks; run without -O or -OO.\n"
+    },
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "-I",
+        "-B",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/assurance/dependency-candidates-2026-11-30/verify_inventory.py"
+      ],
+      "expected": 0,
+      "status": 0,
+      "stdout": "{\"packet_consistency\": \"PASS\", \"files\": 128, \"payload_bytes\": 4898252, \"qualification\": \"HELD\", \"positive_imports_blocked\": 2, \"guard_prechecks_denied\": 6, \"other_negative_targets_blocked\": 4}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "-I",
+        "-B",
+        "-O",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/assurance/dependency-candidates-2026-11-30/verify_inventory.py"
+      ],
+      "expected": 1,
+      "status": 1,
+      "stdout": "",
+      "stderr": "Optimized Python removes required checks; run without -O or -OO.\n"
+    },
+    {
+      "argv": [
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/.venv314/bin/python",
+        "-I",
+        "-B",
+        "-OO",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/assurance/dependency-candidates-2026-11-30/verify_inventory.py"
+      ],
+      "expected": 1,
+      "status": 1,
+      "stdout": "",
+      "stderr": "Optimized Python removes required checks; run without -O or -OO.\n"
+    }
+  ]
+}

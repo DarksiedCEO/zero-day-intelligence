@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.112" timestamp="2026-11-30T22:36:47.570142-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_reviewer_capsule_cli" name="test_existing_output_is_not_adopted_or_modified" time="0.086"><failure message="AssertionError: assert ['preflight', 'transport'] == []&#10;  &#10;  Left contains 2 more items, first extra item: 'preflight'&#10;  Use -v to get more diff">setup_operator = (&lt;module 'run_reviewer_capsule' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifac...s': {'isolation.py': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'}}}, ['preflight', 'transport'])
+
+    def test_existing_output_is_not_adopted_or_modified(setup_operator):
+        m, output, _, calls = setup_operator
+        output.mkdir()
+        (output / "sentinel").write_bytes(b"other owner")
+        with pytest.raises(FileExistsError):
+            m.run(ROOT, "public-a", output)
+&gt;       assert calls == []
+E       AssertionError: assert ['preflight', 'transport'] == []
+E         
+E         Left contains 2 more items, first extra item: 'preflight'
+E         Use -v to get more diff
+
+tests/test_reviewer_capsule_cli.py:128: AssertionError</failure></testcase></testsuite></testsuites>

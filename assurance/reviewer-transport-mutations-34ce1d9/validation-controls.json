@@ -1,0 +1,68 @@
+{
+  "scope": "Final portable verifier only, no subject tests rerun",
+  "verifier_sha256": "6356b5fe37544eeb69b64be942dc8383528af29d191b5a0033a04eedd452f7ac",
+  "controls": [
+    {
+      "control": "normal-before-control-receipt",
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/assurance/reviewer-transport-mutations-34ce1d9/verify.py"
+      ],
+      "observed_exit": 0,
+      "expected_exit": 0,
+      "stdout": "{\"packet_consistency\": \"PASS\", \"files\": 533, \"new_catalog_entries\": 18, \"lanes\": 2, \"clean_baselines\": 36, \"mutants_killed\": 36, \"exception_classes\": {\"pytest.fail\": 32, \"builtins.AssertionError\": 4}, \"qualification\": \"HELD\", \"independent_certification\": false}\n",
+      "stderr": ""
+    },
+    {
+      "control": "optimization-refused",
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-O",
+        "-B",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/assurance/reviewer-transport-mutations-34ce1d9/verify.py"
+      ],
+      "observed_exit": 2,
+      "expected_exit": 2,
+      "stdout": "",
+      "stderr": "verification refused: -O/-OO is unsupported\n"
+    },
+    {
+      "control": "double-optimization-refused",
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-OO",
+        "-B",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/assurance/reviewer-transport-mutations-34ce1d9/verify.py"
+      ],
+      "observed_exit": 2,
+      "expected_exit": 2,
+      "stdout": "",
+      "stderr": "verification refused: -O/-OO is unsupported\n"
+    },
+    {
+      "control": "missing-mandatory-Git-binding-original-inventory",
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/reviewer-packet-negative-final-jcdu_2fo/packet/verify.py"
+      ],
+      "observed_exit": 1,
+      "expected_exit": 1,
+      "stdout": "",
+      "stderr": "{\"packet_consistency\": \"FAILED\", \"error\": \"ValueError: missing mandatory inventoried payload\"}\n"
+    },
+    {
+      "control": "missing-mandatory-Git-binding-even-with-rebuilt-inventory",
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/reviewer-packet-negative-final-jcdu_2fo/packet/verify.py"
+      ],
+      "observed_exit": 1,
+      "expected_exit": 1,
+      "stdout": "",
+      "stderr": "{\"packet_consistency\": \"FAILED\", \"error\": \"FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/reviewer-packet-negative-final-jcdu_2fo/packet/git-bindings.json'\"}\n"
+    }
+  ]
+}

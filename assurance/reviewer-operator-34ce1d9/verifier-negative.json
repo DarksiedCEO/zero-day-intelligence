@@ -1,0 +1,56 @@
+{
+  "actual_waits": [
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-I",
+        "-B",
+        "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/reviewer-operator-packet-control-nwbbn36u/packet-copy/verify.py",
+        "--repository",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence"
+      ],
+      "optimization": [],
+      "returncode": 1,
+      "stderr": "REFUSED ValueError: venv-public-a mandatory record path set\n",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-I",
+        "-B",
+        "-O",
+        "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/reviewer-operator-packet-control-nwbbn36u/packet-copy/verify.py",
+        "--repository",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence"
+      ],
+      "optimization": [
+        "-O"
+      ],
+      "returncode": 1,
+      "stderr": "REFUSED ValueError: venv-public-a mandatory record path set\n",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-I",
+        "-B",
+        "-OO",
+        "/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/reviewer-operator-packet-control-nwbbn36u/packet-copy/verify.py",
+        "--repository",
+        "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence"
+      ],
+      "optimization": [
+        "-OO"
+      ],
+      "returncode": 1,
+      "stderr": "REFUSED ValueError: venv-public-a mandatory record path set\n",
+      "stdout": ""
+    }
+  ],
+  "missing_relative_path": "raw/attempts/venv-public-a/receipt.json",
+  "original_receipt_sha256": "65b2ade19326b245cf4bca2877a2a210a5a147bac1d96d42e5a64990df734609",
+  "scope": "A temporary copy excluded one required native receipt. Its outer inventory was recomputed to match the remaining payload. The original receipt was reread and unchanged. Ephemeral copy removed after actual waits.",
+  "verifier_sha256": "73a6de923a473f75eb10b6264daa37c3c240ce127c44f538ccf3a61822b3c6b1"
+}

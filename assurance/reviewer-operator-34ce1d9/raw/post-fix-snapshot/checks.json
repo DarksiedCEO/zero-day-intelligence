@@ -1,0 +1,24 @@
+[
+  {
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "ruff",
+      "check",
+      "tools/run_reviewer_capsule.py",
+      "tests/test_reviewer_capsule_cli.py"
+    ],
+    "exit_code": 0
+  },
+  {
+    "argv": [
+      ".venv/bin/python",
+      "-m",
+      "mypy",
+      "--strict",
+      "--follow-imports=silent",
+      "tools/run_reviewer_capsule.py"
+    ],
+    "exit_code": 0
+  }
+]

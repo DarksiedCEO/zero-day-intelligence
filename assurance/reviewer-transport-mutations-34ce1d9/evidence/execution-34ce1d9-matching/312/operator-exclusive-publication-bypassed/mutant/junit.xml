@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.112" timestamp="2026-11-30T22:36:34.714110-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_reviewer_capsule_cli" name="test_operator_publication_collision_preserves_record" time="0.086"><failure message="Failed: DID NOT RAISE FileExistsError">setup_operator = (&lt;module 'run_reviewer_capsule' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifac...on.py': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'}}}, ['preflight', 'transport', 'preflight'])
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x106a1bce0&gt;
+
+    def test_operator_publication_collision_preserves_record(setup_operator, monkeypatch):
+        m, output, _, _ = setup_operator
+        original = m.publish_exclusively
+    
+        def collision(staged, final):
+            final.write_bytes(b"existing operator record")
+            original(staged, final)
+    
+        monkeypatch.setattr(m, "publish_exclusively", collision)
+&gt;       with pytest.raises(FileExistsError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FileExistsError
+
+tests/test_reviewer_capsule_cli.py:184: Failed</failure></testcase></testsuite></testsuites>

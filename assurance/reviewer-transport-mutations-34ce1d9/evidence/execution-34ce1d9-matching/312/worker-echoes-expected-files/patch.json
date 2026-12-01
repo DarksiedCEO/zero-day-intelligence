@@ -1,0 +1,10 @@
+{
+  "name": "worker-echoes-expected-files",
+  "path": "tools/reviewer_transport_worker.py",
+  "old": "\"name\": name, \"bytes\": len(body), \"sha256\": hashlib.sha256(body).hexdigest()",
+  "new": "\"name\": name, \"bytes\": task[\"files\"][len(files)][\"bytes\"], \"sha256\": task[\"files\"][len(files)][\"sha256\"]",
+  "test": "test_reviewer_transport.py::test_reader_opens_bytes_instead_of_echoing_expected_hashes",
+  "native": false,
+  "prepared_source_sha256": "8b03ec415c3085a6dc6cc799a127a5f6cfc422814d9e424f99b06d1e670115f8",
+  "designated_test_sha256": "e58945c8a21d2f56d6337815bdaac43a789632cbe100ffd213ef3ba9b10b76b3"
+}

@@ -1,0 +1,22 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_existing_output_is_not_adopted_or_modified ________________
+
+setup_operator = (<module 'run_reviewer_capsule' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifac...s': {'isolation.py': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'}}}, ['preflight', 'transport'])
+
+    def test_existing_output_is_not_adopted_or_modified(setup_operator):
+        m, output, _, calls = setup_operator
+        output.mkdir()
+        (output / "sentinel").write_bytes(b"other owner")
+        with pytest.raises(FileExistsError):
+            m.run(ROOT, "public-a", output)
+>       assert calls == []
+E       AssertionError: assert ['preflight', 'transport'] == []
+E         
+E         Left contains 2 more items, first extra item: 'preflight'
+E         Use -v to get more diff
+
+tests/test_reviewer_capsule_cli.py:128: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_reviewer_capsule_cli.py::test_existing_output_is_not_adopted_or_modified
+1 failed in 0.13s

@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "state": "PREPARATION_ONLY_NOT_EXECUTED",
+  "mutations": [
+    {
+      "name": "reply-fresh-attempt-ignored",
+      "path": "tools/reviewer_transport.py",
+      "old": "reply.attempt_id != task.attempt_id",
+      "new": "False",
+      "test": "test_reviewer_transport.py::test_reply_contradictions_never_become_transport_success[fresh-attempt]",
+      "native": false,
+      "prepared_source_sha256": "41b05328ff5bd47a14a08a6d4b6eb0851985248fd0175f04725c44548fd7eded",
+      "designated_test_sha256": "e58945c8a21d2f56d6337815bdaac43a789632cbe100ffd213ef3ba9b10b76b3"
+    },
+    {
+      "name": "reply-task-digest-ignored",
+      "path": "tools/reviewer_transport.py",
+      "old": "or reply.task_sha256 != digest(task_wire)",
+      "new": "or False",
+      "test": "test_reviewer_transport.py::test_reply_contradictions_never_become_transport_success[task-digest]",
+      "native": false,
+      "prepared_source_sha256": "41b05328ff5bd47a14a08a6d4b6eb0851985248fd0175f04725c44548fd7eded",
+      "designated_test_sha256": "e58945c8a21d2f56d6337815bdaac43a789632cbe100ffd213ef3ba9b10b76b3"
+    },
+    {
+      "name": "reply-file-observation-ignored",
+      "path": "tools/reviewer_transport.py",
+      "old": "or reply.files != task.files",
+      "new": "or False",
+      "test": "test_reviewer_transport.py::test_reply_contradictions_never_become_transport_success[digest]",
+      "native": false,
+      "prepared_source_sha256": "41b05328ff5bd47a14a08a6d4b6eb0851985248fd0175f04725c44548fd7eded",
+      "designated_test_sha256": "e58945c8a21d2f56d6337815bdaac43a789632cbe100ffd213ef3ba9b10b76b3"
+    },
+    {
+      "name": "reply-response-digest-ignored",
+      "path": "tools/reviewer_transport.py",
+      "old": "if reply.response_sha256 != digest(DOMAIN + preimage):",
+      "new": "if False:",
+      "test": "test_reviewer_transport.py::test_reply_contradictions_never_become_transport_success[response-digest]",
+      "native": false,
+      "prepared_source_sha256": "41b05328ff5bd47a14a08a6d4b6eb0851985248fd0175f04725c44548fd7eded",
+      "designated_test_sha256": "e58945c8a21d2f56d6337815bdaac43a789632cbe100ffd213ef3ba9b10b76b3"
+    },
+    {
+      "name": "reply-canonical-shape-ignored",
+      "path": "tools/reviewer_transport.py",
+      "old": "if stdout != canonical(reply.model_dump(mode=\"json\")) + \"\\n\":",
+      "new": "if False:",
+      "test": "test_reviewer_transport.py::test_ambiguous_or_unbounded_json_is_not_an_observation[noncanonical]",
+      "native": false,
+      "prepared_source_sha256": "41b05328ff5bd47a14a08a6d4b6eb0851985248fd0175f04725c44548fd7eded",
+      "designated_test_sha256": "e58945c8a21d2f56d6337815bdaac43a789632cbe100ffd213ef3ba9b10b76b3"
+    },
+    {
+      "name": "reference-file-hash-ignored",
+      "path": "tools/reviewer_transport.py",
+      "old": "or digest(body) != sha256",
+      "new": "or False",
+      "test": "test_reviewer_transport.py::test_changed_reference_bytes_are_not_a_public_reference[definition]",
+      "native": false,
+      "prepared_source_sha256": "41b05328ff5bd47a14a08a6d4b6eb0851985248fd0175f04725c44548fd7eded",
+      "designated_test_sha256": "e58945c8a21d2f56d6337815bdaac43a789632cbe100ffd213ef3ba9b10b76b3"
+    },
+    {
+      "name": "worker-echoes-expected-files",
+      "path": "tools/reviewer_transport_worker.py",
+      "old": "\"name\": name, \"bytes\": len(body), \"sha256\": hashlib.sha256(body).hexdigest()",
+      "new": "\"name\": name, \"bytes\": task[\"files\"][len(files)][\"bytes\"], \"sha256\": task[\"files\"][len(files)][\"sha256\"]",
+      "test": "test_reviewer_transport.py::test_reader_opens_bytes_instead_of_echoing_expected_hashes",
+      "native": false,
+      "prepared_source_sha256": "8b03ec415c3085a6dc6cc799a127a5f6cfc422814d9e424f99b06d1e670115f8",
+      "designated_test_sha256": "e58945c8a21d2f56d6337815bdaac43a789632cbe100ffd213ef3ba9b10b76b3"
+    },
+    {
+      "name": "capsule-startup-completeness-bypassed",
+      "path": "tools/reviewer_capsule.py",
+      "old": "def _startup(report: IsolationReport, canaries: tuple[Path, Path]) -> dict[str, Any]:\n",
+      "new": "def _startup(report: IsolationReport, canaries: tuple[Path, Path]) -> dict[str, Any]:\n    return {\"backend\": report.backend, \"checks\": []}\n",
+      "test": "test_reviewer_capsule.py::test_one_true_startup_check_is_not_complete_isolation",
+      "native": true,
+      "prepared_source_sha256": "f2c027dd38e30df1a0e488fd7161a817987bb88ce87bf260152f562defb96bc2",
+      "designated_test_sha256": "22f5ac4bfc853672b054d023847b23fb2855ecc6fb385feda20f29e9419585c5"
+    },
+    {
+      "name": "capsule-post-return-integrity-ignored",
+      "path": "tools/reviewer_capsule.py",
+      "old": "            _require(_snapshot_inputs(inputs, files) == original, \"inputs changed after return\")\n",
+      "new": "",
+      "test": "test_reviewer_capsule.py::test_post_return_input_change_cannot_publish_transport_success",
+      "native": true,
+      "prepared_source_sha256": "f2c027dd38e30df1a0e488fd7161a817987bb88ce87bf260152f562defb96bc2",
+      "designated_test_sha256": "22f5ac4bfc853672b054d023847b23fb2855ecc6fb385feda20f29e9419585c5"
+    },
+    {
+      "name": "capsule-receipt-readback-skipped",
+      "path": "tools/reviewer_capsule.py",
+      "old": "        _read_checked(pending, wire)\n",
+      "new": "",
+      "test": "test_reviewer_capsule.py::test_silent_receipt_write_corruption_is_detected_before_publication",
+      "native": true,
+      "prepared_source_sha256": "f2c027dd38e30df1a0e488fd7161a817987bb88ce87bf260152f562defb96bc2",
+      "designated_test_sha256": "22f5ac4bfc853672b054d023847b23fb2855ecc6fb385feda20f29e9419585c5"
+    },
+    {
+      "name": "capsule-exclusive-publication-bypassed",
+      "path": "tools/reviewer_capsule.py",
+      "old": "        publish_exclusively(pending, output / \"receipt.json\")",
+      "new": "        pending.replace(output / \"receipt.json\")",
+      "test": "test_reviewer_capsule.py::test_terminal_collision_preserves_existing_bytes_and_reports_failure",
+      "native": true,
+      "prepared_source_sha256": "f2c027dd38e30df1a0e488fd7161a817987bb88ce87bf260152f562defb96bc2",
+      "designated_test_sha256": "22f5ac4bfc853672b054d023847b23fb2855ecc6fb385feda20f29e9419585c5"
+    },
+    {
+      "name": "mandatory-readback-byte-check-disabled",
+      "path": "tools/reviewer_capsule.py",
+      "old": "    _require(body == expected, \"operator file readback mismatch\")",
+      "new": "    _require(True, \"operator file readback mismatch\")",
+      "test": "test_reviewer_capsule_cli.py::test_receipt_corruption_cannot_produce_source_bound_success",
+      "native": false,
+      "prepared_source_sha256": "f2c027dd38e30df1a0e488fd7161a817987bb88ce87bf260152f562defb96bc2",
+      "designated_test_sha256": "ac661b829187a4c2a4225f5b0bbd0af4dfafd3f073e93a03b35884924a1cfaa7"
+    },
+    {
+      "name": "capsule-existing-attempt-adopted",
+      "path": "tools/reviewer_capsule.py",
+      "old": "    output.mkdir(mode=0o700, exist_ok=False)",
+      "new": "    output.mkdir(mode=0o700, exist_ok=True)",
+      "test": "test_reviewer_capsule.py::test_existing_or_incomplete_attempt_is_preserved_without_dispatch",
+      "native": false,
+      "prepared_source_sha256": "f2c027dd38e30df1a0e488fd7161a817987bb88ce87bf260152f562defb96bc2",
+      "designated_test_sha256": "22f5ac4bfc853672b054d023847b23fb2855ecc6fb385feda20f29e9419585c5"
+    },
+    {
+      "name": "operator-post-source-check-disabled",
+      "path": "tools/run_reviewer_capsule.py",
+      "old": "        if after != before:",
+      "new": "        if False:",
+      "test": "test_reviewer_capsule_cli.py::test_changed_post_source_keeps_transport_but_no_operator_success",
+      "native": false,
+      "prepared_source_sha256": "9a3d64df57b02bded57106ca09a4c419a822e447dbef63fe131032cf11323d30",
+      "designated_test_sha256": "ac661b829187a4c2a4225f5b0bbd0af4dfafd3f073e93a03b35884924a1cfaa7"
+    },
+    {
+      "name": "operator-final-receipt-identity-disabled",
+      "path": "tools/run_reviewer_capsule.py",
+      "old": "        if _read_checked(output / \"receipt.json\", body) != receipt_identity:",
+      "new": "        if False:",
+      "test": "test_reviewer_capsule_cli.py::test_receipt_changed_during_postflight_cannot_publish_operator[None]",
+      "native": false,
+      "prepared_source_sha256": "9a3d64df57b02bded57106ca09a4c419a822e447dbef63fe131032cf11323d30",
+      "designated_test_sha256": "ac661b829187a4c2a4225f5b0bbd0af4dfafd3f073e93a03b35884924a1cfaa7"
+    },
+    {
+      "name": "operator-pending-readback-skipped",
+      "path": "tools/run_reviewer_capsule.py",
+      "old": "        _read_checked(pending, encoded)\n",
+      "new": "",
+      "test": "test_reviewer_capsule_cli.py::test_operator_write_corruption_is_detected",
+      "native": false,
+      "prepared_source_sha256": "9a3d64df57b02bded57106ca09a4c419a822e447dbef63fe131032cf11323d30",
+      "designated_test_sha256": "ac661b829187a4c2a4225f5b0bbd0af4dfafd3f073e93a03b35884924a1cfaa7"
+    },
+    {
+      "name": "operator-exclusive-publication-bypassed",
+      "path": "tools/run_reviewer_capsule.py",
+      "old": "        publish_exclusively(pending, output / \"operator.json\")",
+      "new": "        pending.replace(output / \"operator.json\")",
+      "test": "test_reviewer_capsule_cli.py::test_operator_publication_collision_preserves_record",
+      "native": false,
+      "prepared_source_sha256": "9a3d64df57b02bded57106ca09a4c419a822e447dbef63fe131032cf11323d30",
+      "designated_test_sha256": "ac661b829187a4c2a4225f5b0bbd0af4dfafd3f073e93a03b35884924a1cfaa7"
+    },
+    {
+      "name": "operator-existing-output-precheck-skipped",
+      "path": "tools/run_reviewer_capsule.py",
+      "old": "    if output.exists() or output.is_symlink():",
+      "new": "    if False:",
+      "test": "test_reviewer_capsule_cli.py::test_existing_output_is_not_adopted_or_modified",
+      "native": false,
+      "prepared_source_sha256": "9a3d64df57b02bded57106ca09a4c419a822e447dbef63fe131032cf11323d30",
+      "designated_test_sha256": "ac661b829187a4c2a4225f5b0bbd0af4dfafd3f073e93a03b35884924a1cfaa7"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "capsule-receipt-readback-skipped",
+  "path": "tools/reviewer_capsule.py",
+  "old": "        _read_checked(pending, wire)\n",
+  "new": "",
+  "test": "test_reviewer_capsule.py::test_silent_receipt_write_corruption_is_detected_before_publication",
+  "native": true,
+  "prepared_source_sha256": "f2c027dd38e30df1a0e488fd7161a817987bb88ce87bf260152f562defb96bc2",
+  "designated_test_sha256": "22f5ac4bfc853672b054d023847b23fb2855ecc6fb385feda20f29e9419585c5"
+}

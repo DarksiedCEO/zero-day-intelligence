@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.470" timestamp="2026-11-30T22:36:31.480913-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_reviewer_capsule" name="test_terminal_collision_preserves_existing_bytes_and_reports_failure" time="0.438"><failure message="Failed: DID NOT RAISE FileExistsError">owned_parent = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutat...34ce1d9-matching/312/capsule-exclusive-publication-bypassed/snapshot-0wrmn3px/subject/artifacts/capsule-test-m0ldolng')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x108f43260&gt;
+
+    def test_terminal_collision_preserves_existing_bytes_and_reports_failure(owned_parent, monkeypatch):
+        m = use_public_reference(monkeypatch)
+        original = m.publish_exclusively
+    
+        def collision(staged, final):
+            final.write_bytes(b"existing-other-record")
+            original(staged, final)
+    
+        monkeypatch.setattr(m, "publish_exclusively", collision)
+        output = owned_parent / "collision"
+&gt;       with pytest.raises(FileExistsError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FileExistsError
+
+tests/test_reviewer_capsule.py:155: Failed</failure></testcase></testsuite></testsuites>

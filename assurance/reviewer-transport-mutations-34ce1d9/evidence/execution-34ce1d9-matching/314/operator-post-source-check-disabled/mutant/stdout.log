@@ -1,0 +1,25 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_changed_post_source_keeps_transport_but_no_operator_success _______
+
+setup_operator = (<module 'run_reviewer_capsule' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifac... False, 'files': {'isolation.py': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'}}}, ['transport'])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106c1fa80>
+
+    def test_changed_post_source_keeps_transport_but_no_operator_success(setup_operator, monkeypatch):
+        m, output, _, _ = setup_operator
+        index = 0
+    
+        def changed(deadline):
+            nonlocal index
+            index += 1
+            return {"source": {"commit": str(index)}}
+    
+        monkeypatch.setattr(m, "_preflight", changed)
+>       with pytest.raises(ValueError, match="source or installed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_reviewer_capsule_cli.py:85: Failed
+=========================== short test summary info ============================
+FAILED tests/test_reviewer_capsule_cli.py::test_changed_post_source_keeps_transport_but_no_operator_success
+1 failed in 0.11s

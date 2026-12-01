@@ -1,0 +1,29 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_post_return_input_change_cannot_publish_transport_success ________
+
+owned_parent = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutat...-34ce1d9-matching/314/capsule-post-return-integrity-ignored/snapshot-w7uzrcx4/subject/artifacts/capsule-test-gx1m9c_o')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b22c8a0>
+
+    def test_post_return_input_change_cannot_publish_transport_success(owned_parent, monkeypatch):
+        m = use_public_reference(monkeypatch)
+        original = SandboxRunner.run
+    
+        def corrupt_after_task(self, argv, **kwargs):
+            response = original(self, argv, **kwargs)
+            if Path(argv[3]).name == "reader.py":
+                public = Path(argv[3]).parent / "public-input.txt"
+                public.chmod(0o600)
+                public.write_bytes(b"tampered public fixture")
+            return response
+    
+        monkeypatch.setattr(SandboxRunner, "run", corrupt_after_task)
+        output = owned_parent / "tampered"
+>       with pytest.raises(SandboxViolation):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SandboxViolation
+
+tests/test_reviewer_capsule.py:119: Failed
+=========================== short test summary info ============================
+FAILED tests/test_reviewer_capsule.py::test_post_return_input_change_cannot_publish_transport_success
+1 failed in 0.59s

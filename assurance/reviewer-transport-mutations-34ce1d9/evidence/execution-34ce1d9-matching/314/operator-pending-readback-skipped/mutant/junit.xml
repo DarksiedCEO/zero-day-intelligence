@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.113" timestamp="2026-11-30T22:36:46.420390-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_reviewer_capsule_cli" name="test_operator_write_corruption_is_detected" time="0.087"><failure message="Failed: DID NOT RAISE Exception">setup_operator = (&lt;module 'run_reviewer_capsule' from '/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifac...on.py': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'}}}, ['preflight', 'transport', 'preflight'])
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x106f3ba80&gt;
+
+    def test_operator_write_corruption_is_detected(setup_operator, monkeypatch):
+        m, output, _, _ = setup_operator
+        original = m._write_private
+    
+        def corrupt(path, data):
+            original(path, data.replace(b'"operator_completed":true', b'"operator_completed":null'))
+    
+        monkeypatch.setattr(m, "_write_private", corrupt)
+&gt;       with pytest.raises(Exception, match="readback mismatch"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Exception
+
+tests/test_reviewer_capsule_cli.py:170: Failed</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,68 @@
+{
+  "lane": "312",
+  "mutation": {
+    "name": "capsule-exclusive-publication-bypassed",
+    "path": "tools/reviewer_capsule.py",
+    "old": "        publish_exclusively(pending, output / \"receipt.json\")",
+    "new": "        pending.replace(output / \"receipt.json\")",
+    "test": "test_reviewer_capsule.py::test_terminal_collision_preserves_existing_bytes_and_reports_failure",
+    "native": true,
+    "prepared_source_sha256": "f2c027dd38e30df1a0e488fd7161a817987bb88ce87bf260152f562defb96bc2",
+    "designated_test_sha256": "22f5ac4bfc853672b054d023847b23fb2855ecc6fb385feda20f29e9419585c5"
+  },
+  "state": "KILLED",
+  "raw_canonical_classification": "KILLED",
+  "patch_sha256": "965ff0449f5e87623e628e05681ea4b70420146c70eeb4e985b45f9f3aeabc8e",
+  "target_before_sha256": "f2c027dd38e30df1a0e488fd7161a817987bb88ce87bf260152f562defb96bc2",
+  "test_sha256": "22f5ac4bfc853672b054d023847b23fb2855ecc6fb385feda20f29e9419585c5",
+  "native_control": true,
+  "baseline": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout/.venv/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutations/execution-34ce1d9-matching/312/capsule-exclusive-publication-bypassed/baseline",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutations/execution-34ce1d9-matching/312/capsule-exclusive-publication-bypassed/snapshot-0wrmn3px/subject/pyproject.toml",
+      "tests/test_reviewer_capsule.py::test_terminal_collision_preserves_existing_bytes_and_reports_failure",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutations/execution-34ce1d9-matching/312/capsule-exclusive-publication-bypassed/baseline/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutations/execution-34ce1d9-matching/312/capsule-exclusive-publication-bypassed/snapshot-0wrmn3px/subject",
+    "returncode": 0,
+    "classification": "SURVIVED",
+    "stdout_sha256": "acb50bc88917f57929611d63c707e0ccd387dae970fefba6e9100a81f12eba7b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "f0751e80de0ca5b6f00e2f613df1619b1d7bda1833e2d91f7c434ed56094534b",
+    "exception_classes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "exception_plugin_sha256": "0356919e6e49ae627711b4c0499e2acf132082310baac545ce0fc808554f01dd"
+  },
+  "target_after_sha256": "3e1ddb93a51d21f1ac4ef99c6fd087c6ac6284fdbf75acb26d0199263cba0f89",
+  "mutant": {
+    "command": [
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-operator-native-34ce1d9/checkout/.venv/bin/python",
+      "-I",
+      "-c",
+      "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutations/execution-34ce1d9-matching/312/capsule-exclusive-publication-bypassed/mutant",
+      "-q",
+      "-p",
+      "mutation_exception_plugin",
+      "-c",
+      "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutations/execution-34ce1d9-matching/312/capsule-exclusive-publication-bypassed/snapshot-0wrmn3px/subject/pyproject.toml",
+      "tests/test_reviewer_capsule.py::test_terminal_collision_preserves_existing_bytes_and_reports_failure",
+      "--junitxml=/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutations/execution-34ce1d9-matching/312/capsule-exclusive-publication-bypassed/mutant/junit.xml"
+    ],
+    "cwd": "/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutations/execution-34ce1d9-matching/312/capsule-exclusive-publication-bypassed/snapshot-0wrmn3px/subject",
+    "returncode": 1,
+    "classification": "KILLED",
+    "stdout_sha256": "1fd54e640bbbc9eb254a5c53e3b0efa62fd235a3b7c38e4613675c0d226eeaf1",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "junit_sha256": "d7dbf0f014119b8ac32d5c5dffacad523aed33ab1d53a4b58759a2fff252b0e6",
+    "exception_classes_sha256": "35fd07aa0c988cbaf05020b78adbcfff669fddfc12767c4de2536e68deabead3",
+    "exception_plugin_sha256": "bcc49974bbf30c3478b7405b5fc801d2ca8975485be9402448f6b1aec36a8fdb"
+  }
+}

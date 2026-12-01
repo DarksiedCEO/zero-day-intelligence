@@ -1,0 +1,26 @@
+{
+  "claimed_receipt_sha256": null,
+  "failure_fields": [
+    "attempt_id",
+    "error",
+    "error_type",
+    "fixture_id",
+    "format_version",
+    "model_invocations",
+    "operator_completed",
+    "qualification",
+    "reviewer_activation",
+    "stage"
+  ],
+  "failure_stage": "postflight",
+  "operator_completed": null,
+  "receipt_bytes": 208,
+  "receipt_sha256": "79005d4c2957ca0c8f43b30621267f15c034e2ed679611e29f6a64bce075a389",
+  "returned_cli_code": 1,
+  "scope": "synthetic source-check/transport; original CLI, readback, staging and exclusive publisher",
+  "stages": [
+    "preflight",
+    "transport stub",
+    "postflight"
+  ]
+}

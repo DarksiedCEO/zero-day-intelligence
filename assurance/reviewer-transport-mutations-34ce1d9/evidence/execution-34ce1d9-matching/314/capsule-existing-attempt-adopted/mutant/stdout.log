@@ -1,0 +1,28 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_existing_or_incomplete_attempt_is_preserved_without_dispatch _______
+
+owned_parent = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutat...ution-34ce1d9-matching/314/capsule-existing-attempt-adopted/snapshot-ccb85pa8/subject/artifacts/capsule-test-m037mwky')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1095bc510>
+
+    def test_existing_or_incomplete_attempt_is_preserved_without_dispatch(owned_parent, monkeypatch):
+        m = capsule()
+        output = owned_parent / "existing"
+        output.mkdir()
+        sentinel = output / "reservation.json"
+        sentinel.write_bytes(b"original-incomplete-attempt")
+        monkeypatch.setattr(SandboxRunner, "self_test", lambda *_: pytest.fail("redispatched"))
+        with pytest.raises(FileExistsError):
+            m.run_capsule(ROOT, "public-a", output)
+        assert sentinel.read_bytes() == b"original-incomplete-attempt"
+>       assert set(p.name for p in output.iterdir()) == {"reservation.json"}
+E       AssertionError: assert {'failure.jso...rvation.json'} == {'reservation.json'}
+E         
+E         Extra items in the left set:
+E         'failure.json'
+E         Use -v to get more diff
+
+tests/test_reviewer_capsule.py:86: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_reviewer_capsule.py::test_existing_or_incomplete_attempt_is_preserved_without_dispatch
+1 failed in 0.11s

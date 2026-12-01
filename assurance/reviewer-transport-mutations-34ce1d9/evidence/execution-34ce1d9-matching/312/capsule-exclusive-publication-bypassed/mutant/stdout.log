@@ -1,0 +1,25 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_terminal_collision_preserves_existing_bytes_and_reports_failure _____
+
+owned_parent = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutat...34ce1d9-matching/312/capsule-exclusive-publication-bypassed/snapshot-0wrmn3px/subject/artifacts/capsule-test-m0ldolng')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108f43260>
+
+    def test_terminal_collision_preserves_existing_bytes_and_reports_failure(owned_parent, monkeypatch):
+        m = use_public_reference(monkeypatch)
+        original = m.publish_exclusively
+    
+        def collision(staged, final):
+            final.write_bytes(b"existing-other-record")
+            original(staged, final)
+    
+        monkeypatch.setattr(m, "publish_exclusively", collision)
+        output = owned_parent / "collision"
+>       with pytest.raises(FileExistsError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FileExistsError
+
+tests/test_reviewer_capsule.py:155: Failed
+=========================== short test summary info ============================
+FAILED tests/test_reviewer_capsule.py::test_terminal_collision_preserves_existing_bytes_and_reports_failure
+1 failed in 0.47s

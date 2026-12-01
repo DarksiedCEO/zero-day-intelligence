@@ -1,0 +1,26 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_silent_receipt_write_corruption_is_detected_before_publication ______
+
+owned_parent = PosixPath('/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence/artifacts/reviewer-transport-mutat...ution-34ce1d9-matching/314/capsule-receipt-readback-skipped/snapshot-hetycm7i/subject/artifacts/capsule-test-kap2nr7t')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ba3c510>
+
+    def test_silent_receipt_write_corruption_is_detected_before_publication(owned_parent, monkeypatch):
+        m = use_public_reference(monkeypatch)
+        original = m.os.write
+    
+        def corrupt_receipt(fd, data):
+            if b'"transport_completed":true' in data:
+                data = data.replace(b'"qualification":"HELD"', b'"qualification":"B0LD"')
+            return original(fd, data)
+    
+        monkeypatch.setattr(m.os, "write", corrupt_receipt)
+        output = owned_parent / "storage-corruption"
+>       with pytest.raises(SandboxViolation):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SandboxViolation
+
+tests/test_reviewer_capsule.py:139: Failed
+=========================== short test summary info ============================
+FAILED tests/test_reviewer_capsule.py::test_silent_receipt_write_corruption_is_detected_before_publication
+1 failed in 0.57s

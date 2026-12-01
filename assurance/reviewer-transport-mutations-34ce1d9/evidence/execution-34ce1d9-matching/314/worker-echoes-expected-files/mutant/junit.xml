@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.059" timestamp="2026-11-30T22:36:38.347011-08:00" hostname="Andres-MacBook-Pro.local"><testcase classname="tests.test_reviewer_transport" name="test_reader_opens_bytes_instead_of_echoing_expected_hashes" time="0.037"><failure message="Failed: DID NOT RAISE ValueError">tmp_path = PosixPath('/private/var/folders/2_/q80gd3fn3f50pcmk1qlw7gnh0000gn/T/pytest-of-andrelove/pytest-820/test_reader_opens_bytes_instea0')
+
+    def test_reader_opens_bytes_instead_of_echoing_expected_hashes(tmp_path):
+        m = module()
+        try:
+            reader = importlib.import_module("reviewer_transport_worker")
+        except ModuleNotFoundError:
+            pytest.fail("fixed transport reader is missing")
+        bound = inputs()
+        request = task(bound)
+        for name, data in bound.files:
+            (tmp_path / name).write_bytes(data)
+        (tmp_path / "task.json").write_bytes(m.task_bytes(request))
+        valid = reader.reply_for_directory(tmp_path)
+        assert m.verify_reply(request, wire(valid)).attempt_id == request.attempt_id
+        (tmp_path / "public-input.txt").write_bytes(b"different public synthetic bytes\n")
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_reviewer_transport.py:176: Failed</failure></testcase></testsuite></testsuites>
