@@ -634,3 +634,14 @@ identity. Raw summary, JUnit, stdout and stderr are retained in
 `assurance/native-unit-a05c88b`, with a four-file manifest and same-team
 verifier. The branch workflow also checks this packet. This does not replace
 PostgreSQL integration or independent assurance.
+
+## D067 — Recheck selected PostgreSQL integration at a current pin
+
+The version-3 source-bound `selected-postgres` profile ran serially under
+Python 3.12.14 and 3.14.4 at commit `aa51591`. Each returned supervisor `PASS`,
+child exit 0, **287 JUnit cases**, no failures, errors or skips, normal child
+reaping, clean tracked source and installed runtime byte identity. The eight
+raw summary/JUnit/log files are retained under
+`assurance/current-postgres-profile-aa51591` with a same-team verifier now in
+the hosted workflow. The earlier 44/44 PostgreSQL mutation packet remains at
+its original pin; this profile does not silently rerun or replace it.

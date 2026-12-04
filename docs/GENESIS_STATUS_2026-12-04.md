@@ -121,6 +121,12 @@ Hosted CI at the same commit completed successfully. This is builder-side unit
 evidence; the selected PostgreSQL and independent assurance gates remain
 separate.
 
+At `aa51591`, the source-bound selected PostgreSQL profile also reported
+**287 passed** on each of Python 3.12 and 3.14, with zero failures, errors or
+skips. Its raw supervisor and JUnit receipts are retained in
+[`assurance/current-postgres-profile-aa51591`](../assurance/current-postgres-profile-aa51591/README.md).
+Forced-stop suites and independent assurance remain separate held gates.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |
