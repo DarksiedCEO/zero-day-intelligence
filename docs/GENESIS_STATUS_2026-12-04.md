@@ -133,6 +133,15 @@ The 444 raw files and verifier are retained in
 [`assurance/current-postgres-mutations-3700a4a`](../assurance/current-postgres-mutations-3700a4a/README.md).
 This calibration does not replace independent hostile review.
 
+At pushed commit `b47c38fd75a2ae4ed701831473b2120f1541d791`, tree
+`4e297d1ca191fe41f9461b183de74bf2249f87f9`, the branch was clean and
+GitHub Actions run
+[`47408841410`](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/47408841410)
+completed successfully. The retained PostgreSQL mutation verifier is part of
+that workflow. A separate read-only security scan request failed during service
+startup because its inventory encountered an ignored live PostgreSQL socket in
+`artifacts/`; it produced no scan ID or finding and is not counted as review.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |
@@ -157,14 +166,12 @@ synthetic evidence to live discovery.
 
 ## Next authorized work
 
-1. Complete the current-head CI observation and retain any failures rather than
-   treating a local green run as a substitute.
-2. Continue protected reviewer transport and isolation work inside Zero-Day,
+1. Continue protected reviewer transport and isolation work inside Zero-Day,
    proving denied access to calibration keys, hidden holdouts and writes before
    claiming independent dispatch.
-3. Continue durable source-bound laboratory execution and recovery testing,
+2. Continue durable source-bound laboratory execution and recovery testing,
    with public negative controls and exact Git/artifact identities.
-4. Obtain founder decisions for real data rights, provider credentials and spend
+3. Obtain founder decisions for real data rights, provider credentials and spend
    cap, and an independent evaluator/signer before live or certified claims.
 
 No paid calls, deployment, merge or canonical AEGIS edits occurred in this
