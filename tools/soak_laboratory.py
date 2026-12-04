@@ -136,7 +136,7 @@ class BoundedHeartbeat:
 
     def __init__(self, fd: int | None = None):
         self.fd = fd
-        self.memory = None
+        self.memory: io.BytesIO | io.StringIO | None = None
         self.attempts = 0
         self.sent = 0
         self.dropped = 0
@@ -184,7 +184,7 @@ class BoundedHeartbeat:
         except (OSError, ValueError):
             written = 0
         finally:
-            if blocking is not None:
+            if blocking is not None and self.fd is not None:
                 try:
                     os.set_blocking(self.fd, blocking)
                 except OSError:
@@ -483,7 +483,10 @@ def wait_after(
     previous = utc_now()
     while True:
         current = utc_now()
-        check_deadline(deadline, deadline_utc, monotonic=monotonic, wall_now=lambda t=current: t)
+        def current_wall_time(value: datetime = current) -> datetime:
+            return value
+
+        check_deadline(deadline, deadline_utc, monotonic=monotonic, wall_now=current_wall_time)
         require(current >= previous, "controller clock moved backwards")
         if current > target:
             return current
@@ -491,7 +494,9 @@ def wait_after(
         sleep(min(0.1, max(0.001, (target - current).total_seconds())))
 
 
-def public_inputs(index: int, kind: str, now: datetime, window: int, seed: int):
+def public_inputs(
+    index: int, kind: str, now: datetime, window: int, seed: int
+) -> tuple[Mission, tuple[Observation, ...], tuple[CaseProbability, ...], bytes]:
     require(kind in {"positive", "negative"}, "unknown public fixture")
     source = canonical(
         {
@@ -548,13 +553,14 @@ def git(
     try:
         with selectors.DefaultSelector() as selector:
             for index, stream in enumerate((process.stdout, process.stderr)):
-                require(stream is not None, "Git pipe unavailable")
+                if stream is None:
+                    raise SoakFailure("Git pipe unavailable")
                 os.set_blocking(stream.fileno(), False)
                 selector.register(stream, selectors.EVENT_READ, index)
             while selector.get_map():
                 check_deadline(deadline, deadline_utc)
                 for key, _ in selector.select(min(0.1, max(0, deadline - time.monotonic()))):
-                    block = os.read(key.fileobj.fileno(), 65536)
+                    block = os.read(key.fd, 65536)
                     if not block:
                         selector.unregister(key.fileobj)
                     else:
@@ -612,7 +618,7 @@ def fingerprint(
         "pyproject.toml",
         "uv.lock",
     ).split(b"\x00")
-    files = {}
+    files: dict[str, str] = {}
     source_bytes = 0
     for raw in paths:
         check_deadline(deadline, deadline_utc)
@@ -671,8 +677,10 @@ def imported_source_matches() -> None:
                 isinstance(filename, str) and Path(filename).resolve().is_relative_to(ROOT / "src"),
                 "imported Zero-Day module is outside the pinned source tree",
             )
+    postgres_lab_file = getattr(sys.modules["postgres_lab"], "__file__", None)
     require(
-        Path(sys.modules["postgres_lab"].__file__).resolve() == ROOT / "tools/postgres_lab.py",
+        isinstance(postgres_lab_file, str)
+        and Path(postgres_lab_file).resolve() == ROOT / "tools/postgres_lab.py",
         "imported lifecycle harness is outside the pinned source tree",
     )
 
@@ -739,7 +747,8 @@ with ledger.exclusive(sys.argv[3],'mission'):
         helper_deadline = min(deadline, time.monotonic() + 8)
         with selectors.DefaultSelector() as selector:
             for stream, target in ((child.stdout, stdout), (child.stderr, stderr)):
-                require(stream is not None, "helper pipe unavailable")
+                if stream is None:
+                    raise SoakFailure("helper pipe unavailable")
                 os.set_blocking(stream.fileno(), False)
                 selector.register(stream, selectors.EVENT_READ, target)
             while b"\n" not in stdout:
@@ -749,7 +758,7 @@ with ledger.exclusive(sys.argv[3],'mission'):
                     "owned crash helper did not commit",
                 )
                 for key, _ in selector.select(min(0.1, max(0, helper_deadline - time.monotonic()))):
-                    block = os.read(key.fileobj.fileno(), 4096)
+                    block = os.read(key.fd, 4096)
                     if not block:
                         selector.unregister(key.fileobj)
                     else:
@@ -842,7 +851,8 @@ def cycle(
     checkpoint()
     queue.enqueue(tenant, "expiry", "negative", {}, max_attempts=2)
     stale = queue.claim(tenant, "expiry", "expiry-worker", now=utc_now(), lease_seconds=1)
-    require(stale is not None, "expiry control was not claimed")
+    if stale is None:
+        raise SoakFailure("expiry control was not claimed")
     with ledger.exclusive(tenant, identity):
         checkpoint()
         definition = hashlib.sha256(
@@ -1002,6 +1012,8 @@ def cycle(
         retry is not None and retry.attempt == 2 and retry.token != stale.token,
         "explicit retry accounting mismatch",
     )
+    if retry is None:
+        raise SoakFailure("explicit retry accounting mismatch")
     queue.complete(retry, result={"negative_control": True}, now=utc_now())
     checkpoint()
     evidence_authority = EvidenceAuthority()
@@ -1029,7 +1041,8 @@ def cycle(
     db_size = None
     if index % 10 == 0:
         with config.connect() as db:
-            db_size = db.execute("SELECT pg_database_size(current_database())").fetchone()[0]
+            row = db.execute("SELECT pg_database_size(current_database())").fetchone()
+            db_size = row[0] if row is not None else None
         require(
             type(db_size) is int and db_size <= MAX_DATABASE_BYTES, "database capacity exceeded"
         )

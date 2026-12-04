@@ -14,6 +14,7 @@ import stat
 import sys
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -83,7 +84,7 @@ class DemoOptions:
             object.__setattr__(self, "deadline_utc", normalize_deadline(self.deadline_utc))
 
 
-def phase_clock(deadline: float, options: DemoOptions):
+def phase_clock(deadline: float, options: DemoOptions) -> Callable[[], datetime]:
     """An instance-local real clock; never replace the runtime's global clock."""
     def now() -> datetime:
         current = utc_now()
@@ -134,6 +135,8 @@ def run_case(
         and prepared_at <= mission.cutoff,
         "preparation did not freeze a scoped laboratory forecast before cutoff",
     )
+    if prepared.forecast_sha256 is None:
+        raise ValueError("preparation has no frozen forecast digest")
     now()
     # Export through the canonical forecast-only read. This contains the exact
     # frozen predictions needed for later score_frozen reproduction, not labels.
