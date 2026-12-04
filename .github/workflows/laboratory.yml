@@ -28,6 +28,8 @@ jobs:
       - run: uv sync --frozen --no-editable
       - run: uv run --frozen --no-editable ruff check src tests tools
       - run: uv run --frozen --no-editable mypy
+      - run: uv run --frozen --no-editable python assurance/source-loop-df77a8e/verify.py
+      - run: uv run --frozen --no-editable python assurance/source-endurance-83d898c/verify.py
       - run: uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml
       - run: uv run --frozen --no-editable zero-day-lab --fixture negative --output artifacts/negative.json
       - run: uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations

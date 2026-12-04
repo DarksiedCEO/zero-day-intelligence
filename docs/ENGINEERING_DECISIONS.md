@@ -604,3 +604,12 @@ reaping and a `CONSISTENT` offline source audit. The raw streams, lifecycle,
 logs and audit outputs are retained under `assurance/source-endurance-83d898c`
 with a 12-file hash manifest and same-team verifier. This does not change the
 held live-data, reviewer or certification gates.
+
+## D064 — Check retained source receipts in hosted CI
+
+The branch-owned laboratory workflow now runs the two new source-loop and
+source-endurance packet verifiers after its strict type gate. Their manifests
+bind archive bytes, the original Git commit/tree and key public synthetic
+control dispositions. Hosted success means those retained records remain
+internally consistent with the repository objects; it is not independent
+producer authentication, specialist review or certification.
