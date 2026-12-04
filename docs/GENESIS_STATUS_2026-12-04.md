@@ -89,6 +89,13 @@ the offline auditor returned `CONSISTENT` twice. The raw receipts are retained
 in [`assurance/source-loop-df77a8e`](../assurance/source-loop-df77a8e/README.md).
 This is current-source builder proof, not independent certification.
 
+The strict mypy gate now includes every first-party script under `tools` as
+well as `src`: **48 files pass**, with Ruff clean. The focused mutation, phased
+soak and reviewer capsule suites passed **123 tests per interpreter** after a
+native-permission rerun on Python 3.14. Its first unprivileged attempt had six
+`sandbox-exec` startup failures; those are recorded as an observed host
+permission failure, not relabeled as passing tests.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |

@@ -9,11 +9,12 @@ import shutil
 import tempfile
 from dataclasses import asdict
 from pathlib import Path
+from typing import Any
 
 from mutation_check import Mutation, apply_patch, copy_snapshot, digest, pinned_subject, run_tests
 from postgres_lab import owned_postgres, validate_server_binaries
 
-MUTATIONS = (
+MUTATIONS: tuple[Mutation, ...] = (
     Mutation(
         "pg-marker-lab-id-ignored",
         "postgres.py",
@@ -436,7 +437,7 @@ def source_files(source: Path) -> list[Path]:
     ) + [source / "pyproject.toml", source / "uv.lock"]
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--timeout", type=float, default=60)
@@ -451,7 +452,7 @@ def main(argv=None) -> int:
     interpreter = source / ".venv/bin/python"
     files = source_files(source)
     before = {str(p.relative_to(source)): digest(p) for p in files}
-    report = {
+    report: dict[str, Any] = {
         "state": "INCONCLUSIVE",
         "source_binding": "UNBOUND",
         "source_hashes": before,
@@ -468,7 +469,7 @@ def main(argv=None) -> int:
             report["server_run"] = str(config.owned_root)
             config_path = config.owned_root / "connection.json"
             for mutation in MUTATIONS:
-                record = {
+                record: dict[str, Any] = {
                     "mutation": asdict(mutation),
                     "state": "INCONCLUSIVE",
                     "patch_sha256": hashlib.sha256(

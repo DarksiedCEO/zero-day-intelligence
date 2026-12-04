@@ -138,14 +138,14 @@ def probe_filesystem_guard(module: ModuleType, workspace: Path) -> dict[str, obj
         def run(self, *_args: object, **_kwargs: object) -> None:
             raise RuntimeError("probe forbids all replay command execution")
 
-    original = module.Sandbox
+    original = module.__dict__["Sandbox"]
     try:
-        module.Sandbox = UnisolatedBackend
+        module.__dict__["Sandbox"] = UnisolatedBackend
         result, code = module.validate(
             json.dumps(output), brief, agents, repo, None, True, 2, False
         )
     finally:
-        module.Sandbox = original
+        module.__dict__["Sandbox"] = original
     return {
         "exit_code": code,
         "status": result["status"],

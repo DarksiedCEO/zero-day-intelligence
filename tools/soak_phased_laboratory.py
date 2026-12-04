@@ -13,6 +13,7 @@ import math
 import sys
 import time
 import uuid
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -79,7 +80,9 @@ def make_options(
     return value
 
 
-def check_replay(controller: PhasedController, record: dict[str, Any], clock) -> dict[str, Any]:
+def check_replay(
+    controller: PhasedController, record: dict[str, Any], clock: Callable[[], datetime]
+) -> dict[str, Any]:
     """Exercise exact public API replays; this does not count model dispatches."""
     preparation = PreparationRequest.model_validate_json(json.dumps(record["preparation"]))
     completion = CompletionRequest.model_validate_json(json.dumps(record["completion"]))
@@ -221,9 +224,8 @@ def main(argv: list[str] | None = None) -> int:
                 if ordinal % 10 == 0:
                     clock()
                     with config.connect() as db:
-                        size = db.execute("SELECT pg_database_size(current_database())").fetchone()[
-                            0
-                        ]
+                        row = db.execute("SELECT pg_database_size(current_database())").fetchone()
+                        size = row[0] if row is not None else None
                     clock()
                     require(
                         type(size) is int and 0 <= size <= MAX_DATABASE_BYTES,

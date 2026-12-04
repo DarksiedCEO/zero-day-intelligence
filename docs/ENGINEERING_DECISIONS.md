@@ -556,3 +556,17 @@ loops on separate owned PostgreSQL servers completed, and both offline audits
 returned `CONSISTENT`; their retained bytes are in
 `assurance/source-loop-df77a8e`. This remains builder evidence with held
 certification.
+
+## D060 — Include every first-party tool in the strict type gate
+
+After the source laboratory chain entered mypy, a strict pass over all `tools`
+found 20 remaining errors in three scripts. The AEGIS mutation probe now uses
+the loaded module dictionary for its deliberate temporary backend replacement;
+the PostgreSQL mutation runner types its variable-length catalog and report;
+the phased soak narrows an optional database row and types its clock. The
+default mypy scope is now `src` and all `tools`, totaling 48 checked Python
+files. Ruff passes. The focused mutation, phased soak and reviewer capsule
+suites passed 123 cases on Python 3.12 and, with native Seatbelt permission,
+123 on Python 3.14. An initial unprivileged 3.14 attempt failed six capsule
+tests at `sandbox-exec: sandbox_apply: Operation not permitted`; it was not
+counted as a product pass. Neither run activates an AEGIS specialist.
