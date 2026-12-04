@@ -645,3 +645,13 @@ raw summary/JUnit/log files are retained under
 `assurance/current-postgres-profile-aa51591` with a same-team verifier now in
 the hosted workflow. The earlier 44/44 PostgreSQL mutation packet remains at
 its original pin; this profile does not silently rerun or replace it.
+
+## D068 — Recheck the original PostgreSQL mutation catalog at a current pin
+
+The unchanged 44-defect catalog ran after the tool typing work at commit
+`3700a4a`, on one fresh owned PostgreSQL server. All 44 clean baselines passed;
+all 44 planted defects were killed by the selected tests. The runner returned
+`PASSED`, `PINNED_CLEAN`, unchanged source and normal server stop. Raw report,
+process/JUnit receipts and lifecycle are retained in
+`assurance/current-postgres-mutations-3700a4a`; its 444-file verifier is now
+included in the branch workflow. This is builder mutation calibration only.

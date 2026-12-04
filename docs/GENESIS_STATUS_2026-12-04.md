@@ -127,6 +127,12 @@ skips. Its raw supervisor and JUnit receipts are retained in
 [`assurance/current-postgres-profile-aa51591`](../assurance/current-postgres-profile-aa51591/README.md).
 Forced-stop suites and independent assurance remain separate held gates.
 
+At `3700a4a`, the original PostgreSQL catalog again returned **44/44 killed**
+with 44 clean baselines, clean pinned source and normal owned-server shutdown.
+The 444 raw files and verifier are retained in
+[`assurance/current-postgres-mutations-3700a4a`](../assurance/current-postgres-mutations-3700a4a/README.md).
+This calibration does not replace independent hostile review.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |
