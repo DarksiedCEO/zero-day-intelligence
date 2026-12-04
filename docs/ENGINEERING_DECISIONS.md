@@ -519,3 +519,14 @@ checkout history setting to fetch-depth 0; credentials remain unpersisted and th
 auditor still fails closed without the caller-pinned objects. The subsequent
 hosted run 46318284503 at 057c918 actually passed 1,193 tests and 32 core mutants;
 that builder workflow is not independent assurance.
+
+## D057 — Rebind the installed wheel before current-head CLI evidence
+
+The first 2026-12-04 positive/negative CLI controls used an installed wheel with
+13 of 28 runtime modules differing from current Git source. Their observed
+dispositions were excluded from the current-head packet. An offline forced
+project reinstall rebuilt the wheel; byte-for-byte SHA-256 comparison then
+matched all 28 installed runtime files. Fresh native controls returned HELD and
+NO_DISCOVERY with certification HELD, and their SQLite histories and source
+identities are retained at `assurance/current-head-smoke-25615d5`. This corrects
+the evidence binding, not the independently held assurance status.

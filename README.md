@@ -113,6 +113,7 @@ deployments are part of this laboratory.
 
 ## Requirements and decisions
 
+- [Current engineering status and open gates](docs/GENESIS_STATUS_2026-12-04.md)
 - [Latest implementation and evidence checkpoint](docs/FORECAST_BOOK_REPORT.md)
 
 - [Mission](docs/GENESIS_MISSION.md)
