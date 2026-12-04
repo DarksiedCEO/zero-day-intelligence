@@ -623,3 +623,14 @@ The offline source auditor exited 1 with `INCONSISTENT` at metadata validation.
 The raw altered files, stderr, auditor output and exit code are bound in the
 18-file `source-endurance-83d898c` packet. This proves that this specific
 deadline tamper is detected, not general producer authentication.
+
+## D066 — Retain a current-revision native unit receipt
+
+The source-bound verification supervisor reran the full `unit` profile under
+Python 3.14.4 at commit `a05c88b`, with the compatible installed macOS SDK
+15.4. It observed child exit 0, 1,414 JUnit cases, no failures, errors or skips,
+normal reaping, clean source before and after, and installed wheel byte
+identity. Raw summary, JUnit, stdout and stderr are retained in
+`assurance/native-unit-a05c88b`, with a four-file manifest and same-team
+verifier. The branch workflow also checks this packet. This does not replace
+PostgreSQL integration or independent assurance.

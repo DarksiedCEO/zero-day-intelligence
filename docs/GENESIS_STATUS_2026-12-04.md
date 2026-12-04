@@ -113,6 +113,14 @@ discovery.
 The retained packet also includes a rewrapped one-minute deadline extension;
 the auditor rejected it with exit 1 after the outer hashes were updated.
 
+At `a05c88b`, the source-bound native Python 3.14 unit supervisor reported
+**1,414 passed**, zero failures, errors or skips, with clean source and installed
+wheel identity. Its JUnit, child logs and manifest are retained in
+[`assurance/native-unit-a05c88b`](../assurance/native-unit-a05c88b/README.md).
+Hosted CI at the same commit completed successfully. This is builder-side unit
+evidence; the selected PostgreSQL and independent assurance gates remain
+separate.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |
