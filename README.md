@@ -51,8 +51,8 @@ Mutation checks use fresh copies and clean baselines, retain JUnit/raw output,
 and treat collection errors, empty runs, skips and timeouts as inconclusive.
 An existing evidence directory is refused.
 
-The GitHub workflow is builder-side CI configuration. It has not been executed
-on GitHub by this session and is not a protected independent merge gate.
+The GitHub workflow runs builder-side CI on the implementation branch. A green
+run is not a protected independent merge gate or production certification.
 
 ## Real PostgreSQL laboratory profile
 
