@@ -26,7 +26,7 @@ addopts = "--strict-config --strict-markers --import-mode=importlib"
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["src", "tools/audit_laboratory_evidence.py"]
+files = ["src", "tools/audit_laboratory_evidence.py", "tools/postgres_lab.py"]
 
 [tool.ruff]
 target-version = "py312"

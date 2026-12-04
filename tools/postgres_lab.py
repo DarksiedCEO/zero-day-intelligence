@@ -13,7 +13,7 @@ import tempfile
 import threading
 import time
 import uuid
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -157,7 +157,7 @@ def require_complete_discovery(packet: object, fixture: str) -> None:
 class OwnedPostgresSession:
     """Explicit restart authority retained by the creator, never serialized."""
 
-    def __init__(self, config: PostgresConfig, restart):
+    def __init__(self, config: PostgresConfig, restart: Callable[[], None]):
         self.config = config
         self._restart = restart
         self._active = True
@@ -234,7 +234,7 @@ def _owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[OwnedPostg
         return result
 
     processes: list[dict[str, object]] = []
-    child: subprocess.Popen | None = None
+    child: subprocess.Popen[bytes] | None = None
     active: dict[str, object] | None = None
 
     def stop() -> None:
@@ -268,14 +268,16 @@ def _owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[OwnedPostg
 
     def start_uninterrupted() -> None:
         nonlocal child, active
-        active = {"argv": [str(pg_bin / "postgres"), "-D", str(data)],
+        argv = [str(pg_bin / "postgres"), "-D", str(data)]
+        attempts: list[dict[str, object]] = []
+        active = {"argv": argv,
                   "parent_owned": True, "started": False, "ready": False,
-                  "readiness_attempts": [], "reaped": False, "returncode": None}
+                  "readiness_attempts": attempts, "reaped": False, "returncode": None}
         processes.append(active)
         with (run / "server.log").open("ab") as log:
             try:
                 child = subprocess.Popen(  # noqa: S603 -- verified own executable
-                    active["argv"], env=env, cwd=run, stdin=subprocess.DEVNULL,
+                    argv, env=env, cwd=run, stdin=subprocess.DEVNULL,
                     stdout=log, stderr=log, close_fds=True, start_new_session=True,
                 )
             except OSError as exc:
@@ -283,7 +285,6 @@ def _owned_postgres(pg_bin: Path, *, artifact_root: Path) -> Iterator[OwnedPostg
                 raise
         active.update(pid=child.pid, started=True)
         deadline = time.monotonic() + 20
-        attempts = active["readiness_attempts"]
         while time.monotonic() < deadline and len(attempts) < 200:
             if child.poll() is not None:
                 raise RuntimeError("owned PostgreSQL child exited before readiness")
