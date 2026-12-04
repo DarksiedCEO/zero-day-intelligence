@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "prepared_pin": "4e936b347426b5ddcee01ec70173cfa725458205",
+  "prepared_tree": "744a3a171cfbaacc30db16c28f3810acaa152ee4",
+  "mutations": [
+    {
+      "name": "canonical-wire-compares-length-only",
+      "path": "tools/audit_mission_budget_lab.py",
+      "old": "if _wire(value) != data:",
+      "new": "if len(_wire(value)) > len(data):",
+      "test": "test_mission_budget_audit.py::test_capture_identity_and_manifest_shape_fail_closed[duplicate]",
+      "native": false,
+      "prepared_source_sha256": "3d7311ae937ca50530baab27db1de485b89922748831bb2e4496b56295b86f90",
+      "designated_test_sha256": "6fc609fd2bd58a9a1eeae9f9011ab1f1fb3dc38941e3641081100464704f3247"
+    },
+    {
+      "name": "declared-length-checked-one-way",
+      "path": "tools/audit_mission_budget_lab.py",
+      "old": "if before.st_size != capture.snapshot_bytes:",
+      "new": "if before.st_size > capture.snapshot_bytes:",
+      "test": "test_mission_budget_audit.py::test_false_manifest_length_is_denied_before_reading_image",
+      "native": false,
+      "prepared_source_sha256": "3d7311ae937ca50530baab27db1de485b89922748831bb2e4496b56295b86f90",
+      "designated_test_sha256": "6fc609fd2bd58a9a1eeae9f9011ab1f1fb3dc38941e3641081100464704f3247"
+    },
+    {
+      "name": "healthy-read-only-state-misread",
+      "path": "tools/audit_mission_budget_lab.py",
+      "old": "db.execute(\"PRAGMA query_only\").fetchone() != (1,)",
+      "new": "db.execute(\"PRAGMA query_only\").fetchone() != (0,)",
+      "test": "test_mission_budget_audit.py::test_no_file_sqlite_open_and_security_settings_observed",
+      "native": false,
+      "prepared_source_sha256": "3d7311ae937ca50530baab27db1de485b89922748831bb2e4496b56295b86f90",
+      "designated_test_sha256": "6fc609fd2bd58a9a1eeae9f9011ab1f1fb3dc38941e3641081100464704f3247"
+    },
+    {
+      "name": "timestamp-accepts-second-utc-spelling",
+      "path": "tools/audit_mission_budget_lab.py",
+      "old": "if dt.isoformat().replace(\"+00:00\", \"Z\") != value:",
+      "new": "if dt.isoformat().replace(\"+00:00\", \"Z\") != value.replace(\"+00:00\", \"Z\"):",
+      "test": "test_mission_budget_audit.py::test_malformed_decisions_and_inconsistent_history_rejected[time_spelling]",
+      "native": false,
+      "prepared_source_sha256": "3d7311ae937ca50530baab27db1de485b89922748831bb2e4496b56295b86f90",
+      "designated_test_sha256": "6fc609fd2bd58a9a1eeae9f9011ab1f1fb3dc38941e3641081100464704f3247"
+    },
+    {
+      "name": "chronology-rounds-down-to-seconds",
+      "path": "tools/audit_mission_budget_lab.py",
+      "old": "1_000_000 + dt.microsecond",
+      "new": "1_000_000",
+      "test": "test_mission_budget_audit.py::test_subsecond_reversal_is_rejected",
+      "native": false,
+      "prepared_source_sha256": "3d7311ae937ca50530baab27db1de485b89922748831bb2e4496b56295b86f90",
+      "designated_test_sha256": "6fc609fd2bd58a9a1eeae9f9011ab1f1fb3dc38941e3641081100464704f3247"
+    },
+    {
+      "name": "maximum-scaled-in-wrong-unit",
+      "path": "tools/audit_mission_budget_lab.py",
+      "old": "if req.maximum_micro_usd + sum(map(_used, facts.values())) > config.cap:",
+      "new": "if req.maximum_micro_usd // 1000 + sum(map(_used, facts.values())) > config.cap:",
+      "test": "test_mission_budget_audit.py::test_malformed_decisions_and_inconsistent_history_rejected[cap_below_prior_hold]",
+      "native": false,
+      "prepared_source_sha256": "3d7311ae937ca50530baab27db1de485b89922748831bb2e4496b56295b86f90",
+      "designated_test_sha256": "6fc609fd2bd58a9a1eeae9f9011ab1f1fb3dc38941e3641081100464704f3247"
+    },
+    {
+      "name": "settled-claims-omitted-from-count",
+      "path": "tools/audit_mission_budget_lab.py",
+      "old": "claims=sum(op.claimed_at is not None for op in facts.values()),",
+      "new": "claims=sum(op.phase == \"CLAIMED_HELD\" for op in facts.values()),",
+      "test": "test_mission_budget_audit.py::test_independent_operation_counts_and_actual_or_declared_tenant_coverage",
+      "native": false,
+      "prepared_source_sha256": "3d7311ae937ca50530baab27db1de485b89922748831bb2e4496b56295b86f90",
+      "designated_test_sha256": "6fc609fd2bd58a9a1eeae9f9011ab1f1fb3dc38941e3641081100464704f3247"
+    },
+    {
+      "name": "first-tenant-omitted-from-portable-result",
+      "path": "tools/audit_mission_budget_lab.py",
+      "old": "                        export.declared_tenant_coverage)",
+      "new": "                        export.declared_tenant_coverage[1:])",
+      "test": "test_mission_budget_audit.py::test_independent_operation_counts_and_actual_or_declared_tenant_coverage",
+      "native": false,
+      "prepared_source_sha256": "3d7311ae937ca50530baab27db1de485b89922748831bb2e4496b56295b86f90",
+      "designated_test_sha256": "6fc609fd2bd58a9a1eeae9f9011ab1f1fb3dc38941e3641081100464704f3247"
+    },
+    {
+      "name": "execution-evidence-label-lost",
+      "path": "tools/audit_mission_budget_lab.py",
+      "old": "return SnapshotAudit(result, count, len(groups), coverage)",
+      "new": "return SnapshotAudit(result, count, len(groups), coverage, producer_execution_evidence=\"UNAVAILABLE\")",
+      "test": "test_mission_budget_audit.py::test_golden_recompute_raw_history_and_portable_scope_without_producer",
+      "native": false,
+      "prepared_source_sha256": "3d7311ae937ca50530baab27db1de485b89922748831bb2e4496b56295b86f90",
+      "designated_test_sha256": "6fc609fd2bd58a9a1eeae9f9011ab1f1fb3dc38941e3641081100464704f3247"
+    },
+    {
+      "name": "missing-selected-mission-classed-as-capacity",
+      "path": "tools/audit_mission_budget_lab.py",
+      "old": "raise AuditRejected(\"selected mission absent\")",
+      "new": "raise OutsideAuditProfile(\"selected mission absent\")",
+      "test": "test_mission_budget_audit.py::test_absent_selected_mission_is_invalid_capture",
+      "native": false,
+      "prepared_source_sha256": "3d7311ae937ca50530baab27db1de485b89922748831bb2e4496b56295b86f90",
+      "designated_test_sha256": "6fc609fd2bd58a9a1eeae9f9011ab1f1fb3dc38941e3641081100464704f3247"
+    },
+    {
+      "name": "portable-amount-summary-uncompared",
+      "path": "tools/audit_mission_budget_lab.py",
+      "old": "scope != manifest.scope or summary != export.summary or history",
+      "new": "scope != manifest.scope or summary.operations != export.summary.operations or history",
+      "test": "test_mission_budget_audit.py::test_portable_export_recomputes_summary_and_selected_history[summary]",
+      "native": false,
+      "prepared_source_sha256": "3d7311ae937ca50530baab27db1de485b89922748831bb2e4496b56295b86f90",
+      "designated_test_sha256": "6fc609fd2bd58a9a1eeae9f9011ab1f1fb3dc38941e3641081100464704f3247"
+    },
+    {
+      "name": "history-domain-version-drift",
+      "path": "tools/audit_mission_budget_lab.py",
+      "old": "genesis-budget-audit-history-v1",
+      "new": "genesis-budget-audit-history-v0",
+      "test": "test_mission_budget_audit.py::test_history_digest_matches_independent_version_one_vector",
+      "native": false,
+      "prepared_source_sha256": "3d7311ae937ca50530baab27db1de485b89922748831bb2e4496b56295b86f90",
+      "designated_test_sha256": "6fc609fd2bd58a9a1eeae9f9011ab1f1fb3dc38941e3641081100464704f3247"
+    },
+    {
+      "name": "available-forgets-reserved-holds",
+      "path": "tools/audit_mission_budget_lab.py",
+      "old": "available=config.cap - spent - held, reserves=len(facts),",
+      "new": "available=config.cap - spent, reserves=len(facts),",
+      "test": "test_mission_budget_audit.py::test_golden_recompute_raw_history_and_portable_scope_without_producer",
+      "native": false,
+      "prepared_source_sha256": "3d7311ae937ca50530baab27db1de485b89922748831bb2e4496b56295b86f90",
+      "designated_test_sha256": "6fc609fd2bd58a9a1eeae9f9011ab1f1fb3dc38941e3641081100464704f3247"
+    },
+    {
+      "name": "conversion-error-classed-as-capacity",
+      "path": "tools/audit_mission_budget_lab.py",
+      "old": "raise AuditRejected(\"SQLite text is not valid UTF-8\")",
+      "new": "raise OutsideAuditProfile(\"SQLite text is not valid UTF-8\")",
+      "test": "test_mission_budget_audit.py::test_sqlite_text_conversion_failure_rejects_snapshot[row]",
+      "native": false,
+      "prepared_source_sha256": "3d7311ae937ca50530baab27db1de485b89922748831bb2e4496b56295b86f90",
+      "designated_test_sha256": "6fc609fd2bd58a9a1eeae9f9011ab1f1fb3dc38941e3641081100464704f3247"
+    }
+  ]
+}
