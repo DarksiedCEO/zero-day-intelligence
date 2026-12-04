@@ -573,13 +573,14 @@ counted as a product pass. Neither run activates an AEGIS specialist.
 
 ## D061 — Keep the master-plan controls explicit during laboratory work
 
-`CONTROL_TRACEABILITY.md` maps every one of the 24 harness responsibilities and
-16 security boundaries from the master plan to a narrow implemented laboratory
-slice or a deferred full control. No control is silently waived or promoted by
-public synthetic results. In particular, provider routing, workload identity,
-external secrets, protected holdouts, qualified reviewer isolation, signed
-artifacts and independent assurance remain deferred. This inventory is a
-same-team engineering aid, not independent control certification.
+The existing `CONTROL_COVERAGE.md` already maps all 24 harness responsibilities,
+16 security boundaries and 22 testing categories to source, tests and open
+limits. A later, shorter matrix duplicated that authority and used less
+conservative status labels, so it was withdrawn. The established matrix keeps
+the full platform controls deferred despite bounded implemented laboratory
+slices. Provider routing, workload identity, external secrets, protected
+holdouts, qualified reviewer isolation, signed artifacts and independent
+assurance remain open. This is a same-team engineering aid, not certification.
 
 ## D062 — Remove the expired historical source-soak cutoff
 

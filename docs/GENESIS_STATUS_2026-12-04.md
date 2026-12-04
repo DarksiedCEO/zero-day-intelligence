@@ -4,9 +4,9 @@ This is a same-team engineering checkpoint on `codex/genesis-implementation`.
 The restricted offline laboratory is implemented and exercised. The complete
 week-one mission remains **incomplete**, and production is **NOT_CERTIFIED**.
 This record is not a claim that the requested 12-hour work window has elapsed.
-The 24 harness responsibilities and 16 security boundaries are mapped, with
-open controls marked explicitly, in
-[`CONTROL_TRACEABILITY.md`](CONTROL_TRACEABILITY.md).
+The 24 harness responsibilities, 16 security boundaries and 22 testing
+categories are mapped with open limits in the established
+[`CONTROL_COVERAGE.md`](CONTROL_COVERAGE.md).
 
 ## Exact branch and execution scope
 
