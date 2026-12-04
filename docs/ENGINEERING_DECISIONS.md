@@ -570,3 +570,13 @@ suites passed 123 cases on Python 3.12 and, with native Seatbelt permission,
 123 on Python 3.14. An initial unprivileged 3.14 attempt failed six capsule
 tests at `sandbox-exec: sandbox_apply: Operation not permitted`; it was not
 counted as a product pass. Neither run activates an AEGIS specialist.
+
+## D061 — Keep the master-plan controls explicit during laboratory work
+
+`CONTROL_TRACEABILITY.md` maps every one of the 24 harness responsibilities and
+16 security boundaries from the master plan to a narrow implemented laboratory
+slice or a deferred full control. No control is silently waived or promoted by
+public synthetic results. In particular, provider routing, workload identity,
+external secrets, protected holdouts, qualified reviewer isolation, signed
+artifacts and independent assurance remain deferred. This inventory is a
+same-team engineering aid, not independent control certification.
