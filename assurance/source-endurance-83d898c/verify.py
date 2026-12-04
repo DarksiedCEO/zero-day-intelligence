@@ -4,6 +4,7 @@ import hashlib
 import json
 import subprocess
 import zipfile
+from datetime import datetime, timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -33,7 +34,7 @@ def verify() -> dict[str, object]:
     require(len(raw) == manifest["archive_bytes"] and
             digest(raw) == manifest["archive_sha256"], "archive changed")
     expected = manifest["files"]
-    require(len(expected) == 12, "file inventory changed")
+    require(len(expected) == 18, "file inventory changed")
     with zipfile.ZipFile(HERE / "raw.zip") as archive:
         names = archive.namelist()
         require(len(names) == len(set(names)) and set(names) == set(expected),
@@ -94,9 +95,34 @@ def verify() -> dict[str, object]:
                                 capture["startups"][0]["checks"])
                         and capture["workers"][0]["result"]["returncode"] == 0,
                         "native worker receipt differs")
+        changed_summary_bytes = archive.read("negative/summary.json")
+        changed_summary = json.loads(changed_summary_bytes)
+        original_summary = json.loads(archive.read("312/summary.json"))
+        changed_heartbeat = json.loads(archive.read("negative/heartbeat.json"))
+        original_heartbeat = json.loads(archive.read("312/heartbeat.json"))
+        changed_deadline = datetime.fromisoformat(changed_summary["deadline_utc"])
+        original_deadline = datetime.fromisoformat(original_summary["deadline_utc"])
+        require(changed_deadline == original_deadline + timedelta(minutes=1)
+                and changed_heartbeat["summary_sha256"] == digest(changed_summary_bytes),
+                "negative deadline or rewrapped summary differs")
+        changed_summary["deadline_utc"] = original_summary["deadline_utc"]
+        changed_heartbeat["summary_sha256"] = original_heartbeat["summary_sha256"]
+        require(changed_summary == original_summary
+                and changed_heartbeat == original_heartbeat
+                and archive.read("negative/cycles.jsonl")
+                == archive.read("312/cycles.jsonl")
+                and archive.read("negative/server/lifecycle.json")
+                == archive.read("312/server/lifecycle.json")
+                and json.loads(archive.read("negative/audit.json"))
+                == {"state": "INCONSISTENT",
+                    "error": {"cycle_ordinal": None, "stage": "metadata"}}
+                and archive.read("negative/audit-stderr.log") == b""
+                and manifest["negative_audit_exit_code"] == 1,
+                "rewrapped deadline negative control differs")
     return {"state": "VERIFIED_SAME_TEAM", "commit": commit,
             "python312": "6_controls_144_cases",
-            "python314": "6_controls_144_cases", "certification": "HELD"}
+            "python314": "6_controls_144_cases", "deadline_negative": "REJECTED",
+            "certification": "HELD"}
 
 
 if __name__ == "__main__":

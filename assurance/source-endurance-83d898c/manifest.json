@@ -1,6 +1,6 @@
 {
-  "archive_bytes": 145820,
-  "archive_sha256": "e2e0e5916437f1761e38f70cc64e0130775be03a53df197a7ba2e8380ae12b5c",
+  "archive_bytes": 217295,
+  "archive_sha256": "0c92ddd5fdbac595cc394093258c6b3ea1a25a590f40cd8d10dd807c0dae72b7",
   "commit": "83d898c5d5f983ec875fffdccb97a5ac30bfa30a",
   "files": {
     "312/audit.json": {
@@ -50,8 +50,33 @@
     "314/summary.json": {
       "bytes": 10309,
       "sha256": "b3b2d2489c0f48916ea6addeae929740ead69766b62beefaafffe5f9447a5144"
+    },
+    "negative/audit-stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "negative/audit.json": {
+      "bytes": 81,
+      "sha256": "07a923d4e7b159662fc491094e8d95be510e952e2754eca7fa996d5d9e0c221a"
+    },
+    "negative/cycles.jsonl": {
+      "bytes": 598088,
+      "sha256": "f183480dcae23aef51bf938c443df40ff861f6a382ae9adedb87c3134241dff7"
+    },
+    "negative/heartbeat.json": {
+      "bytes": 287,
+      "sha256": "bf6b5a2131bb931cb96eeba81a5c34f510a6c53e4ba7995b9fe07c908397ade1"
+    },
+    "negative/server/lifecycle.json": {
+      "bytes": 3223,
+      "sha256": "6f2e70d02390e0582da20ba126b0237cbf78fe29670818517056229277618c5a"
+    },
+    "negative/summary.json": {
+      "bytes": 10274,
+      "sha256": "a326286b532477defa56c8318001deb8fa2dc64cd12f6ab55ecee9cbcaf789d3"
     }
   },
+  "negative_audit_exit_code": 1,
   "scope": "same-team public synthetic source endurance; not certification",
   "tree": "09b88774d915333e9783ae12a3742dedfc3f295d"
 }

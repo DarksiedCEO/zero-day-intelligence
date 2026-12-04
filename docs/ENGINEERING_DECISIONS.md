@@ -613,3 +613,13 @@ bind archive bytes, the original Git commit/tree and key public synthetic
 control dispositions. Hosted success means those retained records remain
 internally consistent with the repository objects; it is not independent
 producer authentication, specialist review or certification.
+
+## D065 — Negative-control the repaired UTC deadline rule
+
+A copy of the Python 3.12 six-cycle source export had only its summary UTC
+deadline moved one minute later. The stream and lifecycle stayed byte-identical;
+the summary and heartbeat digests were recomputed to remain internally wrapped.
+The offline source auditor exited 1 with `INCONSISTENT` at metadata validation.
+The raw altered files, stderr, auditor output and exit code are bound in the
+18-file `source-endurance-83d898c` packet. This proves that this specific
+deadline tamper is detected, not general producer authentication.

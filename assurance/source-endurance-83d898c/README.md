@@ -14,7 +14,10 @@ result was `NO_DISCOVERY`. Certification and qualification remained held.
 The offline source-evidence reader returned `CONSISTENT`, six cycles and 144
 resolved cases for both exports at the caller-supplied commit and tree. `raw.zip`
 retains the original cycle streams, summaries, heartbeats, lifecycle records,
-server logs and audit outputs. `manifest.json` hashes all 12 retained files.
+server logs and audit outputs. A second copy of the Python 3.12 export has its
+UTC deadline extended by one minute while the summary and heartbeat hashes are
+rewrapped. The auditor rejected that copy with exit 1 at metadata validation.
+`manifest.json` hashes all 18 retained files and records the negative exit.
 
 ```sh
 python3 assurance/source-endurance-83d898c/verify.py

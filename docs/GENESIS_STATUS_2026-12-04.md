@@ -110,6 +110,8 @@ returned `CONSISTENT`. Raw receipts are retained in
 [`assurance/source-endurance-83d898c`](../assurance/source-endurance-83d898c/README.md).
 This is builder-side endurance evidence, not independent assurance or real-data
 discovery.
+The retained packet also includes a rewrapped one-minute deadline extension;
+the auditor rejected it with exit 1 after the outer hashes were updated.
 
 ## Assurance gate disposition
 
