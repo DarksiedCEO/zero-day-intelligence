@@ -66,6 +66,15 @@ offline consistency auditor. Raw exports and lifecycle records are retained in
 This closes an exact-head laboratory execution gap, not the independent or live
 data gates.
 
+At `022278b`, the source-bound selected PostgreSQL integration profile passed
+**287 tests per interpreter** with zero failures, errors or skips. The original
+PostgreSQL mutation catalog then returned exit 0 with **44/44 killed**, 44
+clean baselines and normal owned-server stop. Raw process/JUnit evidence is
+retained in
+[`assurance/postgres-calibration-022278b`](../assurance/postgres-calibration-022278b/README.md).
+The selected profile excludes forced-stop/crash suites. This is builder-side
+calibration, not AEGIS or production certification.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |
@@ -73,6 +82,7 @@ data gates.
 | Five-primitive restricted offline loop | Implemented and executed on public synthetic controls, including a source-bound PostgreSQL run on both Python versions. |
 | Source-matched local install and current-head controls | Verified by same-team hashes and retained SQLite histories. |
 | Core mutation calibration | 32/32 killed with clean baselines at pinned source. |
+| Selected PostgreSQL profile and mutations | 287 selected tests passed on each Python version; 44/44 PostgreSQL mutants killed at pinned source. |
 | Canonical AEGIS v4 | Pinned, unchanged; original 91-test run had one skip and original mutation result was 66/68. |
 | AEGIS Crew and Red Team | 22 installed definitions, including 12 Red Team, checked against pin; full qualified dispatch unproven. |
 | Reviewer isolation and independent assurance | **HELD**. Two deterministic public canaries enforced scoped denials, but installed reviewer Bash access is not isolated qualified specialist dispatch; no distinct signer is established. |
