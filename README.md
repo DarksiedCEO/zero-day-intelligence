@@ -47,6 +47,18 @@ uv run --frozen --no-editable mypy
 uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations
 ```
 
+On this macOS host, the default Command Line Tools SDK 27.0 does not link the
+test-owned SysV guard shim. Select the already installed compatible SDK 15.4
+for the native unit profile:
+
+```sh
+GENESIS_TEST_SDK=/Library/Developer/CommandLineTools/SDKs/MacOSX15.4.sdk \
+  uv run --frozen --no-editable pytest tests
+```
+
+The default-SDK failure and the exact-head Python 3.12/3.14 source-bound reruns
+are retained in [native unit matrix evidence](assurance/native-unit-matrix-f0c537d/README.md).
+
 Mutation checks use fresh copies and clean baselines, retain JUnit/raw output,
 and treat collection errors, empty runs, skips and timeouts as inconclusive.
 An existing evidence directory is refused.

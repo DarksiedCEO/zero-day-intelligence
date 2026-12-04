@@ -27,14 +27,27 @@ receipts, source hashes and same-team verifier are retained in
 [`assurance/core-mutations-a3d8301`](../assurance/core-mutations-a3d8301/README.md).
 The two negative controls reject changed outer identity and raw bytes.
 
-The earlier full native unit matrix at `7438ab7` completed **1,414 passed**
-on Python 3.12.14 and **1,414 passed** on Python 3.14.4, with zero failures or
-skips, using real macOS isolation. The ordinary shell sandbox denied native
-isolation and its failed attempt remains recorded. No runtime source files
-changed after that native matrix; later tool and assurance changes still need
-their own exact-head CI. GitHub Actions run
-[`47392517508`](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/47392517508)
-completed successfully at `25615d5`. This is builder-side CI only.
+The full native unit matrix was repeated at `f0c537d` using real macOS
+isolation. The first Python 3.12 run exited 1 with 1,383 passed and 31
+test-owned SysV guard linker failures under this host's default SDK 27.0. That
+failed JUnit is retained. Selecting the repository-documented installed SDK
+15.4, without code or test changes, produced a manual 1,414-pass rerun. The
+source-bound supervisor then independently executed the unit profile on Python
+3.12.14 and 3.14.4: **1,414 passed per interpreter**, zero failures, errors or
+skips, clean source and installed-wheel match. See
+[`assurance/native-unit-matrix-f0c537d`](../assurance/native-unit-matrix-f0c537d/README.md).
+GitHub Actions run
+[`47393539467`](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/47393539467)
+also completed successfully at `f0c537d`. These are builder-side results, not
+independent assurance.
+
+At the same pin, two public synthetic reviewer transport canaries completed
+with actual scoped read/write/network denials and distinct task digests. Their
+source-bound raw receipts are retained in
+[`assurance/reviewer-canary-f0c537d`](../assurance/reviewer-canary-f0c537d/README.md).
+Both explicitly recorded zero model calls, no specialist activation and held
+qualification. They narrow the isolation engineering gap without closing the
+independent reviewer dispatch gate.
 
 Historical endurance, fuzz and mutation evidence was preserved under
 `assurance/mission-budget-endurance-2cf726f`,
@@ -54,7 +67,7 @@ commits and cannot be substituted for current-head execution.
 | Core mutation calibration | 32/32 killed with clean baselines at pinned source. |
 | Canonical AEGIS v4 | Pinned, unchanged; original 91-test run had one skip and original mutation result was 66/68. |
 | AEGIS Crew and Red Team | 22 installed definitions, including 12 Red Team, checked against pin; full qualified dispatch unproven. |
-| Reviewer isolation and independent assurance | **HELD**. Installed reviewer Bash capability is not an isolated environment; no distinct qualified signer is established. |
+| Reviewer isolation and independent assurance | **HELD**. Two deterministic public canaries enforced scoped denials, but installed reviewer Bash access is not isolated qualified specialist dispatch; no distinct signer is established. |
 | Real sports forecasting proving ground | **HELD** pending licensed timestamped data, independently owned holdout and authorized provider/budget decisions. |
 | Production certification | **NOT_CERTIFIED**. |
 
