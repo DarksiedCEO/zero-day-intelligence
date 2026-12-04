@@ -26,11 +26,14 @@ historical malformed UTF-8 image was rejected as `AuditRejected`.
 
 The same 500 indexed cases and seed `73452` from the earlier Python 3.12
 replay completed inside the restricted child. The child recorded 600 API
-observations: 160 accepted calls, 437 `AuditRejected`, and three
+observations: 160 accepted observations, 437 `AuditRejected`, and three
 `OutsideAuditProfile`. File descriptors began, ended and peaked after each
 case at three. The child emitted no stderr and returned zero. No malformed
 SQLite image was opened by the parent verifier; it only checks hashes and
 the case ledger. No provider, payment, model call or real spending occurred.
+The unchanged worker's `accepted_api_calls` field is historically misnamed:
+healthy-control observations contain two API calls. The number 160 is not a
+count of all public API invocations.
 
 `raw.zip` retains the runtime design, prior healthy proof, failed first
 attempt and complete final 12-launch profile. `manifest.json` binds all 123
