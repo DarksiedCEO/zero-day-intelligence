@@ -580,3 +580,16 @@ public synthetic results. In particular, provider routing, workload identity,
 external secrets, protected holdouts, qualified reviewer isolation, signed
 artifacts and independent assurance remain deferred. This inventory is a
 same-team engineering aid, not independent control certification.
+
+## D062 — Remove the expired historical source-soak cutoff
+
+The source endurance driver still capped every run at November 30, 2026,
+making a new source-bound run impossible on December 4. That date belonged to
+one earlier campaign, not the enduring safety boundary. The driver now derives
+an absolute UTC end from its bounded elapsed duration and takes the earlier
+caller-supplied `--deadline-utc` when present. The offline auditor applies the
+same rule. The maximum 13,200-second duration, 440-cycle cap, per-case cap,
+two-control minimum and early refusal of an expired or insufficient deadline
+remain enforced. Focused source-soak and evidence-audit suites passed 73 tests
+per Python interpreter. Existing retained November campaign receipts carried
+the explicit deadline, so their original scope remains identifiable.

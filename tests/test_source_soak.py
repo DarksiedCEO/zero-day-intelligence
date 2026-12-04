@@ -34,9 +34,10 @@ def test_campaign_caps(soak, duration, cycles):
 
 def test_requested_and_earlier_absolute_end(soak):
     assert soak.options_for(50, 2, 30, WALL, None).deadline_utc == WALL + timedelta(seconds=50)
-    absolute = datetime(2026, 11, 30, 1, 45, tzinfo=UTC)
+    later_start = WALL + timedelta(days=10)
     assert (
-        soak.options_for(13200, 440, 30, WALL + timedelta(hours=1), None).deadline_utc == absolute
+        soak.options_for(13200, 440, 30, later_start, None).deadline_utc
+        == later_start + timedelta(seconds=13200)
     )
     earlier = WALL + timedelta(seconds=10)
     assert soak.options_for(50, 2, 30, WALL, earlier).deadline_utc == earlier
@@ -281,7 +282,7 @@ def test_admitted_failure_has_no_retry(soak, driver, monkeypatch, fault):
 
 def test_late_start_refused_before_server(driver):
     driver.time.wall = datetime(2026, 11, 30, 1, 44, 50, tzinfo=UTC)
-    assert driver.run() == 1
+    assert driver.run(2, 180, "--deadline-utc", "2026-11-30T01:45:00Z") == 1
     assert driver.calls == []
 
 

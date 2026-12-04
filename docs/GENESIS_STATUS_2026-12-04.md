@@ -99,6 +99,12 @@ native-permission rerun on Python 3.14. Its first unprivileged attempt had six
 `sandbox-exec` startup failures; those are recorded as an observed host
 permission failure, not relabeled as passing tests.
 
+The source endurance runner had a stale fixed cutoff of November 30, 2026.
+Its bounded duration and optional explicit UTC deadline now govern new runs;
+the offline auditor matches that rule. The 73 focused source-soak and audit
+tests passed on each Python interpreter. A new native endurance result must be
+observed at the repaired commit before calling this runtime path executed.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |

@@ -514,7 +514,7 @@ def run_profile(s: dict[str, Any]) -> tuple[bool, datetime, datetime]:
     arg_deadline = utc(flags["--deadline-utc"]) if "--deadline-utc" in flags else None
     if soak:
         require("--duration-seconds" in flags)
-        expected_deadline = min(start + timedelta(seconds=duration), compact.ABSOLUTE_END)
+        expected_deadline = start + timedelta(seconds=duration)
         if arg_deadline is not None:
             expected_deadline = min(expected_deadline, arg_deadline)
         require(utc(s["deadline_utc"]) == expected_deadline and end <= expected_deadline)

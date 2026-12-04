@@ -9,7 +9,7 @@ import sys
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal, TypedDict
 
@@ -61,7 +61,6 @@ from zero_day.source_gate import ObservationRef  # noqa: E402
 
 MAX_WORK = 13200
 MAX_CYCLES = 440
-ABSOLUTE_END = datetime(2026, 11, 30, 1, 45, tzinfo=UTC)
 SOURCE_INTERVAL = 25
 DATABASE_INTERVAL = 10
 
@@ -75,7 +74,7 @@ def options_for(
 ) -> Options:
     requested = Options(duration, cycles, 7, window, deadline_utc=deadline_utc)
     require(duration <= MAX_WORK and 2 <= cycles <= MAX_CYCLES, "outside campaign bounds")
-    wall_end = min(ABSOLUTE_END, started_wall + timedelta(seconds=duration))
+    wall_end = started_wall + timedelta(seconds=duration)
     if requested.deadline_utc is not None:
         wall_end = min(wall_end, requested.deadline_utc)
     return Options(duration, cycles, 7, window, deadline_utc=wall_end)

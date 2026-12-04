@@ -9,11 +9,10 @@ Run from a clean, pinned checkout with its regular installed wheel and reviewed 
 ```sh
 .venv/bin/python -I tools/soak_source_laboratory.py \
   --output artifacts/source-endurance --pg-bin artifacts/postgres-lab/install/bin \
-  --duration-seconds 13200 --max-cycles 440 --window-seconds 30 \
-  --deadline-utc 2026-11-30T01:45:00Z
+  --duration-seconds 13200 --max-cycles 440 --window-seconds 30
 ```
 
-Use a fresh output path for each invocation. The effective UTC end is the earliest of the requested elapsed duration from launch, the caller's optional deadline and **November 30, 2026 at 01:45 UTC**. Launch after the campaign end fails. Duration must be positive and at most 13,200 seconds. The window accepts 2–30 seconds and defaults to 30. The cycle limit accepts 2–440 and defaults to 440. A late launch uses the remaining window. A 3 hour 40 minute budget describes the maximum work admitted.
+Use a fresh output path for each invocation. The effective UTC end is the earlier of the requested elapsed duration from launch and the caller's optional `--deadline-utc`. An already expired deadline or one too close to admit both required controls fails before server startup. Duration must be positive and at most 13,200 seconds. The window accepts 2–30 seconds and defaults to 30. The cycle limit accepts 2–440 and defaults to 440. A late launch uses the remaining window. A 3 hour 40 minute budget describes the maximum work admitted.
 
 The finite CLI provides the installed-package check, source fingerprint, server validation, owner construction, real source imports, isolated worker startup and return, preparation, guarded completion and historical readback. Every case uses the same source importer, gate, and trusted wall clock. During that case the retained clock and the runner each enforce the earlier global limit and the case's 120-second limit in both monotonic and UTC time. Importer clock history survives the change of case. Source documents are imported before the prediction window begins. The worker receives the original finite request. Each tenant is `cycle-i` using zero-based index `i`; the mission label is `discovery`.
 
