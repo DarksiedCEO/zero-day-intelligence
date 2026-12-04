@@ -78,6 +78,58 @@ def fixture(path):
     return s
 
 
+def test_subsecond_reversal_is_rejected(tmp_path):
+    path = tmp_path / "budget.sqlite"
+    scope = fixture(path)
+    update_event(path, 1, lambda event: dict(event, at="2026-01-01T00:00:00.000001Z"))
+    with pytest.raises(api().AuditRejected, match="decreasing time"):
+        api().audit_snapshot(path, wire(capture(path, scope)))
+
+
+def test_history_digest_matches_independent_version_one_vector(tmp_path):
+    path = tmp_path / "budget.sqlite"
+    _, scope, *_ = owned(path, initialize=True)
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("UPDATE budget_store SET generation=?", ("0" * 64,))
+    update_event(path, 1, lambda event: dict(event, write_id="1" * 64))
+    manifest = wire(capture(path, scope))
+    auditor = api()
+    snapshot = auditor.audit_snapshot(path, manifest)
+    mission = auditor.verify_export(snapshot.export_wire, manifest)
+    assert mission.history_sha256 == (
+        "1c99a007ceed1d59e956652f9a5537b4c3191dd823d34a33356d06db1f7aab69"
+    )
+
+
+def test_absent_selected_mission_is_invalid_capture(tmp_path):
+    path = tmp_path / "budget.sqlite"
+    record = capture(path, fixture(path))
+    record["scope"]["mission_id"] = "missing"
+    auditor = api()
+    with pytest.raises(auditor.AuditRejected) as denied:
+        auditor.audit_snapshot(path, wire(record))
+    assert type(denied.value) is auditor.AuditRejected
+
+
+def test_false_manifest_length_is_denied_before_reading_image(tmp_path, monkeypatch):
+    path = tmp_path / "budget.sqlite"
+    record = capture(path, fixture(path))
+    record["snapshot_bytes"] += 1
+    auditor = api()
+    opens = []
+    original = auditor.os.fdopen
+
+    def observe_open(*args, **kwargs):
+        opens.append(1)
+        return original(*args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(auditor.os, "fdopen", observe_open)
+        with pytest.raises(auditor.AuditRejected, match="size differs"):
+            auditor.audit_snapshot(path, wire(record))
+    assert opens == []
+
+
 def test_golden_recompute_raw_history_and_portable_scope_without_producer(tmp_path, monkeypatch):
     path = tmp_path / "budget.sqlite"
     scope = fixture(path)
