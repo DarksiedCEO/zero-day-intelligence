@@ -80,6 +80,15 @@ remaining outside the checked source set. Its160 focused regression cases
 passed on each interpreter before commit. This changes the local evidence
 review tool, not the canonical AEGIS repository or its held gates.
 
+The PostgreSQL harness and source laboratory control chain now also pass strict
+mypy across 33 configured source files. The focused source, soak, phased and
+evidence suites passed **260 tests per interpreter**. At `df77a8e`, a fresh
+source-bound v3 run under each interpreter completed both public synthetic
+controls on separate owned PostgreSQL servers, with **48 resolved cases** each;
+the offline auditor returned `CONSISTENT` twice. The raw receipts are retained
+in [`assurance/source-loop-df77a8e`](../assurance/source-loop-df77a8e/README.md).
+This is current-source builder proof, not independent certification.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |

@@ -541,3 +541,18 @@ state. The accepted/rejected audit contract was not relaxed. The focused
 laboratory and source-evidence audit suites passed160 cases on each of Python
 3.12 and3.14; Ruff and the expanded29-file mypy gate passed. This is builder
 maintenance of a same-team auditor, not independent assurance.
+
+## D059 — Type check the source laboratory control chain
+
+The owned PostgreSQL harness, source soak controller, phased laboratory and
+source-evidence auditor were outside the default strict mypy file set. The
+controller now narrows optional subprocess pipes, registered selector file
+descriptors, database rows and claimed job leases explicitly. This preserves
+fail-closed behavior when a resource is absent. The phased runner checks for
+a frozen forecast digest before constructing outcomes. All 33 configured files
+pass strict mypy. The focused source/soak/phased suites passed 260 tests on each
+of Python 3.12 and 3.14. At `df77a8e`, two real source-bound public synthetic
+loops on separate owned PostgreSQL servers completed, and both offline audits
+returned `CONSISTENT`; their retained bytes are in
+`assurance/source-loop-df77a8e`. This remains builder evidence with held
+certification.
