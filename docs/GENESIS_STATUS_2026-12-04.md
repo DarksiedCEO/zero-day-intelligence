@@ -58,11 +58,19 @@ observed 117 paced batches, 936 public synthetic missions and 14,976 synthetic
 requests, with no paid provider calls. Those historical runs bind their own
 commits and cannot be substituted for current-head execution.
 
+At `c529a84`, the v3 source-bound loop also completed on Python 3.12 and 3.14
+against separately owned PostgreSQL servers. Each run performed two public
+synthetic controls, resolved 48 cases, stopped normally and passed the existing
+offline consistency auditor. Raw exports and lifecycle records are retained in
+[`assurance/source-loop-c529a84`](../assurance/source-loop-c529a84/README.md).
+This closes an exact-head laboratory execution gap, not the independent or live
+data gates.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |
 | --- | --- |
-| Five-primitive restricted offline loop | Implemented and executed on public synthetic controls. |
+| Five-primitive restricted offline loop | Implemented and executed on public synthetic controls, including a source-bound PostgreSQL run on both Python versions. |
 | Source-matched local install and current-head controls | Verified by same-team hashes and retained SQLite histories. |
 | Core mutation calibration | 32/32 killed with clean baselines at pinned source. |
 | Canonical AEGIS v4 | Pinned, unchanged; original 91-test run had one skip and original mutation result was 66/68. |
