@@ -391,6 +391,7 @@ def run_tests(
     command = [
         str(interpreter),
         "-I",
+        "-B",
         "-c",
         "import sys; sys.path.insert(0, sys.argv.pop(1)); import pytest; "
         "raise SystemExit(pytest.main(sys.argv[1:]))",
