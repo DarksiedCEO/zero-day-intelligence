@@ -530,3 +530,14 @@ matched all 28 installed runtime files. Fresh native controls returned HELD and
 NO_DISCOVERY with certification HELD, and their SQLite histories and source
 identities are retained at `assurance/current-head-smoke-25615d5`. This corrects
 the evidence binding, not the independently held assurance status.
+
+## D058 — Admit the retained-evidence auditor to strict type checking
+
+`tools/audit_laboratory_evidence.py` was excluded from the repository's mypy
+file set and had20 strict type errors. Its validation now narrows parsed value
+types explicitly, reads a registered selector's integer descriptor directly,
+and separates the PostgreSQL lifecycle protocol version from unrelated string
+state. The accepted/rejected audit contract was not relaxed. The focused
+laboratory and source-evidence audit suites passed160 cases on each of Python
+3.12 and3.14; Ruff and the expanded29-file mypy gate passed. This is builder
+maintenance of a same-team auditor, not independent assurance.

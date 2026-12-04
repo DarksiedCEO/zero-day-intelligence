@@ -75,6 +75,11 @@ retained in
 The selected profile excludes forced-stop/crash suites. This is builder-side
 calibration, not AEGIS or production certification.
 
+The retained-evidence auditor is now included in strict mypy rather than
+remaining outside the checked source set. Its160 focused regression cases
+passed on each interpreter before commit. This changes the local evidence
+review tool, not the canonical AEGIS repository or its held gates.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |

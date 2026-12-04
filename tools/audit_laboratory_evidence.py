@@ -56,7 +56,9 @@ def digest(data: bytes) -> str:
 
 
 def safe_path(value: object) -> str:
-    require(type(value) is str and 0 < len(value) <= 2048)
+    if type(value) is not str:
+        raise AuditError("inconsistent laboratory evidence")
+    require(0 < len(value) <= 2048)
     require("\\" not in value and "\x00" not in value)
     require(unicodedata.normalize("NFC", value) == value)
     path = PurePosixPath(value)
@@ -97,17 +99,23 @@ def parse_json(data: bytes) -> Any:
 
 
 def hexadecimal(value: object, pattern: re.Pattern[str] = HEX64) -> str:
-    require(type(value) is str and pattern.fullmatch(value) is not None)
+    if type(value) is not str:
+        raise AuditError("inconsistent laboratory evidence")
+    require(pattern.fullmatch(value) is not None)
     return value
 
 
 def integer(value: object, minimum: int = 0) -> int:
-    require(type(value) is int and value >= minimum)
+    if type(value) is not int:
+        raise AuditError("inconsistent laboratory evidence")
+    require(value >= minimum)
     return value
 
 
 def command(value: object) -> None:
-    require(type(value) is list and 1 <= len(value) <= 256)
+    if type(value) is not list:
+        raise AuditError("inconsistent laboratory evidence")
+    require(1 <= len(value) <= 256)
     require(
         all(type(part) is str and 0 < len(part) <= 32768 and "\x00" not in part for part in value)
     )
@@ -205,7 +213,9 @@ def producer_literal(module: ast.Module, name: str, *, default: object) -> objec
     require(len(declarations) == 1)
     for statement in module.body:
         if isinstance(statement, ast.Assign) and declarations[0] in statement.targets:
-            require(len(statement.targets) == 1 and isinstance(statement.value, ast.Constant))
+            require(len(statement.targets) == 1)
+            if not isinstance(statement.value, ast.Constant):
+                raise AuditError("nonliteral producer declaration")
             return statement.value.value
     raise AuditError("nonliteral producer declaration")
 
@@ -385,23 +395,30 @@ def mutation_roster(body: bytes) -> tuple[list[dict[str, str]], int]:
         if target is None:
             continue
         allowed_stores.add(id(target))
-        require(isinstance(statement.value, ast.Tuple) and statement.value.elts)
+        if not isinstance(statement, (ast.Assign, ast.AugAssign)):
+            raise AuditError("inconsistent laboratory evidence")
+        if not isinstance(statement.value, ast.Tuple):
+            raise AuditError("inconsistent laboratory evidence")
+        require(bool(statement.value.elts))
         for entry in statement.value.elts:
+            if not isinstance(entry, ast.Call):
+                raise AuditError("inconsistent laboratory evidence")
             require(
-                isinstance(entry, ast.Call)
-                and isinstance(entry.func, ast.Name)
+                isinstance(entry.func, ast.Name)
                 and entry.func.id == "Mutation"
                 and len(entry.args) == 5
                 and not entry.keywords
             )
-            require(
-                all(isinstance(arg, ast.Constant) and type(arg.value) is str for arg in entry.args)
-            )
+            literal_args: list[str] = []
+            for arg in entry.args:
+                if not isinstance(arg, ast.Constant) or type(arg.value) is not str:
+                    raise AuditError("inconsistent laboratory evidence")
+                literal_args.append(arg.value)
             roster.append(
                 dict(
                     zip(
                         ("name", "path", "old", "new", "test"),
-                        (arg.value for arg in entry.args),
+                        literal_args,
                         strict=True,
                     )
                 )
@@ -520,14 +537,15 @@ class Reader:
         try:
             with selectors.DefaultSelector() as selector:
                 for index, stream in enumerate(streams):
-                    require(stream is not None)
+                    if stream is None:
+                        raise AuditError("inconsistent laboratory evidence")
                     os.set_blocking(stream.fileno(), False)
                     selector.register(stream, selectors.EVENT_READ, index)
                 while selector.get_map():
                     remaining = deadline - time.monotonic()
                     require(remaining > 0)
                     for key, _events in selector.select(min(remaining, 0.1)):
-                        chunk = os.read(key.fileobj.fileno(), 65536)
+                        chunk = os.read(key.fd, 65536)
                         if not chunk:
                             selector.unregister(key.fileobj)
                             continue
@@ -558,7 +576,9 @@ class Reader:
 def source_hashes(
     reader: Reader, revision: str, values: object, *, include_config: bool = False
 ) -> None:
-    require(type(values) is dict and 1 <= len(values) <= MAX_FILES)
+    if type(values) is not dict:
+        raise AuditError("inconsistent laboratory evidence")
+    require(1 <= len(values) <= MAX_FILES)
     listed = reader.git(
         "ls-tree",
         "-r",
@@ -906,20 +926,21 @@ def audit(repository: Path, bundle: Path) -> dict[str, Any]:
                 require(phase_cases[0] == phase_cases[1])
                 require(phase_subjects[0] == phase_subjects[1])
             if lane == "postgres-mutations":
-                require(server_run is not None)
+                if server_run is None:
+                    raise AuditError("inconsistent laboratory evidence")
                 producer_path = "tools/postgres_lab.py"
                 # A producer absent from old pinned source has the historical protocol.
-                version = 1
+                lifecycle_protocol_version = 1
                 if producer_path in mutation_report["source_hashes"]:
                     producer = reader.blob(revision, producer_path)
-                    version = lifecycle_version(producer)
-                    if version == 2:
+                    lifecycle_protocol_version = lifecycle_version(producer)
+                    if lifecycle_protocol_version == 2:
                         postgres_manifest(mutation_report["server_manifest"], producer)
                         report["limitations"].append(
                             "PostgreSQL binary digests are producer records. The audit checks "
                             "their consistency without reading the original executable bytes."
                         )
-                postgres_lifecycle(mutation_report, server_run, version)
+                postgres_lifecycle(mutation_report, server_run, lifecycle_protocol_version)
             if missing_classnames:
                 limitation = (
                     "Historical mutation JUnit omits classname: "
