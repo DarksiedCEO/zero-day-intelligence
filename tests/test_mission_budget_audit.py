@@ -364,7 +364,11 @@ def test_no_file_sqlite_open_and_security_settings_observed(tmp_path, monkeypatc
     monkeypatch.setattr(sqlite3, "connect", connect)
     os.chmod(path, 0o400)
     try:
-        assert m.audit_snapshot(path, manifest).store_events == 9
+        try:
+            observed = m.audit_snapshot(path, manifest)
+        except m.OutsideAuditProfile as exc:
+            pytest.fail(f"healthy read-only SQLite settings were refused: {exc}")
+        assert observed.store_events == 9
     finally:
         os.chmod(path, 0o600)
     assert observations == [(1, 0, False)]
