@@ -593,3 +593,13 @@ two-control minimum and early refusal of an expired or insufficient deadline
 remain enforced. Focused source-soak and evidence-audit suites passed 73 tests
 per Python interpreter. Existing retained November campaign receipts carried
 the explicit deadline, so their original scope remains identifiable.
+
+## D063 — Retain the repaired endurance receipts at their producer pin
+
+The repaired source soak was run on both supported Python interpreters at
+`83d898c`, each against a separate fresh owned PostgreSQL server. Both returned
+six alternating public synthetic controls, 144 resolved cases, normal server
+reaping and a `CONSISTENT` offline source audit. The raw streams, lifecycle,
+logs and audit outputs are retained under `assurance/source-endurance-83d898c`
+with a 12-file hash manifest and same-team verifier. This does not change the
+held live-data, reviewer or certification gates.

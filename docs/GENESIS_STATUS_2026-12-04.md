@@ -102,8 +102,14 @@ permission failure, not relabeled as passing tests.
 The source endurance runner had a stale fixed cutoff of November 30, 2026.
 Its bounded duration and optional explicit UTC deadline now govern new runs;
 the offline auditor matches that rule. The 73 focused source-soak and audit
-tests passed on each Python interpreter. A new native endurance result must be
-observed at the repaired commit before calling this runtime path executed.
+tests passed on each Python interpreter. At repaired commit `83d898c`, fresh
+source-bound endurance runs on Python 3.12 and 3.14 each completed six public
+synthetic controls, 144 resolved cases, six historical packet replays and normal
+owned-server shutdown within a 120-second work budget. Both offline audits
+returned `CONSISTENT`. Raw receipts are retained in
+[`assurance/source-endurance-83d898c`](../assurance/source-endurance-83d898c/README.md).
+This is builder-side endurance evidence, not independent assurance or real-data
+discovery.
 
 ## Assurance gate disposition
 
