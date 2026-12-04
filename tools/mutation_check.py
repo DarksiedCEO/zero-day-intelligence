@@ -11,6 +11,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import cast
 
 
 @dataclass(frozen=True)
@@ -22,7 +23,7 @@ class Mutation:
     test: str
 
 
-MUTATIONS = (
+MUTATIONS: tuple[Mutation, ...] = (
     Mutation(
         "policy-default-allow",
         "policy.py",
@@ -565,7 +566,7 @@ def main(argv: list[str] | None = None) -> int:
             "killed": sum(
                 item["state"] == "KILLED"
                 for item in results
-                if item["mutation"]["name"] in ORIGINAL_MUTATION_NAMES
+                if cast(dict[str, str], item["mutation"])["name"] in ORIGINAL_MUTATION_NAMES
             ),
             "total": len(ORIGINAL_MUTATION_NAMES),
         },
