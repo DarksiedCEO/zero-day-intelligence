@@ -233,6 +233,7 @@ def test_input_directory_mode_drift_denies_before_worker(owned_parent, monkeypat
         m.run_capsule(ROOT, "public-b", output)
     failure = json.loads((output / "failure.json").read_bytes())
     assert failure["failed_stage"] == "scope"
+    assert failure["error"] == "input directory is not read-only (mode=0o700)"
     assert failure["task_run_calls"] == 0
     assert "scope_command" not in failure
     assert not (output / "receipt.json").exists()

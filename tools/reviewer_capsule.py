@@ -118,7 +118,8 @@ def _snapshot_inputs(directory: Path, expected: dict[str, bytes]) -> dict[str, A
     fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         info = os.fstat(fd)
-        _require(stat.S_IMODE(info.st_mode) == 0o500, "input directory is not read-only")
+        mode = stat.S_IMODE(info.st_mode)
+        _require(mode == 0o500, f"input directory is not read-only (mode={mode:#05o})")
         _require(
             (directory.lstat().st_dev, directory.lstat().st_ino) == (info.st_dev, info.st_ino),
             "input directory identity changed",

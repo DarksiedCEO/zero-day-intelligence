@@ -78,6 +78,8 @@ A postflight failure may leave an inner transport receipt,
 but cannot publish `operator.json`. Refused preflight creates no attempt.
 If the inner owner fails or loses a reservation race, the outer owner does not
 append to a directory it has not acquired.
+An input-directory mode failure records the observed octal mode in the held
+failure diagnostic, before either scoped worker command is dispatched.
 
 ## Limits
 

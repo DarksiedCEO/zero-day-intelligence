@@ -223,6 +223,11 @@ input-directory mode drift did not recur; its cause remains unresolved. The
 [`assurance/reviewer-repeats-9be`](../assurance/reviewer-repeats-9be/README.md).
 Its verifier accepts a clean packet copy and rejects two tampered copies.
 None of these same-team checks establish independent reviewer activation.
+The held input-directory mode failure now records the observed octal mode in
+its diagnostic. A focused native test confirmed that a synthetic change to
+`0o700` still denies dispatch before either scoped worker command, and two
+public transport fixture cases passed. This improves forensics; it does not
+identify the cause of the earlier transient drift.
 
 ## Assurance gate disposition
 
