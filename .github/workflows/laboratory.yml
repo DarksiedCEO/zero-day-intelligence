@@ -35,6 +35,7 @@ jobs:
       - run: uv run --frozen --no-editable python assurance/source-current-9be/verify.py
       - run: uv run --frozen --no-editable python assurance/reviewer-spawn-d98/verify.py
       - run: uv run --frozen --no-editable python assurance/reviewer-repeats-9be/verify.py
+      - run: uv run --frozen --no-editable python assurance/reviewer-mode-b8/verify.py
       - run: uv run --frozen --no-editable python assurance/native-unit-a05c88b/verify.py
       - run: uv run --frozen --no-editable python assurance/current-postgres-profile-aa51591/verify.py
       - run: uv run --frozen --no-editable python assurance/current-postgres-mutations-3700a4a/verify.py

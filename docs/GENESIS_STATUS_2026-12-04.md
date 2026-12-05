@@ -252,6 +252,19 @@ ancestors and `..` aliases before a Git read. Forty-eight focused transport
 and capsule tests passed, with Ruff and strict mypy clean. A public source-bound
 canary remains required after committing this path hardening.
 
+At `b8bf003`, the canonical AEGIS path succeeded in a Python 3.12 public
+canary, while a Python 3.14 attempt failed closed when the input directory
+changed to `0o700`. A serial two-attempt rerun reversed those outcomes:
+Python 3.12 held after a successful scope-probe return but before task launch,
+and Python 3.14 completed. No failed attempt launched the reviewer task or
+published operator success. A same-process local probe observed a worktree
+directory change from `0o500` to `0o700` within 0.2 seconds; a separate
+`/private/tmp` comparison held `0o500` for two seconds. This suggests a
+workspace-specific permission normalizer, but its actor is unproven. The four
+raw attempts and exact-pin verifier are retained in
+[`assurance/reviewer-mode-b8`](../assurance/reviewer-mode-b8/README.md).
+The strict mode check remains in place. Reviewer activation stays **HELD**.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |

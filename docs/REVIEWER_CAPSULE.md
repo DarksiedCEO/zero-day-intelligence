@@ -81,7 +81,13 @@ but cannot publish `operator.json`. Refused preflight creates no attempt.
 If the inner owner fails or loses a reservation race, the outer owner does not
 append to a directory it has not acquired.
 An input-directory mode failure records the observed octal mode in the held
-failure diagnostic, before either scoped worker command is dispatched.
+failure diagnostic. A failed check prevents the reviewer task from launching.
+On this managed workspace, a separate local probe observed an operator-owned
+directory revert from `0o500` to `0o700` within 0.2 seconds even without a
+second tool call. The exact actor is unknown. The capsule may therefore hold
+an attempt before or after the scope probe, but it never launches the reviewer
+task after detecting changed input permissions. Do not retry an existing
+attempt or treat a passed canary as qualified reviewer isolation.
 
 ## Limits
 
