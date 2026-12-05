@@ -196,13 +196,15 @@ def _startup(report: IsolationReport, canaries: tuple[Path, Path]) -> dict[str, 
     return {"backend": report.backend, "checks": [asdict(check) for check in report.checks]}
 
 
-def _scope(result: SandboxResult, expected_sha256: str) -> dict[str, Any]:
+def _scope(
+    result: SandboxResult, expected_sha256: str, expected_identity: dict[str, int]
+) -> dict[str, Any]:
     _require(result.returncode == 0 and result.stderr == "", "actual-scope control failed")
     text = result.stdout
     _require(text.isascii() and 0 < len(text) <= MAX_REPLY_BYTES, "bad scope-control text")
     value = json.loads(text, object_pairs_hook=_pairs, parse_float=_not_integer,
                        parse_constant=_not_integer)
-    _require(isinstance(value, dict) and set(value) == {"checks", "input_sha256"},
+    _require(isinstance(value, dict) and set(value) == {"checks", "input_sha256", "identity"},
              "bad scope-control envelope")
     _require(canonical(value) + "\n" == text, "ambiguous scope-control serialization")
     checks = value["checks"]
@@ -210,6 +212,11 @@ def _scope(result: SandboxResult, expected_sha256: str) -> dict[str, Any]:
              and all(type(v) is bool and v for v in checks.values()),
              "actual task scope did not enforce every control")
     _require(value["input_sha256"] == expected_sha256, "positive scope read differs")
+    identity = value["identity"]
+    _require(type(identity) is dict and set(identity) == set(expected_identity)
+             and all(type(v) is int for v in identity.values())
+             and identity == expected_identity,
+             "scope process identity differs from trusted parent")
     return cast(dict[str, Any], value)
 
 
@@ -220,6 +227,8 @@ def _owner_identity() -> dict[str, Any]:
     executable = Path(sys.executable).resolve()
     return {
         "python": sys.version, "executable": str(executable),
+        "identity": {"uid": os.getuid(), "euid": os.geteuid(),
+                     "gid": os.getgid(), "egid": os.getegid()},
         "executable_sha256": digest(executable.read_bytes()),
         "isolation_source_sha256": digest(imported),
         "tools": {
@@ -372,7 +381,9 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
                                    str(output / "outside-write"), str(listener.getsockname()[1])],
             )
         record["scope_command"] = scope_command
-        record["scope_control"] = _scope(scope_result, task.files[-1].sha256)
+        record["scope_control"] = _scope(
+            scope_result, task.files[-1].sha256, record["owner"]["identity"]
+        )
         record["scope_probe_calls"] = 1
         stage = "task"
         result, command = run("reader.py", [str(inputs / "task.json")])

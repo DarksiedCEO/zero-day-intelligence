@@ -69,6 +69,9 @@ def _require_inner_success(receipt: object, fixture_id: str, repository: Path) -
     record = receipt
     scope = record.get("scope_control")
     checks = scope.get("checks") if type(scope) is dict else None
+    scope_identity = scope.get("identity") if type(scope) is dict else None
+    owner = record.get("owner")
+    owner_identity = owner.get("identity") if type(owner) is dict else None
     startup = record.get("startup")
     native = startup.get("checks") if type(startup) is dict else None
     native_names = (
@@ -101,6 +104,10 @@ def _require_inner_success(receipt: object, fixture_id: str, repository: Path) -
         and type(checks) is dict
         and set(checks) == SCOPE_NAMES
         and all(value is True for value in checks.values())
+        and type(scope_identity) is dict
+        and set(scope_identity) == {"uid", "euid", "gid", "egid"}
+        and all(type(value) is int for value in scope_identity.values())
+        and scope_identity == owner_identity
         and type(startup) is dict
         and type(native) is list
         and startup.get("backend") == "macos-seatbelt"

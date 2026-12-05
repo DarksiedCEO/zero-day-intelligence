@@ -2,13 +2,20 @@
 
 import importlib
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
 
 import pytest
 
-from zero_day.isolation import IsolationCheck, IsolationReport, SandboxRunner, SandboxViolation
+from zero_day.isolation import (
+    IsolationCheck,
+    IsolationReport,
+    SandboxResult,
+    SandboxRunner,
+    SandboxViolation,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -46,6 +53,20 @@ def use_public_reference(monkeypatch):
     return m
 
 
+@pytest.mark.parametrize("field,value", [("euid", "different"), ("gid", "20"), ("extra", 1)])
+def test_scope_rejects_foreign_or_ambiguous_process_identity(field, value):
+    m = capsule()
+    expected = {"uid": os.getuid(), "euid": os.geteuid(),
+                "gid": os.getgid(), "egid": os.getegid()}
+    observed = dict(expected)
+    observed[field] = expected["euid"] + 1 if value == "different" else value
+    reply = {"checks": dict.fromkeys(m.SCOPE_NAMES, True),
+             "input_sha256": "a" * 64, "identity": observed}
+    result = SandboxResult(0, m.canonical(reply) + "\n", "")
+    with pytest.raises(SandboxViolation, match="scope process identity differs"):
+        m._scope(result, "a" * 64, expected)
+
+
 @pytest.mark.parametrize("fixture_id", ["public-a", "public-b"])
 def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
     owned_parent, monkeypatch, fixture_id
@@ -80,6 +101,10 @@ def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
         "deny-outside-write", "deny-loopback-network",
     }
     assert all(value is True for value in result["scope_control"]["checks"].values())
+    expected_identity = {"uid": os.getuid(), "euid": os.geteuid(),
+                         "gid": os.getgid(), "egid": os.getegid()}
+    assert result["scope_control"]["identity"] == expected_identity
+    assert result["owner"]["identity"] == expected_identity
     assert result["policy"]["write_open_host_baselines"] == [
         str(ROOT / "docs/GENESIS_MISSION.md"), str(ROOT / "docs/REVIEWER_CAPSULE.md"),
     ]

@@ -42,7 +42,9 @@ def setup_operator(monkeypatch):
             "fixture_id": fixture_id, "model_invocations": 0,
             "reviewer_activation": "UNVERIFIED", "qualification": "HELD",
             "finder_records_emitted": 0, "attempt_id": "d" * 32,
-            "scope_control": {"checks": dict.fromkeys(m.SCOPE_NAMES, True)},
+            "scope_control": {"checks": dict.fromkeys(m.SCOPE_NAMES, True),
+                              "identity": {"uid": 501, "euid": 501,
+                                           "gid": 20, "egid": 20}},
             "startup": {"backend": "macos-seatbelt", "checks": [
                 {"name": name, "passed": True} for name in (
                     "authorized-execution", "deny-parent-process-environment",
@@ -54,7 +56,8 @@ def setup_operator(monkeypatch):
             "elapsed_before_publication_seconds": 0.1,
             "observed_before_publication_utc": "2026-12-04T00:00:00+00:00",
             "started_utc": "2026-12-04T00:00:00+00:00",
-            "input_manifest": {}, "owner": {}, "policy": {},
+            "input_manifest": {}, "owner": {"identity": {"uid": 501,
+                "euid": 501, "gid": 20, "egid": 20}}, "policy": {},
             "scope_command": {"result": {"returncode": 0, "stderr": ""}},
             "task_command": {"result": {"returncode": 0, "stderr": ""}},
             "task_response": {}, "startup_returned": {},
@@ -194,7 +197,7 @@ def test_operator_refuses_false_inner_receipt(setup_operator, monkeypatch, field
 
 @pytest.mark.parametrize("change", [
     "scope", "startup", "startup-name", "source", "source-path", "fixture",
-    "command", "extra-authority",
+    "command", "extra-authority", "scope-identity",
 ])
 def test_operator_refuses_false_nested_inner_receipt(setup_operator, monkeypatch, change):
     m, output, _, _ = setup_operator
@@ -214,6 +217,8 @@ def test_operator_refuses_false_nested_inner_receipt(setup_operator, monkeypatch
             receipt["source"]["repository"] = "/foreign/source"
         elif change == "command":
             receipt["task_command"]["result"]["returncode"] = 1
+        elif change == "scope-identity":
+            receipt["scope_control"]["identity"]["euid"] = 0
         elif change == "extra-authority":
             receipt["certification"] = "CERTIFIED"
         else:

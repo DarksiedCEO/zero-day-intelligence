@@ -77,7 +77,9 @@ def main() -> None:
 
     checks["deny-loopback-network"] = denied(connect)
     print(json.dumps(
-        {"checks": checks, "input_sha256": hashlib.sha256(body).hexdigest()},
+        {"checks": checks, "input_sha256": hashlib.sha256(body).hexdigest(),
+         "identity": {"uid": os.getuid(), "euid": os.geteuid(),
+                      "gid": os.getgid(), "egid": os.getegid()}},
         sort_keys=True, separators=(",", ":"),
     ))
 
