@@ -207,7 +207,11 @@ class _PinnedReader(Reader):
 def load_reference(repository: Path, fixture_id: str = "public-a") -> BoundInputs:
     """Read only exact public objects, never checkout files or protected corpora."""
     repository = Path(repository).absolute()
-    if repository.is_symlink() or not repository.is_dir():
+    if (
+        not repository.is_dir()
+        or any(part.is_symlink() for part in (repository, *repository.parents))
+        or repository.resolve(strict=True) != repository
+    ):
         raise ValueError("regular canonical source directory required")
     reader = _PinnedReader(repository)
     if (

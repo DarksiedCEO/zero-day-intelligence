@@ -40,6 +40,8 @@ The canonical source is read at commit
 roster's aggregate hash is checked. Only the public `completeness` definition,
 finder contract, guardrails and one closed synthetic fixture are staged. The
 canonical checkout is not modified and no calibration answer is staged or read.
+The source directory must be an existing canonical absolute route with no
+symlink component or `..` alias; aliases are refused before any Git read.
 
 Each attempt reserves its own directory before clocks and records its state.
 Seven fixed staged files are read-only, with separate private scratch and

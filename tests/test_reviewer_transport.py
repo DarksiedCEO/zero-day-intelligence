@@ -74,6 +74,33 @@ def test_exact_public_binding_and_task_are_data_without_activation_authority():
     assert "verdict" not in type(response).model_fields
 
 
+@pytest.mark.parametrize("route", ["leaf", "ancestor", "dotdot"])
+def test_canonical_reference_path_rejects_alias_before_git(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, route: str
+) -> None:
+    m = module()
+    real = tmp_path / "real"
+    repository = real / "repo"
+    repository.mkdir(parents=True)
+    alias = tmp_path / "alias"
+    alias.symlink_to(real, target_is_directory=True)
+    if route == "leaf":
+        leaf = tmp_path / "repo-link"
+        leaf.symlink_to(repository, target_is_directory=True)
+        selected = leaf
+    elif route == "ancestor":
+        selected = alias / "repo"
+    else:
+        selected = repository / ".." / "repo"
+
+    def forbidden_reader(*_args: object, **_kwargs: object) -> object:
+        pytest.fail("noncanonical reference reached Git reader")
+
+    monkeypatch.setattr(m, "_PinnedReader", forbidden_reader)
+    with pytest.raises(ValueError, match="canonical source directory"):
+        m.load_reference(selected)
+
+
 @pytest.mark.parametrize("name", ["definition", "finder_contract", "guardrails"])
 def test_changed_reference_bytes_are_not_a_public_reference(name):
     original = (REFERENCE / {"definition": "definition.md", "finder_contract": "finder-contract.md",

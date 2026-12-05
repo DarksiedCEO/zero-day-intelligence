@@ -237,6 +237,20 @@ either admits a bounded parsed document or raises its explicit deny error;
 51 source-import tests passed on each of Python 3.12 and 3.14, including 500
 generated examples per interpreter. This is parser robustness evidence, not a
 continuous coverage-guided fuzz campaign or evidence of live data quality.
+At `bc24560`, the complete local native Python 3.12 suite first failed with
+31 SysV guard compilation cases and 1,389 passes because the host's default
+SDK 27 linker rejected its target architecture. A second run setting `SDKROOT`
+failed the same 31 cases because that variable is not the test harness's SDK
+selector. Both failed JUnit records remain under ignored local `artifacts/`.
+Using the documented `GENESIS_TEST_SDK` path to installed macOS SDK 15.4,
+the unchanged suite passed **1,420 tests**, zero failures or skips. The hosted
+CI run at that exact commit also passed in
+[`47480038253`](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/47480038253).
+
+The pinned AEGIS source transport now rejects leaf symlinks, symlinked
+ancestors and `..` aliases before a Git read. Forty-eight focused transport
+and capsule tests passed, with Ruff and strict mypy clean. A public source-bound
+canary remains required after committing this path hardening.
 
 ## Assurance gate disposition
 
