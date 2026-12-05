@@ -322,6 +322,9 @@ The exact-pin mutation records are retained at
 [`assurance/core-mutations-646`](../assurance/core-mutations-646/README.md).
 GitHub Actions remains blocked before job steps by the account limit, so
 these results are local builder checks rather than hosted CI evidence.
+At `6ef1fcf`, the complete native Python 3.12 suite passed **1,428 tests**,
+zero failures or skips. Its raw JUnit and exact-pin verifier are retained at
+[`assurance/reviewer-unit312-6ef`](../assurance/reviewer-unit312-6ef/README.md).
 
 At `4ce6cc5`, the complete native PostgreSQL integration suite passed **376
 tests**, zero failures, errors or skips, using a fresh owned server. The local
