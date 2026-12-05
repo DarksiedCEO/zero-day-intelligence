@@ -231,6 +231,12 @@ its diagnostic. A focused native test confirmed that a synthetic change to
 `0o700` still denies dispatch before either scoped worker command, and two
 public transport fixture cases passed. This improves forensics; it does not
 identify the cause of the earlier transient drift.
+A bounded Hypothesis regression now mutates otherwise valid public source
+documents by byte replacement, insertion and deletion. The source importer
+either admits a bounded parsed document or raises its explicit deny error;
+51 source-import tests passed on each of Python 3.12 and 3.14, including 500
+generated examples per interpreter. This is parser robustness evidence, not a
+continuous coverage-guided fuzz campaign or evidence of live data quality.
 
 ## Assurance gate disposition
 

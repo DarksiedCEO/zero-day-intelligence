@@ -4,6 +4,8 @@ import hashlib
 import json
 
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 from zero_day.source_import import SourceImportDenied, parse_source
 
@@ -25,6 +27,32 @@ def test_exact_bytes():
     parsed = parse_source(raw, hashlib.sha256(raw).hexdigest())
     assert parsed.statement == "naïve forecast"
     assert parsed.value == 0.6
+
+
+@settings(max_examples=500, deadline=None)
+@given(
+    operation=st.sampled_from(("replace", "insert", "delete")),
+    position=st.integers(min_value=0, max_value=65535),
+    payload=st.binary(min_size=1, max_size=8),
+)
+def test_mutated_public_document_has_only_admit_or_deny_outcomes(
+    operation: str, position: int, payload: bytes
+) -> None:
+    raw = source()
+    index = position % len(raw)
+    if operation == "replace":
+        raw = raw[:index] + payload + raw[index + 1:]
+    elif operation == "insert":
+        raw = raw[:index] + payload + raw[index:]
+    else:
+        raw = raw[:index] + raw[index + 1:]
+    try:
+        admitted = parse_source(raw, hashlib.sha256(raw).hexdigest())
+    except SourceImportDenied:
+        return
+    assert 0 <= admitted.value <= 1
+    assert 0 <= admitted.baseline_probability <= 1
+    assert 1 <= len(admitted.statement) <= 4096
 
 
 @pytest.mark.parametrize(
