@@ -149,6 +149,20 @@ discovery and source laboratory regressions passed 45 tests, with Ruff clean and
 strict mypy clean across 48 source files. This is a local sandbox control check,
 not qualified Crew or Red Team activation or independent assurance.
 
+The first source-bound run after that change completed both public controls but
+the existing offline auditor rejected its new eight-check startup record. Hosted
+CI at `6631394` and `7dfc82d` failed on historical audit compatibility; those
+failures remain visible. The auditor now derives the required startup proof from
+the run's pinned Git ancestry, preserving seven-check historical packets and
+requiring eight checks for runs after the process-spawn proof. It no longer
+requires the auditor's current source digest to equal a historical packet's
+digest; the packet still binds exact source blobs at its claimed Git pin and its
+declared installed-wheel inventory. The corrected auditor accepted the new run
+as `CONSISTENT` with 48 resolved synthetic cases. A rewrapped copy missing the
+new spawn check was rejected as `INCONSISTENT`. The full native Python 3.12 unit
+suite then passed **1,416 tests** with zero failures or skips. These are
+same-team consistency checks, not independent attestations.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |

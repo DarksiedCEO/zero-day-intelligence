@@ -37,7 +37,6 @@ from audit_laboratory_evidence import (  # noqa: E402
 from soak_laboratory import MAX_DATABASE_BYTES, MAX_OUTPUT_BYTES  # noqa: E402
 from soak_laboratory import parse_deadline_utc as utc  # noqa: E402
 
-from zero_day.controller import code_digest  # noqa: E402
 from zero_day.evidence import BoundObservationReceipt, SourceSpan  # noqa: E402
 from zero_day.forecast_book import (  # noqa: E402
     FrozenForecastBundle,
@@ -65,6 +64,7 @@ from zero_day.source_gate import EvidenceScope  # noqa: E402
 from zero_day.source_import import parse_source  # noqa: E402
 
 MAX_LINE = 1024 * 1024
+SPAWN_PROOF_COMMIT = "66313943e1b2317411dfab98cf6440ebfdc13916"
 
 
 class Failure(TypedDict):
@@ -113,7 +113,7 @@ class GitReader(base.Reader):
         return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
 
 
-def source_identity(s: dict[str, Any], commit: str, tree: str) -> tuple[str, str]:
+def source_identity(s: dict[str, Any], commit: str, tree: str) -> tuple[str, str, bool]:
     git = GitReader(ROOT)
     for oid in (commit, tree):
         hexadecimal(oid, base.HEX40)
@@ -164,7 +164,13 @@ def source_identity(s: dict[str, Any], commit: str, tree: str) -> tuple[str, str
     installed = s["installed"]
     require(len(runtime) == 28 and installed["files"] == runtime and installed["editable"] is False)
     code = digest(canonical(runtime).encode())
-    require(code == code_digest())
+    # The packet is bound to its Git source and recorded wheel bytes. Requiring
+    # the auditor's *current* runtime digest would make historical pins
+    # unverifiable after an unrelated source change.
+    spawn_required = (
+        git.git("merge-base", SPAWN_PROOF_COMMIT, commit).decode().strip()
+        == SPAWN_PROOF_COMMIT
+    )
     require(hexadecimal(source["interpreter_sha256"]) == installed["executable_sha256"])
     require(
         Path(source["interpreter"]).is_absolute() and Path(installed["executable"]).is_absolute()
@@ -181,7 +187,7 @@ def source_identity(s: dict[str, Any], commit: str, tree: str) -> tuple[str, str
         / "site-packages"
         / "zero_day"
     )
-    return "CPython-" + version, code
+    return "CPython-" + version, code, spawn_required
 
 
 @contextmanager
@@ -268,13 +274,16 @@ def lifecycle(root: int, s: dict[str, Any]) -> tuple[str, str]:
     return lab_id, database
 
 
-def worker_sources(r: dict[str, Any], prep: SourcePreparationRequest, frozen: FrozenForecastBundle,
-                   events: list[Event], sampled: bool) -> tuple[datetime, str]:
+def worker_sources(
+    r: dict[str, Any], prep: SourcePreparationRequest, frozen: FrozenForecastBundle,
+    events: list[Event], sampled: bool, spawn_required: bool,
+) -> tuple[datetime, str]:
     capture = r["worker_capture"]
-    finite.validate_worker(capture, prep, frozen, r["fixture"])
+    finite.validate_worker(capture, prep, frozen, r["fixture"], require_spawn=spawn_required)
     finite.validate_checkpoint_worker(capture, events)
     checks = capture["startups"][0]["checks"]
-    require(len(checks) == 7 and all(c["passed"] is True for c in checks))
+    require(len(checks) == (8 if spawn_required else 7)
+            and all(c["passed"] is True for c in checks))
     worker = capture["workers"][0]
     require(integer(worker["result"]["returncode"]) == 0)
     for name, body in (
@@ -341,7 +350,7 @@ def worker_sources(r: dict[str, Any], prep: SourcePreparationRequest, frozen: Fr
 
 def verify_cycle(
     r: dict[str, Any], i: int, soak: bool, build: _PacketBuild, lab_id: str, database: str,
-    installed_exe: str, schema: str | None,
+    installed_exe: str, schema: str | None, spawn_required: bool,
 ) -> tuple[datetime, datetime, EvidenceScope]:
     sampled = not soak or compact.source_sample(i)
     fields = CYCLE_FIELDS | (COMPACT_FIELDS if soak else {"historical_packet"})
@@ -459,7 +468,7 @@ def verify_cycle(
     require(
         _read_tail(events, definition, ready.admission).experiment.evaluation == packet.evaluation
     )
-    start, source_hash = worker_sources(r, prep, frozen, events, sampled)
+    start, source_hash = worker_sources(r, prep, frozen, events, sampled, spawn_required)
     worker_argv = r["worker_capture"]["workers"][0]["argv"]
     require(
         len(worker_argv) == 4
@@ -600,7 +609,7 @@ def audit(bundle: Path, expected_commit: str, expected_tree: str) -> dict[str, A
             soak, started, finished = run_profile(s)
             require(heartbeat["attempts"] == cycles * (2 if soak else 1))
             stage = "source"
-            runtime, code = source_identity(s, expected_commit, expected_tree)
+            runtime, code, spawn_required = source_identity(s, expected_commit, expected_tree)
             build: _PacketBuild = {"runtime_id":runtime, "code_sha256":code,
                                    "primitive_registry_sha256":registry_digest()}
             stage = "lifecycle"
@@ -630,7 +639,7 @@ def audit(bundle: Path, expected_commit: str, expected_tree: str) -> dict[str, A
                     require(line == (canonical(r) + "\n").encode())
                     start, completed, this_scope = verify_cycle(
                         r, count, soak, build, lab_id, database, s["installed"]["executable"],
-                        s["schema"] if soak else None,
+                        s["schema"] if soak else None, spawn_required,
                     )
                     require(scope is None or this_scope == scope)
                     scope = this_scope

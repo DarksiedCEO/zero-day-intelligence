@@ -224,6 +224,7 @@ def worker_fixture(t):
     names = [
         "authorized-execution",
         "deny-parent-process-environment",
+        "deny-process-spawn",
         "deny-outside-write",
         "deny-loopback-network",
         "deny-read:/public/fixtures.py",
@@ -260,7 +261,8 @@ def test_worker_export_has_positive_coherent_control():
 
 
 @pytest.mark.parametrize(
-    "fault", ["content", "provenance", "reply", "startup", "labels", "double-dispatch"]
+    "fault", ["content", "provenance", "reply", "startup", "missing-spawn",
+              "labels", "double-dispatch"]
 )
 def test_worker_export_rejects_incoherent_or_leaking_control(fault):
     t = load()
@@ -279,6 +281,11 @@ def test_worker_export_rejects_incoherent_or_leaking_control(fault):
         worker["result"]["stdout"] = json.dumps(value)
     elif fault == "startup":
         capture["startups"][0]["checks"][0]["passed"] = False
+    elif fault == "missing-spawn":
+        capture["startups"][0]["checks"] = [
+            check for check in capture["startups"][0]["checks"]
+            if check["name"] != "deny-process-spawn"
+        ]
     else:
         capture["workers"].append(worker.copy())
     worker["input_raw"] = json.dumps(request)

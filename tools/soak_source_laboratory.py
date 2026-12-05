@@ -152,7 +152,9 @@ def source_array_digest(
     return _hash(canonical(sources))
 
 
-def project(record: dict[str, Any], index: int, kind: str) -> dict[str, Any]:
+def project(
+    record: dict[str, Any], index: int, kind: str, *, require_spawn: bool = True
+) -> dict[str, Any]:
     """Audit the export boundary after the canonical finite case ran and reopened its mission."""
     prep = SourcePreparationRequest.model_validate_json(canonical(record["preparation"]))
     ready = SourcePreparationReceipt.model_validate_json(canonical(record["prepared"]))
@@ -220,7 +222,9 @@ def project(record: dict[str, Any], index: int, kind: str) -> dict[str, Any]:
     require(head == packet.ledger_head_sha256, "retained ledger head differs")
     _validate_checkpoint(prep, packet.definition_sha256, events[2], ready.admission)
     require(events[2].sha256 == packet.checkpoint_sha256, "source checkpoint head differs")
-    finite.validate_worker(record["worker_capture"], prep, frozen, kind)
+    finite.validate_worker(
+        record["worker_capture"], prep, frozen, kind, require_spawn=require_spawn
+    )
     finite.validate_checkpoint_worker(record["worker_capture"], events)
     worker = record["worker_capture"]["workers"][0]
     require(

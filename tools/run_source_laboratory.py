@@ -215,6 +215,8 @@ def validate_worker(
     preparation: SourcePreparationRequest,
     frozen: FrozenForecastBundle,
     kind: str,
+    *,
+    require_spawn: bool = True,
 ) -> None:
     require(
         len(capture["startups"]) == len(capture["workers"]) == 1,
@@ -231,6 +233,7 @@ def validate_worker(
         {
             "authorized-execution",
             "deny-parent-process-environment",
+            *(("deny-process-spawn",) if require_spawn else ()),
             "deny-outside-write",
             "deny-loopback-network",
         }

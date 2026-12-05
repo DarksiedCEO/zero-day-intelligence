@@ -173,7 +173,7 @@ def compact_data():
     samples = []
     previous = summary["started_at"]
     for i, r in enumerate(records):
-        projected = auditor.compact.project(r, i, r["fixture"])
+        projected = auditor.compact.project(r, i, r["fixture"], require_spawn=False)
         observed = r["completed_at"]
         entry = (
             dict(ordinal=i + 1, phase="cycle", observed_at=observed, bytes=12345)
