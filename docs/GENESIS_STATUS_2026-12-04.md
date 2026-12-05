@@ -265,6 +265,14 @@ raw attempts and exact-pin verifier are retained in
 [`assurance/reviewer-mode-b8`](../assurance/reviewer-mode-b8/README.md).
 The strict mode check remains in place. Reviewer activation stays **HELD**.
 
+At `4ce6cc5`, the complete native PostgreSQL integration suite passed **376
+tests**, zero failures, errors or skips, using a fresh owned server. The local
+full-unit and PostgreSQL JUnit records, including both failed SDK selection
+attempts, are retained in
+[`assurance/native-current-bc-4ce`](../assurance/native-current-bc-4ce/README.md).
+The packet verifier checks the source pins, bytes and counts. It does not turn
+builder execution into independent certification.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |
