@@ -353,6 +353,10 @@ extra authority claims. Fifty-eight focused native tests passed, followed
 by four source-bound public canaries. The exact-pin records and six packet
 negative controls are retained at
 [`assurance/reviewer-closed-84b`](../assurance/reviewer-closed-84b/README.md).
+At `18bd1b8`, both complete native unit profiles passed **1,449 tests**
+each with zero failures or skips. Their raw JUnit and exact-pin verifier are
+retained at
+[`assurance/reviewer-postfix-unit-18b`](../assurance/reviewer-postfix-unit-18b/README.md).
 
 At `4ce6cc5`, the complete native PostgreSQL integration suite passed **376
 tests**, zero failures, errors or skips, using a fresh owned server. The local
