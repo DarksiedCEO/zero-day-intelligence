@@ -52,6 +52,8 @@ jobs:
       - run: uv run --frozen --no-editable python assurance/reviewer-baseline-8a5/negative.py
       - run: uv run --frozen --no-editable python assurance/reviewer-cleanup-3cf/verify.py
       - run: uv run --frozen --no-editable python assurance/reviewer-cleanup-3cf/negative.py
+      - run: uv run --frozen --no-editable python assurance/reviewer-outer-c82/verify.py
+      - run: uv run --frozen --no-editable python assurance/reviewer-outer-c82/negative.py
       - run: uv run --frozen --no-editable python assurance/reviewer-unit-634/verify.py
       - run: uv run --frozen --no-editable python assurance/reviewer-unit-634/negative.py
       - run: uv run --frozen --no-editable python assurance/reviewer-unit314-e2/verify.py

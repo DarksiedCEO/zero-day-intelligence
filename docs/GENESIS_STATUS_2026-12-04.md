@@ -335,6 +335,12 @@ At `bffac14`, both complete native unit profiles passed **1,430 tests**
 each with zero failures or skips. Their raw JUnit and exact-pin verifier are
 retained at
 [`assurance/reviewer-postfix-unit-bff`](../assurance/reviewer-postfix-unit-bff/README.md).
+At `c82ed00`, the outer reviewer operator began checking the semantics of
+the inner held receipt before publishing its own success. Fifty-three
+focused native tests passed, including false-return injections. Four
+source-bound public canaries then passed on both runtimes; their records
+and semantic tamper controls are retained at
+[`assurance/reviewer-outer-c82`](../assurance/reviewer-outer-c82/README.md).
 
 At `4ce6cc5`, the complete native PostgreSQL integration suite passed **376
 tests**, zero failures, errors or skips, using a fresh owned server. The local
