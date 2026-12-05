@@ -1,0 +1,54 @@
+# AEGIS reviewer dispatch gate
+
+**State: HELD.** This is an engineering handoff for qualified independent
+review, not an AEGIS verdict or an authorization to run a paid model.
+
+## Source and current observation
+
+The canonical AEGIS source is pinned at commit
+`7085b69661fb7e83557f74e0a75b74c7ca9e8e6a`, tree
+`9c34548e3c5e2c9e4c7c0d8f1b4518f28f4ef784`. A read-only Git-object
+inspection found 22 agent definitions, including 12 Red Team definitions.
+Every definition has one `tools:` declaration that includes `Bash`.
+
+The installed Claude settings were observed with `PreToolUse` matcher `*`,
+`disableAllHooks: false`, and a command that references `aegis_protect.py`.
+This checks configuration presence only. The pinned hook describes itself
+as a write-protection layer and explicitly allows read-only Bash commands.
+It does not enforce custody of calibration answers or hidden holdouts.
+Role prose limiting Bash uses is not an operating-system read boundary.
+
+The Zero-Day reviewer capsule has completed fixed public source-bound
+transport canaries with nine native startup checks and twelve actual scope
+checks. Its trusted parent established nonmutating host write-open baselines;
+the sandboxed fixed reader was denied reads and write-opens outside staged
+inputs. No model or AEGIS specialist was dispatched. No protected answer
+was opened. These are builder controls, not independent reviewer isolation.
+
+## Evidence required to lift the hold
+
+1. A distinct reviewer operator and signer own an isolated runtime and its
+   permissions. The implementation owner cannot alter that runtime's policy,
+   hidden answers or final attestation.
+2. The runtime admits only the pinned target commit/tree, required public
+   definitions and bounded reviewer input. Protected calibration answers,
+   hidden holdouts and production credentials are absent from reviewer
+   readable scope. The reviewer has no write route to the implementation
+   branch, canonical AEGIS, Git metadata or evaluation policy.
+3. Executable negative controls prove read, write, process and network
+   boundaries under the **same effective identity and launch path** used by
+   the reviewer. A denied read of a public file is useful but does not replace
+   proof of protected-answer custody by the independent owner.
+4. A real specialist dispatch records the exact agent definition hash,
+   model/provider identity, tool grants, environment identity, target source
+   identity, task input hash, output hash, exit state and budget. The full
+   Crew and Red Team must be dispatchable as their assigned tasks require.
+5. Calibration and hostile review use independently owned answers and
+   reproduce the target revision. A distinct signer evaluates findings and
+   the deterministic AEGIS verdict. Any missing or inconclusive requirement
+   retains **HELD** or **NOT_CERTIFIED**.
+
+Until this evidence exists, a configured hook, public canary, local test
+suite or same-team evidence verifier cannot promote reviewer activation.
+No canonical AEGIS modification, paid provider call, merge or deployment is
+authorized by this handoff.

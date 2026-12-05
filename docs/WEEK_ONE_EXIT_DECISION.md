@@ -31,7 +31,8 @@ packets are listed in [the engineering status](GENESIS_STATUS_2026-12-04.md).
 2. Prove a reviewer environment cannot read protected calibration keys,
    independently owned holdouts or production credentials and cannot write to
    the implementation branch. Record an actual qualified AEGIS Crew and Red
-   Team dispatch, or retain the assurance hold.
+   Team dispatch, or retain the assurance hold. The exact remaining boundary
+   is recorded in [the reviewer dispatch gate](AEGIS_REVIEWER_DISPATCH_GATE.md).
 3. Obtain licensed timestamped outcome data, a protected holdout owner and
    explicit provider/budget authority. Freeze chronological predictions and
    cutoff baselines before outcomes, then run the named score comparison.
