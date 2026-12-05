@@ -33,8 +33,24 @@ def setup_operator(monkeypatch):
     def transport(repository, fixture_id, output):
         calls.append("transport")
         output.mkdir(mode=0o700)
-        receipt = {"transport_completed": True, "qualification": "HELD",
-                   "model_invocations": 0, "attempt_id": "d" * 32}
+        receipt = {
+            "execution_kind": "DETERMINISTIC_TRANSPORT_CANARY",
+            "transport_completed": True, "staging_cleanup_confirmed": True,
+            "input_integrity_confirmed": True,
+            "task_run_calls": 1, "scope_probe_calls": 1,
+            "fixture_id": fixture_id, "model_invocations": 0,
+            "reviewer_activation": "UNVERIFIED", "qualification": "HELD",
+            "finder_records_emitted": 0, "attempt_id": "d" * 32,
+            "scope_control": {"checks": dict.fromkeys(m.SCOPE_NAMES, True)},
+            "startup": {"backend": "macos-seatbelt", "checks": [
+                {"name": name, "passed": True} for name in (
+                    "authorized-execution", "deny-parent-process-environment",
+                    "deny-process-spawn", "deny-outside-write", "deny-loopback-network",
+                    *(f"deny-read:/synthetic-{index}" for index in range(4)),
+                )
+            ]},
+            "source": {"commit": m.AEGIS_COMMIT, "tree": m.AEGIS_TREE},
+        }
         (output / "receipt.json").write_bytes((m.canonical(receipt) + "\n").encode())
         return receipt
 
@@ -89,6 +105,65 @@ def test_changed_post_source_keeps_transport_but_no_operator_success(setup_opera
     failure = json.loads((output / "operator-failure.json").read_bytes())
     assert failure["qualification"] == "HELD"
     assert failure["stage"] == "postflight"
+
+
+@pytest.mark.parametrize("field,bad", [
+    ("transport_completed", False),
+    ("staging_cleanup_confirmed", False),
+    ("input_integrity_confirmed", False),
+    ("task_run_calls", True),
+    ("scope_probe_calls", 0),
+    ("model_invocations", 1),
+    ("reviewer_activation", "VERIFIED"),
+    ("qualification", "QUALIFIED"),
+    ("finder_records_emitted", 1),
+])
+def test_operator_refuses_false_inner_receipt(setup_operator, monkeypatch, field, bad):
+    m, output, _, _ = setup_operator
+    original = m.run_capsule
+
+    def false_receipt(*args):
+        receipt = original(*args)
+        receipt[field] = bad
+        (output / "receipt.json").write_bytes((m.canonical(receipt) + "\n").encode())
+        return receipt
+
+    monkeypatch.setattr(m, "run_capsule", false_receipt)
+    with pytest.raises(ValueError, match="complete held transport receipt"):
+        m.run(ROOT, "public-a", output)
+    assert not (output / "operator.json").exists()
+    failure = json.loads((output / "operator-failure.json").read_bytes())
+    assert failure["stage"] == "transport_validation"
+
+
+@pytest.mark.parametrize("change", [
+    "scope", "startup", "startup-name", "source", "fixture",
+])
+def test_operator_refuses_false_nested_inner_receipt(setup_operator, monkeypatch, change):
+    m, output, _, _ = setup_operator
+    original = m.run_capsule
+
+    def false_receipt(*args):
+        receipt = original(*args)
+        if change == "scope":
+            receipt["scope_control"]["checks"]["deny-aegis-source-read"] = False
+        elif change == "startup":
+            receipt["startup"]["checks"][0]["passed"] = False
+        elif change == "startup-name":
+            receipt["startup"]["checks"][0]["name"] = "irrelevant"
+        elif change == "source":
+            receipt["source"]["tree"] = "0" * 40
+        else:
+            receipt["fixture_id"] = "public-b"
+        (output / "receipt.json").write_bytes((m.canonical(receipt) + "\n").encode())
+        return receipt
+
+    monkeypatch.setattr(m, "run_capsule", false_receipt)
+    with pytest.raises(ValueError, match="complete held transport receipt"):
+        m.run(ROOT, "public-a", output)
+    assert not (output / "operator.json").exists()
+    failure = json.loads((output / "operator-failure.json").read_bytes())
+    assert failure["stage"] == "transport_validation"
 
 
 @pytest.mark.parametrize("replacement", [b"x", None])

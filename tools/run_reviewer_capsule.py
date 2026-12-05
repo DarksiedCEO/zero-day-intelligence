@@ -14,12 +14,13 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import verify_laboratory as verification  # noqa: E402
 from reviewer_capsule import (  # noqa: E402
+    SCOPE_NAMES,
     _read_checked,
     _utc,
     _write_private,
     run_capsule,
 )
-from reviewer_transport import FIXTURES, canonical, digest  # noqa: E402
+from reviewer_transport import AEGIS_COMMIT, AEGIS_TREE, FIXTURES, canonical, digest  # noqa: E402
 from soak_laboratory import publish_exclusively  # noqa: E402
 
 from zero_day.isolation import SandboxRunner  # noqa: E402
@@ -37,6 +38,59 @@ def _preflight(deadline: float) -> dict[str, Any]:
         python, verification.selected_environment(verification.Options()), deadline,
     )
     return {"source": source, "installed": installed}
+
+
+def _require_inner_success(receipt: object, fixture_id: str) -> None:
+    """An inner returned object cannot turn a failed canary into operator success."""
+    if type(receipt) is not dict:
+        raise ValueError("complete held transport receipt required")
+    record = receipt
+    scope = record.get("scope_control")
+    checks = scope.get("checks") if type(scope) is dict else None
+    startup = record.get("startup")
+    native = startup.get("checks") if type(startup) is dict else None
+    native_names = (
+        {item["name"] for item in native}
+        if type(native) is list
+        and all(type(item) is dict and type(item.get("name")) is str for item in native)
+        else set()
+    )
+    source = record.get("source")
+    if not (
+        record.get("execution_kind") == "DETERMINISTIC_TRANSPORT_CANARY"
+        and record.get("transport_completed") is True
+        and record.get("staging_cleanup_confirmed") is True
+        and record.get("input_integrity_confirmed") is True
+        and type(record.get("task_run_calls")) is int
+        and record.get("task_run_calls") == 1
+        and type(record.get("scope_probe_calls")) is int
+        and record.get("scope_probe_calls") == 1
+        and record.get("fixture_id") == fixture_id
+        and type(record.get("model_invocations")) is int
+        and record.get("model_invocations") == 0
+        and record.get("reviewer_activation") == "UNVERIFIED"
+        and record.get("qualification") == "HELD"
+        and type(record.get("finder_records_emitted")) is int
+        and record.get("finder_records_emitted") == 0
+        and type(checks) is dict
+        and set(checks) == SCOPE_NAMES
+        and all(value is True for value in checks.values())
+        and type(startup) is dict
+        and type(native) is list
+        and startup.get("backend") == "macos-seatbelt"
+        and len(native) == 9
+        and len(native_names) == 9
+        and {
+            "authorized-execution", "deny-parent-process-environment",
+            "deny-process-spawn", "deny-outside-write", "deny-loopback-network",
+        } <= native_names
+        and sum(name.startswith("deny-read:") for name in native_names) == 4
+        and all(type(item) is dict and item.get("passed") is True for item in native)
+        and type(source) is dict
+        and source.get("commit") == AEGIS_COMMIT
+        and source.get("tree") == AEGIS_TREE
+    ):
+        raise ValueError("complete held transport receipt required")
 
 
 def run(repository: Path, fixture_id: str, output: Path) -> dict[str, Any]:
@@ -62,6 +116,8 @@ def run(repository: Path, fixture_id: str, output: Path) -> dict[str, Any]:
     try:
         receipt = run_capsule(Path(repository), fixture_id, output)
         owned = True
+        stage = "transport_validation"
+        _require_inner_success(receipt, fixture_id)
         stage = "transport_readback"
         body = (canonical(receipt) + "\n").encode()
         receipt_identity = _read_checked(output / "receipt.json", body)

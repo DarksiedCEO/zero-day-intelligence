@@ -79,8 +79,10 @@ trusted evidence label, emit an AEGIS finding or grant itself authority.
   command results and local owner identities. Its existence alone does not prove
   that the outer pinned-source check completed.
 - `operator.json`: authoritative completion of this operator's source-bound
-  transport. It binds the inner receipt hash to matching pre/post Git and
-  installed-runtime manifests.
+  transport. It requires a complete held inner receipt, including confirmed
+  cleanup, one task and scope probe, passing native/scope controls, zero model
+  calls and pinned AEGIS source identity. It binds the inner receipt hash to
+  matching pre/post Git and installed-runtime manifests.
 - `failure.json` and `operator-failure.json`: best-effort diagnostics for the
   corresponding owner. Diagnostic persistence failure never becomes success.
 
