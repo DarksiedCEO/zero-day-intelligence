@@ -18,7 +18,8 @@ files and archive bytes. Recheck from the repository root:
 .venv/bin/python assurance/core-mutations-402/negative.py
 ```
 
-The verifier checks both attempts and the producer Git tree. The two
-negative controls reject changed manifest/archive bytes. This remains builder
+The verifier checks both attempts and the producer Git tree. An untouched
+copied packet must pass before the two negative controls reject changed
+manifest/archive bytes. This remains builder
 calibration evidence. Independent AEGIS assurance and production certification
 remain **HELD**.

@@ -23,8 +23,10 @@ def rejected(directory: Path) -> bool:
 
 def main() -> None:
     with tempfile.TemporaryDirectory(prefix="core-mutation-negative-", dir=HERE.parent) as temp:
-        destination = Path(temp) / "packet"
-        shutil.copytree(HERE, destination)
+        destination = Path(temp)
+        shutil.copytree(HERE, destination, dirs_exist_ok=True)
+        if rejected(destination):
+            raise AssertionError("untampered packet was rejected")
         manifest = destination / "manifest.json"
         original = manifest.read_bytes()
         edited = json.loads(original)
@@ -39,7 +41,7 @@ def main() -> None:
         archive.write_bytes(data)
         if not rejected(destination):
             raise AssertionError("changed raw archive was accepted")
-    print("2/2 negative controls rejected")
+    print("untampered copy accepted; 2/2 negative controls rejected")
 
 
 if __name__ == "__main__":

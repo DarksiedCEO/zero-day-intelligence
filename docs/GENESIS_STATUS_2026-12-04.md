@@ -315,6 +315,12 @@ limit, stopped their fresh owned PostgreSQL servers and returned `CONSISTENT`
 offline audits. Positive controls stayed `HELD`; negative controls stayed
 `NO_DISCOVERY`. The raw, exact-pin packet is
 [`assurance/source-soak-e4`](../assurance/source-soak-e4/README.md).
+The initial endurance tamper harness copied its verifier one directory too
+deep, so an untouched copy failed for a path reason before tampering. That
+made its original negative-control result inconclusive. The corrected harness
+first requires an untouched copy to pass, then confirms that changed manifest
+and archive bytes are rejected. The core mutation packet's negative control
+also now requires an untouched copy to pass.
 
 ## Assurance gate disposition
 
