@@ -310,6 +310,9 @@ Four new source-bound canaries passed, retained at
 [`assurance/reviewer-baseline-8a5`](../assurance/reviewer-baseline-8a5/README.md).
 The focused reviewer suite passed **21 tests**. This still does not qualify
 Claude reviewer isolation or independent assurance.
+At `9b14a25`, the complete native Python 3.14 suite passed **1,428 tests**,
+zero failures or skips. Its raw JUnit and exact-pin verifier are retained at
+[`assurance/reviewer-unit314-9b14`](../assurance/reviewer-unit314-9b14/README.md).
 
 At `4ce6cc5`, the complete native PostgreSQL integration suite passed **376
 tests**, zero failures, errors or skips, using a fresh owned server. The local
