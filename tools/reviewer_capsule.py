@@ -385,6 +385,7 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
         staging = None
         cleanup.cleanup()
         _require(not stage_root.exists(), "private staging root remains after cleanup")
+        record["staging_cleanup_confirmed"] = True
         stage = "publication"
         record["elapsed_before_publication_seconds"] = time.monotonic() - started
         record["observed_before_publication_utc"] = _utc()

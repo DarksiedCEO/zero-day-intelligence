@@ -61,6 +61,7 @@ def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
     assert result["qualification"] == "HELD"
     assert result["finder_records_emitted"] == 0
     assert result["input_integrity_confirmed"] is True
+    assert result["staging_cleanup_confirmed"] is True
     assert json.loads((output / "receipt.json").read_bytes()) == result
     inputs = Path(result["task_command"]["read_roots"][0])
     scratch = Path(result["task_command"]["write_root"])
@@ -139,6 +140,7 @@ def test_staging_cleanup_failure_cannot_publish_success(owned_parent, monkeypatc
     assert failure["failed_stage"] == "cleanup"
     assert failure["task_run_calls"] == 1
     assert failure["transport_completed"] is False
+    assert "staging_cleanup_confirmed" not in failure
     assert not (output / "receipt.json").exists()
 
 
@@ -171,6 +173,7 @@ def test_staging_cleanup_that_leaves_directory_cannot_publish_success(
         failure = json.loads((output / "failure.json").read_bytes())
         assert failure["failed_stage"] == "cleanup"
         assert failure["task_run_calls"] == 1
+        assert "staging_cleanup_confirmed" not in failure
         assert not (output / "receipt.json").exists()
     finally:
         for temporary in created:
