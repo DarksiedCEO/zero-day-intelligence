@@ -304,6 +304,12 @@ raw records and tamper controls are retained at
 The local native Python 3.12 regression suite after the first change passed
 **1,425 tests**; focused reviewer tests after the second passed **20 tests**.
 Neither canary opened protected calibration keys or activated a model.
+At `8a5398c`, the operator additionally required a successful nonmutating
+host write-open of each public probe file before testing its sandbox denial.
+Four new source-bound canaries passed, retained at
+[`assurance/reviewer-baseline-8a5`](../assurance/reviewer-baseline-8a5/README.md).
+The focused reviewer suite passed **21 tests**. This still does not qualify
+Claude reviewer isolation or independent assurance.
 
 At `4ce6cc5`, the complete native PostgreSQL integration suite passed **376
 tests**, zero failures, errors or skips, using a fresh owned server. The local
