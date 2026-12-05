@@ -61,6 +61,8 @@ jobs:
       - run: uv run --frozen --no-editable python assurance/reviewer-soak-36d/verify.py
       - run: uv run --frozen --no-editable python assurance/reviewer-soak-36d/negative.py
       - run: uv run --frozen --no-editable python assurance/reviewer-symlink-bb5/verify.py
+      - run: uv run --frozen --no-editable python assurance/reviewer-identity-b5c/verify.py
+      - run: uv run --frozen --no-editable python assurance/reviewer-identity-b5c/negative.py
       - run: uv run --frozen --no-editable python assurance/reviewer-symlink-bb5/negative.py
       - run: uv run --frozen --no-editable python assurance/reviewer-unit-634/verify.py
       - run: uv run --frozen --no-editable python assurance/reviewer-unit-634/negative.py

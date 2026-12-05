@@ -49,6 +49,16 @@ redirect returned `BlobNotFound`, so this checkpoint cannot independently
 attribute that run's failure. The previously observed billing/spending block
 has not been cleared by any action in this worktree.
 
+At `b5c2f46`, tree `346f74eba328c85074c95f146ebc789889bdb141`,
+the public reviewer scope probe recorded the child UID, effective UID, GID
+and effective GID and required equality with the trusted parent. The outer
+operator also rejects a mismatched inner identity. **65 focused native tests**
+passed, including false-identity controls; four source-bound canaries passed
+on both Python versions. The retained
+[`identity packet`](../assurance/reviewer-identity-b5c/README.md) verified
+and rejected eight of eight tampered copies. This confirms the local launch
+identity only; a distinct independent reviewer is still absent.
+
 The [reviewer dispatch gate](AEGIS_REVIEWER_DISPATCH_GATE.md) remains held:
 the fixed reader has zero model calls, and there is no qualified Claude
 Crew/Red Team dispatch, protected calibration-key custody, independently
