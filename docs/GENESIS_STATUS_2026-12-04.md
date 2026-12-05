@@ -357,6 +357,11 @@ At `18bd1b8`, both complete native unit profiles passed **1,449 tests**
 each with zero failures or skips. Their raw JUnit and exact-pin verifier are
 retained at
 [`assurance/reviewer-postfix-unit-18b`](../assurance/reviewer-postfix-unit-18b/README.md).
+At `36d23e4`, a bounded twenty-attempt public reviewer transport soak
+completed in 80.523 seconds with zero failed attempts, distinct identities,
+confirmed staging cleanup and no model calls. Its exact-pin records and
+verifier are retained at
+[`assurance/reviewer-soak-36d`](../assurance/reviewer-soak-36d/README.md).
 
 At `4ce6cc5`, the complete native PostgreSQL integration suite passed **376
 tests**, zero failures, errors or skips, using a fresh owned server. The local
