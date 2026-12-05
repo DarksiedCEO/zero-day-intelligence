@@ -19,8 +19,10 @@ file-permission denial. The fixed reader ran once per attempt; no model ran.
 ```
 
 The verifier checks source identity, records, baseline declaration and exact
-scope controls. The negative test accepts an untouched copied packet and
-rejects altered manifest and archive bytes. The baseline declaration is
-same-team operator evidence, not independent host attestation. Protected
+scope controls. The negative test accepts an untouched copied packet, rejects
+altered manifest and archive bytes, and rejects a false scope control even
+after the receipt, operator hash and manifest hashes are recomputed. The
+baseline declaration is same-team operator evidence, not independent host
+attestation. Protected
 calibration answers were not opened. Actual Claude reviewer isolation and
 specialist dispatch remain **UNVERIFIED**; certification is **HELD**.
