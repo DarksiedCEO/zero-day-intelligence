@@ -1,0 +1,285 @@
+{
+  "checks": [
+    {
+      "exit_code": 0,
+      "path": "assurance/source-loop-df77a8e/verify.py",
+      "seconds": 0.048,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"df77a8e219cde802055e97d22fa3152c573812cf\", \"python312\": \"2_controls_48_cases\", \"python314\": \"2_controls_48_cases\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/source-endurance-83d898c/verify.py",
+      "seconds": 0.039,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"83d898c5d5f983ec875fffdccb97a5ac30bfa30a\", \"deadline_negative\": \"REJECTED\", \"python312\": \"6_controls_144_cases\", \"python314\": \"6_controls_144_cases\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/source-spawn-f945/verify.py",
+      "seconds": 3.939,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"f94573f821be3c44f72d6d922f09dc3f15b3faac\", \"negative_controls\": 1, \"positive_controls\": 2, \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/source-spawn-endurance-85a/verify.py",
+      "seconds": 2.735,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"85a8e8fc5a30158b0333e1e5ce2a8b099df3d925\", \"python312\": \"6_controls_144_cases\", \"python314\": \"6_controls_144_cases\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/source-current-9be/verify.py",
+      "seconds": 2.552,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"9be0412add12fbad93482b60c9f030080d0890fd\", \"public_runs\": 2, \"resolved_cases\": 96, \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/source-current-cc4/verify.py",
+      "seconds": 2.545,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"cc4a46d4c086084fb747aeae56bd26aee20ce1ac\", \"public_runs\": 2, \"resolved_cases\": 96, \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/source-current-cc4/negative.py",
+      "seconds": 2.663,
+      "stderr": "",
+      "stdout": "untampered copy accepted; 2/2 negative controls rejected\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/source-soak-e4/verify.py",
+      "seconds": 2.844,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"e4b809b6c6519ed6daac894b14b7f3702387d78a\", \"public_runs\": 2, \"resolved_cases\": 960, \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/source-soak-e4/negative.py",
+      "seconds": 2.934,
+      "stderr": "",
+      "stdout": "untampered copy accepted; 2/2 negative controls rejected\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-spawn-d98/verify.py",
+      "seconds": 0.034,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"d98fbd4c3fa17d92ee5695e5532a8a404659e704\", \"completed_public_transports\": 2, \"held_predispatch_attempts\": 1, \"reviewer_activation\": \"UNVERIFIED\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-repeats-9be/verify.py",
+      "seconds": 0.033,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"9be0412add12fbad93482b60c9f030080d0890fd\", \"completed_public_transports\": 10, \"reviewer_activation\": \"UNVERIFIED\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-mode-b8/verify.py",
+      "seconds": 0.082,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"b8bf003269925fe4074ae9a4c07a44c6dd75acb0\", \"held_before_task_attempts\": 2, \"public_successes\": 2, \"reviewer_activation\": \"UNVERIFIED\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-staging-634/verify.py",
+      "seconds": 0.034,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"634aaf8fe167346a2b4d2115b0f7132e06f6859b\", \"completed_public_transports\": 4, \"reviewer_activation\": \"UNVERIFIED\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-staging-634/negative.py",
+      "seconds": 0.122,
+      "stderr": "",
+      "stdout": "untampered copy accepted; 2/2 negative controls rejected\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-checkout-6a7/verify.py",
+      "seconds": 0.035,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"6a7df77c42e686dc3e2bda103b3f903230de3371\", \"completed_public_transports\": 4, \"reviewer_activation\": \"UNVERIFIED\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-checkout-6a7/negative.py",
+      "seconds": 0.115,
+      "stderr": "",
+      "stdout": "untampered copy accepted; 2/2 negative controls rejected\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-aegis-boundary-049/verify.py",
+      "seconds": 0.034,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"049f89e19ec0d47bf8acf319bc38abdb3ab6bf37\", \"completed_public_transports\": 4, \"reviewer_activation\": \"UNVERIFIED\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-aegis-boundary-049/negative.py",
+      "seconds": 0.118,
+      "stderr": "",
+      "stdout": "untampered copy accepted; 2/2 negative controls rejected\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-write-ce7/verify.py",
+      "seconds": 0.035,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"ce7b50ea8389fa11c2b6384e7fce001ea14ffb14\", \"completed_public_transports\": 4, \"reviewer_activation\": \"UNVERIFIED\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-write-ce7/negative.py",
+      "seconds": 0.121,
+      "stderr": "",
+      "stdout": "untampered copy accepted; 2/2 negative controls rejected\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-baseline-8a5/verify.py",
+      "seconds": 0.035,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"8a5398c9ba60d6c20fb3a8b94234a1cdb403cbfb\", \"completed_public_transports\": 4, \"reviewer_activation\": \"UNVERIFIED\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-baseline-8a5/negative.py",
+      "seconds": 0.157,
+      "stderr": "",
+      "stdout": "untampered copy accepted; 3/3 negative controls rejected\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-unit-634/verify.py",
+      "seconds": 0.036,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"634aaf8fe167346a2b4d2115b0f7132e06f6859b\", \"native_unit_passed\": 1423, \"python\": \"3.12.14\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-unit-634/negative.py",
+      "seconds": 0.12,
+      "stderr": "",
+      "stdout": "untampered copy accepted; 2/2 negative controls rejected\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-unit314-e2/verify.py",
+      "seconds": 0.033,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"e2ce66f1e372fbae4ffc93bc263be37cf4054c92\", \"native_unit_passed\": 1423, \"python\": \"3.14.4\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-unit314-e2/negative.py",
+      "seconds": 0.111,
+      "stderr": "",
+      "stdout": "untampered copy accepted; 2/2 negative controls rejected\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-unit314-9b14/verify.py",
+      "seconds": 0.032,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"9b14a25b5bb8f657f0a414d2567ed57e9f130ffb\", \"native_unit_passed\": 1428, \"python\": \"3.14.4\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/reviewer-unit314-9b14/negative.py",
+      "seconds": 0.11,
+      "stderr": "",
+      "stdout": "untampered copy accepted; 2/2 negative controls rejected\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/native-unit-a05c88b/verify.py",
+      "seconds": 1.219,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"a05c88b105284f381997f945cbd553c0286b0332\", \"python314\": \"1414_passed\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/native-current-bc-4ce/verify.py",
+      "seconds": 0.051,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"native_unit_passed\": 1420, \"postgres_integration_passed\": 376, \"retained_failed_sdk_runs\": 2, \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/postgres314-full-e820/verify.py",
+      "seconds": 0.035,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"e820bfa067ad23a12312f975ca01ef577ff8d3c1\", \"postgres_integration_passed\": 376, \"python\": \"3.14.4\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/unit314-full-528/verify.py",
+      "seconds": 0.035,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"528b79574641beebae4f1aeef4bec5cea2ea81bf\", \"native_unit_passed\": 1423, \"python\": \"3.14.4\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/unit314-full-528/negative.py",
+      "seconds": 0.128,
+      "stderr": "",
+      "stdout": "untampered copy accepted; 2/2 negative controls rejected\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/current-postgres-profile-aa51591/verify.py",
+      "seconds": 2.394,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"aa5159198489edc921c5ebda5424dae81b981168\", \"python312\": \"287_passed\", \"python314\": \"287_passed\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/current-postgres-mutations-3700a4a/verify.py",
+      "seconds": 2.164,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"3700a4ae5ee4a15d6304140e8263af393c69a237\", \"mutations\": \"44_of_44_killed\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/current-postgres-mutations-6ae/verify.py",
+      "seconds": 2.18,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"commit\": \"6ae73403b0918fc806c6c1c935cf43a51aa016f8\", \"mutations\": \"44_of_44_killed\", \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/current-postgres-mutations-6ae/negative.py",
+      "seconds": 2.363,
+      "stderr": "",
+      "stdout": "untampered copy accepted; 2/2 negative controls rejected\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/core-mutations-e67667b/verify.py",
+      "seconds": 1.908,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"clean_baselines\": 33, \"killed\": 33, \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/core-mutations-402/verify.py",
+      "seconds": 1.967,
+      "stderr": "",
+      "stdout": "{\"certification\": \"HELD\", \"clean_baselines\": 33, \"killed\": 33, \"state\": \"VERIFIED_SAME_TEAM\"}\n"
+    },
+    {
+      "exit_code": 0,
+      "path": "assurance/core-mutations-402/negative.py",
+      "seconds": 2.12,
+      "stderr": "",
+      "stdout": "untampered copy accepted; 2/2 negative controls rejected\n"
+    }
+  ],
+  "source_head": "646a30f1fbc56e1b077da086d0fe30e9e7842eb6"
+}

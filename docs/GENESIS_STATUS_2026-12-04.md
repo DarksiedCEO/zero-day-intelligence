@@ -313,6 +313,15 @@ Claude reviewer isolation or independent assurance.
 At `9b14a25`, the complete native Python 3.14 suite passed **1,428 tests**,
 zero failures or skips. Its raw JUnit and exact-pin verifier are retained at
 [`assurance/reviewer-unit314-9b14`](../assurance/reviewer-unit314-9b14/README.md).
+At `646a30f`, the local workflow's 40 retained evidence verifiers passed,
+the synthetic negative fixture returned `NO_DISCOVERY`, and core mutation
+calibration killed **33/33** planted defects with 33 clean baselines.
+The local verifier and negative-control records are retained at
+[`assurance/local-workflow-646`](../assurance/local-workflow-646/README.md).
+The exact-pin mutation records are retained at
+[`assurance/core-mutations-646`](../assurance/core-mutations-646/README.md).
+GitHub Actions remains blocked before job steps by the account limit, so
+these results are local builder checks rather than hosted CI evidence.
 
 At `4ce6cc5`, the complete native PostgreSQL integration suite passed **376
 tests**, zero failures, errors or skips, using a fresh owned server. The local
