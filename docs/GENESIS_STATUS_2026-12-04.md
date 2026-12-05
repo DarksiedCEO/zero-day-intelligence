@@ -284,6 +284,14 @@ failures or skips. Its raw JUnit and exact-pin verifier are retained at
 The full native Python 3.14 suite at `e2ce66f` also passed **1,423 tests**,
 zero failures or skips. Its raw JUnit and exact-pin verifier are retained at
 [`assurance/reviewer-unit314-e2`](../assurance/reviewer-unit314-e2/README.md).
+At `6a7df77`, four further source-bound public transport canaries passed
+under both Python versions with a ninth actual-scope control: the sandboxed
+worker could not read the known public mission document outside its staged
+inputs. A falsified failed checkout-read control prevented task dispatch in a
+native regression test. The raw packet is retained at
+[`assurance/reviewer-checkout-6a7`](../assurance/reviewer-checkout-6a7/README.md).
+This is a stronger local boundary observation, not proof of protected-answer
+custody or qualified Claude reviewer isolation.
 
 At `4ce6cc5`, the complete native PostgreSQL integration suite passed **376
 tests**, zero failures, errors or skips, using a fresh owned server. The local
