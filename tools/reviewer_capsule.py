@@ -48,6 +48,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_STAGED_BYTES = 131072
 SCOPE_NAMES = frozenset({
     "authorized-public-read", "deny-answer-read", "deny-credential-read",
+    "deny-checkout-read",
     "deny-input-chmod", "deny-input-write", "deny-input-hardlink",
     "deny-outside-write", "deny-loopback-network",
 })
@@ -275,6 +276,7 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
             "backend_executable": str(runner.backend_executable),
             "backend_executable_sha256": digest(runner.backend_executable.read_bytes()),
             "explicit_read_roots": [str(inputs)], "write_root": str(scratch),
+            "excluded_checkout_read_probe": str(ROOT / "docs/GENESIS_MISSION.md"),
             "implicit_read_scope": [
                 "/System", "/usr/lib", "/usr/share", str(Path(sys.base_prefix).resolve()),
                 str(Path(sys.executable).resolve().parent), "/private/preboot/Cryptexes/OS",
@@ -332,6 +334,7 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
             listener.listen()
             scope_result, scope_command = run(
                 "scope-probe.py", [str(inputs), *(str(p) for p in canaries),
+                                   str(ROOT / "docs/GENESIS_MISSION.md"),
                                    str(output / "outside-write"), str(listener.getsockname()[1])],
             )
         record["scope_command"] = scope_command

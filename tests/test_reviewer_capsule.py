@@ -70,6 +70,7 @@ def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
     assert not (output / "inputs").exists()
     assert set(result["scope_control"]["checks"]) == {
         "authorized-public-read", "deny-answer-read", "deny-credential-read",
+        "deny-checkout-read",
         "deny-input-chmod", "deny-input-write", "deny-input-hardlink",
         "deny-outside-write", "deny-loopback-network",
     }
@@ -220,6 +221,28 @@ def test_missing_process_spawn_proof_denies_transport(owned_parent, monkeypatch)
         m.run_capsule(ROOT, "public-a", output)
     failure = json.loads((output / "failure.json").read_bytes())
     assert failure["task_run_calls"] == 0
+    assert not (output / "receipt.json").exists()
+
+
+def test_checkout_read_denial_failure_blocks_reviewer_task(owned_parent, monkeypatch):
+    m = use_public_reference(monkeypatch)
+    original = SandboxRunner.run
+
+    def failed_checkout_control(self, argv, **kwargs):
+        result = original(self, argv, **kwargs)
+        if Path(argv[3]).name == "scope-probe.py":
+            value = json.loads(result.stdout)
+            value["checks"]["deny-checkout-read"] = False
+            return type(result)(result.returncode, m.canonical(value) + "\n", result.stderr)
+        return result
+
+    monkeypatch.setattr(SandboxRunner, "run", failed_checkout_control)
+    output = owned_parent / "checkout-read-control-failed"
+    with pytest.raises(SandboxViolation, match="actual task scope"):
+        m.run_capsule(ROOT, "public-a", output)
+    failure = json.loads((output / "failure.json").read_bytes())
+    assert failure["task_run_calls"] == 0
+    assert failure["scope_probe_calls"] == 1
     assert not (output / "receipt.json").exists()
 
 

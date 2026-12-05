@@ -52,8 +52,9 @@ The staging root is removed after the attempt, including a held failure.
 Complete native startup controls,
 including a readable-target process-spawn denial, must pass. A second probe uses
 the actual task read/write scopes and proves one
-authorized read plus denials for both excluded reads, chmod, input modification,
-hardlink creation, outside writes and loopback networking. Only then does one
+authorized read plus denials for both excluded synthetic reads, a known public
+checkout file outside the staged scope, chmod, input modification, hardlink
+creation, outside writes and loopback networking. Only then does one
 fixed standard-library worker observe the four designated files.
 
 The parent verifies a bounded canonical ASCII reply, fresh attempt binding,
