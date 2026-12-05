@@ -196,6 +196,13 @@ Hosted CI at `ec6230a` completed successfully in
 including the retained reviewer packet verifier and the new fail-closed
 input-directory mode regression. This remains builder-side evidence.
 
+The core mutation catalog at `e67667b` added an inversion of the process-spawn
+denial proof. The clean-pin native campaign returned exit 0 with **33/33 killed**
+and 33 clean baselines; the original 13/13 subset remained killed. The raw
+receipts and two rejected archive-tampering controls are retained in
+[`assurance/core-mutations-e67667b`](../assurance/core-mutations-e67667b/README.md).
+Hosted CI for `e67667b` was running when this packet was prepared.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |
