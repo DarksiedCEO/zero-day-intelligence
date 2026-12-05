@@ -214,7 +214,10 @@ The prior two failed CI runs remain visible at their own revisions.
 
 At `9be0412`, fresh source-bound public loops on Python 3.12 and 3.14 each
 resolved 48 synthetic cases on a separate owned PostgreSQL server, stopped
-normally and passed the offline consistency auditor. A bounded series of ten
+normally and passed the offline consistency auditor. Their ten raw summary,
+heartbeat, cycle stream, lifecycle and audit files are retained in
+[`assurance/source-current-9be`](../assurance/source-current-9be/README.md).
+A bounded series of ten
 source-bound deterministic reviewer transport attempts at that same pin also
 completed, five per interpreter. Each recorded nine startup and eight scoped
 controls, one worker task, zero model calls and held qualification. The prior
