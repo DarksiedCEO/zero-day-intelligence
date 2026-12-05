@@ -281,6 +281,9 @@ but does not activate or qualify AEGIS reviewers.
 The full native Python 3.12 suite at `634aaf8` passed **1,423 tests**, zero
 failures or skips. Its raw JUnit and exact-pin verifier are retained at
 [`assurance/reviewer-unit-634`](../assurance/reviewer-unit-634/README.md).
+The full native Python 3.14 suite at `e2ce66f` also passed **1,423 tests**,
+zero failures or skips. Its raw JUnit and exact-pin verifier are retained at
+[`assurance/reviewer-unit314-e2`](../assurance/reviewer-unit314-e2/README.md).
 
 At `4ce6cc5`, the complete native PostgreSQL integration suite passed **376
 tests**, zero failures, errors or skips, using a fresh owned server. The local
