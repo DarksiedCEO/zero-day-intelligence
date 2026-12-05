@@ -318,6 +318,9 @@ offline audits. Positive controls stayed `HELD`; negative controls stayed
 
 ## Assurance gate disposition
 
+The criterion-by-criterion decision is in
+[`WEEK_ONE_EXIT_DECISION.md`](WEEK_ONE_EXIT_DECISION.md).
+
 | Gate | Observed state |
 | --- | --- |
 | Five-primitive restricted offline loop | Implemented and executed on public synthetic controls, including current source-bound PostgreSQL runs at `cc4a46d` and 20-cycle endurance on both Python versions at `e4b809b`. |
