@@ -61,8 +61,13 @@ def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
     assert result["finder_records_emitted"] == 0
     assert result["input_integrity_confirmed"] is True
     assert json.loads((output / "receipt.json").read_bytes()) == result
-    assert result["task_command"]["read_roots"] == [str(output / "inputs")]
-    assert result["task_command"]["write_root"] == str(output / "scratch")
+    inputs = Path(result["task_command"]["read_roots"][0])
+    scratch = Path(result["task_command"]["write_root"])
+    assert inputs.name == "inputs" and scratch.name == "scratch"
+    assert inputs.parent == scratch.parent
+    assert inputs.parent.parent == Path("/private/tmp")
+    assert not inputs.parent.exists()
+    assert not (output / "inputs").exists()
     assert set(result["scope_control"]["checks"]) == {
         "authorized-public-read", "deny-answer-read", "deny-credential-read",
         "deny-input-chmod", "deny-input-write", "deny-input-hardlink",
@@ -237,6 +242,7 @@ def test_input_directory_mode_drift_denies_before_worker(owned_parent, monkeypat
     assert failure["task_run_calls"] == 0
     assert "scope_command" not in failure
     assert not (output / "receipt.json").exists()
+    assert not Path(failure["policy"]["explicit_read_roots"][0]).parent.exists()
 
 
 def test_initial_clock_failure_keeps_an_inspectable_reserved_attempt(owned_parent, monkeypatch):

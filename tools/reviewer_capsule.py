@@ -7,6 +7,7 @@ import os
 import socket
 import stat
 import sys
+import tempfile
 import time
 import uuid
 from dataclasses import asdict
@@ -225,6 +226,7 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
         "qualification": "HELD", "finder_records_emitted": 0,
         "fixture_id": fixture_id,
     }
+    staging: tempfile.TemporaryDirectory[str] | None = None
     try:
         reservation = (canonical({**record, "state": "RESERVED"}) + "\n").encode()
         _write_private(output / "reservation.json", reservation)
@@ -240,7 +242,13 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
         files: dict[str, bytes] = dict(bound.files)
         files.update({"task.json": task_bytes(task), "reader.py": reader, "scope-probe.py": probe})
         _require(sum(map(len, files.values())) <= MAX_STAGED_BYTES, "staged-byte limit exceeded")
-        inputs, scratch, excluded = (output / name for name in ("inputs", "scratch", "excluded"))
+        stage = "staging"
+        staging = tempfile.TemporaryDirectory(prefix="genesis-reviewer-", dir="/private/tmp")
+        stage_root = SandboxRunner._path(Path(staging.name))
+        _require(stage_root == Path(staging.name), "canonical private staging root required")
+        inputs, scratch, excluded = (
+            stage_root / name for name in ("inputs", "scratch", "excluded")
+        )
         for directory in (inputs, scratch, excluded):
             directory.mkdir(mode=0o700)
         for name, body in files.items():
@@ -361,3 +369,6 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
         except (OSError, ValueError, SandboxViolation) as persistence_error:
             error.add_note("failure record unavailable: " + type(persistence_error).__name__)
         raise
+    finally:
+        if staging is not None:
+            staging.cleanup()

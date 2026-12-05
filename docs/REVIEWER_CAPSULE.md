@@ -44,8 +44,12 @@ The source directory must be an existing canonical absolute route with no
 symlink component or `..` alias; aliases are refused before any Git read.
 
 Each attempt reserves its own directory before clocks and records its state.
-Seven fixed staged files are read-only, with separate private scratch and
-excluded synthetic credential/answer canaries. Complete native startup controls,
+Seven fixed staged files are read-only in a fresh owned `/private/tmp`
+directory, with separate private scratch and excluded synthetic
+credential/answer canaries in the same ephemeral staging root. The durable
+reservation and terminal records remain under the checkout's `artifacts`.
+The staging root is removed after the attempt, including a held failure.
+Complete native startup controls,
 including a readable-target process-spawn denial, must pass. A second probe uses
 the actual task read/write scopes and proves one
 authorized read plus denials for both excluded reads, chmod, input modification,
@@ -83,10 +87,11 @@ append to a directory it has not acquired.
 An input-directory mode failure records the observed octal mode in the held
 failure diagnostic. A failed check prevents the reviewer task from launching.
 On this managed workspace, a separate local probe observed an operator-owned
-directory revert from `0o500` to `0o700` within 0.2 seconds even without a
-second tool call. The exact actor is unknown. The capsule may therefore hold
-an attempt before or after the scope probe, but it never launches the reviewer
-task after detecting changed input permissions. Do not retry an existing
+directory under the checkout revert from `0o500` to `0o700` within 0.2
+seconds even without a second tool call. A matching `/private/tmp` probe held
+`0o500`. The exact actor changing checkout permissions is unknown. Ephemeral
+staging avoids that observed checkout behavior; the capsule still checks exact
+input modes and identities around every sandbox call. Do not retry an existing
 attempt or treat a passed canary as qualified reviewer isolation.
 
 ## Limits
