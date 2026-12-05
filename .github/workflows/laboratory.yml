@@ -34,6 +34,7 @@ jobs:
       - run: uv run --frozen --no-editable python assurance/source-spawn-endurance-85a/verify.py
       - run: uv run --frozen --no-editable python assurance/source-current-9be/verify.py
       - run: uv run --frozen --no-editable python assurance/source-current-cc4/verify.py
+      - run: uv run --frozen --no-editable python assurance/source-soak-e4/verify.py
       - run: uv run --frozen --no-editable python assurance/reviewer-spawn-d98/verify.py
       - run: uv run --frozen --no-editable python assurance/reviewer-repeats-9be/verify.py
       - run: uv run --frozen --no-editable python assurance/reviewer-mode-b8/verify.py

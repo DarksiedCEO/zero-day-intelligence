@@ -309,11 +309,18 @@ returned **33/33 killed with 33 clean baselines**. Both actual attempts,
 including raw failure outputs, are retained at
 [`assurance/core-mutations-402`](../assurance/core-mutations-402/README.md).
 
+At `e4b809b`, bounded source-bound endurance completed **20 cycles and 480
+resolved synthetic cases on each Python version**. Both runs reached the cycle
+limit, stopped their fresh owned PostgreSQL servers and returned `CONSISTENT`
+offline audits. Positive controls stayed `HELD`; negative controls stayed
+`NO_DISCOVERY`. The raw, exact-pin packet is
+[`assurance/source-soak-e4`](../assurance/source-soak-e4/README.md).
+
 ## Assurance gate disposition
 
 | Gate | Observed state |
 | --- | --- |
-| Five-primitive restricted offline loop | Implemented and executed on public synthetic controls, including retained source-bound PostgreSQL runs on both Python versions at `cc4a46d`. |
+| Five-primitive restricted offline loop | Implemented and executed on public synthetic controls, including current source-bound PostgreSQL runs at `cc4a46d` and 20-cycle endurance on both Python versions at `e4b809b`. |
 | Source-matched local install and current-head controls | Verified by same-team hashes, retained source packets and SQLite histories at their stated pins. |
 | Core mutation calibration | 33/33 killed with clean baselines at `4024e9c` under native Seatbelt permission. A prior restricted attempt at the same source had two inconclusive baselines and is retained. |
 | Native tests and PostgreSQL integration | 1,420 unit tests passed on Python 3.12 at `bc24560` and 1,423 on Python 3.14 at `528b795`, with selected SDK 15.4; 376 full PostgreSQL integration tests passed on Python 3.12 at `4ce6cc5` and Python 3.14 at `e820bfa`. The earlier SDK failures remain retained. |
