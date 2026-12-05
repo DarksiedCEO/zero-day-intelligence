@@ -266,6 +266,22 @@ raw attempts and exact-pin verifier are retained in
 [`assurance/reviewer-mode-b8`](../assurance/reviewer-mode-b8/README.md).
 The strict mode check remains in place. Reviewer activation stays **HELD**.
 
+At `634aaf8`, the reviewer transport capsule moved only its ephemeral public
+input, scratch and excluded-canary staging to an owned `/private/tmp` root.
+Durable reservations and operator records remain under `artifacts`. A fresh
+attempt at the previous revision failed closed on checkout mode drift before
+the task. At the new exact source pin, both public fixtures completed under
+Python 3.12 and 3.14: each recorded nine passing startup controls, eight
+passing scope controls, one fixed task and zero model calls. Staging roots
+were removed after the attempts. The raw four-run packet and prior failure
+are retained in
+[`assurance/reviewer-staging-634`](../assurance/reviewer-staging-634/README.md).
+This clears the observed worktree permission drift for deterministic transport,
+but does not activate or qualify AEGIS reviewers.
+The full native Python 3.12 suite at `634aaf8` passed **1,423 tests**, zero
+failures or skips. Its raw JUnit and exact-pin verifier are retained at
+[`assurance/reviewer-unit-634`](../assurance/reviewer-unit-634/README.md).
+
 At `4ce6cc5`, the complete native PostgreSQL integration suite passed **376
 tests**, zero failures, errors or skips, using a fresh owned server. The local
 full-unit and PostgreSQL JUnit records, including both failed SDK selection
@@ -346,7 +362,7 @@ The criterion-by-criterion decision is in
 | PostgreSQL mutation calibration | 44/44 mutants killed with clean baselines at current-revision pin `6ae7340`; raw process records and native server lifecycle retained. |
 | Canonical AEGIS v4 | Pinned, unchanged; original 91-test run had one skip and original mutation result was 66/68. |
 | AEGIS Crew and Red Team | 22 installed definitions, including 12 Red Team, checked against pin; full qualified dispatch unproven. |
-| Reviewer isolation and independent assurance | **HELD**. Deterministic public canaries enforced scoped denials; two further attempts failed closed on workspace input-mode drift. Installed reviewer Bash access is not isolated qualified specialist dispatch, and no distinct signer is established. |
+| Reviewer isolation and independent assurance | **HELD**. Ephemeral private staging allowed four source-bound public transport canaries to complete with scoped denials, but installed reviewer Bash access is not isolated qualified specialist dispatch and no distinct signer is established. Prior mode-drift failures remain retained. |
 | Hosted CI after evidence commit | **BLOCKED** before steps by GitHub account billing or Actions spending limit. The prior source head passed; current evidence receipt and 15 workflow verifiers passed locally. |
 | Real sports forecasting proving ground | **HELD** pending licensed timestamped data, independently owned holdout and authorized provider/budget decisions. |
 | Production certification | **NOT_CERTIFIED**. |
