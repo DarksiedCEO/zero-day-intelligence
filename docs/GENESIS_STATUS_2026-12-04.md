@@ -347,6 +347,12 @@ postflight. Focused native suites passed **55 tests per interpreter**, and
 four public source-bound canaries passed. The exact-pin records and a
 rebound-hash reservation negative are retained at
 [`assurance/reviewer-reservation-14e`](../assurance/reviewer-reservation-14e/README.md).
+At `84bde61`, the outer operator closed the inner success receipt to its
+fixed field set and rejected contradictory source paths, command returns and
+extra authority claims. Fifty-eight focused native tests passed, followed
+by four source-bound public canaries. The exact-pin records and six packet
+negative controls are retained at
+[`assurance/reviewer-closed-84b`](../assurance/reviewer-closed-84b/README.md).
 
 At `4ce6cc5`, the complete native PostgreSQL integration suite passed **376
 tests**, zero failures, errors or skips, using a fresh owned server. The local
