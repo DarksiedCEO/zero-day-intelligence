@@ -23,6 +23,15 @@ records and exact-pin verifier are retained at
 GitHub Actions remains blocked before job steps by the account billing or
 spending limit. Local checks are builder evidence, not hosted CI.
 
+At `7fdcc36`, all **64** retained evidence verifiers in that revision's
+workflow passed locally, lint and strict typing passed, the synthetic
+negative fixture returned `NO_DISCOVERY`, and the current clean-pin core
+mutation campaign killed **33/33** planted defects with clean baselines.
+The raw mutation packet is retained at
+[`assurance/core-mutations-7fd`](../assurance/core-mutations-7fd/README.md);
+the local workflow record is retained at
+[`assurance/local-workflow-7fd`](../assurance/local-workflow-7fd/README.md).
+
 The [reviewer dispatch gate](AEGIS_REVIEWER_DISPATCH_GATE.md) remains held:
 the fixed reader has zero model calls, and there is no qualified Claude
 Crew/Red Team dispatch, protected calibration-key custody, independently
