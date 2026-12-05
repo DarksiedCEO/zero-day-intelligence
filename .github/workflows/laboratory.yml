@@ -74,6 +74,8 @@ jobs:
       - run: uv run --frozen --no-editable python assurance/reviewer-postfix-unit-bff/negative.py
       - run: uv run --frozen --no-editable python assurance/reviewer-postfix-unit-18b/verify.py
       - run: uv run --frozen --no-editable python assurance/reviewer-postfix-unit-18b/negative.py
+      - run: uv run --frozen --no-editable python assurance/reviewer-postfix-unit-71a/verify.py
+      - run: uv run --frozen --no-editable python assurance/reviewer-postfix-unit-71a/negative.py
       - run: uv run --frozen --no-editable python assurance/native-unit-a05c88b/verify.py
       - run: uv run --frozen --no-editable python assurance/native-current-bc-4ce/verify.py
       - run: uv run --frozen --no-editable python assurance/postgres314-full-e820/verify.py

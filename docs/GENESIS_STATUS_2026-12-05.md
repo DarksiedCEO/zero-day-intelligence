@@ -15,12 +15,13 @@ are retained at
 [`assurance/reviewer-symlink-bb5`](../assurance/reviewer-symlink-bb5/README.md).
 The canonical AEGIS checkout remained unchanged.
 
-The last complete local native unit suites before this source change
-passed **1,449 tests each** on Python 3.12 and 3.14 at `18bd1b8`; the new
-scope controls have focused and source-bound execution, with a post-change
-full regression still to run. GitHub Actions remains blocked before job
-steps by the account billing or spending limit. Local checks are builder
-evidence, not hosted CI.
+At `71acb78`, tree `18ba88b7b870c2ec2152d4b974b15e7aa9d4b148`,
+the complete native unit suite passed **1,452 tests** on Python 3.12 and
+**1,452 tests** on Python 3.14, with zero failures or skips. The raw JUnit
+records and exact-pin verifier are retained at
+[`assurance/reviewer-postfix-unit-71a`](../assurance/reviewer-postfix-unit-71a/README.md).
+GitHub Actions remains blocked before job steps by the account billing or
+spending limit. Local checks are builder evidence, not hosted CI.
 
 The [reviewer dispatch gate](AEGIS_REVIEWER_DISPATCH_GATE.md) remains held:
 the fixed reader has zero model calls, and there is no qualified Claude
