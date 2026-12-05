@@ -181,6 +181,17 @@ included the process-spawn proof. The raw ten-file packet and verifier are
 retained in
 [`assurance/source-spawn-endurance-85a`](../assurance/source-spawn-endurance-85a/README.md).
 
+At `d98fbd4`, hosted CI
+[`47477693612`](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/47477693612)
+passed with both retained source packet verifiers. Public reviewer transport
+canaries then completed on Python 3.12 and 3.14 with the new nine-check startup
+proof and zero model calls. One earlier 3.14 attempt failed closed at the
+input-directory read-only check before any worker command; its cause is
+unresolved. Its failure record and the two successful transport receipts are
+retained in
+[`assurance/reviewer-spawn-d98`](../assurance/reviewer-spawn-d98/README.md).
+This does not establish qualified specialist dispatch.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |

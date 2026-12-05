@@ -43,8 +43,9 @@ canonical checkout is not modified and no calibration answer is staged or read.
 
 Each attempt reserves its own directory before clocks and records its state.
 Seven fixed staged files are read-only, with separate private scratch and
-excluded synthetic credential/answer canaries. Complete native startup controls
-must pass. A second probe uses the actual task read/write scopes and proves one
+excluded synthetic credential/answer canaries. Complete native startup controls,
+including a readable-target process-spawn denial, must pass. A second probe uses
+the actual task read/write scopes and proves one
 authorized read plus denials for both excluded reads, chmod, input modification,
 hardlink creation, outside writes and loopback networking. Only then does one
 fixed standard-library worker observe the four designated files.

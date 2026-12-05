@@ -218,6 +218,26 @@ def test_missing_process_spawn_proof_denies_transport(owned_parent, monkeypatch)
     assert not (output / "receipt.json").exists()
 
 
+def test_input_directory_mode_drift_denies_before_worker(owned_parent, monkeypatch):
+    m = use_public_reference(monkeypatch)
+    original = SandboxRunner.self_test
+
+    def change_mode_after_startup(self, canaries):
+        report = original(self, canaries)
+        (canaries[0].parent.parent / "inputs").chmod(0o700)
+        return report
+
+    monkeypatch.setattr(SandboxRunner, "self_test", change_mode_after_startup)
+    output = owned_parent / "mode-drift"
+    with pytest.raises(SandboxViolation, match="input directory is not read-only"):
+        m.run_capsule(ROOT, "public-b", output)
+    failure = json.loads((output / "failure.json").read_bytes())
+    assert failure["failed_stage"] == "scope"
+    assert failure["task_run_calls"] == 0
+    assert "scope_command" not in failure
+    assert not (output / "receipt.json").exists()
+
+
 def test_initial_clock_failure_keeps_an_inspectable_reserved_attempt(owned_parent, monkeypatch):
     m = capsule()
 
