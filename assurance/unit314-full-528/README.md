@@ -10,7 +10,11 @@ The raw JUnit is retained with its SHA-256 in `manifest.json`. Recheck with:
 
 ```sh
 python3 assurance/unit314-full-528/verify.py
+.venv/bin/python assurance/unit314-full-528/negative.py
 ```
+
+An untouched copied packet must pass before changed manifest and raw JUnit
+bytes are counted as rejected negative controls.
 
 The verifier checks bytes, JUnit cases and the Git tree. It cannot
 independently attest process execution. This is builder evidence, and

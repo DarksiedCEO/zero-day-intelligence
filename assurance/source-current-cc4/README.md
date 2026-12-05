@@ -14,7 +14,11 @@ Recheck from the repository root with the installed project environment:
 
 ```sh
 .venv/bin/python assurance/source-current-cc4/verify.py
+.venv/bin/python assurance/source-current-cc4/negative.py
 ```
+
+An untouched copied packet must pass before changed manifest and archive
+bytes are counted as rejected negative controls.
 
 The packet contains public fixtures only. It is unsigned builder evidence,
 not real-data predictive skill, independent reproduction, qualified AEGIS

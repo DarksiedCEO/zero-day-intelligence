@@ -321,6 +321,10 @@ made its original negative-control result inconclusive. The corrected harness
 first requires an untouched copy to pass, then confirms that changed manifest
 and archive bytes are rejected. The core mutation packet's negative control
 also now requires an untouched copy to pass.
+The same baseline-first tamper controls now cover the current source-loop and
+full Python 3.14 JUnit packets. All four new packet controls are listed in the
+hosted workflow and passed locally; GitHub's account gate still prevents the
+workflow from starting.
 
 ## Assurance gate disposition
 

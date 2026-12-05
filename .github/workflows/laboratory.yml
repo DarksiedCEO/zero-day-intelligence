@@ -34,7 +34,9 @@ jobs:
       - run: uv run --frozen --no-editable python assurance/source-spawn-endurance-85a/verify.py
       - run: uv run --frozen --no-editable python assurance/source-current-9be/verify.py
       - run: uv run --frozen --no-editable python assurance/source-current-cc4/verify.py
+      - run: uv run --frozen --no-editable python assurance/source-current-cc4/negative.py
       - run: uv run --frozen --no-editable python assurance/source-soak-e4/verify.py
+      - run: uv run --frozen --no-editable python assurance/source-soak-e4/negative.py
       - run: uv run --frozen --no-editable python assurance/reviewer-spawn-d98/verify.py
       - run: uv run --frozen --no-editable python assurance/reviewer-repeats-9be/verify.py
       - run: uv run --frozen --no-editable python assurance/reviewer-mode-b8/verify.py
@@ -42,10 +44,12 @@ jobs:
       - run: uv run --frozen --no-editable python assurance/native-current-bc-4ce/verify.py
       - run: uv run --frozen --no-editable python assurance/postgres314-full-e820/verify.py
       - run: uv run --frozen --no-editable python assurance/unit314-full-528/verify.py
+      - run: uv run --frozen --no-editable python assurance/unit314-full-528/negative.py
       - run: uv run --frozen --no-editable python assurance/current-postgres-profile-aa51591/verify.py
       - run: uv run --frozen --no-editable python assurance/current-postgres-mutations-3700a4a/verify.py
       - run: uv run --frozen --no-editable python assurance/core-mutations-e67667b/verify.py
       - run: uv run --frozen --no-editable python assurance/core-mutations-402/verify.py
+      - run: uv run --frozen --no-editable python assurance/core-mutations-402/negative.py
       - run: uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml
       - run: uv run --frozen --no-editable zero-day-lab --fixture negative --output artifacts/negative.json
       - run: uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations
