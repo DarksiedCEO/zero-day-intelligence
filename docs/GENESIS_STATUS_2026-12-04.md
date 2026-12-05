@@ -273,6 +273,10 @@ attempts, are retained in
 [`assurance/native-current-bc-4ce`](../assurance/native-current-bc-4ce/README.md).
 The packet verifier checks the source pins, bytes and counts. It does not turn
 builder execution into independent certification.
+At `e820bfa`, the complete native PostgreSQL integration profile also passed
+**376 tests** on Python 3.14.4, zero failures, errors or skips. Its raw JUnit
+and exact-pin verifier are retained in
+[`assurance/postgres314-full-e820`](../assurance/postgres314-full-e820/README.md).
 
 ## Assurance gate disposition
 
@@ -281,7 +285,7 @@ builder execution into independent certification.
 | Five-primitive restricted offline loop | Implemented and executed on public synthetic controls, including retained source-bound PostgreSQL runs on both Python versions at `9be0412`. |
 | Source-matched local install and current-head controls | Verified by same-team hashes, retained source packets and SQLite histories at their stated pins. |
 | Core mutation calibration | 33/33 killed with clean baselines at `e67667b`; the historical 32-mutant prefix was restored at `9be0412`. |
-| Native tests and PostgreSQL integration | 1,420 unit tests passed at `bc24560` with selected SDK 15.4; 376 full PostgreSQL integration tests passed at `4ce6cc5`. The earlier SDK failures remain retained. |
+| Native tests and PostgreSQL integration | 1,420 unit tests passed at `bc24560` with selected SDK 15.4; 376 full PostgreSQL integration tests passed on Python 3.12 at `4ce6cc5` and Python 3.14 at `e820bfa`. The earlier SDK failures remain retained. |
 | PostgreSQL mutation calibration | 44/44 mutants killed at the earlier pinned `3700a4a` source. |
 | Canonical AEGIS v4 | Pinned, unchanged; original 91-test run had one skip and original mutation result was 66/68. |
 | AEGIS Crew and Red Team | 22 installed definitions, including 12 Red Team, checked against pin; full qualified dispatch unproven. |
