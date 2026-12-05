@@ -1,5 +1,10 @@
 # Week-one gate progress — November 29, 2026
 
+This is a historical execution ledger. For the current branch and gate
+disposition, use [the December 4 engineering status](GENESIS_STATUS_2026-12-04.md).
+Earlier running and failed states below remain preserved as observations at
+their own revisions.
+
 The first offline discovery loop exists. The complete week-one mission remains
 incomplete: independent evaluator ownership, full qualified Crew activation and
 distinct validator/signer availability are unresolved. Provider-backed execution

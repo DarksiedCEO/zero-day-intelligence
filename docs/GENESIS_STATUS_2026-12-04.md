@@ -191,6 +191,10 @@ unresolved. Its failure record and the two successful transport receipts are
 retained in
 [`assurance/reviewer-spawn-d98`](../assurance/reviewer-spawn-d98/README.md).
 This does not establish qualified specialist dispatch.
+Hosted CI at `ec6230a` completed successfully in
+[`47478288005`](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/47478288005),
+including the retained reviewer packet verifier and the new fail-closed
+input-directory mode regression. This remains builder-side evidence.
 
 ## Assurance gate disposition
 

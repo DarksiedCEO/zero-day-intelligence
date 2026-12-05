@@ -134,6 +134,19 @@ MUTATIONS += (
         "test_isolation.py::test_parent_process_arguments_cannot_reveal_synthetic_environment",
     ),
     Mutation(
+        "process-spawn-denial-proof-inverted",
+        "isolation.py",
+        (
+            '                    result.returncode != 0\n'
+            '                    and result.stdout.strip() == "READABLE True"'
+        ),
+        (
+            '                    result.returncode == 0\n'
+            '                    and result.stdout.strip() == "READABLE True"'
+        ),
+        "test_isolation.py::test_startup_proof_includes_parent_environment_denial",
+    ),
+    Mutation(
         "utc-offset-ignored",
         "temporal.py",
         "return local - offset // timedelta(microseconds=1)",
