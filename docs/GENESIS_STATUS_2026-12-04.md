@@ -241,7 +241,8 @@ At `bc24560`, the complete local native Python 3.12 suite first failed with
 31 SysV guard compilation cases and 1,389 passes because the host's default
 SDK 27 linker rejected its target architecture. A second run setting `SDKROOT`
 failed the same 31 cases because that variable is not the test harness's SDK
-selector. Both failed JUnit records remain under ignored local `artifacts/`.
+selector. Both failed JUnit records are retained in the pinned native packet
+described below.
 Using the documented `GENESIS_TEST_SDK` path to installed macOS SDK 15.4,
 the unchanged suite passed **1,420 tests**, zero failures or skips. The hosted
 CI run at that exact commit also passed in
@@ -249,8 +250,8 @@ CI run at that exact commit also passed in
 
 The pinned AEGIS source transport now rejects leaf symlinks, symlinked
 ancestors and `..` aliases before a Git read. Forty-eight focused transport
-and capsule tests passed, with Ruff and strict mypy clean. A public source-bound
-canary remains required after committing this path hardening.
+and capsule tests passed, with Ruff and strict mypy clean. Public source-bound
+canaries were then attempted on both Python versions, as recorded below.
 
 At `b8bf003`, the canonical AEGIS path succeeded in a Python 3.12 public
 canary, while a Python 3.14 attempt failed closed when the input directory
@@ -277,13 +278,14 @@ builder execution into independent certification.
 
 | Gate | Observed state |
 | --- | --- |
-| Five-primitive restricted offline loop | Implemented and executed on public synthetic controls, including a source-bound PostgreSQL run on both Python versions. |
-| Source-matched local install and current-head controls | Verified by same-team hashes and retained SQLite histories. |
-| Core mutation calibration | 32/32 killed with clean baselines at pinned source. |
-| Selected PostgreSQL profile and mutations | 287 selected tests passed on each Python version; 44/44 PostgreSQL mutants killed at pinned source. |
+| Five-primitive restricted offline loop | Implemented and executed on public synthetic controls, including retained source-bound PostgreSQL runs on both Python versions at `9be0412`. |
+| Source-matched local install and current-head controls | Verified by same-team hashes, retained source packets and SQLite histories at their stated pins. |
+| Core mutation calibration | 33/33 killed with clean baselines at `e67667b`; the historical 32-mutant prefix was restored at `9be0412`. |
+| Native tests and PostgreSQL integration | 1,420 unit tests passed at `bc24560` with selected SDK 15.4; 376 full PostgreSQL integration tests passed at `4ce6cc5`. The earlier SDK failures remain retained. |
+| PostgreSQL mutation calibration | 44/44 mutants killed at the earlier pinned `3700a4a` source. |
 | Canonical AEGIS v4 | Pinned, unchanged; original 91-test run had one skip and original mutation result was 66/68. |
 | AEGIS Crew and Red Team | 22 installed definitions, including 12 Red Team, checked against pin; full qualified dispatch unproven. |
-| Reviewer isolation and independent assurance | **HELD**. Two deterministic public canaries enforced scoped denials, but installed reviewer Bash access is not isolated qualified specialist dispatch; no distinct signer is established. |
+| Reviewer isolation and independent assurance | **HELD**. Deterministic public canaries enforced scoped denials; two further attempts failed closed on workspace input-mode drift. Installed reviewer Bash access is not isolated qualified specialist dispatch, and no distinct signer is established. |
 | Real sports forecasting proving ground | **HELD** pending licensed timestamped data, independently owned holdout and authorized provider/budget decisions. |
 | Production certification | **NOT_CERTIFIED**. |
 
