@@ -59,6 +59,14 @@ on both Python versions. The retained
 and rejected eight of eight tampered copies. This confirms the local launch
 identity only; a distinct independent reviewer is still absent.
 
+At `f20772c`, tree `dad20aa9cfe6aca28413a85ee48d498016ac3c38`,
+the complete source-bound native unit profile passed **1,456 tests** each on
+Python 3.12 and 3.14, zero failures, errors or skips. The first supervisor
+attempt was refused before test launch because the checkout still had
+uncommitted evidence files; the clean pinned retry passed. Both raw summaries,
+JUnit files, stdout, stderr, hashes and three negative controls are retained
+at [`assurance/reviewer-identity-unit-f207`](../assurance/reviewer-identity-unit-f207/README.md).
+
 The [reviewer dispatch gate](AEGIS_REVIEWER_DISPATCH_GATE.md) remains held:
 the fixed reader has zero model calls, and there is no qualified Claude
 Crew/Red Team dispatch, protected calibration-key custody, independently
