@@ -293,6 +293,18 @@ native regression test. The raw packet is retained at
 This is a stronger local boundary observation, not proof of protected-answer
 custody or qualified Claude reviewer isolation.
 
+At `049f89e`, four source-bound public canaries passed with a tenth scope
+control denying reads from a known public file in the pinned AEGIS checkout.
+Their raw records and tamper controls are retained at
+[`assurance/reviewer-aegis-boundary-049`](../assurance/reviewer-aegis-boundary-049/README.md).
+At `ce7b50e`, four further canaries passed with two nonmutating controls
+denying write-open authority to public files in both source checkouts. The
+raw records and tamper controls are retained at
+[`assurance/reviewer-write-ce7`](../assurance/reviewer-write-ce7/README.md).
+The local native Python 3.12 regression suite after the first change passed
+**1,425 tests**; focused reviewer tests after the second passed **20 tests**.
+Neither canary opened protected calibration keys or activated a model.
+
 At `4ce6cc5`, the complete native PostgreSQL integration suite passed **376
 tests**, zero failures, errors or skips, using a fresh owned server. The local
 full-unit and PostgreSQL JUnit records, including both failed SDK selection
@@ -373,7 +385,7 @@ The criterion-by-criterion decision is in
 | PostgreSQL mutation calibration | 44/44 mutants killed with clean baselines at current-revision pin `6ae7340`; raw process records and native server lifecycle retained. |
 | Canonical AEGIS v4 | Pinned, unchanged; original 91-test run had one skip and original mutation result was 66/68. |
 | AEGIS Crew and Red Team | 22 installed definitions, including 12 Red Team, checked against pin; full qualified dispatch unproven. |
-| Reviewer isolation and independent assurance | **HELD**. Ephemeral private staging allowed four source-bound public transport canaries to complete with scoped denials, but installed reviewer Bash access is not isolated qualified specialist dispatch and no distinct signer is established. Prior mode-drift failures remain retained. |
+| Reviewer isolation and independent assurance | **HELD**. Source-bound public transport canaries now deny reads and write-open authority to known public checkout files, but installed reviewer Bash access is not isolated qualified specialist dispatch and no distinct signer is established. Protected-key custody remains unproven. Prior mode-drift failures remain retained. |
 | Hosted CI after evidence commit | **BLOCKED** before steps by GitHub account billing or Actions spending limit. The prior source head passed; current evidence receipt and 15 workflow verifiers passed locally. |
 | Real sports forecasting proving ground | **HELD** pending licensed timestamped data, independently owned holdout and authorized provider/budget decisions. |
 | Production certification | **NOT_CERTIFIED**. |

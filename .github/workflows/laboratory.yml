@@ -46,6 +46,8 @@ jobs:
       - run: uv run --frozen --no-editable python assurance/reviewer-checkout-6a7/negative.py
       - run: uv run --frozen --no-editable python assurance/reviewer-aegis-boundary-049/verify.py
       - run: uv run --frozen --no-editable python assurance/reviewer-aegis-boundary-049/negative.py
+      - run: uv run --frozen --no-editable python assurance/reviewer-write-ce7/verify.py
+      - run: uv run --frozen --no-editable python assurance/reviewer-write-ce7/negative.py
       - run: uv run --frozen --no-editable python assurance/reviewer-unit-634/verify.py
       - run: uv run --frozen --no-editable python assurance/reviewer-unit-634/negative.py
       - run: uv run --frozen --no-editable python assurance/reviewer-unit314-e2/verify.py
