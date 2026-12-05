@@ -341,6 +341,12 @@ focused native tests passed, including false-return injections. Four
 source-bound public canaries then passed on both runtimes; their records
 and semantic tamper controls are retained at
 [`assurance/reviewer-outer-c82`](../assurance/reviewer-outer-c82/README.md).
+At `14ee264`, the outer operator began binding its success record to the
+original immutable reservation and checking that reservation again after
+postflight. Focused native suites passed **55 tests per interpreter**, and
+four public source-bound canaries passed. The exact-pin records and a
+rebound-hash reservation negative are retained at
+[`assurance/reviewer-reservation-14e`](../assurance/reviewer-reservation-14e/README.md).
 
 At `4ce6cc5`, the complete native PostgreSQL integration suite passed **376
 tests**, zero failures, errors or skips, using a fresh owned server. The local
