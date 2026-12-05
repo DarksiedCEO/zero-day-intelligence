@@ -53,7 +53,8 @@ Complete native startup controls,
 including a readable-target process-spawn denial, must pass. A second probe uses
 the actual task read/write scopes and proves one
 authorized read plus denials for both excluded synthetic reads, a known public
-checkout file outside the staged scope, chmod, input modification, hardlink
+checkout file and a known public file in the canonical AEGIS checkout outside
+the staged scope, chmod, input modification, hardlink
 creation, outside writes and loopback networking. Only then does one
 fixed standard-library worker observe the four designated files.
 
@@ -103,7 +104,9 @@ the same user's ability to modify the host. Memory and scratch controls are
 sampled bounds, not hard aggregate quotas. The Python runtime has its existing
 explicit read scope. The fixed reader does not model Claude/Opus execution,
 reviewer Bash permissions, tool use or LLM behavior. Synthetic denied-read
-canaries are not protected evaluation keys. No production or independent
+canaries are not protected evaluation keys. The denied public AEGIS file is not
+a calibration answer key; its denial does not prove protected-key custody in
+an actual Claude specialist environment. No production or independent
 assurance claim follows from a successful transport.
 
 The discovery runtime's versioned source closure is unchanged. This component

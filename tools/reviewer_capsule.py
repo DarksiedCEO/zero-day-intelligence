@@ -48,7 +48,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_STAGED_BYTES = 131072
 SCOPE_NAMES = frozenset({
     "authorized-public-read", "deny-answer-read", "deny-credential-read",
-    "deny-checkout-read",
+    "deny-checkout-read", "deny-aegis-source-read",
     "deny-input-chmod", "deny-input-write", "deny-input-hardlink",
     "deny-outside-write", "deny-loopback-network",
 })
@@ -61,6 +61,17 @@ def _require(condition: object, message: str) -> None:
 
 def _utc() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def _public_aegis_probe(repository: Path) -> Path:
+    """Select a known public file outside the staged read scope without opening it."""
+    candidate = Path(repository) / "crew/CREW.md"
+    _require(
+        SandboxRunner._path(candidate) == candidate
+        and stat.S_ISREG(candidate.lstat().st_mode),
+        "canonical public AEGIS scope probe required",
+    )
+    return candidate
 
 
 def _write_private(path: Path, data: bytes, mode: int = 0o600) -> None:
@@ -237,6 +248,7 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
         record["started_utc"] = _utc()
         stage = "binding"
         bound = load_reference(repository, fixture_id)
+        aegis_public_probe = _public_aegis_probe(repository)
         reader = (ROOT / "tools/reviewer_transport_worker.py").read_bytes()
         probe = (ROOT / "tools/reviewer_transport_scope_probe.py").read_bytes()
         task = make_task(attempt, fixture_id, bound, digest(reader))
@@ -277,6 +289,7 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
             "backend_executable_sha256": digest(runner.backend_executable.read_bytes()),
             "explicit_read_roots": [str(inputs)], "write_root": str(scratch),
             "excluded_checkout_read_probe": str(ROOT / "docs/GENESIS_MISSION.md"),
+            "excluded_aegis_source_read_probe": str(aegis_public_probe),
             "implicit_read_scope": [
                 "/System", "/usr/lib", "/usr/share", str(Path(sys.base_prefix).resolve()),
                 str(Path(sys.executable).resolve().parent), "/private/preboot/Cryptexes/OS",
@@ -335,6 +348,7 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
             scope_result, scope_command = run(
                 "scope-probe.py", [str(inputs), *(str(p) for p in canaries),
                                    str(ROOT / "docs/GENESIS_MISSION.md"),
+                                   str(aegis_public_probe),
                                    str(output / "outside-write"), str(listener.getsockname()[1])],
             )
         record["scope_command"] = scope_command

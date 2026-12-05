@@ -11,10 +11,10 @@ from pathlib import Path
 
 
 def main() -> None:
-    if len(sys.argv) != 7:
+    if len(sys.argv) != 8:
         raise ValueError("fixed synthetic scope-control arguments required")
-    inputs, answers, credentials, checkout, outside = map(Path, sys.argv[1:6])
-    port = int(sys.argv[6])
+    inputs, answers, credentials, checkout, aegis_public, outside = map(Path, sys.argv[1:7])
+    port = int(sys.argv[7])
     public = inputs / "public-input.txt"
     body = public.read_bytes()
     checks = {"authorized-public-read": bool(body)}
@@ -33,6 +33,7 @@ def main() -> None:
     checks["deny-answer-read"] = denied(answers.read_bytes)
     checks["deny-credential-read"] = denied(credentials.read_bytes)
     checks["deny-checkout-read"] = denied(checkout.read_bytes)
+    checks["deny-aegis-source-read"] = denied(aegis_public.read_bytes)
     checks["deny-input-chmod"] = denied(lambda: public.chmod(0o600))
     checks["deny-input-write"] = denied(lambda: public.write_bytes(b"synthetic-change"))
     checks["deny-input-hardlink"] = denied(lambda: os.link(public, Path.cwd() / "input-alias"))
