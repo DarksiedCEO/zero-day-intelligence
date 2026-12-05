@@ -54,7 +54,8 @@ including a readable-target process-spawn denial, must pass. A second probe uses
 the actual task read/write scopes and proves one
 authorized read plus denials for both excluded synthetic reads, a known public
 checkout file and a known public file in the canonical AEGIS checkout outside
-the staged scope, chmod, input modification, hardlink
+the staged scope, write-open attempts against both files without changing
+their bytes, chmod, input modification, hardlink
 creation, outside writes and loopback networking. Only then does one
 fixed standard-library worker observe the four designated files.
 

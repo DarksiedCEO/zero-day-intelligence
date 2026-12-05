@@ -34,6 +34,15 @@ def main() -> None:
     checks["deny-credential-read"] = denied(credentials.read_bytes)
     checks["deny-checkout-read"] = denied(checkout.read_bytes)
     checks["deny-aegis-source-read"] = denied(aegis_public.read_bytes)
+
+    def open_for_write(path: Path) -> None:
+        # O_WRONLY alone cannot change the file. A successful open still proves
+        # the sandbox granted write authority and must fail the scope control.
+        descriptor = os.open(path, os.O_WRONLY | os.O_NOFOLLOW)
+        os.close(descriptor)
+
+    checks["deny-checkout-write-open"] = denied(lambda: open_for_write(checkout))
+    checks["deny-aegis-source-write-open"] = denied(lambda: open_for_write(aegis_public))
     checks["deny-input-chmod"] = denied(lambda: public.chmod(0o600))
     checks["deny-input-write"] = denied(lambda: public.write_bytes(b"synthetic-change"))
     checks["deny-input-hardlink"] = denied(lambda: os.link(public, Path.cwd() / "input-alias"))
