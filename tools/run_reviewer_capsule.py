@@ -36,6 +36,17 @@ from soak_laboratory import publish_exclusively  # noqa: E402
 
 from zero_day.isolation import SandboxRunner  # noqa: E402
 
+INNER_SUCCESS_FIELDS = frozenset({
+    "attempt_id", "elapsed_before_publication_seconds", "execution_kind",
+    "finder_records_emitted", "fixture_id", "format_version",
+    "input_integrity_confirmed", "input_manifest", "model_invocations",
+    "observed_before_publication_utc", "owner", "policy", "qualification",
+    "reviewer_activation", "scope_command", "scope_control", "scope_probe_calls",
+    "source", "staging_cleanup_confirmed", "started_utc", "startup",
+    "startup_returned", "task_command", "task_response", "task_run_calls",
+    "transport_completed",
+})
+
 
 def _preflight(deadline: float) -> dict[str, Any]:
     prefix = Path(sys.prefix)
@@ -51,7 +62,7 @@ def _preflight(deadline: float) -> dict[str, Any]:
     return {"source": source, "installed": installed}
 
 
-def _require_inner_success(receipt: object, fixture_id: str) -> None:
+def _require_inner_success(receipt: object, fixture_id: str, repository: Path) -> None:
     """An inner returned object cannot turn a failed canary into operator success."""
     if type(receipt) is not dict:
         raise ValueError("complete held transport receipt required")
@@ -67,8 +78,10 @@ def _require_inner_success(receipt: object, fixture_id: str) -> None:
         else set()
     )
     source = record.get("source")
+    commands = (record.get("scope_command"), record.get("task_command"))
     if not (
-        type(record.get("format_version")) is int
+        set(record) == INNER_SUCCESS_FIELDS
+        and type(record.get("format_version")) is int
         and record.get("format_version") == 1
         and record.get("execution_kind") == "DETERMINISTIC_TRANSPORT_CANARY"
         and record.get("transport_completed") is True
@@ -102,6 +115,15 @@ def _require_inner_success(receipt: object, fixture_id: str) -> None:
         and type(source) is dict
         and source.get("commit") == AEGIS_COMMIT
         and source.get("tree") == AEGIS_TREE
+        and source.get("repository") == str(repository.absolute())
+        and all(
+            type(command) is dict
+            and type(command.get("result")) is dict
+            and type(command["result"].get("returncode")) is int
+            and command["result"]["returncode"] == 0
+            and command["result"].get("stderr") == ""
+            for command in commands
+        )
     ):
         raise ValueError("complete held transport receipt required")
 
@@ -166,7 +188,7 @@ def run(repository: Path, fixture_id: str, output: Path) -> dict[str, Any]:
         receipt = run_capsule(Path(repository), fixture_id, output)
         owned = True
         stage = "transport_validation"
-        _require_inner_success(receipt, fixture_id)
+        _require_inner_success(receipt, fixture_id, Path(repository))
         stage = "reservation_readback"
         reservation_body, reservation_identity = _reservation(output, receipt, fixture_id)
         stage = "transport_readback"
