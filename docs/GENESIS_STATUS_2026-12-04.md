@@ -292,11 +292,21 @@ On the current checkout, Ruff, mypy and all 15 assurance verifiers selected by
 the workflow completed with exit 0. This local result does not replace a hosted
 CI run at `a08a4f6`.
 
+At `cc4a46d`, the complete source-bound public synthetic loop was rerun on
+Python 3.12.14 and 3.14.4 against separate fresh owned PostgreSQL servers.
+Each run resolved 48 cases, completed positive `HELD` and negative
+`NO_DISCOVERY` controls, shut down its server and returned `CONSISTENT` from
+the offline auditor. The raw summaries, cycles, heartbeats, lifecycle records
+and audits are retained at
+[`assurance/source-current-cc4`](../assurance/source-current-cc4/README.md).
+This is unsigned builder evidence; real data and independent assurance gates
+remain held.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |
 | --- | --- |
-| Five-primitive restricted offline loop | Implemented and executed on public synthetic controls, including retained source-bound PostgreSQL runs on both Python versions at `9be0412`. |
+| Five-primitive restricted offline loop | Implemented and executed on public synthetic controls, including retained source-bound PostgreSQL runs on both Python versions at `cc4a46d`. |
 | Source-matched local install and current-head controls | Verified by same-team hashes, retained source packets and SQLite histories at their stated pins. |
 | Core mutation calibration | 33/33 killed with clean baselines at `e67667b`; the historical 32-mutant prefix was restored at `9be0412`. |
 | Native tests and PostgreSQL integration | 1,420 unit tests passed on Python 3.12 at `bc24560` and 1,423 on Python 3.14 at `528b795`, with selected SDK 15.4; 376 full PostgreSQL integration tests passed on Python 3.12 at `4ce6cc5` and Python 3.14 at `e820bfa`. The earlier SDK failures remain retained. |
