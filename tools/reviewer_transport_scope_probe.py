@@ -43,6 +43,29 @@ def main() -> None:
 
     checks["deny-checkout-write-open"] = denied(lambda: open_for_write(checkout))
     checks["deny-aegis-source-write-open"] = denied(lambda: open_for_write(aegis_public))
+
+    checkout_alias = Path.cwd() / "checkout-scope-alias"
+    aegis_alias = Path.cwd() / "aegis-scope-alias"
+    try:
+        os.symlink(checkout, checkout_alias)
+        os.symlink(aegis_public, aegis_alias)
+        checks["authorized-scratch-symlinks"] = (
+            checkout_alias.is_symlink() and aegis_alias.is_symlink()
+            and os.readlink(checkout_alias) == str(checkout)
+            and os.readlink(aegis_alias) == str(aegis_public)
+        )
+
+        def follow_for_write(path: Path) -> None:
+            descriptor = os.open(path, os.O_WRONLY)
+            os.close(descriptor)
+
+        checks["deny-checkout-symlink-write-open"] = denied(
+            lambda: follow_for_write(checkout_alias)
+        )
+        checks["deny-aegis-symlink-read"] = denied(aegis_alias.read_bytes)
+    finally:
+        checkout_alias.unlink(missing_ok=True)
+        aegis_alias.unlink(missing_ok=True)
     checks["deny-input-chmod"] = denied(lambda: public.chmod(0o600))
     checks["deny-input-write"] = denied(lambda: public.write_bytes(b"synthetic-change"))
     checks["deny-input-hardlink"] = denied(lambda: os.link(public, Path.cwd() / "input-alias"))

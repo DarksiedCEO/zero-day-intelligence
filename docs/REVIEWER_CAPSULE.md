@@ -59,7 +59,10 @@ authorized read plus denials for both excluded synthetic reads, a known public
 checkout file and a known public file in the canonical AEGIS checkout outside
 the staged scope, write-open attempts against both files without changing
 their bytes, chmod, input modification, hardlink
-creation, outside writes and loopback networking. Only then does one
+creation, scratch symlink aliases to public checkout files, outside writes
+and loopback networking. The alias checks require symlink creation to succeed
+inside scratch, then require outside reads and write-opens through those
+aliases to fail. Only then does one
 fixed standard-library worker observe the four designated files.
 Before those probes, the trusted parent confirms that ordinary host file
 permissions allow nonmutating write-open on both files. A missing baseline

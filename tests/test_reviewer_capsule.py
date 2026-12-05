@@ -74,6 +74,8 @@ def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
         "authorized-public-read", "deny-answer-read", "deny-credential-read",
         "deny-checkout-read", "deny-aegis-source-read",
         "deny-checkout-write-open", "deny-aegis-source-write-open",
+        "authorized-scratch-symlinks", "deny-checkout-symlink-write-open",
+        "deny-aegis-symlink-read",
         "deny-input-chmod", "deny-input-write", "deny-input-hardlink",
         "deny-outside-write", "deny-loopback-network",
     }
@@ -315,6 +317,8 @@ def test_missing_process_spawn_proof_denies_transport(owned_parent, monkeypatch)
 @pytest.mark.parametrize("control", [
     "deny-checkout-read", "deny-aegis-source-read",
     "deny-checkout-write-open", "deny-aegis-source-write-open",
+    "authorized-scratch-symlinks",
+    "deny-checkout-symlink-write-open", "deny-aegis-symlink-read",
 ])
 def test_source_read_denial_failure_blocks_reviewer_task(owned_parent, monkeypatch, control):
     m = use_public_reference(monkeypatch)
