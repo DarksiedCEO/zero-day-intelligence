@@ -331,6 +331,10 @@ failure and silent noncleanup. Four source-bound public canaries then passed
 on both runtimes with staging cleanup confirmed in each receipt. Their
 records and semantic tamper controls are retained at
 [`assurance/reviewer-cleanup-3cf`](../assurance/reviewer-cleanup-3cf/README.md).
+At `bffac14`, both complete native unit profiles passed **1,430 tests**
+each with zero failures or skips. Their raw JUnit and exact-pin verifier are
+retained at
+[`assurance/reviewer-postfix-unit-bff`](../assurance/reviewer-postfix-unit-bff/README.md).
 
 At `4ce6cc5`, the complete native PostgreSQL integration suite passed **376
 tests**, zero failures, errors or skips, using a fresh owned server. The local
