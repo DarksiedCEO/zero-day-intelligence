@@ -208,6 +208,21 @@ the new mutant after the original 32; the historical prefix tests and a direct
 new-mutant detector passed in the focused rerun. The native worker also denied
 `os.fork()` without an exec on both Python 3.12 and 3.14; a regression test now
 covers that distinct process-creation path.
+Hosted CI for repaired commit `9be0412` completed successfully in
+[`47479236279`](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/47479236279).
+The prior two failed CI runs remain visible at their own revisions.
+
+At `9be0412`, fresh source-bound public loops on Python 3.12 and 3.14 each
+resolved 48 synthetic cases on a separate owned PostgreSQL server, stopped
+normally and passed the offline consistency auditor. A bounded series of ten
+source-bound deterministic reviewer transport attempts at that same pin also
+completed, five per interpreter. Each recorded nine startup and eight scoped
+controls, one worker task, zero model calls and held qualification. The prior
+input-directory mode drift did not recur; its cause remains unresolved. The
+30 raw reservation, receipt and operator files are retained in
+[`assurance/reviewer-repeats-9be`](../assurance/reviewer-repeats-9be/README.md).
+Its verifier accepts a clean packet copy and rejects two tampered copies.
+None of these same-team checks establish independent reviewer activation.
 
 ## Assurance gate disposition
 
