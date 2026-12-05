@@ -161,7 +161,18 @@ declared installed-wheel inventory. The corrected auditor accepted the new run
 as `CONSISTENT` with 48 resolved synthetic cases. A rewrapped copy missing the
 new spawn check was rejected as `INCONSISTENT`. The full native Python 3.12 unit
 suite then passed **1,416 tests** with zero failures or skips. These are
-same-team consistency checks, not independent attestations.
+same-team consistency checks, not independent attestations. GitHub Actions run
+[`47476974084`](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/47476974084)
+completed successfully at the corrected commit.
+
+At corrected commit `f94573f`, the source-bound loop completed again on Python
+3.12.14 and 3.14.4. Each interpreter used a separate fresh owned PostgreSQL
+server, resolved 48 public synthetic cases and passed the offline auditor. A
+rewrapped first-cycle startup record with the process-spawn proof removed was
+rejected at cycle 1 even after its outer hashes were recomputed. The two runs
+and negative control are retained with raw bytes, SHA-256 manifest and
+executable verifier in
+[`assurance/source-spawn-f945`](../assurance/source-spawn-f945/README.md).
 
 ## Assurance gate disposition
 
