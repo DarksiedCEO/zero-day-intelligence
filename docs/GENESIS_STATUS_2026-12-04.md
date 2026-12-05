@@ -326,6 +326,12 @@ full Python 3.14 JUnit packets. All four new packet controls are listed in the
 hosted workflow and passed locally; GitHub's account gate still prevents the
 workflow from starting.
 
+At `6ae7340`, the complete current-revision PostgreSQL mutation campaign
+returned **44/44 killed with 44 clean baselines**, unchanged source and normal
+shutdown of its owned server. All 444 raw records, exact-pin verifier and
+baseline-first tamper controls are retained at
+[`assurance/current-postgres-mutations-6ae`](../assurance/current-postgres-mutations-6ae/README.md).
+
 ## Assurance gate disposition
 
 The criterion-by-criterion decision is in
@@ -337,7 +343,7 @@ The criterion-by-criterion decision is in
 | Source-matched local install and current-head controls | Verified by same-team hashes, retained source packets and SQLite histories at their stated pins. |
 | Core mutation calibration | 33/33 killed with clean baselines at `4024e9c` under native Seatbelt permission. A prior restricted attempt at the same source had two inconclusive baselines and is retained. |
 | Native tests and PostgreSQL integration | 1,420 unit tests passed on Python 3.12 at `bc24560` and 1,423 on Python 3.14 at `528b795`, with selected SDK 15.4; 376 full PostgreSQL integration tests passed on Python 3.12 at `4ce6cc5` and Python 3.14 at `e820bfa`. The earlier SDK failures remain retained. |
-| PostgreSQL mutation calibration | 44/44 mutants killed at the earlier pinned `3700a4a` source. |
+| PostgreSQL mutation calibration | 44/44 mutants killed with clean baselines at current-revision pin `6ae7340`; raw process records and native server lifecycle retained. |
 | Canonical AEGIS v4 | Pinned, unchanged; original 91-test run had one skip and original mutation result was 66/68. |
 | AEGIS Crew and Red Team | 22 installed definitions, including 12 Red Team, checked against pin; full qualified dispatch unproven. |
 | Reviewer isolation and independent assurance | **HELD**. Deterministic public canaries enforced scoped denials; two further attempts failed closed on workspace input-mode drift. Installed reviewer Bash access is not isolated qualified specialist dispatch, and no distinct signer is established. |
