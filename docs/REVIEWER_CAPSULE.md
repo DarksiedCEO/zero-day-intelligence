@@ -49,6 +49,9 @@ directory, with separate private scratch and excluded synthetic
 credential/answer canaries in the same ephemeral staging root. The durable
 reservation and terminal records remain under the checkout's `artifacts`.
 The staging root is removed after the attempt, including a held failure.
+On a successful task, cleanup must complete and the staging root must be
+absent before publishing the inner success receipt. Cleanup failure retains
+a held diagnostic without a terminal success receipt.
 Complete native startup controls,
 including a readable-target process-spawn denial, must pass. A second probe uses
 the actual task read/write scopes and proves one

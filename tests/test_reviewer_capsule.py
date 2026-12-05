@@ -113,6 +113,70 @@ def test_unavailable_write_open_baseline_blocks_dispatch(owned_parent, monkeypat
     assert not (output / "receipt.json").exists()
 
 
+def test_staging_cleanup_failure_cannot_publish_success(owned_parent, monkeypatch):
+    m = use_public_reference(monkeypatch)
+    original = m.tempfile.TemporaryDirectory
+
+    def failing_cleanup(*args, **kwargs):
+        if kwargs.get("prefix") != "genesis-reviewer-":
+            return original(*args, **kwargs)
+        actual = original(*args, **kwargs)
+
+        class Holder:
+            name = actual.name
+
+            def cleanup(self):
+                actual.cleanup()
+                raise OSError("synthetic cleanup failure")
+
+        return Holder()
+
+    monkeypatch.setattr(m.tempfile, "TemporaryDirectory", failing_cleanup)
+    output = owned_parent / "cleanup-failed"
+    with pytest.raises(OSError, match="synthetic cleanup failure"):
+        m.run_capsule(ROOT, "public-a", output)
+    failure = json.loads((output / "failure.json").read_bytes())
+    assert failure["failed_stage"] == "cleanup"
+    assert failure["task_run_calls"] == 1
+    assert failure["transport_completed"] is False
+    assert not (output / "receipt.json").exists()
+
+
+def test_staging_cleanup_that_leaves_directory_cannot_publish_success(
+    owned_parent, monkeypatch
+):
+    m = use_public_reference(monkeypatch)
+    original = m.tempfile.TemporaryDirectory
+    created = []
+
+    def skipped_cleanup(*args, **kwargs):
+        if kwargs.get("prefix") != "genesis-reviewer-":
+            return original(*args, **kwargs)
+        actual = original(*args, **kwargs)
+        created.append(actual)
+
+        class Holder:
+            name = actual.name
+
+            def cleanup(self):
+                pass
+
+        return Holder()
+
+    monkeypatch.setattr(m.tempfile, "TemporaryDirectory", skipped_cleanup)
+    output = owned_parent / "cleanup-skipped"
+    try:
+        with pytest.raises(SandboxViolation, match="staging root remains"):
+            m.run_capsule(ROOT, "public-a", output)
+        failure = json.loads((output / "failure.json").read_bytes())
+        assert failure["failed_stage"] == "cleanup"
+        assert failure["task_run_calls"] == 1
+        assert not (output / "receipt.json").exists()
+    finally:
+        for temporary in created:
+            temporary.cleanup()
+
+
 def test_one_true_startup_check_is_not_complete_isolation(owned_parent, monkeypatch):
     m = use_public_reference(monkeypatch)
     monkeypatch.setattr(

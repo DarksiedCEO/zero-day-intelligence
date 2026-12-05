@@ -380,6 +380,11 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
         record["task_response"] = reply.model_dump(mode="json")
         record["task_run_calls"] = task_run_calls
         record["input_integrity_confirmed"] = True
+        stage = "cleanup"
+        cleanup = staging
+        staging = None
+        cleanup.cleanup()
+        _require(not stage_root.exists(), "private staging root remains after cleanup")
         stage = "publication"
         record["elapsed_before_publication_seconds"] = time.monotonic() - started
         record["observed_before_publication_utc"] = _utc()
