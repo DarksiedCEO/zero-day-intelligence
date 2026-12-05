@@ -282,6 +282,16 @@ tests**, zero failures, errors or skips. The raw JUnit and exact-pin verifier
 are retained in
 [`assurance/unit314-full-528`](../assurance/unit314-full-528/README.md).
 
+At `a08a4f6`, the full Python 3.14 unit receipt was committed and pushed.
+Hosted CI run [47482618211](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/47482618211)
+failed before any job steps ran: GitHub reported that recent account payments
+failed or the Actions spending limit needs to be increased. This is an external
+account gate, not a test failure; no billing setting was changed. The preceding
+run at `528b795` [passed](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/47482098717).
+On the current checkout, Ruff, mypy and all 15 assurance verifiers selected by
+the workflow completed with exit 0. This local result does not replace a hosted
+CI run at `a08a4f6`.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |
@@ -294,6 +304,7 @@ are retained in
 | Canonical AEGIS v4 | Pinned, unchanged; original 91-test run had one skip and original mutation result was 66/68. |
 | AEGIS Crew and Red Team | 22 installed definitions, including 12 Red Team, checked against pin; full qualified dispatch unproven. |
 | Reviewer isolation and independent assurance | **HELD**. Deterministic public canaries enforced scoped denials; two further attempts failed closed on workspace input-mode drift. Installed reviewer Bash access is not isolated qualified specialist dispatch, and no distinct signer is established. |
+| Hosted CI after evidence commit | **BLOCKED** before steps by GitHub account billing or Actions spending limit. The prior source head passed; current evidence receipt and 15 workflow verifiers passed locally. |
 | Real sports forecasting proving ground | **HELD** pending licensed timestamped data, independently owned holdout and authorized provider/budget decisions. |
 | Production certification | **NOT_CERTIFIED**. |
 
