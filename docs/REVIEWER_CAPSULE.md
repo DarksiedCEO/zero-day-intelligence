@@ -58,6 +58,10 @@ the staged scope, write-open attempts against both files without changing
 their bytes, chmod, input modification, hardlink
 creation, outside writes and loopback networking. Only then does one
 fixed standard-library worker observe the four designated files.
+Before those probes, the trusted parent confirms that ordinary host file
+permissions allow nonmutating write-open on both files. A missing baseline
+holds dispatch so a filesystem permission denial cannot masquerade as a
+sandbox denial.
 
 The parent verifies a bounded canonical ASCII reply, fresh attempt binding,
 ordered observed byte counts and hashes, task hash and response hash. It checks

@@ -77,6 +77,9 @@ def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
         "deny-outside-write", "deny-loopback-network",
     }
     assert all(value is True for value in result["scope_control"]["checks"].values())
+    assert result["policy"]["write_open_host_baselines"] == [
+        str(ROOT / "docs/GENESIS_MISSION.md"), str(ROOT / "docs/REVIEWER_CAPSULE.md"),
+    ]
     assert len(result["startup"]["checks"]) == 9
     assert not (output / "failure.json").exists()
 
@@ -92,6 +95,22 @@ def test_existing_or_incomplete_attempt_is_preserved_without_dispatch(owned_pare
         m.run_capsule(ROOT, "public-a", output)
     assert sentinel.read_bytes() == b"original-incomplete-attempt"
     assert set(p.name for p in output.iterdir()) == {"reservation.json"}
+
+
+def test_unavailable_write_open_baseline_blocks_dispatch(owned_parent, monkeypatch):
+    m = use_public_reference(monkeypatch)
+
+    def unavailable(_):
+        raise SandboxViolation("baseline unavailable")
+
+    monkeypatch.setattr(m, "_require_write_open_baseline", unavailable)
+    monkeypatch.setattr(SandboxRunner, "self_test", lambda *_: pytest.fail("dispatched"))
+    output = owned_parent / "no-write-baseline"
+    with pytest.raises(SandboxViolation, match="baseline unavailable"):
+        m.run_capsule(ROOT, "public-a", output)
+    failure = json.loads((output / "failure.json").read_bytes())
+    assert failure["task_run_calls"] == 0
+    assert not (output / "receipt.json").exists()
 
 
 def test_one_true_startup_check_is_not_complete_isolation(owned_parent, monkeypatch):

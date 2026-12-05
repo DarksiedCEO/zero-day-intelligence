@@ -75,6 +75,18 @@ def _public_aegis_probe(repository: Path) -> Path:
     return candidate
 
 
+def _require_write_open_baseline(path: Path) -> None:
+    """Prove host DAC permits a nonmutating write-open before testing Seatbelt denial."""
+    try:
+        descriptor = os.open(path, os.O_WRONLY | os.O_NOFOLLOW)
+    except OSError as error:
+        raise SandboxViolation("public write-open baseline unavailable") from error
+    try:
+        _require(stat.S_ISREG(os.fstat(descriptor).st_mode), "regular public write probe required")
+    finally:
+        os.close(descriptor)
+
+
 def _write_private(path: Path, data: bytes, mode: int = 0o600) -> None:
     _require(0 < len(data) <= MAX_STAGED_BYTES, "operator artifact capacity exceeded")
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
@@ -250,6 +262,8 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
         stage = "binding"
         bound = load_reference(repository, fixture_id)
         aegis_public_probe = _public_aegis_probe(repository)
+        _require_write_open_baseline(ROOT / "docs/GENESIS_MISSION.md")
+        _require_write_open_baseline(aegis_public_probe)
         reader = (ROOT / "tools/reviewer_transport_worker.py").read_bytes()
         probe = (ROOT / "tools/reviewer_transport_scope_probe.py").read_bytes()
         task = make_task(attempt, fixture_id, bound, digest(reader))
@@ -291,6 +305,9 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
             "explicit_read_roots": [str(inputs)], "write_root": str(scratch),
             "excluded_checkout_read_probe": str(ROOT / "docs/GENESIS_MISSION.md"),
             "excluded_aegis_source_read_probe": str(aegis_public_probe),
+            "write_open_host_baselines": [
+                str(ROOT / "docs/GENESIS_MISSION.md"), str(aegis_public_probe),
+            ],
             "implicit_read_scope": [
                 "/System", "/usr/lib", "/usr/share", str(Path(sys.base_prefix).resolve()),
                 str(Path(sys.executable).resolve().parent), "/private/preboot/Cryptexes/OS",
