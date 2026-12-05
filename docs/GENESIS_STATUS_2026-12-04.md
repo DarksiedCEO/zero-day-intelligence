@@ -174,6 +174,13 @@ and negative control are retained with raw bytes, SHA-256 manifest and
 executable verifier in
 [`assurance/source-spawn-f945`](../assurance/source-spawn-f945/README.md).
 
+At `85a8e8f`, a six-cycle bounded endurance campaign on each supported Python
+version completed 144 public synthetic source-bound cases, normal owned-server
+shutdown and a `CONSISTENT` offline audit. All twelve worker startup records
+included the process-spawn proof. The raw ten-file packet and verifier are
+retained in
+[`assurance/source-spawn-endurance-85a`](../assurance/source-spawn-endurance-85a/README.md).
+
 ## Assurance gate disposition
 
 | Gate | Observed state |
