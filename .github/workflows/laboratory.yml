@@ -60,6 +60,8 @@ jobs:
       - run: uv run --frozen --no-editable python assurance/reviewer-closed-84b/negative.py
       - run: uv run --frozen --no-editable python assurance/reviewer-soak-36d/verify.py
       - run: uv run --frozen --no-editable python assurance/reviewer-soak-36d/negative.py
+      - run: uv run --frozen --no-editable python assurance/reviewer-symlink-bb5/verify.py
+      - run: uv run --frozen --no-editable python assurance/reviewer-symlink-bb5/negative.py
       - run: uv run --frozen --no-editable python assurance/reviewer-unit-634/verify.py
       - run: uv run --frozen --no-editable python assurance/reviewer-unit-634/negative.py
       - run: uv run --frozen --no-editable python assurance/reviewer-unit314-e2/verify.py

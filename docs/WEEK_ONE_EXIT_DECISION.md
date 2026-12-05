@@ -6,6 +6,8 @@ full week-one acceptance is not complete. Production remains NOT_CERTIFIED.**
 This is a same-team gate inventory, not an independent verdict. The current
 implementation branch is `codex/genesis-implementation`. Its latest evidence
 packets are listed in [the engineering status](GENESIS_STATUS_2026-12-04.md).
+The subsequent [Dec 5 checkpoint](GENESIS_STATUS_2026-12-05.md) records
+additional reviewer boundary work without changing this held decision.
 
 | Mission acceptance criterion | Current disposition | Evidence or next required action |
 | --- | --- | --- |
