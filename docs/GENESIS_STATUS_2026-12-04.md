@@ -325,6 +325,12 @@ these results are local builder checks rather than hosted CI evidence.
 At `6ef1fcf`, the complete native Python 3.12 suite passed **1,428 tests**,
 zero failures or skips. Its raw JUnit and exact-pin verifier are retained at
 [`assurance/reviewer-unit312-6ef`](../assurance/reviewer-unit312-6ef/README.md).
+At `3cfc06f`, reviewer transport cleanup moved before success publication.
+The focused native suite passed **23 tests**, including injected cleanup
+failure and silent noncleanup. Four source-bound public canaries then passed
+on both runtimes with staging cleanup confirmed in each receipt. Their
+records and semantic tamper controls are retained at
+[`assurance/reviewer-cleanup-3cf`](../assurance/reviewer-cleanup-3cf/README.md).
 
 At `4ce6cc5`, the complete native PostgreSQL integration suite passed **376
 tests**, zero failures, errors or skips, using a fresh owned server. The local
