@@ -64,8 +64,9 @@ and observation-ID tuples, must equal the canonical SYNTHESIZED _Checkpoint
 hypotheses. These parent-side captures are not independent signed execution receipts.
 
 Each actual worker must pass the macOS Seatbelt startup controls for authorized
-execution, parent environment denial, public fixture/synthetic credential/synthetic
-answer-key read denial, outside writes and loopback denial. The answer-key canary
+execution, process-spawn denial with a readable target, parent environment denial,
+public fixture/synthetic credential/synthetic answer-key read denial, outside writes
+and loopback denial. The answer-key canary
 is public synthetic test material; the CLI accesses no protected holdout answers.
 Capture timing covers the canonical sandbox call through return after its child
 wait, plus small observation overhead. It is not a standalone per-PID process
