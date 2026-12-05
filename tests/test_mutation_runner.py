@@ -283,8 +283,8 @@ def test_intrinsic_and_startup_catalog_preserves_prior_and_detects_new_guards(tm
         "intrinsic-guarded-score-clipped-loss-bound-ignored": {"log_loss", "baseline_log_loss"},
         "source-preparation-post-reservation-cutoff-ignored": None,
     }
-    assert len(checker.MUTATIONS) == 32
-    additions = checker.MUTATIONS[28:]
+    assert len(checker.MUTATIONS) == 33
+    additions = checker.MUTATIONS[28:32]
     assert {m.name for m in additions} == expected.keys()
     root = Path(__file__).resolve().parents[1]
     for mutation in additions:
@@ -308,3 +308,22 @@ def test_intrinsic_and_startup_catalog_preserves_prior_and_detects_new_guards(tm
         method = mutation.test.split("::")[1]
         params = expected[mutation.name]
         assert failed == ({method} if params is None else {f"{method}[{p}]" for p in params})
+
+
+def test_process_spawn_mutant_is_appended_and_killed(tmp_path: Path) -> None:
+    mutation = checker.MUTATIONS[-1]
+    assert mutation.name == "process-spawn-denial-proof-inverted"
+    root = Path(__file__).resolve().parents[1]
+    snapshot = tmp_path / mutation.name
+    checker.copy_snapshot(root, snapshot)
+    baseline = checker.run_tests(
+        Path(sys.executable), snapshot, mutation.test, tmp_path / "baseline", 30
+    )
+    assert baseline["classification"] == "SURVIVED", baseline
+    target = snapshot / "src/zero_day" / mutation.path
+    checker.apply_patch(target, mutation.old, mutation.new)
+    compile(target.read_text(), str(target), "exec")
+    mutant = checker.run_tests(
+        Path(sys.executable), snapshot, mutation.test, tmp_path / "mutant", 30
+    )
+    assert mutant["classification"] == "KILLED", mutant

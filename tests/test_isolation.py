@@ -338,6 +338,20 @@ def test_startup_proof_includes_parent_environment_denial(runner: SandboxRunner)
     assert checks["deny-process-spawn"].passed, checks
 
 
+def test_worker_cannot_fork_without_exec(runner: SandboxRunner, tmp_path: Path) -> None:
+    code = (
+        'import os; print("FORK_ATTEMPT", flush=True); '
+        'pid = os.fork(); print("FORKED", pid, flush=True)'
+    )
+    result = runner.run(
+        [sys.executable, "-I", "-c", code], read_roots=[], write_root=tmp_path
+    )
+    assert result.stdout.strip() == "FORK_ATTEMPT"
+    assert result.returncode != 0
+    assert "PermissionError" in result.stderr
+    assert "FORKED" not in result.stdout
+
+
 def test_readable_source_cannot_be_hardlinked_into_writable_scope(
     runner: SandboxRunner, tmp_path: Path
 ) -> None:

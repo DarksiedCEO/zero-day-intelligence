@@ -201,7 +201,13 @@ denial proof. The clean-pin native campaign returned exit 0 with **33/33 killed*
 and 33 clean baselines; the original 13/13 subset remained killed. The raw
 receipts and two rejected archive-tampering controls are retained in
 [`assurance/core-mutations-e67667b`](../assurance/core-mutations-e67667b/README.md).
-Hosted CI for `e67667b` was running when this packet was prepared.
+Hosted CI at `e67667b` failed five mutation-runner tests because inserting the
+new mutant in the middle changed frozen historical catalog prefixes. The raw
+33/33 campaign remains bound to its own exact source. The catalog now appends
+the new mutant after the original 32; the historical prefix tests and a direct
+new-mutant detector passed in the focused rerun. The native worker also denied
+`os.fork()` without an exec on both Python 3.12 and 3.14; a regression test now
+covers that distinct process-creation path.
 
 ## Assurance gate disposition
 
