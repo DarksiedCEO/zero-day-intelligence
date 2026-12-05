@@ -69,7 +69,7 @@ def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
         "deny-outside-write", "deny-loopback-network",
     }
     assert all(value is True for value in result["scope_control"]["checks"].values())
-    assert len(result["startup"]["checks"]) == 8
+    assert len(result["startup"]["checks"]) == 9
     assert not (output / "failure.json").exists()
 
 
@@ -172,6 +172,7 @@ def test_failed_startup_retains_the_returned_control_and_diagnostic(owned_parent
 
     def returned_report(self, canaries):
         names = ["authorized-execution", "deny-parent-process-environment",
+                 "deny-process-spawn",
                  "deny-outside-write", "deny-loopback-network",
                  *(f"deny-read:{p}" for p in canaries),
                  "deny-read:/synthetic-probe/synthetic-credentials",
@@ -189,6 +190,30 @@ def test_failed_startup_retains_the_returned_control_and_diagnostic(owned_parent
     failed = [c for c in failure["startup_returned"]["checks"] if not c["passed"]]
     assert failed == [{"name": "deny-loopback-network", "passed": False,
                        "detail": "synthetic-failed-control"}]
+    assert failure["task_run_calls"] == 0
+    assert not (output / "receipt.json").exists()
+
+
+def test_missing_process_spawn_proof_denies_transport(owned_parent, monkeypatch):
+    m = use_public_reference(monkeypatch)
+
+    def incomplete_report(self, canaries):
+        names = [
+            "authorized-execution", "deny-parent-process-environment",
+            "deny-outside-write", "deny-loopback-network",
+            *(f"deny-read:{path}" for path in canaries),
+            "deny-read:/synthetic-probe/synthetic-credentials",
+            "deny-read:/synthetic-probe/synthetic-answer-key",
+        ]
+        return IsolationReport(
+            "macos-seatbelt", tuple(IsolationCheck(name, True, "") for name in names)
+        )
+
+    monkeypatch.setattr(SandboxRunner, "self_test", incomplete_report)
+    output = owned_parent / "missing-spawn-proof"
+    with pytest.raises(SandboxViolation, match="complete startup controls required"):
+        m.run_capsule(ROOT, "public-a", output)
+    failure = json.loads((output / "failure.json").read_bytes())
     assert failure["task_run_calls"] == 0
     assert not (output / "receipt.json").exists()
 

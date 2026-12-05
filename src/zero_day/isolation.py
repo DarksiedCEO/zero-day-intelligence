@@ -376,6 +376,29 @@ print(json.dumps(results))
                 )
             )
             checks.append(self._parent_environment_check(work))
+            # The executable is deliberately readable in this separate preflight.
+            # A denial then proves process creation is blocked, not merely that
+            # the target file was outside the read allowlist.
+            executable = Path("/usr/bin/true")
+            code = (
+                "import os; from pathlib import Path; "
+                f"print('READABLE', len(Path({str(executable)!r}).read_bytes()) > 0); "
+                f"os.posix_spawn({str(executable)!r}, [{str(executable)!r}], {{}})"
+            )
+            result = self.run(
+                [sys.executable, "-I", "-c", code],
+                read_roots=[executable.parent],
+                write_root=work,
+            )
+            checks.append(
+                IsolationCheck(
+                    "deny-process-spawn",
+                    result.returncode != 0
+                    and result.stdout.strip() == "READABLE True"
+                    and "PermissionError" in result.stderr,
+                    result.stderr,
+                )
+            )
             synthetic = [base / "synthetic-credentials", base / "synthetic-answer-key"]
             for canary in synthetic:
                 canary.write_text("synthetic-only-never-a-real-secret")

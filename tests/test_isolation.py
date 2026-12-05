@@ -335,6 +335,7 @@ def test_startup_proof_includes_parent_environment_denial(runner: SandboxRunner)
     assert "deny-parent-process-environment" in checks
     assert checks["deny-parent-process-environment"].passed, checks
     assert checks["authorized-execution"].passed, checks
+    assert checks["deny-process-spawn"].passed, checks
 
 
 def test_readable_source_cannot_be_hardlinked_into_writable_scope(

@@ -142,6 +142,13 @@ that workflow. A separate read-only security scan request failed during service
 startup because its inventory encountered an ignored live PostgreSQL socket in
 `artifacts/`; it produced no scan ID or finding and is not counted as review.
 
+The macOS isolation startup proof now also tests process creation denial with
+a readable `/usr/bin/true` target. The reviewer transport capsule requires this
+ninth control before dispatch. A native focused run passed 22 tests; the related
+discovery and source laboratory regressions passed 45 tests, with Ruff clean and
+strict mypy clean across 48 source files. This is a local sandbox control check,
+not qualified Crew or Red Team activation or independent assurance.
+
 ## Assurance gate disposition
 
 | Gate | Observed state |
