@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 import time
@@ -14,13 +15,23 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import verify_laboratory as verification  # noqa: E402
 from reviewer_capsule import (  # noqa: E402
+    MAX_STAGED_BYTES,
     SCOPE_NAMES,
+    _read_at,
     _read_checked,
     _utc,
     _write_private,
     run_capsule,
 )
-from reviewer_transport import AEGIS_COMMIT, AEGIS_TREE, FIXTURES, canonical, digest  # noqa: E402
+from reviewer_transport import (  # noqa: E402
+    AEGIS_COMMIT,
+    AEGIS_TREE,
+    FIXTURES,
+    _not_integer,
+    _pairs,
+    canonical,
+    digest,
+)
 from soak_laboratory import publish_exclusively  # noqa: E402
 
 from zero_day.isolation import SandboxRunner  # noqa: E402
@@ -57,7 +68,9 @@ def _require_inner_success(receipt: object, fixture_id: str) -> None:
     )
     source = record.get("source")
     if not (
-        record.get("execution_kind") == "DETERMINISTIC_TRANSPORT_CANARY"
+        type(record.get("format_version")) is int
+        and record.get("format_version") == 1
+        and record.get("execution_kind") == "DETERMINISTIC_TRANSPORT_CANARY"
         and record.get("transport_completed") is True
         and record.get("staging_cleanup_confirmed") is True
         and record.get("input_integrity_confirmed") is True
@@ -93,6 +106,42 @@ def _require_inner_success(receipt: object, fixture_id: str) -> None:
         raise ValueError("complete held transport receipt required")
 
 
+def _reservation(
+    output: Path, receipt: dict[str, Any], fixture_id: str
+) -> tuple[bytes, tuple[int, ...]]:
+    parent = os.open(output, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        body, identity = _read_at(parent, "reservation.json", MAX_STAGED_BYTES)
+    finally:
+        os.close(parent)
+    value = json.loads(body, object_pairs_hook=_pairs, parse_float=_not_integer,
+                       parse_constant=_not_integer)
+    attempt = receipt.get("attempt_id")
+    if not (
+        type(value) is dict
+        and set(value) == {
+            "format_version", "execution_kind", "attempt_id", "fixture_id",
+            "model_invocations", "reviewer_activation", "qualification",
+            "finder_records_emitted", "state",
+        }
+        and canonical(value) + "\n" == body.decode("ascii")
+        and type(value["format_version"]) is int and value["format_version"] == 1
+        and value["execution_kind"] == "DETERMINISTIC_TRANSPORT_CANARY"
+        and value["state"] == "RESERVED"
+        and type(attempt) is str and len(attempt) == 32
+        and all(character in "0123456789abcdef" for character in attempt)
+        and value["attempt_id"] == attempt
+        and value["fixture_id"] == fixture_id
+        and type(value["model_invocations"]) is int and value["model_invocations"] == 0
+        and value["reviewer_activation"] == "UNVERIFIED"
+        and value["qualification"] == "HELD"
+        and type(value["finder_records_emitted"]) is int
+        and value["finder_records_emitted"] == 0
+    ):
+        raise ValueError("reservation does not bind the held transport")
+    return body, identity
+
+
 def run(repository: Path, fixture_id: str, output: Path) -> dict[str, Any]:
     """Source-bound publication is separate from the inner transport receipt.
 
@@ -118,6 +167,8 @@ def run(repository: Path, fixture_id: str, output: Path) -> dict[str, Any]:
         owned = True
         stage = "transport_validation"
         _require_inner_success(receipt, fixture_id)
+        stage = "reservation_readback"
+        reservation_body, reservation_identity = _reservation(output, receipt, fixture_id)
         stage = "transport_readback"
         body = (canonical(receipt) + "\n").encode()
         receipt_identity = _read_checked(output / "receipt.json", body)
@@ -128,7 +179,8 @@ def run(repository: Path, fixture_id: str, output: Path) -> dict[str, Any]:
         record = {
             "format_version": 1, "operator_completed": True,
             "execution_kind": "SOURCE_BOUND_DETERMINISTIC_TRANSPORT_CANARY",
-            "source_binding": before, "receipt_sha256": digest(body),
+            "source_binding": before, "reservation_sha256": digest(reservation_body),
+            "receipt_sha256": digest(body),
             "attempt_id": receipt["attempt_id"], "fixture_id": fixture_id,
             "model_invocations": 0, "reviewer_activation": "UNVERIFIED",
             "qualification": "HELD", "finder_records_emitted": 0,
@@ -147,6 +199,8 @@ def run(repository: Path, fixture_id: str, output: Path) -> dict[str, Any]:
         _write_private(pending, encoded)
         _read_checked(pending, encoded)
         stage = "transport_final_readback"
+        if _read_checked(output / "reservation.json", reservation_body) != reservation_identity:
+            raise ValueError("reservation identity changed before operator publication")
         if _read_checked(output / "receipt.json", body) != receipt_identity:
             raise ValueError("inner receipt identity changed before operator publication")
         stage = "operator_publication"

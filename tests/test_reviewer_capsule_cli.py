@@ -34,6 +34,7 @@ def setup_operator(monkeypatch):
         calls.append("transport")
         output.mkdir(mode=0o700)
         receipt = {
+            "format_version": 1,
             "execution_kind": "DETERMINISTIC_TRANSPORT_CANARY",
             "transport_completed": True, "staging_cleanup_confirmed": True,
             "input_integrity_confirmed": True,
@@ -51,6 +52,15 @@ def setup_operator(monkeypatch):
             ]},
             "source": {"commit": m.AEGIS_COMMIT, "tree": m.AEGIS_TREE},
         }
+        reservation = {
+            name: receipt[name] for name in (
+                "format_version", "execution_kind", "attempt_id", "fixture_id",
+                "model_invocations", "reviewer_activation", "qualification",
+                "finder_records_emitted",
+            )
+        }
+        reservation["state"] = "RESERVED"
+        (output / "reservation.json").write_bytes((m.canonical(reservation) + "\n").encode())
         (output / "receipt.json").write_bytes((m.canonical(receipt) + "\n").encode())
         return receipt
 
@@ -71,6 +81,7 @@ def test_operator_binds_both_source_checks_and_readback_before_publication(setup
     assert result["model_invocations"] == 0
     assert result["operator_completed"] is True
     assert result["receipt_sha256"] == m.digest((output / "receipt.json").read_bytes())
+    assert result["reservation_sha256"] == m.digest((output / "reservation.json").read_bytes())
     assert json.loads((output / "operator.json").read_bytes()) == result
     assert not (output / "operator-failure.json").exists()
 
@@ -105,6 +116,43 @@ def test_changed_post_source_keeps_transport_but_no_operator_success(setup_opera
     failure = json.loads((output / "operator-failure.json").read_bytes())
     assert failure["qualification"] == "HELD"
     assert failure["stage"] == "postflight"
+
+
+def test_foreign_reservation_cannot_publish_operator_success(setup_operator, monkeypatch):
+    m, output, _, _ = setup_operator
+    original = m.run_capsule
+
+    def foreign_reservation(*args):
+        receipt = original(*args)
+        reservation = json.loads((output / "reservation.json").read_bytes())
+        reservation["attempt_id"] = "f" * 32
+        (output / "reservation.json").write_bytes((m.canonical(reservation) + "\n").encode())
+        return receipt
+
+    monkeypatch.setattr(m, "run_capsule", foreign_reservation)
+    with pytest.raises(ValueError, match="reservation does not bind"):
+        m.run(ROOT, "public-a", output)
+    assert not (output / "operator.json").exists()
+    failure = json.loads((output / "operator-failure.json").read_bytes())
+    assert failure["stage"] == "reservation_readback"
+
+
+def test_reservation_changed_during_postflight_cannot_publish_operator(setup_operator, monkeypatch):
+    m, output, _, _ = setup_operator
+    original = m._preflight
+
+    def changed(deadline):
+        if output.exists():
+            reservation = output / "reservation.json"
+            reservation.write_bytes(reservation.read_bytes() + b" ")
+        return original(deadline)
+
+    monkeypatch.setattr(m, "_preflight", changed)
+    with pytest.raises(Exception, match="readback mismatch|identity changed"):
+        m.run(ROOT, "public-a", output)
+    assert not (output / "operator.json").exists()
+    failure = json.loads((output / "operator-failure.json").read_bytes())
+    assert failure["stage"] == "transport_final_readback"
 
 
 @pytest.mark.parametrize("field,bad", [
