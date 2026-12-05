@@ -15,7 +15,10 @@ manifest binds all ten raw files and the archive bytes. Recheck with:
 
 ```sh
 .venv/bin/python assurance/source-soak-e4/verify.py
+.venv/bin/python assurance/source-soak-e4/negative.py
 ```
+
+The two negative controls reject changed manifest and archive bytes.
 
 This is unsigned same-team builder evidence on public synthetic data. It does
 not establish real-data forecasting skill, independently owned holdouts,

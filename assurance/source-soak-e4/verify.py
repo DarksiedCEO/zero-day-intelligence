@@ -71,7 +71,12 @@ def verify() -> dict[str, object]:
             summary["source"]["commit"] == COMMIT
             and summary["source"]["tree"] == TREE
             and summary["state"] == "COMPLETED"
+            and summary["reason"] == summary["loop_stop_reason"] == "cycle_limit"
+            and summary["exact_replay_checks"] == 20
+            and summary["source_unchanged"] is True
+            and summary["qualification"] == "UNQUALIFIED_LABORATORY"
             and summary["server_stopped"] is True
+            and summary["lifecycle_sha256"] == digest(payloads[f"{kind}/server/lifecycle.json"])
             and summary["cycles"] == len(rows) == 20
             and summary["certification"] == "HELD",
             "source summary differs",
@@ -81,6 +86,13 @@ def verify() -> dict[str, object]:
             "public outcomes differ",
         )
         for row in rows:
+            require(
+                row["canonical_scores_recomputed"] is True
+                and row["exact_replay_checks"] == 1
+                and len(row["events"]) == 7
+                and len(row["outcomes"]["outcomes"]) == 24,
+                "source cycle computation or replay differs",
+            )
             checks = row["worker_capture"]["startups"][0]["checks"]
             require(
                 len(checks) == 8
