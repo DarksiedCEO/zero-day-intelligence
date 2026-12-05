@@ -20,8 +20,9 @@ the complete native unit suite passed **1,452 tests** on Python 3.12 and
 **1,452 tests** on Python 3.14, with zero failures or skips. The raw JUnit
 records and exact-pin verifier are retained at
 [`assurance/reviewer-postfix-unit-71a`](../assurance/reviewer-postfix-unit-71a/README.md).
-GitHub Actions remains blocked before job steps by the account billing or
-spending limit. Local checks are builder evidence, not hosted CI.
+The earlier observed GitHub Actions run was blocked before job steps by the
+account billing or spending limit. Local checks are builder evidence, not
+hosted CI.
 
 At `7fdcc36`, all **64** retained evidence verifiers in that revision's
 workflow passed locally, lint and strict typing passed, the synthetic
@@ -31,6 +32,22 @@ The raw mutation packet is retained at
 [`assurance/core-mutations-7fd`](../assurance/core-mutations-7fd/README.md);
 the local workflow record is retained at
 [`assurance/local-workflow-7fd`](../assurance/local-workflow-7fd/README.md).
+
+At `c940267`, tree `4fc71c8c1a7caaae017d38d4266b33115c0ca40a`,
+the source-bound selected PostgreSQL profile ran on Python 3.12 and 3.14
+against separate fresh owned local servers. Each passed **287 integration
+tests**, zero failures or skips, with normal child reaping and unchanged source.
+Raw summaries, JUnit results, output, hashes and exact-pin verification are
+retained at
+[`assurance/current-postgres-profile-c940`](../assurance/current-postgres-profile-c940/README.md).
+This is same-team builder evidence.
+
+The pushed `c940267` GitHub Actions run
+[47497754664](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/47497754664)
+completed with failure. GitHub's connector returned no job steps and its log
+redirect returned `BlobNotFound`, so this checkpoint cannot independently
+attribute that run's failure. The previously observed billing/spending block
+has not been cleared by any action in this worktree.
 
 The [reviewer dispatch gate](AEGIS_REVIEWER_DISPATCH_GATE.md) remains held:
 the fixed reader has zero model calls, and there is no qualified Claude

@@ -82,6 +82,7 @@ jobs:
       - run: uv run --frozen --no-editable python assurance/unit314-full-528/verify.py
       - run: uv run --frozen --no-editable python assurance/unit314-full-528/negative.py
       - run: uv run --frozen --no-editable python assurance/current-postgres-profile-aa51591/verify.py
+      - run: uv run --frozen --no-editable python assurance/current-postgres-profile-c940/verify.py
       - run: uv run --frozen --no-editable python assurance/current-postgres-mutations-3700a4a/verify.py
       - run: uv run --frozen --no-editable python assurance/current-postgres-mutations-6ae/verify.py
       - run: uv run --frozen --no-editable python assurance/current-postgres-mutations-6ae/negative.py
