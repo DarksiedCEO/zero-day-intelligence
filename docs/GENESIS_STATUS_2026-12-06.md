@@ -55,3 +55,8 @@ through durable freeze, owned server restart, reopen, later synthetic
 resolution and named-baseline scoring. The test is now included in the
 source-bound selected PostgreSQL profile; broader clean-pin execution remains
 to be recorded separately.
+At `45bbc67`, tree `13f611f5b7a0f3c9e60327600412502cf2b761c1`,
+the selected source-bound PostgreSQL profile passed **288 tests** on each
+of Python 3.12 and 3.14, zero failures, errors or skips. The two raw
+summaries, JUnit files, output and exact-pin verifier are retained in the
+[`sports PostgreSQL packet`](../assurance/sports-postgres-45b/README.md).
