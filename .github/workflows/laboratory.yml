@@ -101,6 +101,8 @@ jobs:
       - run: uv run --frozen --no-editable python assurance/core-mutations-646/negative.py
       - run: uv run --frozen --no-editable python assurance/core-mutations-7fd/verify.py
       - run: uv run --frozen --no-editable python assurance/core-mutations-7fd/negative.py
+      - run: uv run --frozen --no-editable python assurance/sports-mutations-79ef4f7/verify.py
+      - run: uv run --frozen --no-editable python assurance/sports-mutations-79ef4f7/negative.py
       - run: uv run --frozen --no-editable python assurance/local-workflow-646/verify.py
       - run: uv run --frozen --no-editable python assurance/local-workflow-646/negative.py
       - run: uv run --frozen --no-editable python assurance/local-workflow-7fd/verify.py

@@ -60,3 +60,12 @@ the selected source-bound PostgreSQL profile passed **288 tests** on each
 of Python 3.12 and 3.14, zero failures, errors or skips. The two raw
 summaries, JUnit files, output and exact-pin verifier are retained in the
 [`sports PostgreSQL packet`](../assurance/sports-postgres-45b/README.md).
+
+At `79ef4f7`, tree `163145e3d0537f1175aa6b1ff6873ee2f1bedb2f`,
+the expanded native mutation run killed **38/38 mutants**, with **38/38**
+clean baselines and the original **13/13** calibration mutants still killed.
+Five new mutations probe sports timing and frozen-baseline boundaries. The
+[`sports mutation packet`](../assurance/sports-mutations-79ef4f7/README.md)
+retains the process records, exact Git-object verifier, and two passing
+tamper-negative controls. This is same-team builder calibration, not
+independent certification.
