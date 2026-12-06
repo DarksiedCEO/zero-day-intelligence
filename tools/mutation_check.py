@@ -344,6 +344,45 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "sports-quote-after-forecast-accepted",
+        "sports.py",
+        "instant_microseconds(case.quote_at) > forecast",
+        "False",
+        "test_sports.py::test_sports_forecast_rejects_temporal_leakage_and_case_identity",
+    ),
+    Mutation(
+        "sports-event-before-cutoff-accepted",
+        "sports.py",
+        "or instant_microseconds(case.event_start) <= cutoff",
+        "or False",
+        "test_sports.py::test_sports_forecast_rejects_temporal_leakage_and_case_identity",
+    ),
+    Mutation(
+        "sports-changed-frozen-baseline-accepted",
+        "sports.py",
+        "or forecast.model_dump_json() != expected.model_dump_json()",
+        "or False",
+        "test_sports.py::test_later_results_refuse_wrong_time_or_frozen_identity",
+    ),
+    Mutation(
+        "sports-result-before-event-accepted",
+        "sports.py",
+        "instant_microseconds(r.resolved_at) <= instant_microseconds(c.event_start)",
+        "False",
+        "test_sports.py::test_later_results_refuse_wrong_time_or_frozen_identity",
+    ),
+    Mutation(
+        "sports-result-after-controller-time-accepted",
+        "sports.py",
+        "or instant_microseconds(r.resolved_at) > current",
+        "or False",
+        "test_sports.py::test_later_results_refuse_wrong_time_or_frozen_identity",
+    ),
+)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

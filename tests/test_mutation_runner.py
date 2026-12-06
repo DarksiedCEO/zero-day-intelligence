@@ -283,7 +283,7 @@ def test_intrinsic_and_startup_catalog_preserves_prior_and_detects_new_guards(tm
         "intrinsic-guarded-score-clipped-loss-bound-ignored": {"log_loss", "baseline_log_loss"},
         "source-preparation-post-reservation-cutoff-ignored": None,
     }
-    assert len(checker.MUTATIONS) == 33
+    assert len(checker.MUTATIONS) == 38
     additions = checker.MUTATIONS[28:32]
     assert {m.name for m in additions} == expected.keys()
     root = Path(__file__).resolve().parents[1]
@@ -311,7 +311,7 @@ def test_intrinsic_and_startup_catalog_preserves_prior_and_detects_new_guards(tm
 
 
 def test_process_spawn_mutant_is_appended_and_killed(tmp_path: Path) -> None:
-    mutation = checker.MUTATIONS[-1]
+    mutation = checker.MUTATIONS[32]
     assert mutation.name == "process-spawn-denial-proof-inverted"
     root = Path(__file__).resolve().parents[1]
     snapshot = tmp_path / mutation.name
@@ -327,3 +327,15 @@ def test_process_spawn_mutant_is_appended_and_killed(tmp_path: Path) -> None:
         Path(sys.executable), snapshot, mutation.test, tmp_path / "mutant", 30
     )
     assert mutant["classification"] == "KILLED", mutant
+
+
+def test_sports_mutants_extend_the_unchanged_prior_catalog() -> None:
+    assert tuple(m.name for m in checker.MUTATIONS[33:]) == (
+        "sports-quote-after-forecast-accepted",
+        "sports-event-before-cutoff-accepted",
+        "sports-changed-frozen-baseline-accepted",
+        "sports-result-before-event-accepted",
+        "sports-result-after-controller-time-accepted",
+    )
+    assert all(m.path == "sports.py" and m.test.startswith("test_sports.py::")
+               for m in checker.MUTATIONS[33:])
