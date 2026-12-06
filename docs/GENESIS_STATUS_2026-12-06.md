@@ -94,3 +94,13 @@ wheels matched the 29 runtime source files. The
 [`current unit packet`](../assurance/native-unit-11a40fa/README.md) retains
 raw JUnit, output and supervisor receipts; its verifier and three tamper
 negative controls pass. This is builder evidence only.
+
+At `d8a1dc2`, tree `9d27b59488223c8925061b5168bcef5ff6aa3596`,
+the local replay added a persisted-history check. It now reopens the fresh
+SQLite mission ledger and checks the complete seven-stage negative chain
+before reporting success. Focused tests passed **5/5** on each interpreter.
+The source-bound replay passed **89/89** retained verifiers and one fresh
+`NO_DISCOVERY` mission on each interpreter. The
+[`persisted replay packet`](../assurance/local-replay-d8a/README.md) retains
+both SQLite files and independently recomputes their event hash chains.
+Four tamper-negative controls pass. These remain same-team builder results.

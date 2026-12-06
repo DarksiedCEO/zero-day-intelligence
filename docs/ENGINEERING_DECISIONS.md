@@ -686,3 +686,15 @@ Python 3.12 and 3.14 with no failures, errors or skips. Both installed wheels
 matched all 29 runtime source files. Raw receipts and a same-team verifier
 are retained in `assurance/native-unit-11a40fa`. No hosted CI or independent
 AEGIS verdict is inferred from this result.
+
+## D072 — Reopen the fresh negative mission ledger in local replay
+
+The local replay previously accepted a correctly shaped `NO_DISCOVERY` JSON
+without checking that the CLI persisted the mission. The supervisor now
+reopens the fresh SQLite file, validates all seven hash-chained transitions,
+compares their stages and terminal disposition with the packet, and records
+the database digest. At `d8a1dc2`, both interpreters passed 89 retained
+verifiers and one fresh negative mission. The retained packet includes both
+SQLite files and a separate hash-chain verifier; four altered-packet controls
+are rejected. This prevents one form of fake-green local evidence, while
+independent execution and calibration remain held.
