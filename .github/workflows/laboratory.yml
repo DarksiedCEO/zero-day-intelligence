@@ -111,6 +111,8 @@ jobs:
       - run: uv run --frozen --no-editable python assurance/local-workflow-0d9/negative.py
       - run: uv run --frozen --no-editable python assurance/local-replay-dee/verify.py
       - run: uv run --frozen --no-editable python assurance/local-replay-dee/negative.py
+      - run: uv run --frozen --no-editable python assurance/local-replay-dc79/verify.py
+      - run: uv run --frozen --no-editable python assurance/local-replay-dc79/negative.py
       - run: uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml
       - run: uv run --frozen --no-editable zero-day-lab --fixture negative --output artifacts/negative.json
       - run: uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations

@@ -21,10 +21,10 @@ Local workflow replay does not replace hosted GitHub Actions, which was last
 observed failing before job steps. No main merge, deployment, paid provider
 call or canonical AEGIS change occurred.
 
-A [bounded local replay command](LOCAL_WORKFLOW_REPLAY.md) is being added to
-make future verifier and negative-fixture runs use a fresh owned ledger and
-record their actual child exits. Its full source-bound run is a separate gate;
-the earlier 73-verifier packet does not claim to have used that new command.
+A [bounded local replay command](LOCAL_WORKFLOW_REPLAY.md) was added to
+make later verifier and negative-fixture runs use a fresh owned ledger and
+record their actual child exits. The earlier 73-verifier packet does not
+claim to have used that command.
 Its first real run at `cf83208` stopped after two passing verifiers when the
 third lost its virtual-environment packages. The launcher had resolved the
 `.venv` executable symlink before execution, selecting the base interpreter.
@@ -52,9 +52,8 @@ builder results only.
 
 The sports adapter also passed a focused native PostgreSQL integration test
 through durable freeze, owned server restart, reopen, later synthetic
-resolution and named-baseline scoring. The test is now included in the
-source-bound selected PostgreSQL profile; broader clean-pin execution remains
-to be recorded separately.
+resolution and named-baseline scoring. The test is included in the
+source-bound selected PostgreSQL profile.
 At `45bbc67`, tree `13f611f5b7a0f3c9e60327600412502cf2b761c1`,
 the selected source-bound PostgreSQL profile passed **288 tests** on each
 of Python 3.12 and 3.14, zero failures, errors or skips. The two raw
@@ -69,3 +68,12 @@ Five new mutations probe sports timing and frozen-baseline boundaries. The
 retains the process records, exact Git-object verifier, and two passing
 tamper-negative controls. This is same-team builder calibration, not
 independent certification.
+
+At `dc79ec6`, tree `b7aea182719a743a4f93be912b2d316d42ed1da1`,
+the bounded local replay passed **83/83 retained workflow verifiers** and
+one fresh synthetic `NO_DISCOVERY` mission on each of Python 3.12 and 3.14.
+Both runs exited zero. The
+[`current replay packet`](../assurance/local-replay-dc79/README.md) retains
+raw summaries and mission packets. Its exact-pin verifier and two tamper
+negative controls pass locally. Hosted GitHub Actions remains unverified;
+independent assurance and production certification remain held.
