@@ -43,3 +43,9 @@ Restricted week-two work added a [synthetic sports intake contract](SPORTS_SYNTH
 with separate forecast and outcome types, case/time validation and UTC-stable
 digests. Focused builder tests passed before the source-bound broader profile.
 No licensed sports data, external provider or wagering interface was added.
+At `4b2a053`, tree `55e2667ae49aa83b923b61eba0c4d8766fd50914`,
+the complete source-bound native unit profile passed **1,472 tests** on each
+of Python 3.12 and 3.14, with zero failures, errors or skips. Raw supervisor
+and JUnit records are retained in the
+[`sports unit packet`](../assurance/sports-unit-4b2/README.md). These are
+builder results only.
