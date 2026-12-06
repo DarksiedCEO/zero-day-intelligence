@@ -20,3 +20,8 @@ independent signer. Real licensed data and provider authority remain absent.
 Local workflow replay does not replace hosted GitHub Actions, which was last
 observed failing before job steps. No main merge, deployment, paid provider
 call or canonical AEGIS change occurred.
+
+A [bounded local replay command](LOCAL_WORKFLOW_REPLAY.md) is being added to
+make future verifier and negative-fixture runs use a fresh owned ledger and
+record their actual child exits. Its full source-bound run is a separate gate;
+the earlier 73-verifier packet does not claim to have used that new command.
