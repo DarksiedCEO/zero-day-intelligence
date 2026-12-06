@@ -39,7 +39,7 @@ def test_failed_verifier_retains_failure_and_never_runs_negative(owned_output, m
     monkeypatch.setattr(tool, "_negative_history", lambda _: {"stages": [
         "STARTED", "SCOUTED", "SYNTHESIZED", "EXPERIMENTED",
         "CHALLENGED", "ARBITRATED", "NO_DISCOVERY",
-    ]})
+    ], "arbitrated": {"reason": "No candidate improves on the named baseline."}})
     calls = []
 
     def fail(argv, timeout):
@@ -57,14 +57,19 @@ def test_failed_verifier_retains_failure_and_never_runs_negative(owned_output, m
     assert record["certification"] == "HELD"
 
 
-def test_negative_mission_uses_fresh_ledger_inside_reserved_output(owned_output, monkeypatch):
+@pytest.mark.parametrize("ledger_reason", [
+    "No candidate improves on the named baseline.", "forged different reason",
+])
+def test_negative_mission_uses_fresh_ledger_inside_reserved_output(
+    owned_output, monkeypatch, ledger_reason
+):
     tool = replay_tool()
     monkeypatch.setattr(tool, "_source", lambda: ("a" * 40, "b" * 40, ["assurance/x/verify.py"]))
     monkeypatch.setattr(tool, "_installed", lambda _: {"verified": True})
     monkeypatch.setattr(tool, "_negative_history", lambda _: {"stages": [
         "STARTED", "SCOUTED", "SYNTHESIZED", "EXPERIMENTED",
         "CHALLENGED", "ARBITRATED", "NO_DISCOVERY",
-    ]})
+    ], "arbitrated": {"reason": ledger_reason}})
     calls = []
 
     def run(argv, timeout):
@@ -88,6 +93,11 @@ def test_negative_mission_uses_fresh_ledger_inside_reserved_output(owned_output,
         return {"returncode": 0, "output_within_limit": True}
 
     monkeypatch.setattr(tool, "_run", run)
+    if ledger_reason != "No candidate improves on the named baseline.":
+        with pytest.raises(tool.ReplayDenied, match="persisted mission decision"):
+            tool.replay(owned_output, python=ROOT / ".venv/bin/python")
+        assert json.loads((owned_output / "summary.json").read_text())["state"] == "FAILED"
+        return
     result = tool.replay(owned_output, python=ROOT / ".venv/bin/python")
     assert len(calls) == 2
     assert result["state"] == "PASS_BUILDER_ONLY"

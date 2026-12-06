@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import re
+import sqlite3
 import subprocess
 import sys
 import time
@@ -90,18 +91,27 @@ def _negative_history(database: Path) -> dict[str, Any]:
             or database.resolve() != database or database.stat().st_size > 16_000_000):
         raise ReplayDenied("fresh regular negative ledger required")
     events = Ledger(database).history("laboratory", "synthetic-negative")
+    with sqlite3.connect(database.as_uri() + "?mode=ro", uri=True) as db:
+        missions = db.execute("SELECT count(*) FROM missions").fetchone()
+        pending = db.execute("SELECT count(*) FROM pending").fetchone()
+    if missions != (1,) or pending != (0,):
+        raise ReplayDenied("negative ledger has unexpected mission or pending work")
     expected = [Stage.STARTED, Stage.SCOUTED, Stage.SYNTHESIZED,
                 Stage.EXPERIMENTED, Stage.CHALLENGED, Stage.ARBITRATED,
                 Stage.NO_DISCOVERY]
+    arbitrated = json.loads(events[-2].payload_json) if len(events) >= 2 else None
     if ([event.stage for event in events] != expected
             or [event.sequence for event in events] != list(range(1, 8))
-            or json.loads(events[-2].payload_json).get("outcome") != "NO_DISCOVERY"
+            or arbitrated != {"outcome": "NO_DISCOVERY",
+                              "reason": "No candidate improves on the named baseline.",
+                              "selected": None}
             or json.loads(events[-1].payload_json) != {"certification": "HELD"}):
         raise ReplayDenied("negative ledger history differs from terminal packet")
     raw = database.read_bytes()
     return {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
             "events": len(events), "last_sha256": events[-1].sha256,
-            "stages": [event.stage.value for event in events]}
+            "stages": [event.stage.value for event in events],
+            "arbitrated": arbitrated}
 
 
 def _run(argv: list[str], timeout: int) -> dict[str, Any]:
@@ -141,7 +151,8 @@ def replay(output: Path, *, python: Path) -> dict[str, Any]:
         "format_version": 1, "state": "FAILED", "source_commit": commit,
         "source_tree": tree, "python": selected,
         "python_resolved": str(executable), "expected_verifiers": len(paths),
-        "checks": [], "negative": None, "negative_ledger": None, "installed": None,
+        "checks": [], "negative": None, "negative_packet_sha256": None,
+        "negative_ledger": None, "installed": None,
         "certification": "HELD",
     }
     try:
@@ -160,7 +171,8 @@ def replay(output: Path, *, python: Path) -> dict[str, Any]:
         record["negative"] = negative
         if negative["returncode"] != 0 or negative.get("output_within_limit") is not True:
             raise ReplayDenied("fresh synthetic negative mission did not complete")
-        packet = json.loads((output / "negative.json").read_bytes())
+        packet_bytes = (output / "negative.json").read_bytes()
+        packet = json.loads(packet_bytes)
         if not (packet.get("mission_id") == "synthetic-negative"
                 and packet.get("tenant_id") == "laboratory"
                 and packet.get("outcome") == "NO_DISCOVERY"
@@ -174,8 +186,10 @@ def replay(output: Path, *, python: Path) -> dict[str, Any]:
                 ]):
             raise ReplayDenied("negative mission disposition differs")
         ledger = _negative_history(output / "negative.sqlite")
-        if ledger["stages"] != packet["stage_history"]:
-            raise ReplayDenied("negative packet differs from persisted mission stages")
+        if (ledger["stages"] != packet["stage_history"]
+                or ledger["arbitrated"]["reason"] != packet["reason"]):
+            raise ReplayDenied("negative packet differs from persisted mission decision")
+        record["negative_packet_sha256"] = hashlib.sha256(packet_bytes).hexdigest()
         record["negative_ledger"] = ledger
         if _source() != (commit, tree, paths):
             raise ReplayDenied("source changed during local replay")
