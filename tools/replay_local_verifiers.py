@@ -19,6 +19,9 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from verify_laboratory import check_installed  # noqa: E402 -- shared wheel identity gate
+
 WORKFLOW = ".github/workflows/laboratory.yml"
 VERIFIER = re.compile(
     r"^\s*- run: uv run --frozen --no-editable python "
@@ -69,6 +72,16 @@ def _output(path: Path) -> Path:
     return path
 
 
+def _installed(python: Path) -> dict[str, Any]:
+    """Require the owned installed wheel to match every current runtime source file."""
+    return check_installed(
+        python,
+        {"PATH": os.defpath, "LANG": "C.UTF-8", "PYTHONNOUSERSITE": "1",
+         "PYTHONDONTWRITEBYTECODE": "1"},
+        time.monotonic() + 15,
+    )
+
+
 def _run(argv: list[str], timeout: int) -> dict[str, Any]:
     started = datetime.now(UTC).isoformat()
     begin = time.monotonic()
@@ -106,9 +119,11 @@ def replay(output: Path, *, python: Path) -> dict[str, Any]:
         "format_version": 1, "state": "FAILED", "source_commit": commit,
         "source_tree": tree, "python": selected,
         "python_resolved": str(executable), "expected_verifiers": len(paths),
-        "checks": [], "negative": None, "certification": "HELD",
+        "checks": [], "negative": None, "installed": None,
+        "certification": "HELD",
     }
     try:
+        record["installed"] = _installed(python)
         for path in paths:
             item = _run([selected, path], 45)
             item["path"] = path

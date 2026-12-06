@@ -35,6 +35,7 @@ def owned_output():
 def test_failed_verifier_retains_failure_and_never_runs_negative(owned_output, monkeypatch):
     tool = replay_tool()
     monkeypatch.setattr(tool, "_source", lambda: ("a" * 40, "b" * 40, ["assurance/x/verify.py"]))
+    monkeypatch.setattr(tool, "_installed", lambda _: {"verified": True})
     calls = []
 
     def fail(argv, timeout):
@@ -55,6 +56,7 @@ def test_failed_verifier_retains_failure_and_never_runs_negative(owned_output, m
 def test_negative_mission_uses_fresh_ledger_inside_reserved_output(owned_output, monkeypatch):
     tool = replay_tool()
     monkeypatch.setattr(tool, "_source", lambda: ("a" * 40, "b" * 40, ["assurance/x/verify.py"]))
+    monkeypatch.setattr(tool, "_installed", lambda _: {"verified": True})
     calls = []
 
     def run(argv, timeout):
@@ -93,3 +95,23 @@ def test_existing_output_is_never_adopted(owned_output, monkeypatch):
     with pytest.raises(tool.ReplayDenied, match="fresh canonical output"):
         tool.replay(owned_output, python=ROOT / ".venv/bin/python")
     assert sentinel.read_text() == "owned"
+
+
+def test_stale_installed_runtime_holds_before_any_verifier(owned_output, monkeypatch):
+    tool = replay_tool()
+    monkeypatch.setattr(tool, "_source", lambda: ("a" * 40, "b" * 40, ["assurance/x/verify.py"]))
+    calls = []
+
+    def stale(_):
+        raise ValueError("installed runtime does not match pinned source")
+
+    monkeypatch.setattr(tool, "_installed", stale)
+    monkeypatch.setattr(tool, "_run", lambda *args: calls.append(args))
+    with pytest.raises(ValueError, match="installed runtime"):
+        tool.replay(owned_output, python=ROOT / ".venv/bin/python")
+    assert calls == []
+    record = json.loads((owned_output / "summary.json").read_text())
+    assert record["state"] == "FAILED"
+    assert record["installed"] is None
+    assert record["negative"] is None
+    assert record["certification"] == "HELD"
