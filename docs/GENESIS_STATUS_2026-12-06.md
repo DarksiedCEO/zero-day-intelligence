@@ -38,3 +38,8 @@ the corrected command passed **75/75** pinned verifiers and one fresh-ledger
 successful summaries, their negative mission packets and the earlier failed
 launcher summary. This is same-team builder evidence, not hosted CI or an
 independent reviewer verdict.
+
+Restricted week-two work added a [synthetic sports intake contract](SPORTS_SYNTHETIC_INTAKE.md)
+with separate forecast and outcome types, case/time validation and UTC-stable
+digests. Focused builder tests passed before the source-bound broader profile.
+No licensed sports data, external provider or wagering interface was added.
