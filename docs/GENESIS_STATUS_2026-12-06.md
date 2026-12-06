@@ -49,3 +49,9 @@ of Python 3.12 and 3.14, with zero failures, errors or skips. Raw supervisor
 and JUnit records are retained in the
 [`sports unit packet`](../assurance/sports-unit-4b2/README.md). These are
 builder results only.
+
+The sports adapter also passed a focused native PostgreSQL integration test
+through durable freeze, owned server restart, reopen, later synthetic
+resolution and named-baseline scoring. The test is now included in the
+source-bound selected PostgreSQL profile; broader clean-pin execution remains
+to be recorded separately.

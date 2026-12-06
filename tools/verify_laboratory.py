@@ -42,6 +42,7 @@ PROFILES = {
             "durable_source_gate",
             "source_gate",
             "forecast_book",
+            "sports",
             "observation_binding",
             "source_import",
             "evidence",

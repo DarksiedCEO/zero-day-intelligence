@@ -22,6 +22,12 @@ reordered or extra case IDs, changed baseline/cutoff content, outcomes at or
 before the event start and results dated after that current time. The returned
 `OutcomeBundle` can be scored with the existing Brier/log-loss evaluator.
 
+An owned PostgreSQL integration control freezes the synthetic sports bundle,
+restarts its fresh private server, reopens with new retained role objects,
+resolves later outcomes and recomputes its named-baseline score. It remains a
+laboratory persistence control, not a licensed-data or independent holdout
+demonstration.
+
 The source SHA fields are caller claims, not authenticated provenance. The
 controller clock is supplied, not independently attested. These pure contracts
 do not seal a holdout or make outcomes inaccessible to a caller that already
@@ -34,4 +40,5 @@ Focused check:
 
 ```sh
 .venv/bin/python -m pytest tests/test_sports.py -q
+.venv/bin/python -m pytest integration/postgres/test_sports.py -q
 ```
