@@ -77,3 +77,12 @@ Both runs exited zero. The
 raw summaries and mission packets. Its exact-pin verifier and two tamper
 negative controls pass locally. Hosted GitHub Actions remains unverified;
 independent assurance and production certification remain held.
+
+At `0dcf15a`, tree `66eed657c8e7f3da889f23ad62589b5d4d7f8c08`,
+the local replay gained an installed-wheel identity gate. A stale runtime
+now fails before any verifier or mission process starts. Its focused tests
+passed **4/4** on each interpreter; Ruff and strict mypy passed with the
+project source path configured. The new source-bound replay passed **85/85**
+retained verifiers and one fresh `NO_DISCOVERY` mission on each interpreter.
+The [`wheel-gated replay packet`](../assurance/local-replay-0dcf/README.md)
+binds both complete summaries and passes three tamper-negative controls.
