@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "mission_id": "synthetic-negative",
+  "tenant_id": "laboratory",
+  "outcome": "HELD",
+  "reason": "sandbox_unavailable",
+  "certification": "HELD",
+  "synthetic": true,
+  "adapter_id": "deterministic-local-v1",
+  "baseline_id": "provided-cutoff-probabilities",
+  "runtime_id": "CPython-3.12.14",
+  "code_sha256": "9910e8b0d5d8815d84c68f7552a7f7eff3d5b937d8114529fa230ff9ced79101",
+  "definition_sha256": "54ce8eef8b1ac5f0de11016a380fb41aa981e7ef75d494eaea2f8ef44e784d53",
+  "primitive_registry_sha256": "130c7252516ec0afabd896717ce11700ff150b07deb2c7d86903e19e90bf4ff6",
+  "source_sha256": [
+    "781767da4791d99e6b1de952507e838adbffcad1e5776309213868955298f9a0"
+  ],
+  "observations_count": 24,
+  "hypotheses_count": 0,
+  "evaluations": [],
+  "concerns": [],
+  "stage_history": [
+    "STARTED",
+    "SCOUTED",
+    "FAILED"
+  ],
+  "ledger_head_sha256": "25e3d22db4d660a204f6d5c69a21e3f2ed981083e77f5d3db666d5fd9047cbea",
+  "persistence_backend": "sqlite-laboratory",
+  "qualification": "UNQUALIFIED_LABORATORY"
+}

@@ -1,0 +1,22 @@
+# Operation Genesis engineering checkpoint — 2026-12-06
+
+**Production: NOT_CERTIFIED.** This page records local builder evidence on
+`codex/genesis-implementation`. The [Dec 5 checkpoint](GENESIS_STATUS_2026-12-05.md)
+records the preceding reviewer boundary work. No independent AEGIS verdict
+has been issued.
+
+At `0d9d261940bc548ec799d1165e12588814ae60cc`, tree
+`70646821638816dcea405601211b30f38d08984c`, all **73** retained
+assurance verifiers listed in that revision's workflow passed locally. Ruff
+and strict mypy passed. A synthetic negative mission returned `NO_DISCOVERY`
+with a fresh owned SQLite ledger and native sandbox permission. Three
+attempts tied to the default ledger returned `HELD/sandbox_unavailable` and
+were retained as failures. See the
+[`local workflow packet`](../assurance/local-workflow-0d9/README.md).
+
+The reviewer dispatch gate remains **HELD** pending a distinct reviewer,
+protected answer custody, qualified Crew and Red Team dispatch, and an
+independent signer. Real licensed data and provider authority remain absent.
+Local workflow replay does not replace hosted GitHub Actions, which was last
+observed failing before job steps. No main merge, deployment, paid provider
+call or canonical AEGIS change occurred.
