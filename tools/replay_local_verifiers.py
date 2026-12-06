@@ -22,6 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from verify_laboratory import check_installed  # noqa: E402 -- shared wheel identity gate
 
+from zero_day.ledger import Ledger, Stage  # noqa: E402 -- checked installed/source identity
+
 WORKFLOW = ".github/workflows/laboratory.yml"
 VERIFIER = re.compile(
     r"^\s*- run: uv run --frozen --no-editable python "
@@ -82,6 +84,26 @@ def _installed(python: Path) -> dict[str, Any]:
     )
 
 
+def _negative_history(database: Path) -> dict[str, Any]:
+    """Reopen the fresh ledger and validate its complete negative transition chain."""
+    if (database.is_symlink() or not database.is_file()
+            or database.resolve() != database or database.stat().st_size > 16_000_000):
+        raise ReplayDenied("fresh regular negative ledger required")
+    events = Ledger(database).history("laboratory", "synthetic-negative")
+    expected = [Stage.STARTED, Stage.SCOUTED, Stage.SYNTHESIZED,
+                Stage.EXPERIMENTED, Stage.CHALLENGED, Stage.ARBITRATED,
+                Stage.NO_DISCOVERY]
+    if ([event.stage for event in events] != expected
+            or [event.sequence for event in events] != list(range(1, 8))
+            or json.loads(events[-2].payload_json).get("outcome") != "NO_DISCOVERY"
+            or json.loads(events[-1].payload_json) != {"certification": "HELD"}):
+        raise ReplayDenied("negative ledger history differs from terminal packet")
+    raw = database.read_bytes()
+    return {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
+            "events": len(events), "last_sha256": events[-1].sha256,
+            "stages": [event.stage.value for event in events]}
+
+
 def _run(argv: list[str], timeout: int) -> dict[str, Any]:
     started = datetime.now(UTC).isoformat()
     begin = time.monotonic()
@@ -119,7 +141,7 @@ def replay(output: Path, *, python: Path) -> dict[str, Any]:
         "format_version": 1, "state": "FAILED", "source_commit": commit,
         "source_tree": tree, "python": selected,
         "python_resolved": str(executable), "expected_verifiers": len(paths),
-        "checks": [], "negative": None, "installed": None,
+        "checks": [], "negative": None, "negative_ledger": None, "installed": None,
         "certification": "HELD",
     }
     try:
@@ -151,6 +173,10 @@ def replay(output: Path, *, python: Path) -> dict[str, Any]:
                     "CHALLENGED", "ARBITRATED", "NO_DISCOVERY",
                 ]):
             raise ReplayDenied("negative mission disposition differs")
+        ledger = _negative_history(output / "negative.sqlite")
+        if ledger["stages"] != packet["stage_history"]:
+            raise ReplayDenied("negative packet differs from persisted mission stages")
+        record["negative_ledger"] = ledger
         if _source() != (commit, tree, paths):
             raise ReplayDenied("source changed during local replay")
         record["state"] = "PASS_BUILDER_ONLY"

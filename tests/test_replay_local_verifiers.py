@@ -36,6 +36,10 @@ def test_failed_verifier_retains_failure_and_never_runs_negative(owned_output, m
     tool = replay_tool()
     monkeypatch.setattr(tool, "_source", lambda: ("a" * 40, "b" * 40, ["assurance/x/verify.py"]))
     monkeypatch.setattr(tool, "_installed", lambda _: {"verified": True})
+    monkeypatch.setattr(tool, "_negative_history", lambda _: {"stages": [
+        "STARTED", "SCOUTED", "SYNTHESIZED", "EXPERIMENTED",
+        "CHALLENGED", "ARBITRATED", "NO_DISCOVERY",
+    ]})
     calls = []
 
     def fail(argv, timeout):
@@ -57,6 +61,10 @@ def test_negative_mission_uses_fresh_ledger_inside_reserved_output(owned_output,
     tool = replay_tool()
     monkeypatch.setattr(tool, "_source", lambda: ("a" * 40, "b" * 40, ["assurance/x/verify.py"]))
     monkeypatch.setattr(tool, "_installed", lambda _: {"verified": True})
+    monkeypatch.setattr(tool, "_negative_history", lambda _: {"stages": [
+        "STARTED", "SCOUTED", "SYNTHESIZED", "EXPERIMENTED",
+        "CHALLENGED", "ARBITRATED", "NO_DISCOVERY",
+    ]})
     calls = []
 
     def run(argv, timeout):
@@ -84,6 +92,12 @@ def test_negative_mission_uses_fresh_ledger_inside_reserved_output(owned_output,
     assert len(calls) == 2
     assert result["state"] == "PASS_BUILDER_ONLY"
     assert result["certification"] == "HELD"
+
+
+def test_missing_negative_ledger_refuses_success(owned_output):
+    tool = replay_tool()
+    with pytest.raises(tool.ReplayDenied, match="fresh regular negative ledger"):
+        tool._negative_history(owned_output / "missing.sqlite")
 
 
 def test_existing_output_is_never_adopted(owned_output, monkeypatch):

@@ -21,8 +21,10 @@ runtime source file and records its interpreter/package identities, sets a
 45-second limit per verifier and 30-second limit for the mission, and
 rechecks the source before reporting success. The negative mission uses
 `negative.sqlite` inside the fresh output; it cannot silently replay an old
-`HELD` result from the default ledger. `summary.json` records each attempted
-command, exit code, elapsed time and output hashes. The output packet records
+`HELD` result from the default ledger. The supervisor reopens that database,
+validates its seven-event hash chain and terminal transition, then compares
+the persisted stages to the reported packet. `summary.json` records each
+attempted command, exit code, elapsed time and output hashes. The output packet records
 the mission result. A stale installed wheel, failed child, timeout, oversized
 capture, source change or unexpected disposition leaves the summary in
 `FAILED` state and returns
