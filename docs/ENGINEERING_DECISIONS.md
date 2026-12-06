@@ -655,3 +655,34 @@ all 44 planted defects were killed by the selected tests. The runner returned
 process/JUnit receipts and lifecycle are retained in
 `assurance/current-postgres-mutations-3700a4a`; its 444-file verifier is now
 included in the branch workflow. This is builder mutation calibration only.
+
+## D069 — Keep the private repository and use source-bound local checks
+
+The GitHub repository remains private. GitHub Actions was observed failing
+before job steps, with no job log exposed; the exact billing cause is not
+proven by that observation. Making the repository public solely to seek free
+hosted runner minutes would expose history and is not part of the authorized
+engineering scope. The builder therefore uses the already available native
+local verification profiles, retains exact-revision receipts and continues to
+push only the implementation branch. Local results are not presented as hosted
+CI or independent assurance.
+
+## D070 — Require installed-wheel identity in the local replay
+
+The first local replay command bound the workflow and verifier Git blobs but
+could run its negative mission against a stale installed wheel. That could
+produce a misleading green current-head result. The replay now calls the
+existing source/wheel identity gate before any child verifier, records the
+installed manifest, and fails closed when it differs. A focused stale-wheel
+control confirms no verifier or mission starts on mismatch. At `0dcf15a`,
+the two source-bound replays passed 85 retained verifiers and a fresh
+`NO_DISCOVERY` mission each; the raw packet's rebound stale-wheel negative
+control is detected. This closes one builder-proof gap, not reviewer custody.
+
+## D071 — Recheck the complete native unit profile after the replay change
+
+At `11a40fa`, the source-bound supervisor passed 1,474 unit tests on each of
+Python 3.12 and 3.14 with no failures, errors or skips. Both installed wheels
+matched all 29 runtime source files. Raw receipts and a same-team verifier
+are retained in `assurance/native-unit-11a40fa`. No hosted CI or independent
+AEGIS verdict is inferred from this result.

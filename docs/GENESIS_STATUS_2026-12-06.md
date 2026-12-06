@@ -86,3 +86,11 @@ project source path configured. The new source-bound replay passed **85/85**
 retained verifiers and one fresh `NO_DISCOVERY` mission on each interpreter.
 The [`wheel-gated replay packet`](../assurance/local-replay-0dcf/README.md)
 binds both complete summaries and passes three tamper-negative controls.
+
+At `11a40fa`, tree `96673f4eedbfe05355c8c9cbda4d7cb4e507dd56`,
+the full source-bound native unit profile passed **1,474 tests** on each of
+Python 3.12 and 3.14, with zero failures, errors or skips. Both installed
+wheels matched the 29 runtime source files. The
+[`current unit packet`](../assurance/native-unit-11a40fa/README.md) retains
+raw JUnit, output and supervisor receipts; its verifier and three tamper
+negative controls pass. This is builder evidence only.
