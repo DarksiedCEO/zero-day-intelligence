@@ -100,21 +100,23 @@ def replay(output: Path, *, python: Path) -> dict[str, Any]:
         raise ReplayDenied("owned Python 3.12 or 3.14 environment required")
     if not executable.is_file():
         raise ReplayDenied("selected interpreter unavailable")
+    selected = str(python)
     output = _output(output)
     record: dict[str, Any] = {
         "format_version": 1, "state": "FAILED", "source_commit": commit,
-        "source_tree": tree, "python": str(executable), "expected_verifiers": len(paths),
+        "source_tree": tree, "python": selected,
+        "python_resolved": str(executable), "expected_verifiers": len(paths),
         "checks": [], "negative": None, "certification": "HELD",
     }
     try:
         for path in paths:
-            item = _run([str(executable), path], 45)
+            item = _run([selected, path], 45)
             item["path"] = path
             record["checks"].append(item)
             if item["returncode"] != 0 or item.get("output_within_limit") is not True:
                 raise ReplayDenied("retained verifier did not complete cleanly")
         negative = _run([
-            str(executable), "-m", "zero_day", "--fixture", "negative",
+            selected, "-m", "zero_day", "--fixture", "negative",
             "--database", str(output / "negative.sqlite"),
             "--output", str(output / "negative.json"),
         ], 30)

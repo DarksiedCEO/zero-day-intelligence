@@ -39,6 +39,7 @@ def test_failed_verifier_retains_failure_and_never_runs_negative(owned_output, m
 
     def fail(argv, timeout):
         calls.append(argv)
+        assert argv[0] == str(ROOT / ".venv/bin/python")
         return {"returncode": 1, "output_within_limit": True}
 
     monkeypatch.setattr(tool, "_run", fail)
@@ -58,6 +59,7 @@ def test_negative_mission_uses_fresh_ledger_inside_reserved_output(owned_output,
 
     def run(argv, timeout):
         calls.append(argv)
+        assert argv[0] == str(ROOT / ".venv/bin/python")
         if "--database" in argv:
             database = Path(argv[argv.index("--database") + 1])
             output = Path(argv[argv.index("--output") + 1])

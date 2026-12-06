@@ -25,3 +25,8 @@ A [bounded local replay command](LOCAL_WORKFLOW_REPLAY.md) is being added to
 make future verifier and negative-fixture runs use a fresh owned ledger and
 record their actual child exits. Its full source-bound run is a separate gate;
 the earlier 73-verifier packet does not claim to have used that new command.
+Its first real run at `cf83208` stopped after two passing verifiers when the
+third lost its virtual-environment packages. The launcher had resolved the
+`.venv` executable symlink before execution, selecting the base interpreter.
+The failed `summary.json` remains under ignored `artifacts/`; the launcher is
+being corrected and will receive a fresh source-bound run.
