@@ -30,3 +30,11 @@ third lost its virtual-environment packages. The launcher had resolved the
 `.venv` executable symlink before execution, selecting the base interpreter.
 The failed `summary.json` remains under ignored `artifacts/`; the launcher is
 being corrected and will receive a fresh source-bound run.
+
+At `dee0924`, tree `ec092096cd1ac1a376d77f631c3750901d952051`,
+the corrected command passed **75/75** pinned verifiers and one fresh-ledger
+`NO_DISCOVERY` mission on each of Python 3.12 and 3.14. The retained
+[`local replay packet`](../assurance/local-replay-dee/README.md) includes both
+successful summaries, their negative mission packets and the earlier failed
+launcher summary. This is same-team builder evidence, not hosted CI or an
+independent reviewer verdict.
