@@ -104,3 +104,12 @@ The source-bound replay passed **89/89** retained verifiers and one fresh
 [`persisted replay packet`](../assurance/local-replay-d8a/README.md) retains
 both SQLite files and independently recomputes their event hash chains.
 Four tamper-negative controls pass. These remain same-team builder results.
+
+At `685e5a4`, tree `17bd7a94b000114bf93fc7ad7a1caaea5aecea04`,
+the replay now also checks the persisted arbitration reason, one mission,
+zero pending work and the exact output-packet hash. Focused tests passed
+**6/6** on each interpreter; strict mypy and Ruff passed. Its source-bound
+run passed **91/91** retained verifiers and a fresh negative mission on each
+interpreter. The [`exact-decision packet`](../assurance/local-replay-685/README.md)
+retains both SQLite files and output packets, and its five tamper controls
+reject rebound mismatches. This remains builder evidence, not certification.

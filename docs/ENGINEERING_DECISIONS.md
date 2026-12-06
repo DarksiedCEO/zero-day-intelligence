@@ -698,3 +698,14 @@ verifiers and one fresh negative mission. The retained packet includes both
 SQLite files and a separate hash-chain verifier; four altered-packet controls
 are rejected. This prevents one form of fake-green local evidence, while
 independent execution and calibration remain held.
+
+## D073 — Bind the negative packet to its exact persisted arbitration
+
+The seven-stage ledger check did not yet compare the arbitration reason or
+confirm that no work remained pending. The local replay now requires one
+mission, zero pending rows, the exact `NO_DISCOVERY` arbitration content,
+and a byte hash of the output packet. At `685e5a4`, both interpreters passed
+91 retained verifiers and a fresh mission. The retained exact-pin verifier
+checks both SQLite files and output packets; five altered-packet controls,
+including a rebound different reason, are rejected. This is builder proof
+only. It cannot replace independent review or protected holdout custody.
