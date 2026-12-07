@@ -720,3 +720,14 @@ caller still controls those bytes; this is byte identity, not authenticated
 producer provenance or license verification. At `c205f56`, focused tests
 passed 21/21 per interpreter and the full native unit profile passed 1,484
 cases per interpreter. The source-bound packet remains builder evidence.
+
+## D075 — Exercise byte-bound sports intake through durable persistence
+
+The earlier PostgreSQL sports control constructed typed cases with arbitrary
+source hash claims. It now begins with two exact public synthetic source byte
+documents, checks their computed hashes and follows the same freeze, owned
+server restart, later resolution and named-baseline scoring path. At
+`518adb0`, the focused native test passed and the selected source-bound
+PostgreSQL profile passed 288 cases on each interpreter. The retained packet
+is builder evidence only; source authenticity, licensing and independent
+holdout ownership remain separate gates.

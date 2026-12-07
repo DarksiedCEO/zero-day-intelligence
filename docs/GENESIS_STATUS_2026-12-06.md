@@ -123,3 +123,12 @@ failures, errors or skips. The
 [`sports source unit packet`](../assurance/sports-source-unit-c205/README.md)
 binds both JUnit runs and passes three tamper controls. Producer identity,
 licenses, real data and independent custody remain unverified.
+
+At `518adb0`, tree `b6d0bbc11597c0ad6656369f6b6184dc26d962c7`,
+the durable PostgreSQL sports control was switched to the exact byte-bound
+synthetic intake. It passed a focused owned-server restart test, then the
+selected source-bound PostgreSQL profile passed **288 tests** on each Python
+version with zero failures, errors or skips. The
+[`sports source PostgreSQL packet`](../assurance/sports-source-pg-518/README.md)
+retains both raw runs and passes three tamper controls. This verifies local
+persistence, not real-data rights or independent holdout custody.
