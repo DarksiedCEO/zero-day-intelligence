@@ -283,7 +283,7 @@ def test_intrinsic_and_startup_catalog_preserves_prior_and_detects_new_guards(tm
         "intrinsic-guarded-score-clipped-loss-bound-ignored": {"log_loss", "baseline_log_loss"},
         "source-preparation-post-reservation-cutoff-ignored": None,
     }
-    assert len(checker.MUTATIONS) == 38
+    assert len(checker.MUTATIONS) == 43
     additions = checker.MUTATIONS[28:32]
     assert {m.name for m in additions} == expected.keys()
     root = Path(__file__).resolve().parents[1]
@@ -330,7 +330,7 @@ def test_process_spawn_mutant_is_appended_and_killed(tmp_path: Path) -> None:
 
 
 def test_sports_mutants_extend_the_unchanged_prior_catalog() -> None:
-    assert tuple(m.name for m in checker.MUTATIONS[33:]) == (
+    assert tuple(m.name for m in checker.MUTATIONS[33:38]) == (
         "sports-quote-after-forecast-accepted",
         "sports-event-before-cutoff-accepted",
         "sports-changed-frozen-baseline-accepted",
@@ -338,4 +338,16 @@ def test_sports_mutants_extend_the_unchanged_prior_catalog() -> None:
         "sports-result-after-controller-time-accepted",
     )
     assert all(m.path == "sports.py" and m.test.startswith("test_sports.py::")
-               for m in checker.MUTATIONS[33:])
+               for m in checker.MUTATIONS[33:38])
+
+
+def test_sports_source_mutants_are_closed_to_five_dangerous_relaxations() -> None:
+    assert tuple(m.name for m in checker.MUTATIONS[38:]) == (
+        "sports-source-duplicate-key-accepted",
+        "sports-source-outcome-label-accepted",
+        "sports-source-real-marker-accepted",
+        "sports-source-byte-hash-forged",
+        "sports-source-oversize-accepted",
+    )
+    assert all(m.path == "sports.py" and m.test.startswith("test_sports.py::")
+               for m in checker.MUTATIONS[38:])

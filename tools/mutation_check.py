@@ -142,6 +142,8 @@ MUTATIONS += (
     ),
 )
 
+
+
 MUTATIONS += (
     Mutation(
         "reservation-durable-confirmation-omitted",
@@ -381,6 +383,46 @@ MUTATIONS += (
         "test_sports.py::test_later_results_refuse_wrong_time_or_frozen_identity",
     ),
 )
+
+
+MUTATIONS += (
+    Mutation(
+        "sports-source-duplicate-key-accepted",
+        "sports.py",
+        "if key in value:",
+        "if False:",
+        "test_sports.py::test_source_byte_parser_rejects_untrusted_or_oversized_content",
+    ),
+    Mutation(
+        "sports-source-outcome-label-accepted",
+        "sports.py",
+        "or set(parsed) != fields",
+        "or False",
+        "test_sports.py::test_source_byte_parser_rejects_untrusted_or_oversized_content",
+    ),
+    Mutation(
+        "sports-source-real-marker-accepted",
+        "sports.py",
+        'or parsed["synthetic"] is not True',
+        "or False",
+        "test_sports.py::test_source_byte_parser_rejects_untrusted_or_oversized_content",
+    ),
+    Mutation(
+        "sports-source-byte-hash-forged",
+        "sports.py",
+        '"source_sha256": hashlib.sha256(raw).hexdigest(),',
+        '"source_sha256": "0" * 64,',
+        "test_sports.py::test_source_byte_parser_binds_exact_public_synthetic_bytes",
+    ),
+    Mutation(
+        "sports-source-oversize-accepted",
+        "sports.py",
+        "not 1 <= len(raw) <= MAX_SPORTS_SOURCE_BYTES",
+        "False",
+        "test_sports.py::test_source_byte_parser_rejects_untrusted_or_oversized_content",
+    ),
+)
+
 
 
 def digest(path: Path) -> str:
