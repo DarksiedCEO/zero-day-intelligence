@@ -1,5 +1,7 @@
 """Synthetic sports adapter persists a frozen forecast through owned PostgreSQL."""
 
+import hashlib
+import json
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
@@ -16,12 +18,11 @@ from zero_day.forecast_book import (
 )
 from zero_day.postgres_forecast_book import PostgresForecastBook
 from zero_day.sports import (
-    SportsForecastCase,
-    SportsForecastSample,
     SportsOutcomeSample,
     SportsResolvedCase,
     freeze_sports,
     resolve_sports,
+    sports_sample_from_sources,
 )
 
 FORECAST_AT = datetime(2026, 12, 6, 12, tzinfo=UTC)
@@ -32,17 +33,21 @@ RESOLVED_AT = FORECAST_AT + timedelta(hours=5)
 def test_owned_restart_preserves_synthetic_sports_freeze_and_later_result(
     pg_config, pg_restart
 ):
-    sample = SportsForecastSample(
-        tenant_id="synthetic-sports", mission_id="offline-research",
+    sources = tuple(json.dumps({
+        "format_version": 1, "synthetic": True, "case_id": case_id,
+        "event_start": (CUTOFF + timedelta(hours=hours)).isoformat(),
+        "quote_at": (FORECAST_AT - timedelta(minutes=minutes)).isoformat(),
+        "baseline_probability": probability,
+    }, sort_keys=True, separators=(",", ":")).encode()
+        for case_id, hours, minutes, probability in (
+            ("a", 1, 10, 0.4), ("b", 2, 5, 0.6),
+        ))
+    sample = sports_sample_from_sources(
+        sources, tenant_id="synthetic-sports", mission_id="offline-research",
         forecast_at=FORECAST_AT, cutoff=CUTOFF,
-        cases=(
-            SportsForecastCase(case_id="a", event_start=CUTOFF + timedelta(hours=1),
-                               quote_at=FORECAST_AT - timedelta(minutes=10),
-                               baseline_probability=0.4, source_sha256="a" * 64),
-            SportsForecastCase(case_id="b", event_start=CUTOFF + timedelta(hours=2),
-                               quote_at=FORECAST_AT - timedelta(minutes=5),
-                               baseline_probability=0.6, source_sha256="b" * 64),
-        ),
+    )
+    assert tuple(case.source_sha256 for case in sample.cases) == tuple(
+        hashlib.sha256(raw).hexdigest() for raw in sources
     )
     candidate = CandidateForecast(candidate_id="candidate", predictions=(
         CaseProbability(case_id="a", probability=0.7),
