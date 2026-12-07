@@ -419,7 +419,7 @@ MUTATIONS += (
         "sports.py",
         "not 1 <= len(raw) <= MAX_SPORTS_SOURCE_BYTES",
         "False",
-        "test_sports.py::test_source_byte_parser_rejects_untrusted_or_oversized_content",
+        "test_sports.py::test_source_byte_parser_rejects_oversized_valid_document",
     ),
 )
 

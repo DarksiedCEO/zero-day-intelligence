@@ -220,3 +220,15 @@ def test_source_byte_parser_rejects_reordered_or_late_case():
             (late, early), tenant_id="lab", mission_id="sports-public",
             forecast_at=START, cutoff=START + timedelta(hours=1),
         )
+
+
+def test_source_byte_parser_rejects_oversized_valid_document():
+    valid = source_bytes("a", quote_at=START - timedelta(minutes=30),
+                         event_start=START + timedelta(hours=2))
+    oversized = valid + b" " * (16_385 - len(valid))
+    assert json.loads(oversized) == json.loads(valid)
+    with pytest.raises(SportsIntakeDenied, match="bounded exact sports source bytes"):
+        sports_sample_from_sources(
+            (oversized,), tenant_id="lab", mission_id="sports-public",
+            forecast_at=START, cutoff=START + timedelta(hours=1),
+        )
