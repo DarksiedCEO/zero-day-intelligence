@@ -731,3 +731,14 @@ server restart, later resolution and named-baseline scoring path. At
 PostgreSQL profile passed 288 cases on each interpreter. The retained packet
 is builder evidence only; source authenticity, licensing and independent
 holdout ownership remain separate gates.
+
+## D076 — Require a valid oversized document to detect the size-bound mutant
+
+Five synthetic sports source mutants were added to the existing catalog. The
+first full run at `8216127` killed 42/43; a mutant removing the per-source
+size check survived because the oversized test input was also invalid JSON.
+The detector now supplies an otherwise valid source document padded beyond
+the 16 KiB limit. At `645e951`, all 43 clean baselines passed and all 43
+mutants were killed. Both the failed first report and successful process
+records are retained. The result calibrates builder tests; it does not
+independently qualify the source importer or its producer.

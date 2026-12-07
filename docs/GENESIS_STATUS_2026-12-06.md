@@ -132,3 +132,13 @@ version with zero failures, errors or skips. The
 [`sports source PostgreSQL packet`](../assurance/sports-source-pg-518/README.md)
 retains both raw runs and passes three tamper controls. This verifies local
 persistence, not real-data rights or independent holdout custody.
+
+The sports source mutation campaign first returned **42/43** at `8216127`:
+the oversize mutant survived because its fixture was invalid JSON. A valid
+oversized document now detects the relaxed bound. At `645e951`, tree
+`a754f61c055ca8b023858ca9dfa966aa3c54e76d`, the clean-pin native
+campaign returned **43/43 killed** with 43 clean baselines and the original
+13/13 calibrations intact. The
+[`sports source mutation packet`](../assurance/sports-source-mutations-645/README.md)
+retains both the failed first report and the successful process evidence;
+its verifier and three tamper controls pass locally.
