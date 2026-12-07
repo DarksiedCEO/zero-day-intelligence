@@ -709,3 +709,14 @@ and a byte hash of the output packet. At `685e5a4`, both interpreters passed
 checks both SQLite files and output packets; five altered-packet controls,
 including a rebound different reason, are rejected. This is builder proof
 only. It cannot replace independent review or protected holdout custody.
+
+## D074 — Bind synthetic sports case hashes to exact supplied bytes
+
+The first sports adapter accepted caller-provided source SHA fields. A closed,
+size-bounded synthetic parser now computes each hash from the exact supplied
+bytes before constructing the typed forecast sample. It rejects outcome
+labels, duplicate keys, nonfinite values and malformed chronology. The
+caller still controls those bytes; this is byte identity, not authenticated
+producer provenance or license verification. At `c205f56`, focused tests
+passed 21/21 per interpreter and the full native unit profile passed 1,484
+cases per interpreter. The source-bound packet remains builder evidence.

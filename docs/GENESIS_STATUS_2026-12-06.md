@@ -113,3 +113,13 @@ run passed **91/91** retained verifiers and a fresh negative mission on each
 interpreter. The [`exact-decision packet`](../assurance/local-replay-685/README.md)
 retains both SQLite files and output packets, and its five tamper controls
 reject rebound mismatches. This remains builder evidence, not certification.
+
+At `c205f56`, tree `98234843e0ce9a73e805970f8cc7ae62b56fcd39`,
+the synthetic sports intake gained a closed bytes-only case parser. It
+computes exact source hashes and rejects labels, duplicate keys, nonfinite
+probabilities, oversized content and invalid chronology. The full native
+unit profile passed **1,484 tests** on each Python version, with zero
+failures, errors or skips. The
+[`sports source unit packet`](../assurance/sports-source-unit-c205/README.md)
+binds both JUnit runs and passes three tamper controls. Producer identity,
+licenses, real data and independent custody remain unverified.
