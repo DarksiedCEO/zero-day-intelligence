@@ -142,3 +142,13 @@ campaign returned **43/43 killed** with 43 clean baselines and the original
 [`sports source mutation packet`](../assurance/sports-source-mutations-645/README.md)
 retains both the failed first report and the successful process evidence;
 its verifier and three tamper controls pass locally.
+
+At `3e23676`, tree `5c38c05076a98d000b8bcf5bcf32263d7b434a7d`,
+the local workflow replay passed **99/99** retained verifiers and a fresh
+persisted `NO_DISCOVERY` mission on Python 3.12. The first Python 3.14
+attempt failed before any verifier when the installed-wheel probe timed out;
+the disposable environment had 29 unexpected duplicate ` 2.py` files. It
+was recreated with Python 3.14.4 and the locked wheel. The fresh retry
+passed **99/99** verifiers and its negative mission. The
+[`current replay packet`](../assurance/local-replay-3e2/README.md) retains
+both successes and the failed preflight; its exact-pin verifier passes.

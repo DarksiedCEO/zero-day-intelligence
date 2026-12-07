@@ -742,3 +742,15 @@ the 16 KiB limit. At `645e951`, all 43 clean baselines passed and all 43
 mutants were killed. Both the failed first report and successful process
 records are retained. The result calibrates builder tests; it does not
 independently qualify the source importer or its producer.
+
+## D077 — Rebuild a contaminated local Python 3.14 wheel environment
+
+At `3e23676`, the first 3.14 local replay failed before any verifier when its
+15-second installed-wheel probe timed out. Inspection found 29 unexpected
+` 2.py` copies beside the expected 29 installed runtime modules. The owned,
+ignored `.venv314` was recreated with Python 3.14.4 and the locked regular
+wheel; its identity gate then returned 29 matching files. A fresh retry
+passed 99 retained verifiers and a persisted negative mission, as did 3.12.
+The failed preflight summary is retained in the packet. The duplicate-file
+actor is unknown, so the gate must continue checking installed inventory
+rather than treating a successful package-manager exit as sufficient proof.
