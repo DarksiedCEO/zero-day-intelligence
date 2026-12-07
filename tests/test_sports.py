@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
@@ -18,6 +20,7 @@ from zero_day.sports import (
     SportsResolvedCase,
     freeze_sports,
     resolve_sports,
+    sports_sample_from_sources,
 )
 
 START = datetime(2026, 12, 6, 12, tzinfo=UTC)
@@ -147,3 +150,73 @@ def test_resolve_requires_aware_controller_clock():
     with pytest.raises(ValueError, match="sports timestamp"):
         resolve_sports(source, frozen, outcomes(forecast_digest(frozen)),
                        now=datetime(2026, 12, 6, 18))
+
+
+def source_bytes(case_id: str, *, quote_at: datetime, event_start: datetime) -> bytes:
+    return json.dumps({
+        "format_version": 1, "synthetic": True, "case_id": case_id,
+        "quote_at": quote_at.isoformat(), "event_start": event_start.isoformat(),
+        "baseline_probability": 0.4,
+    }, sort_keys=True, separators=(",", ":")).encode()
+
+
+def test_source_byte_parser_binds_exact_public_synthetic_bytes():
+    first = source_bytes("a", quote_at=START - timedelta(minutes=30),
+                         event_start=START + timedelta(hours=2))
+    second = source_bytes("b", quote_at=START - timedelta(minutes=15),
+                          event_start=START + timedelta(hours=3))
+    sample = sports_sample_from_sources(
+        (first, second), tenant_id="lab", mission_id="sports-public",
+        forecast_at=START, cutoff=START + timedelta(hours=1),
+    )
+    assert tuple(c.source_sha256 for c in sample.cases) == (
+        hashlib.sha256(first).hexdigest(), hashlib.sha256(second).hexdigest()
+    )
+    altered = first.replace(b'"baseline_probability":0.4', b'"baseline_probability":0.5')
+    changed = sports_sample_from_sources(
+        (altered, second), tenant_id="lab", mission_id="sports-public",
+        forecast_at=START, cutoff=START + timedelta(hours=1),
+    )
+    assert changed.sha256() != sample.sha256()
+    assert changed.cases[0].baseline_probability == 0.5
+
+
+@pytest.mark.parametrize("raw", [
+    b'{"format_version":1,"format_version":1,"synthetic":true,"case_id":"a",'
+    b'"quote_at":"2026-12-06T11:00:00Z","event_start":"2026-12-06T14:00:00Z",'
+    b'"baseline_probability":0.4}',
+    b'{"format_version":1,"synthetic":true,"case_id":"a",'
+    b'"quote_at":"2026-12-06T11:00:00Z","event_start":"2026-12-06T14:00:00Z",'
+    b'"baseline_probability":0.4,"outcome":1}',
+    b'{"format_version":1,"synthetic":false,"case_id":"a",'
+    b'"quote_at":"2026-12-06T11:00:00Z","event_start":"2026-12-06T14:00:00Z",'
+    b'"baseline_probability":0.4}',
+    b'{"format_version":1,"synthetic":true,"case_id":"a",'
+    b'"quote_at":"2026-12-06T11:00:00Z","event_start":"2026-12-06T14:00:00Z",'
+    b'"baseline_probability":NaN}',
+    b'not-json',
+    b'x' * 16_385,
+])
+def test_source_byte_parser_rejects_untrusted_or_oversized_content(raw):
+    with pytest.raises(SportsIntakeDenied):
+        sports_sample_from_sources(
+            (raw,), tenant_id="lab", mission_id="sports-public",
+            forecast_at=START, cutoff=START + timedelta(hours=1),
+        )
+
+
+def test_source_byte_parser_rejects_reordered_or_late_case():
+    early = source_bytes("a", quote_at=START - timedelta(minutes=30),
+                         event_start=START + timedelta(hours=2))
+    late = source_bytes("b", quote_at=START + timedelta(minutes=1),
+                        event_start=START + timedelta(hours=3))
+    with pytest.raises(SportsIntakeDenied):
+        sports_sample_from_sources(
+            (early, late), tenant_id="lab", mission_id="sports-public",
+            forecast_at=START, cutoff=START + timedelta(hours=1),
+        )
+    with pytest.raises(SportsIntakeDenied):
+        sports_sample_from_sources(
+            (late, early), tenant_id="lab", mission_id="sports-public",
+            forecast_at=START, cutoff=START + timedelta(hours=1),
+        )

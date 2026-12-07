@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from datetime import UTC, datetime
 from typing import Annotated, Literal, Self
 
-from pydantic import ConfigDict, Field, field_validator, model_validator
+from pydantic import ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from zero_day.contracts import Identifier, Probability, StrictModel
 from zero_day.forecast_book import (
@@ -22,10 +23,25 @@ from zero_day.ledger import canonical
 from zero_day.temporal import LosslessAwareDatetime, instant_microseconds
 
 MAX_SPORTS_CASES = 64  # Matches the currently owned source-manifest limit.
+MAX_SPORTS_SOURCE_BYTES = 16_384
+MAX_SPORTS_SOURCE_TOTAL_BYTES = 1_048_576
 
 
 class SportsIntakeDenied(ValueError):
     """A synthetic sports sample violates identity, chronology or scope."""
+
+
+def _unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    value: dict[str, object] = {}
+    for key, item in pairs:
+        if key in value:
+            raise SportsIntakeDenied("duplicate sports source JSON key")
+        value[key] = item
+    return value
+
+
+def _reject_constant(_: str) -> object:
+    raise SportsIntakeDenied("nonfinite sports source value")
 
 
 def _utc(value: datetime) -> datetime:
@@ -111,6 +127,53 @@ class SportsForecastSample(_Contract):
         content = {"domain": "zero-day.synthetic-sports-forecast.v1",
                    "sample": value.model_dump(mode="json")}
         return hashlib.sha256(canonical(content).encode()).hexdigest()
+
+
+def sports_sample_from_sources(
+    sources: tuple[bytes, ...], *, tenant_id: str, mission_id: str,
+    cutoff: datetime, forecast_at: datetime,
+) -> SportsForecastSample:
+    """Parse closed public synthetic case bytes and hash each exact source.
+
+    This binds bytes to a laboratory sample. It cannot authenticate the
+    producer, data rights, collection time or an independent holdout.
+    """
+    if type(sources) is not tuple or not 1 <= len(sources) <= MAX_SPORTS_CASES:
+        raise SportsIntakeDenied("one to 64 exact synthetic sources required")
+    total = 0
+    cases = []
+    fields = {"format_version", "synthetic", "case_id", "event_start", "quote_at",
+              "baseline_probability"}
+    for raw in sources:
+        if type(raw) is not bytes or not 1 <= len(raw) <= MAX_SPORTS_SOURCE_BYTES:
+            raise SportsIntakeDenied("bounded exact sports source bytes required")
+        total += len(raw)
+        if total > MAX_SPORTS_SOURCE_TOTAL_BYTES:
+            raise SportsIntakeDenied("synthetic sports source total exceeds capacity")
+        try:
+            parsed = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_pairs,
+                                parse_constant=_reject_constant)
+            if (type(parsed) is not dict or set(parsed) != fields
+                    or type(parsed["format_version"]) is not int
+                    or parsed["format_version"] != 1 or parsed["synthetic"] is not True):
+                raise SportsIntakeDenied("closed public synthetic sports source required")
+            case = SportsForecastCase.model_validate_json(json.dumps({
+                "case_id": parsed["case_id"], "event_start": parsed["event_start"],
+                "quote_at": parsed["quote_at"],
+                "baseline_probability": parsed["baseline_probability"],
+                "source_sha256": hashlib.sha256(raw).hexdigest(),
+            }, allow_nan=False))
+        except (UnicodeError, ValueError, TypeError, RecursionError, OverflowError,
+                ValidationError) as exc:
+            raise SportsIntakeDenied("invalid public synthetic sports source") from exc
+        cases.append(case)
+    try:
+        return SportsForecastSample(
+            tenant_id=tenant_id, mission_id=mission_id, cutoff=cutoff,
+            forecast_at=forecast_at, cases=tuple(cases),
+        )
+    except (ValueError, TypeError, ValidationError) as exc:
+        raise SportsIntakeDenied("invalid synthetic sports sample") from exc
 
 
 class SportsResolvedCase(_Contract):
