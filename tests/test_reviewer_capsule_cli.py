@@ -304,12 +304,13 @@ def test_receipt_corruption_cannot_produce_source_bound_success(setup_operator, 
 
 def test_operator_write_corruption_is_detected(setup_operator, monkeypatch):
     m, output, _, _ = setup_operator
-    original = m._write_private
+    original = m.OwnedOutput.write
 
-    def corrupt(path, data):
-        original(path, data.replace(b'"operator_completed":true', b'"operator_completed":null'))
+    def corrupt(self, name, data, mode=0o600):
+        original(self, name, data.replace(b'"operator_completed":true',
+                                          b'"operator_completed":null'), mode)
 
-    monkeypatch.setattr(m, "_write_private", corrupt)
+    monkeypatch.setattr(m.OwnedOutput, "write", corrupt)
     with pytest.raises(Exception, match="readback mismatch"):
         m.run(ROOT, "public-a", output)
     assert not (output / "operator.json").exists()
@@ -317,17 +318,37 @@ def test_operator_write_corruption_is_detected(setup_operator, monkeypatch):
 
 def test_operator_publication_collision_preserves_record(setup_operator, monkeypatch):
     m, output, _, _ = setup_operator
-    original = m.publish_exclusively
+    original = m.OwnedOutput.publish
 
-    def collision(staged, final):
-        final.write_bytes(b"existing operator record")
-        original(staged, final)
+    def collision(self, staged, final):
+        self.write(final, b"existing operator record")
+        original(self, staged, final)
 
-    monkeypatch.setattr(m, "publish_exclusively", collision)
+    monkeypatch.setattr(m.OwnedOutput, "publish", collision)
     with pytest.raises(FileExistsError):
         m.run(ROOT, "public-a", output)
     assert (output / "operator.json").read_bytes() == b"existing operator record"
     assert (output / "operator-failure.json").exists()
+
+
+def test_swapped_transport_parent_cannot_redirect_operator_write(setup_operator, monkeypatch):
+    m, output, _, _ = setup_operator
+    original = m.run_capsule
+    moved = output.parent / "moved"
+    outside = output.parent / "outside"
+    outside.mkdir()
+
+    def swap(*args):
+        receipt = original(*args)
+        output.rename(moved)
+        output.symlink_to(outside, target_is_directory=True)
+        return receipt
+
+    monkeypatch.setattr(m, "run_capsule", swap)
+    with pytest.raises(OSError):
+        m.run(ROOT, "public-a", output)
+    assert list(outside.iterdir()) == []
+    assert not (moved / "operator.json").exists()
 
 
 @pytest.mark.parametrize("fixture", ["private", "", True])

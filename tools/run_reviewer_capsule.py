@@ -17,10 +17,9 @@ import verify_laboratory as verification  # noqa: E402
 from reviewer_capsule import (  # noqa: E402
     MAX_STAGED_BYTES,
     SCOPE_NAMES,
+    OwnedOutput,
     _read_at,
-    _read_checked,
     _utc,
-    _write_private,
     run_capsule,
 )
 from reviewer_transport import (  # noqa: E402
@@ -32,7 +31,6 @@ from reviewer_transport import (  # noqa: E402
     canonical,
     digest,
 )
-from soak_laboratory import publish_exclusively  # noqa: E402
 
 from zero_day.isolation import SandboxRunner  # noqa: E402
 
@@ -136,13 +134,11 @@ def _require_inner_success(receipt: object, fixture_id: str, repository: Path) -
 
 
 def _reservation(
-    output: Path, receipt: dict[str, Any], fixture_id: str
+    output: OwnedOutput, receipt: dict[str, Any], fixture_id: str
 ) -> tuple[bytes, tuple[int, ...]]:
-    parent = os.open(output, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-    try:
-        body, identity = _read_at(parent, "reservation.json", MAX_STAGED_BYTES)
-    finally:
-        os.close(parent)
+    output.check()
+    body, identity = _read_at(output.fd, "reservation.json", MAX_STAGED_BYTES)
+    output.check()
     value = json.loads(body, object_pairs_hook=_pairs, parse_float=_not_integer,
                        parse_constant=_not_integer)
     attempt = receipt.get("attempt_id")
@@ -190,17 +186,19 @@ def run(repository: Path, fixture_id: str, output: Path) -> dict[str, Any]:
     deadline = time.monotonic() + 120
     before = _preflight(deadline)
     owned = False
+    output_handle: OwnedOutput | None = None
     stage = "transport"
     try:
         receipt = run_capsule(Path(repository), fixture_id, output)
         owned = True
+        output_handle = OwnedOutput(output)
         stage = "transport_validation"
         _require_inner_success(receipt, fixture_id, Path(repository))
         stage = "reservation_readback"
-        reservation_body, reservation_identity = _reservation(output, receipt, fixture_id)
+        reservation_body, reservation_identity = _reservation(output_handle, receipt, fixture_id)
         stage = "transport_readback"
         body = (canonical(receipt) + "\n").encode()
-        receipt_identity = _read_checked(output / "receipt.json", body)
+        receipt_identity = output_handle.read("receipt.json", body)
         stage = "postflight"
         after = _preflight(deadline)
         if after != before:
@@ -224,16 +222,15 @@ def run(repository: Path, fixture_id: str, output: Path) -> dict[str, Any]:
         }
         encoded = (canonical(record) + "\n").encode()
         stage = "operator_readback"
-        pending = output / ".operator.pending"
-        _write_private(pending, encoded)
-        _read_checked(pending, encoded)
+        output_handle.write(".operator.pending", encoded)
+        output_handle.read(".operator.pending", encoded)
         stage = "transport_final_readback"
-        if _read_checked(output / "reservation.json", reservation_body) != reservation_identity:
+        if output_handle.read("reservation.json", reservation_body) != reservation_identity:
             raise ValueError("reservation identity changed before operator publication")
-        if _read_checked(output / "receipt.json", body) != receipt_identity:
+        if output_handle.read("receipt.json", body) != receipt_identity:
             raise ValueError("inner receipt identity changed before operator publication")
         stage = "operator_publication"
-        publish_exclusively(pending, output / "operator.json")
+        output_handle.publish(".operator.pending", "operator.json")
         # Successful exclusive publication is the commit point. No fallible
         # clocks, logging, readbacks or mandatory I/O follow it.
         return record
@@ -248,12 +245,16 @@ def run(repository: Path, fixture_id: str, output: Path) -> dict[str, Any]:
                     "stage": stage, "error_type": type(error).__name__,
                     "error": str(error)[:2048],
                 }) + "\n").encode()
-                _write_private(output / "operator-failure.json", failure)
-                _read_checked(output / "operator-failure.json", failure)
+                if output_handle is not None:
+                    output_handle.write("operator-failure.json", failure)
+                    output_handle.read("operator-failure.json", failure)
             except BaseException as persistence_error:
                 error.add_note("operator failure receipt unavailable: "
                                + type(persistence_error).__name__)
         raise
+    finally:
+        if output_handle is not None:
+            output_handle.close()
 
 
 def main(argv: list[str] | None = None) -> int:

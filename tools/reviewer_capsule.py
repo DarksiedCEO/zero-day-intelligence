@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import ctypes
+import errno
 import json
 import os
 import socket
@@ -32,7 +34,6 @@ from reviewer_transport import (
     task_bytes,
     verify_reply,
 )
-from soak_laboratory import publish_exclusively
 
 from zero_day import isolation as isolation_module
 from zero_day.isolation import (
@@ -104,6 +105,79 @@ def _write_private(path: Path, data: bytes, mode: int = 0o600) -> None:
         os.fsync(fd)
     finally:
         os.close(fd)
+
+
+def _rename_exclusive(directory_fd: int, staged: str, final: str) -> None:
+    """Use Darwin's atomic no-replace rename relative to one open directory."""
+    if sys.platform != "darwin":
+        raise OSError(errno.ENOTSUP, "exclusive publication requires macOS renameatx_np")
+    rename = ctypes.CDLL(None, use_errno=True).renameatx_np
+    rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int,
+                       ctypes.c_char_p, ctypes.c_uint]
+    rename.restype = ctypes.c_int
+    if rename(directory_fd, os.fsencode(staged), directory_fd,
+              os.fsencode(final), 0x00000004):
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), staged, None, final)
+
+
+class OwnedOutput:
+    """Anchor operator artifacts to the directory created for this attempt."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        self.fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            info = os.fstat(self.fd)
+            self.identity = (info.st_dev, info.st_ino)
+            self.check()
+        except BaseException:
+            os.close(self.fd)
+            raise
+
+    def close(self) -> None:
+        os.close(self.fd)
+
+    def check(self) -> None:
+        info = self.path.lstat()
+        _require(stat.S_ISDIR(info.st_mode) and (info.st_dev, info.st_ino) == self.identity
+                 and info.st_uid == os.geteuid() and stat.S_IMODE(info.st_mode) == 0o700,
+                 "operator output directory identity changed")
+
+    def write(self, name: str, data: bytes, mode: int = 0o600) -> None:
+        self.check()
+        _require("/" not in name and name not in ("", ".", ".."), "operator leaf required")
+        _require(0 < len(data) <= MAX_STAGED_BYTES, "operator artifact capacity exceeded")
+        leaf = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                       0o600, dir_fd=self.fd)
+        try:
+            info = os.fstat(leaf)
+            _require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "unsafe operator file")
+            offset = 0
+            while offset < len(data):
+                count = os.write(leaf, data[offset:])
+                _require(count > 0, "operator write did not advance")
+                offset += count
+            os.fchmod(leaf, mode)
+            os.fsync(leaf)
+        finally:
+            os.close(leaf)
+        self.check()
+
+    def read(self, name: str, expected: bytes) -> tuple[int, ...]:
+        self.check()
+        body, identity = _read_at(self.fd, name, MAX_STAGED_BYTES)
+        _require(body == expected, "operator file readback mismatch")
+        self.check()
+        return identity
+
+    def publish(self, staged: str, final: str) -> None:
+        """Atomically publish inside the owned directory without replacement."""
+        self.check()
+        _rename_exclusive(self.fd, staged, final)
+        # A moved directory can contain a terminal artifact, but never return
+        # operator success while the requested path points somewhere else.
+        self.check()
 
 
 def _read_at(fd: int, name: str, limit: int) -> tuple[bytes, tuple[int, ...]]:
@@ -254,6 +328,7 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
         raise ValueError("canonical output parent required")
     attempt = uuid.uuid4().hex
     output.mkdir(mode=0o700, exist_ok=False)
+    owned_output = OwnedOutput(output)
     stage = "reservation"
     task_run_calls = 0
     record: dict[str, Any] = {
@@ -265,8 +340,8 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
     staging: tempfile.TemporaryDirectory[str] | None = None
     try:
         reservation = (canonical({**record, "state": "RESERVED"}) + "\n").encode()
-        _write_private(output / "reservation.json", reservation)
-        _read_checked(output / "reservation.json", reservation)
+        owned_output.write("reservation.json", reservation)
+        owned_output.read("reservation.json", reservation)
         stage = "initial_clock"
         started = time.monotonic()
         record["started_utc"] = _utc()
@@ -404,10 +479,9 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
         record["observed_before_publication_utc"] = _utc()
         record["transport_completed"] = True
         wire = (canonical(record) + "\n").encode()
-        pending = output / ".receipt.pending"
-        _write_private(pending, wire)
-        _read_checked(pending, wire)
-        publish_exclusively(pending, output / "receipt.json")
+        owned_output.write(".receipt.pending", wire)
+        owned_output.read(".receipt.pending", wire)
+        owned_output.publish(".receipt.pending", "receipt.json")
         # Successful exclusive publication is the commit point. No optional I/O follows.
         return record
     except Exception as error:
@@ -418,11 +492,12 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
         }
         try:
             wire = (canonical(failure) + "\n").encode()
-            _write_private(output / "failure.json", wire)
-            _read_checked(output / "failure.json", wire)
+            owned_output.write("failure.json", wire)
+            owned_output.read("failure.json", wire)
         except (OSError, ValueError, SandboxViolation) as persistence_error:
             error.add_note("failure record unavailable: " + type(persistence_error).__name__)
         raise
     finally:
         if staging is not None:
             staging.cleanup()
+        owned_output.close()

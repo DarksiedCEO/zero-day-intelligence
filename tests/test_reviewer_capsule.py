@@ -265,18 +265,66 @@ def test_silent_receipt_write_corruption_is_detected_before_publication(owned_pa
 
 def test_terminal_collision_preserves_existing_bytes_and_reports_failure(owned_parent, monkeypatch):
     m = use_public_reference(monkeypatch)
-    original = m.publish_exclusively
+    original = m.OwnedOutput.publish
 
-    def collision(staged, final):
-        final.write_bytes(b"existing-other-record")
-        original(staged, final)
+    def collision(self, staged, final):
+        self.write(final, b"existing-other-record")
+        original(self, staged, final)
 
-    monkeypatch.setattr(m, "publish_exclusively", collision)
+    monkeypatch.setattr(m.OwnedOutput, "publish", collision)
     output = owned_parent / "collision"
     with pytest.raises(FileExistsError):
         m.run_capsule(ROOT, "public-a", output)
     assert (output / "receipt.json").read_bytes() == b"existing-other-record"
     assert (output / "failure.json").is_file()
+
+
+def test_swapped_output_parent_cannot_redirect_failure_write(owned_parent, monkeypatch):
+    m = capsule()
+    output = owned_parent / "attempt"
+    moved = owned_parent / "moved"
+    outside = owned_parent / "outside"
+    outside.mkdir()
+
+    def swap_before_failure():
+        output.rename(moved)
+        output.symlink_to(outside, target_is_directory=True)
+        raise RuntimeError("synthetic clock failure")
+
+    monkeypatch.setattr(m, "_utc", swap_before_failure)
+    with pytest.raises(RuntimeError, match="synthetic clock failure"):
+        m.run_capsule(ROOT, "public-a", output)
+    assert (moved / "reservation.json").is_file()
+    assert list(outside.iterdir()) == []
+    assert not (moved / "receipt.json").exists()
+
+
+def test_swap_between_publication_check_and_rename_cannot_return_success(
+    owned_parent, monkeypatch
+):
+    m = capsule()
+    output = owned_parent / "attempt"
+    moved = owned_parent / "moved"
+    outside = owned_parent / "outside"
+    output.mkdir(mode=0o700)
+    outside.mkdir()
+    owned = m.OwnedOutput(output)
+    original = m._rename_exclusive
+
+    def swap_then_rename(fd, staged, final):
+        output.rename(moved)
+        output.symlink_to(outside, target_is_directory=True)
+        original(fd, staged, final)
+
+    try:
+        owned.write(".pending", b"held-transport")
+        monkeypatch.setattr(m, "_rename_exclusive", swap_then_rename)
+        with pytest.raises(SandboxViolation, match="directory identity changed"):
+            owned.publish(".pending", "receipt.json")
+        assert (moved / "receipt.json").read_bytes() == b"held-transport"
+        assert list(outside.iterdir()) == []
+    finally:
+        owned.close()
 
 
 @pytest.mark.parametrize("fixture_id", ["../answers", "unknown", True, None])
