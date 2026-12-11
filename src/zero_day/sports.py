@@ -49,7 +49,7 @@ def _utc(value: datetime) -> datetime:
         if not isinstance(value, datetime) or value.utcoffset() is None:
             raise ValueError
         return value.astimezone(UTC)
-    except (OverflowError, ValueError):
+    except Exception:  # Caller-supplied tzinfo may raise any ordinary exception.
         raise ValueError("sports timestamp cannot be represented in UTC") from None
 
 

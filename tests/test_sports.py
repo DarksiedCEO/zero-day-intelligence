@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone, tzinfo
 
 import pytest
 from hypothesis import given
@@ -150,6 +150,22 @@ def test_resolve_requires_aware_controller_clock():
     with pytest.raises(ValueError, match="sports timestamp"):
         resolve_sports(source, frozen, outcomes(forecast_digest(frozen)),
                        now=datetime(2026, 12, 6, 18))
+
+
+@pytest.mark.parametrize("fault", [TypeError, RuntimeError])
+def test_resolve_rejects_clock_whose_timezone_raises(fault):
+    class BrokenTimezone(tzinfo):
+        def utcoffset(self, dt):
+            raise fault("untrusted timezone exception text")
+
+        def dst(self, dt):
+            return timedelta(0)
+
+    source = sample()
+    frozen = freeze_sports(source, candidates())
+    hostile_now = datetime(2026, 12, 6, 18, tzinfo=BrokenTimezone())
+    with pytest.raises(ValueError, match="sports timestamp cannot be represented in UTC"):
+        resolve_sports(source, frozen, outcomes(forecast_digest(frozen)), now=hostile_now)
 
 
 def source_bytes(case_id: str, *, quote_at: datetime, event_start: datetime) -> bytes:

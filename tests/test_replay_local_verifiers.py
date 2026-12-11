@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -106,8 +107,86 @@ def test_negative_mission_uses_fresh_ledger_inside_reserved_output(
 
 def test_missing_negative_ledger_refuses_success(owned_output):
     tool = replay_tool()
+    owned_output.mkdir()
+    directory = os.open(owned_output, os.O_RDONLY | os.O_DIRECTORY)
     with pytest.raises(tool.ReplayDenied, match="fresh regular negative ledger"):
-        tool._negative_history(owned_output / "missing.sqlite")
+        tool._negative_history(directory)
+    os.close(directory)
+
+
+def test_negative_packet_refuses_symlink_and_oversized_child_file(owned_output):
+    tool = replay_tool()
+    owned_output.mkdir()
+    packet = owned_output / "negative.json"
+    directory = os.open(owned_output, os.O_RDONLY | os.O_DIRECTORY)
+    packet.symlink_to(ROOT / "pyproject.toml")
+    with pytest.raises(tool.ReplayDenied, match="regular negative packet"):
+        tool._packet_bytes(directory)
+    packet.unlink()
+    packet.write_bytes(b" " * (tool.MAX_OUTPUT_BYTES + 1))
+    with pytest.raises(tool.ReplayDenied, match="bounded negative packet"):
+        tool._packet_bytes(directory)
+    os.close(directory)
+
+
+def test_swapped_output_parent_cannot_redirect_summary_or_packet(owned_output, monkeypatch):
+    tool = replay_tool()
+    monkeypatch.setattr(tool, "_source", lambda: ("a" * 40, "b" * 40, ["assurance/x/verify.py"]))
+    monkeypatch.setattr(tool, "_installed", lambda _: {"verified": True})
+    monkeypatch.setattr(tool, "_negative_history", lambda _: {"stages": [
+        "STARTED", "SCOUTED", "SYNTHESIZED", "EXPERIMENTED",
+        "CHALLENGED", "ARBITRATED", "NO_DISCOVERY",
+    ], "arbitrated": {"reason": "No candidate improves on the named baseline."}})
+    moved = owned_output.with_name("moved")
+    outside = owned_output.with_name("outside")
+    outside.mkdir()
+
+    def run(argv, _timeout):
+        if "--database" in argv:
+            (owned_output / "negative.json").write_text(json.dumps({
+                "mission_id": "synthetic-negative", "tenant_id": "laboratory",
+                "outcome": "NO_DISCOVERY",
+                "reason": "No candidate improves on the named baseline.",
+                "certification": "HELD", "qualification": "UNQUALIFIED_LABORATORY",
+                "synthetic": True,
+                "stage_history": ["STARTED", "SCOUTED", "SYNTHESIZED", "EXPERIMENTED",
+                                  "CHALLENGED", "ARBITRATED", "NO_DISCOVERY"],
+            }))
+            owned_output.rename(moved)
+            owned_output.symlink_to(outside, target_is_directory=True)
+            (outside / "negative.json").write_text("{}")
+        return {"returncode": 0, "output_within_limit": True}
+
+    monkeypatch.setattr(tool, "_run", run)
+    with pytest.raises(tool.ReplayDenied, match="output directory changed"):
+        tool.replay(owned_output, python=ROOT / ".venv/bin/python")
+    assert json.loads((moved / "summary.json").read_text())["state"] == "FAILED"
+    assert not (outside / "summary.json").exists()
+
+
+def test_packet_refuses_fifo_and_hardlink(owned_output):
+    tool = replay_tool()
+    owned_output.mkdir()
+    packet = owned_output / "negative.json"
+    directory = os.open(owned_output, os.O_RDONLY | os.O_DIRECTORY)
+    os.mkfifo(packet)
+    with pytest.raises(tool.ReplayDenied, match="regular negative packet"):
+        tool._packet_bytes(directory)
+    packet.unlink()
+    packet.write_bytes(b"{}")
+    os.link(packet, owned_output / "another-link")
+    with pytest.raises(tool.ReplayDenied, match="regular negative packet"):
+        tool._packet_bytes(directory)
+    os.close(directory)
+
+
+def test_subprocess_capture_is_bounded():
+    tool = replay_tool()
+    result = tool._run([sys.executable, "-c", "import sys; "
+                        "sys.stdout.buffer.write(b'x' * 1048577)"], 5)
+    assert result["output_within_limit"] is False
+    assert result["output_truncated"] is True
+    assert result["stdout_bytes"] <= tool.MAX_OUTPUT_BYTES
 
 
 def test_existing_output_is_never_adopted(owned_output, monkeypatch):

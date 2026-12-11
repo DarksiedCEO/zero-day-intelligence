@@ -11,9 +11,13 @@ import hashlib
 import json
 import os
 import re
+import selectors
+import signal
 import sqlite3
+import stat
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -85,13 +89,41 @@ def _installed(python: Path) -> dict[str, Any]:
     )
 
 
-def _negative_history(database: Path) -> dict[str, Any]:
-    """Reopen the fresh ledger and validate its complete negative transition chain."""
-    if (database.is_symlink() or not database.is_file()
-            or database.resolve() != database or database.stat().st_size > 16_000_000):
-        raise ReplayDenied("fresh regular negative ledger required")
-    events = Ledger(database).history("laboratory", "synthetic-negative")
-    with sqlite3.connect(database.as_uri() + "?mode=ro", uri=True) as db:
+def _read_child_file(directory: int, name: str, limit: int, label: str) -> bytes:
+    """Read a child file by its anchored directory, with bounded stable identity."""
+    try:
+        descriptor = os.open(
+            name, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK,
+            dir_fd=directory,
+        )
+    except OSError as exc:
+        raise ReplayDenied(f"fresh regular {label} required") from exc
+    with os.fdopen(descriptor, "rb") as reader:
+        before = os.fstat(reader.fileno())
+        if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
+            raise ReplayDenied(f"fresh regular {label} required")
+        if not 1 <= before.st_size <= limit:
+            raise ReplayDenied(f"bounded {label} required")
+        body = reader.read(limit + 1)
+        after = os.fstat(reader.fileno())
+        before_identity = (before.st_dev, before.st_ino, before.st_size,
+                           before.st_mtime_ns, before.st_ctime_ns)
+        after_identity = (after.st_dev, after.st_ino, after.st_size,
+                          after.st_mtime_ns, after.st_ctime_ns)
+        if len(body) != before.st_size or after_identity != before_identity:
+            raise ReplayDenied(f"{label} changed during read")
+        return body
+
+
+def _negative_history(directory: int) -> dict[str, Any]:
+    """Validate one anchored ledger snapshot and its negative transition chain."""
+    raw = _read_child_file(directory, "negative.sqlite", 16_000_000, "negative ledger")
+    with tempfile.TemporaryDirectory(prefix="replay-ledger-") as temporary:
+        database = Path(temporary) / "negative.sqlite"
+        database.write_bytes(raw)
+        events = Ledger(database).history("laboratory", "synthetic-negative")
+    with sqlite3.connect(":memory:") as db:
+        db.deserialize(raw)
         missions = db.execute("SELECT count(*) FROM missions").fetchone()
         pending = db.execute("SELECT count(*) FROM pending").fetchone()
     if missions != (1,) or pending != (0,):
@@ -107,35 +139,94 @@ def _negative_history(database: Path) -> dict[str, Any]:
                               "selected": None}
             or json.loads(events[-1].payload_json) != {"certification": "HELD"}):
         raise ReplayDenied("negative ledger history differs from terminal packet")
-    raw = database.read_bytes()
     return {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
             "events": len(events), "last_sha256": events[-1].sha256,
             "stages": [event.stage.value for event in events],
             "arbitrated": arbitrated}
 
 
+def _packet_bytes(directory: int) -> bytes:
+    """Read only one bounded, newly created regular child packet."""
+    return _read_child_file(directory, "negative.json", MAX_OUTPUT_BYTES, "negative packet")
+
+
+def _output_unchanged(path: Path, directory: int) -> None:
+    try:
+        current = path.lstat()
+    except OSError as exc:
+        raise ReplayDenied("output directory changed during replay") from exc
+    original = os.fstat(directory)
+    if (not stat.S_ISDIR(current.st_mode)
+            or (current.st_dev, current.st_ino) != (original.st_dev, original.st_ino)):
+        raise ReplayDenied("output directory changed during replay")
+
+
+def _write_summary(directory: int, record: dict[str, Any]) -> None:
+    payload = (json.dumps(record, sort_keys=True, indent=2) + "\n").encode()
+    descriptor = os.open(
+        "summary.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC | os.O_NOFOLLOW,
+        0o600, dir_fd=directory,
+    )
+    with os.fdopen(descriptor, "wb") as writer:
+        writer.write(payload)
+        writer.flush()
+        os.fsync(writer.fileno())
+
+
 def _run(argv: list[str], timeout: int) -> dict[str, Any]:
     started = datetime.now(UTC).isoformat()
     begin = time.monotonic()
-    try:
-        child = subprocess.run(  # noqa: S603 -- fixed pinned scripts, no shell
-            argv, cwd=ROOT, capture_output=True, timeout=timeout, check=False,
-            env={"PATH": os.defpath, "LANG": "C.UTF-8", "PYTHONNOUSERSITE": "1",
-                 "PYTHONDONTWRITEBYTECODE": "1"},
-        )
-    except subprocess.TimeoutExpired as exc:
-        return {"argv": argv, "started_utc": started, "elapsed_seconds": time.monotonic()-begin,
-                "returncode": None, "timed_out": True,
-                "stdout_sha256": hashlib.sha256(exc.stdout or b"").hexdigest(),
-                "stderr_sha256": hashlib.sha256(exc.stderr or b"").hexdigest()}
+    child = subprocess.Popen(  # noqa: S603 -- fixed pinned scripts, no shell
+        argv, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        start_new_session=True,
+        env={"PATH": os.defpath, "LANG": "C.UTF-8", "PYTHONNOUSERSITE": "1",
+             "PYTHONDONTWRITEBYTECODE": "1"},
+    )
+    assert child.stdout is not None and child.stderr is not None
+    captured = {"stdout": bytearray(), "stderr": bytearray()}
+    timed_out = False
+    exceeded = False
+    with selectors.DefaultSelector() as selected:
+        selected.register(child.stdout, selectors.EVENT_READ, "stdout")
+        selected.register(child.stderr, selectors.EVENT_READ, "stderr")
+        while selected.get_map():
+            remaining = begin + timeout - time.monotonic()
+            if remaining <= 0:
+                timed_out = True
+                break
+            for key, _ in selected.select(remaining):
+                chunk = os.read(key.fd, 65_536)
+                if not chunk:
+                    selected.unregister(key.fileobj)
+                    continue
+                buffer = captured[key.data]
+                if len(buffer) + len(chunk) > MAX_OUTPUT_BYTES:
+                    buffer.extend(chunk[:max(0, MAX_OUTPUT_BYTES - len(buffer))])
+                    exceeded = True
+                    break
+                buffer.extend(chunk)
+            if exceeded:
+                break
+    if timed_out or exceeded:
+        try:
+            os.killpg(child.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    child.wait(timeout=5)
+    child.stdout.close()
+    child.stderr.close()
+    stdout = bytes(captured["stdout"])
+    stderr = bytes(captured["stderr"])
     return {"argv": argv, "started_utc": started, "elapsed_seconds": time.monotonic()-begin,
-            "returncode": child.returncode, "timed_out": False,
-            "stdout_bytes": len(child.stdout), "stderr_bytes": len(child.stderr),
-            "stdout_sha256": hashlib.sha256(child.stdout).hexdigest(),
-            "stderr_sha256": hashlib.sha256(child.stderr).hexdigest(),
-            "output_within_limit": max(len(child.stdout), len(child.stderr)) <= MAX_OUTPUT_BYTES,
-            "stdout": child.stdout.decode("utf-8", errors="replace")[:2048],
-            "stderr": child.stderr.decode("utf-8", errors="replace")[:2048]}
+            "returncode": child.returncode if not (timed_out or exceeded) else None,
+            "timed_out": timed_out,
+            "stdout_bytes": len(stdout), "stderr_bytes": len(stderr),
+            "stdout_sha256": hashlib.sha256(stdout).hexdigest(),
+            "stderr_sha256": hashlib.sha256(stderr).hexdigest(),
+            "output_within_limit": not (timed_out or exceeded),
+            "output_truncated": exceeded,
+            "stdout": stdout.decode("utf-8", errors="replace")[:2048],
+            "stderr": stderr.decode("utf-8", errors="replace")[:2048]}
 
 
 def replay(output: Path, *, python: Path) -> dict[str, Any]:
@@ -147,6 +238,7 @@ def replay(output: Path, *, python: Path) -> dict[str, Any]:
         raise ReplayDenied("selected interpreter unavailable")
     selected = str(python)
     output = _output(output)
+    directory = os.open(output, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC | os.O_NOFOLLOW)
     record: dict[str, Any] = {
         "format_version": 1, "state": "FAILED", "source_commit": commit,
         "source_tree": tree, "python": selected,
@@ -171,7 +263,7 @@ def replay(output: Path, *, python: Path) -> dict[str, Any]:
         record["negative"] = negative
         if negative["returncode"] != 0 or negative.get("output_within_limit") is not True:
             raise ReplayDenied("fresh synthetic negative mission did not complete")
-        packet_bytes = (output / "negative.json").read_bytes()
+        packet_bytes = _packet_bytes(directory)
         packet = json.loads(packet_bytes)
         if not (packet.get("mission_id") == "synthetic-negative"
                 and packet.get("tenant_id") == "laboratory"
@@ -185,7 +277,7 @@ def replay(output: Path, *, python: Path) -> dict[str, Any]:
                     "CHALLENGED", "ARBITRATED", "NO_DISCOVERY",
                 ]):
             raise ReplayDenied("negative mission disposition differs")
-        ledger = _negative_history(output / "negative.sqlite")
+        ledger = _negative_history(directory)
         if (ledger["stages"] != packet["stage_history"]
                 or ledger["arbitrated"]["reason"] != packet["reason"]):
             raise ReplayDenied("negative packet differs from persisted mission decision")
@@ -193,13 +285,17 @@ def replay(output: Path, *, python: Path) -> dict[str, Any]:
         record["negative_ledger"] = ledger
         if _source() != (commit, tree, paths):
             raise ReplayDenied("source changed during local replay")
+        _output_unchanged(output, directory)
         record["state"] = "PASS_BUILDER_ONLY"
     except BaseException as exc:
         record["error_type"] = type(exc).__name__
         record["error"] = str(exc)[:1024]
         raise
     finally:
-        (output / "summary.json").write_text(json.dumps(record, sort_keys=True, indent=2) + "\n")
+        try:
+            _write_summary(directory, record)
+        finally:
+            os.close(directory)
     return record
 
 
