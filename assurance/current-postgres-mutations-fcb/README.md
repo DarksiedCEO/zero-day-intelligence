@@ -1,0 +1,3 @@
+# Local PostgreSQL mutation calibration at fcbd409
+
+At commit `fcbd409fbf48489161d19ab8d46de5c55884d48d`, tree `d64f47d8b952cae287fa541777f31da95198118d`, the 44-defect PostgreSQL catalog returned `PASSED`, 44/44 killed, clean baselines, `PINNED_CLEAN`, unchanged source and normal owned-server shutdown. `raw.zip` retains the report, server lifecycle, log and all baseline/mutant process artifacts. `manifest.json` hashes all 444 members and the archive. Run `python assurance/current-postgres-mutations-fcb/verify.py` and `python assurance/current-postgres-mutations-fcb/negative.py`. The negative control rejects three altered packets. Same-team builder evidence only; independent assurance and certification remain held.

@@ -267,3 +267,23 @@ child-created file, not the aggregate number or total size of files. Full
 unit and selected PostgreSQL compatibility checks are still required at
 this checkpoint; no production or certification claim follows from the
 focused test.
+
+## Combined per-file-limit laboratory verification
+
+Clean source revision `fcbd409fbf48489161d19ab8d46de5c55884d48d`, tree
+`d64f47d8b952cae287fa541777f31da95198118d`, completed these local
+builder checks with the 64 MiB per-file child limit active:
+
+| Check | Python 3.12 | Python 3.14 | Retained packet |
+| --- | --- | --- | --- |
+| Full source-bound unit profile | 1,563 passed; 0 failures/errors/skips | 1,563 passed; 0 failures/errors/skips | [Unit](../assurance/native-unit-fcb/README.md) |
+| Selected PostgreSQL profile | 288 passed; 0 failures/errors/skips | 288 passed; 0 failures/errors/skips | [PostgreSQL](../assurance/selected-postgres-fcb/README.md) |
+| Local retained workflow replay | 101/101 verifiers and synthetic negative mission | 101/101 verifiers and synthetic negative mission | [Replay](../assurance/local-replay-fcb/README.md) |
+| Core mutation calibration | 45/45 killed, including original 13/13 and both evaluator limit mutants | Not run | [Core mutations](../assurance/mutations-fcb/README.md) |
+| Owned PostgreSQL mutation calibration | 44/44 killed | Not run | [PostgreSQL mutations](../assurance/current-postgres-mutations-fcb/README.md) |
+
+All five packet verifiers and their altered-packet controls passed locally.
+These results do not establish an aggregate disk quota or independent hostile
+assurance. Hosted CI, qualified independent AEGIS Crew and Red Team dispatch,
+protected reviewer custody, real licensed data and signed certification remain
+held. GitHub was not accessed.
