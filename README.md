@@ -125,7 +125,7 @@ deployments are part of this laboratory.
 
 ## Requirements and decisions
 
-- [Current engineering status and open gates](docs/GENESIS_STATUS_2026-12-04.md)
+- [Current engineering status and open gates](docs/GENESIS_STATUS_2026-12-11.md)
 - [Week-one exit decision and remaining gates](docs/WEEK_ONE_EXIT_DECISION.md)
 - [Latest implementation and evidence checkpoint](docs/FORECAST_BOOK_REPORT.md)
 
