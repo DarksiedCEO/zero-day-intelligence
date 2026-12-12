@@ -1,5 +1,37 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
+## Latest local-only completion dispatcher checkpoint
+
+Runtime source commit `64cfcf621cd80a230c936bf526d9a370c1ed64dd`,
+tree `622aed889e763f4380a2b923da60043416e65dd9`, adds a
+one-attempt synthetic completion dispatcher. Its trusted caller retains the
+outcomes and a secret request-binding key outside the queue. The dispatcher
+checks four scoped grants and durable FROZEN preparation before claiming the
+specific completion job. It compares the completed seven-event packet with
+the reopened durable history before exact queue acknowledgement. An
+independent same-team read-only review found that the earlier mission-wide
+claim could charge an unrelated queued job. An atomic `job_id` filter now
+protects both preparation and completion dispatch; the new PostgreSQL
+regression test reproduces that case.
+
+| Source-bound same-team check at `64cfcf6` | Python 3.12 | Python 3.14 | Retained packet |
+| --- | --- | --- | --- |
+| Full unit profile | 1,581 pass; zero fail/error/skip | 1,581 pass; zero fail/error/skip | [Unit](../assurance/native-unit-64c/README.md) |
+| Selected PostgreSQL profile v5 | 308 pass; zero fail/error/skip | 308 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-64c/README.md) |
+| Local workflow replay | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-64c/README.md) |
+
+The packet verifiers accepted the raw receipts and rejected 11/11 altered
+packet controls. A preceding unit run without the verified macOS 15.4 SDK
+failed 31 native shared-memory cases while 1,550 cases passed; it remains
+failed evidence in local artifacts. The corrected SDK run passed. The
+current 47/47 core and 47/47 owned PostgreSQL mutation packets predate the
+completion dispatcher and do **not** calibrate this new code. Additional
+planted-defect checks and independent hostile review remain open. Outcome
+custody, real licensed data, provider authorization, hosted CI, qualified
+AEGIS Crew and Red Team dispatch, independent signing, and certification
+remain HELD. No GitHub access or push occurred. Production remains
+**NOT_CERTIFIED**.
+
 ## Latest local-only preparation dispatcher checkpoint
 
 The runtime source commit `9baffe9a13826059300451c71044a18ef4f7061d`

@@ -5,9 +5,17 @@ index, not a verdict. Do not promote builder results to independent assurance.
 
 ## Current local-only update
 
-The current local preparation dispatcher and mutation checkpoint is indexed
+The latest runtime source is `64cfcf621cd80a230c936bf526d9a370c1ed64dd`
+with a bounded synthetic completion dispatcher and atomic job-ID filtering.
+Its source-bound unit, PostgreSQL and replay packets are indexed at the top
+of the [December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md).
+These are same-team checks; mutation calibration for this new dispatcher and
+all independent certification gates remain open. GitHub remains paused by
+the founder.
+
+The earlier local preparation dispatcher and mutation checkpoint is indexed
 at the top of the [December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md).
-Its latest runtime source is `9baffe9a13826059300451c71044a18ef4f7061d`;
+Its runtime source was `9baffe9a13826059300451c71044a18ef4f7061d`;
 later verification and packet commits are same-team evidence. The selected
 PostgreSQL profile now includes the dispatcher and passes 300 tests per Python
 version; the latest core and owned PostgreSQL mutation campaigns each caught
@@ -16,9 +24,9 @@ GitHub remains paused by the founder.
 
 The producer pins below are the historical handoff baseline. The later
 [December 12 Fortress checkpoint](FORTRESS_LAB_STATUS_2026-12-12.md) lists
-the current local-only source-bound unit and PostgreSQL packets, workflow
+the local-only source-bound unit and PostgreSQL packets, workflow
 replay, mutation calibration, reviewer-scope canaries and bounded endurance
-receipts. The latest runtime code change is `901dad3df9023391caf6116c88c85839338c3d00`
+receipts. An earlier runtime code change was `901dad3df9023391caf6116c88c85839338c3d00`
 (tree `b4fad484259125858cab05270321ecdbea77ea5f`); it passed 1,570
 unit tests on each Python version. The later PostgreSQL profile at
 `bc421c314e7dfc881c8c2e3a83d1ed099ef3293c` passed 288 on each.
