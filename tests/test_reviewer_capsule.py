@@ -98,7 +98,7 @@ def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
         "authorized-scratch-symlinks", "deny-checkout-symlink-write-open",
         "deny-aegis-symlink-read",
         "deny-input-chmod", "deny-input-write", "deny-input-hardlink",
-        "deny-outside-write", "deny-loopback-network",
+        "deny-outside-write", "deny-loopback-network", "deny-process-spawn",
     }
     assert all(value is True for value in result["scope_control"]["checks"].values())
     expected_identity = {"uid": os.getuid(), "euid": os.geteuid(),
@@ -407,6 +407,34 @@ def test_source_read_denial_failure_blocks_reviewer_task(owned_parent, monkeypat
 
     monkeypatch.setattr(SandboxRunner, "run", failed_checkout_control)
     output = owned_parent / f"{control}-failed"
+    with pytest.raises(SandboxViolation, match="actual task scope"):
+        m.run_capsule(ROOT, "public-a", output)
+    failure = json.loads((output / "failure.json").read_bytes())
+    assert failure["task_run_calls"] == 0
+    assert failure["scope_probe_calls"] == 1
+    assert not (output / "receipt.json").exists()
+
+
+@pytest.mark.parametrize("failure_mode", ["missing", "false"])
+def test_actual_scope_spawn_denial_failure_blocks_reviewer_task(
+    owned_parent, monkeypatch, failure_mode
+):
+    m = use_public_reference(monkeypatch)
+    original = SandboxRunner.run
+
+    def failed_spawn_control(self, argv, **kwargs):
+        result = original(self, argv, **kwargs)
+        if Path(argv[3]).name == "scope-probe.py":
+            value = json.loads(result.stdout)
+            if failure_mode == "missing":
+                del value["checks"]["deny-process-spawn"]
+            else:
+                value["checks"]["deny-process-spawn"] = False
+            return type(result)(result.returncode, m.canonical(value) + "\n", result.stderr)
+        return result
+
+    monkeypatch.setattr(SandboxRunner, "run", failed_spawn_control)
+    output = owned_parent / f"spawn-{failure_mode}"
     with pytest.raises(SandboxViolation, match="actual task scope"):
         m.run_capsule(ROOT, "public-a", output)
     failure = json.loads((output / "failure.json").read_bytes())

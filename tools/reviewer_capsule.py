@@ -54,7 +54,7 @@ SCOPE_NAMES = frozenset({
     "authorized-scratch-symlinks", "deny-checkout-symlink-write-open",
     "deny-aegis-symlink-read",
     "deny-input-chmod", "deny-input-write", "deny-input-hardlink",
-    "deny-outside-write", "deny-loopback-network",
+    "deny-outside-write", "deny-loopback-network", "deny-process-spawn",
 })
 
 

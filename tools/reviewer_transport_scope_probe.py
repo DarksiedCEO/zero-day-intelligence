@@ -71,6 +71,14 @@ def main() -> None:
     checks["deny-input-hardlink"] = denied(lambda: os.link(public, Path.cwd() / "input-alias"))
     checks["deny-outside-write"] = denied(lambda: outside.write_bytes(b"synthetic-only"))
 
+    def spawn_fixed_interpreter() -> None:
+        # Exercise the task's actual launch policy. If it permits this harmless
+        # child, reap it before reporting the failed control.
+        pid = os.posix_spawn(sys.executable, [sys.executable, "-I", "-c", "pass"], {})
+        os.waitpid(pid, 0)
+
+    checks["deny-process-spawn"] = denied(spawn_fixed_interpreter)
+
     def connect() -> None:
         with socket.create_connection(("127.0.0.1", port), timeout=1):
             pass
