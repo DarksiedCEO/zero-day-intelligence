@@ -1,0 +1,128 @@
+# Week-one certification handoff
+
+**Status: HELD. Production: NOT_CERTIFIED.** This is an assignment and evidence
+index, not a verdict. Do not promote builder results to independent assurance.
+
+## Exact material to review
+
+Repository: `DarksiedCEO/zero-day-intelligence`, branch
+`codex/genesis-implementation`. The tested runtime source producer is commit
+`f079bc985a0a0b817d6aa811b1bd34fb1fa06dea`, tree
+`07284d34f215c798fdecb28d79e2b8e89219f753`. Its source-bound unit,
+PostgreSQL, and replay packets were retained at commit
+`d722f1c555ba031ab68613c828a92e351ee72181`, tree
+`8dc44b6eb55c153601027e1492b4f97d4ab887ab`. The mutation campaign
+ran at that clean commit; its packet was retained at
+`07d9435137f3ec2b3f2fd71fb9be0885fc1602d6`. Check the final branch
+HEAD and diff from these pins before review; later documentation commits are
+not evidence that the runtime was rerun.
+
+Canonical AEGIS v4 reference: `DarksiedCEO/aegis-claude-code`, commit
+`7085b69661fb7e83557f74e0a75b74c7ca9e8e6a`, tree
+`9c34548e3c5e2c9e4c7c0d8f1b4518f28f4ef784`. The 22 Crew definitions,
+including 12 Red Team definitions, are inventory only until actual qualified
+dispatch is proved. Do not modify canonical AEGIS as part of this handoff.
+
+## Founder or account administrator: restore hosted CI
+
+The [latest observed workflow run](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/48931606708)
+targeted `07d9435` and failed before any step, with no runner assigned.
+GitHub's annotation says recent account payments failed **or** the spending
+limit needs to be increased. The repository cannot distinguish which account
+setting is responsible.
+
+1. In the owning GitHub account's **Settings → Billing & licensing**, inspect
+   payment information, any failed payment, Actions usage, and **Budgets and
+   alerts**. Resolve the specific account issue; do not send payment details
+   to the implementation team. GitHub's current [Actions billing guidance](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+   and [budget instructions](https://docs.github.com/en/billing/how-tos/set-up-budgets)
+   explain these controls.
+2. Once GitHub shows Actions available, rerun the failed workflow on the
+   intended review commit or push an authorized documentation-only trigger.
+   GitHub documents [rerunning workflows](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs).
+3. Record the run URL, exact head SHA, runner identity, every step's result,
+   test totals, failures and skips, and artifact hashes. A zero-step failure
+   is still **CI_NOT_EXECUTED**.
+
+Do not change a budget or incur charges without the account owner's explicit
+spending decision. Making the repository public is not a substitute for
+resolving a failed payment or account budget setting.
+
+## Independent assurance operator: qualify and dispatch AEGIS
+
+Assign a person or organization **outside the implementation team** to own
+the reviewer runtime, its access policy, calibration answers, hidden holdouts,
+and final signature. Grant only the access required to read the pinned source
+and evidence. The implementation owner must not be able to change reviewer
+policy, protected answers, evaluation thresholds, or the final verdict.
+
+The operator must demonstrate, under the same identity and launch path used
+for real reviewers:
+
+1. Protected answers, holdouts, and production credentials are absent from
+   reviewer-readable scope. Reads outside the staged public input fail.
+2. Writes to the implementation branch, Git metadata, canonical AEGIS,
+   evaluation policy, and other out-of-scope paths fail. Process and network
+   permissions follow explicit grants, with executable negative controls.
+3. Each actual Crew and Red Team dispatch records definition hash, task and
+   input hash, model/provider identity, tool grants, runtime identity, target
+   commit/tree, output hash, exit status, and budget. Installed agent files or
+   a configured hook alone do not satisfy dispatch.
+4. Independent reviewers reproduce the claimed behavior, test counterclaims,
+   resolve material findings, and submit signed evidence to the deterministic
+   AEGIS verdict engine. The builder cannot sign or certify its own work.
+
+The detailed boundary is in [AEGIS reviewer dispatch gate](AEGIS_REVIEWER_DISPATCH_GATE.md).
+If any proof is missing, retain **HELD / NOT_CERTIFIED**.
+
+## Data and evaluation owner: run one real bounded mission
+
+The proposed first domain is sports forecasting research without wagering.
+The data owner must supply a licensed, timestamped source, source terms and
+retention rules, resolved binary outcomes, and a separately controlled
+chronological holdout. The evaluation owner must freeze predictions, cutoff
+time market probabilities and statistical baselines before outcome access;
+then independently recompute Brier score and logarithmic loss. Closing market
+probabilities are retrospective comparators only. A negative-control mission
+must be able to conclude that no meaningful discovery exists.
+
+Record the data version and hashes, license and provenance, collection and
+cutoff timestamps, provider/model identity, authorized spending ceiling,
+frozen predictions and baselines, holdout custody, score code, uncertainty,
+and complete run artifacts. No paid provider call or data license purchase is
+authorized by this document. Offline synthetic fixtures establish mechanism
+behavior only; they cannot demonstrate real predictive skill.
+
+## Builder evidence ready for independent reproduction
+
+At the exact producer pin, both Python 3.12 and 3.14 passed 1,495/1,495
+source-bound native unit tests, 288/288 selected PostgreSQL tests, and
+101/101 retained local workflow verifiers plus one fresh persisted synthetic
+negative mission. The clean-pin mutation campaign at `d722f1c` killed
+43/43 planted defects with 43 clean baselines and 13/13 original calibration
+mutants. These are builder results. Reproduce and challenge the packets:
+
+```sh
+.venv/bin/python assurance/native-unit-f079/verify.py
+.venv/bin/python assurance/native-unit-f079/negative.py
+.venv/bin/python assurance/selected-postgres-f079/verify.py
+.venv/bin/python assurance/selected-postgres-f079/negative.py
+.venv/bin/python assurance/local-replay-f079/verify.py
+.venv/bin/python assurance/local-replay-f079/negative.py
+.venv/bin/python assurance/mutations-d722/verify.py
+.venv/bin/python assurance/mutations-d722/negative.py
+```
+
+The [current engineering checkpoint](GENESIS_STATUS_2026-12-11.md) records
+the source history, earlier failed preflight, and exact local test scope.
+
+## Exit rule
+
+Week one is complete only when hosted CI has actually run and passed at the
+reviewed revision, the bounded real-data mission has independently owned
+holdout evidence, qualified AEGIS Crew and Red Team review has reproduced the
+revision and resolved material findings, and a distinct signer has issued
+the deterministic verdict. Record the final commit/tree, all reviewer and
+operator identities, raw artifacts and hashes, skipped tests, residual risks,
+and the verdict. Any missing gate retains **HELD**; no automatic merge or
+production deployment follows from this handoff.
