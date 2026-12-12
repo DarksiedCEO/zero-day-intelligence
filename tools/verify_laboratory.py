@@ -22,7 +22,14 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 MAX_CHILD_OUTPUT_BYTES = 16 * 1024 * 1024
 MAX_JUNIT_BYTES = 16 * 1024 * 1024
+MAX_CHILD_FILE_BYTES = 64 * 1024 * 1024
 _OUTPUT_READ_BYTES = 64 * 1024
+_FILE_LIMIT_BOOTSTRAP = (
+    "import os,resource,sys\n"
+    "limit=int(sys.argv[1])\n"
+    "resource.setrlimit(resource.RLIMIT_FSIZE,(limit,limit))\n"
+    "os.execv(sys.argv[2],sys.argv[2:])\n"
+)
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 from soak_laboratory import (  # noqa: E402
@@ -114,6 +121,15 @@ def selected_environment(options: Options) -> dict[str, str]:
     if options.sdk is not None:
         env["GENESIS_TEST_SDK"] = str(options.sdk)
     return env
+
+
+def bounded_child_command(argv: list[str], *, file_limit_bytes: int = MAX_CHILD_FILE_BYTES
+                          ) -> list[str]:
+    """Set a per-file OS limit before exec of the exact requested interpreter argv."""
+    if (not argv or type(file_limit_bytes) is not int
+            or not 0 < file_limit_bytes <= MAX_CHILD_FILE_BYTES):
+        raise ValueError("fixed positive child file limit required")
+    return [argv[0], "-I", "-c", _FILE_LIMIT_BOOTSTRAP, str(file_limit_bytes), *argv]
 
 
 def tracked_clean(*, deadline: float) -> None:
@@ -482,7 +498,10 @@ def run(options: Options, output: Path) -> dict[str, Any]:
             "--confcutdir=" + str(ROOT),
             "--junitxml=" + str(output / "junit.xml"),
         ]
+        summary["pytest_argv"] = argv
+        argv = bounded_child_command(argv)
         summary["argv"] = argv
+        summary["child_file_limit_bytes"] = MAX_CHILD_FILE_BYTES
         summary["cwd"] = str(ROOT)
         summary["child"] = execute_child(
             argv, env, output, options.timeout_seconds, options.deadline_utc

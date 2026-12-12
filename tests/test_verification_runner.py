@@ -86,7 +86,12 @@ def test_fixed_profile_success_records_actual_argv_and_hashes(tmp_path, monkeypa
     r = t.run(t.Options(profile="unit"), out)
     assert r["state"] == "PASS"
     assert r["junit"] == {"tests": 2, "failures": 0, "errors": 0, "skips": 0}
-    assert calls[0][0][1:5] == ["-I", "-m", "pytest", "tests"]
+    assert calls[0][0][:4] == [r["pytest_argv"][0], "-I", "-c", t._FILE_LIMIT_BOOTSTRAP]
+    assert calls[0][0][4] == str(t.MAX_CHILD_FILE_BYTES)
+    assert calls[0][0][5:] == r["pytest_argv"]
+    assert r["argv"] == calls[0][0]
+    assert r["child_file_limit_bytes"] == t.MAX_CHILD_FILE_BYTES
+    assert r["pytest_argv"][1:5] == ["-I", "-m", "pytest", "tests"]
     assert "--junitxml=" + str(out / "junit.xml") in calls[0][0]
     assert r["child"]["returncode"] == 0 and r["child"]["elapsed_through_wait_seconds"] == 0.25
     assert set(r["artifact_hashes"]) == {"stdout.log", "stderr.log", "junit.xml"}
@@ -425,6 +430,30 @@ def test_child_output_exact_aggregate_limit_can_complete(tmp_path, monkeypatch):
     assert receipt["output_limit_exceeded"] is False
     assert (tmp_path / "stdout.log").read_bytes() == b"a" * 512
     assert (tmp_path / "stderr.log").read_bytes() == b"b" * 512
+
+
+def test_child_regular_file_limit_is_inherited_and_reaped(tmp_path):
+    t = load()
+    target = tmp_path / "bounded.bin"
+    code = (
+        "import os,sys\n"
+        "fd=os.open(sys.argv[1],os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)\n"
+        "os.write(fd,b'x'*4096)\n"
+        "os.write(fd,b'x')\n"
+    )
+    test_argv = [sys.executable, "-I", "-c", code, str(target)]
+    argv = t.bounded_child_command(test_argv, file_limit_bytes=4096)
+    receipt = t.execute_child(argv, {}, tmp_path, 5, None)
+    assert receipt["returncode"] not in (None, 0) and receipt["child_reaped"]
+    assert target.is_file() and target.stat().st_size == 4096
+    assert receipt["output_limit_exceeded"] is False
+
+
+@pytest.mark.parametrize("limit", [0, -1, True, 64 * 1024 * 1024 + 1])
+def test_child_file_limit_rejects_invalid_values(limit):
+    t = load()
+    with pytest.raises(ValueError, match="fixed positive child file limit"):
+        t.bounded_child_command([sys.executable], file_limit_bytes=limit)
 
 
 def test_child_flood_is_bounded_and_reaped(tmp_path, monkeypatch):
