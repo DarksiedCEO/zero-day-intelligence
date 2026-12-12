@@ -14,6 +14,17 @@ On `claim` or explicit `recover(tenant, mission, now=...)`, expired RUNNING jobs
 
 Each operation uses a fresh bounded connection through `PostgresConfig`; statement, lock, connection and idle transaction timeouts are inherited from that validated config. There are no pools or internal retry loops. SQL identifiers are qualified and quoted; values are parameterized. Queue table creation is serialized with a schema-specific transaction advisory lock. Transactions roll back on conflicts/errors.
 
+Expired `RUNNING` jobs are moved to `HELD` inside one transaction. Recovery
+retains at most 129 target rows in a temporary table and refuses to update if
+more than 128 are expired for one tenant and mission. It also refuses malformed
+or oversized stored job IDs, error codes, payloads and results before any
+status update. Text columns are masked in SQL before the temporary snapshot;
+valid rows retain exact post-update confirmation. The cap is a laboratory
+per-call bound. An operator must resolve a larger expired backlog before
+recovery can proceed; there is no automatic partial recovery or redelivery.
+This does not establish a production database disk quota or bound the cost of
+scanning all candidate rows.
+
 Run contracts without a server:
 
 ```sh
