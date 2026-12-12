@@ -1,6 +1,40 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
-## Latest local-only reconciliation checkpoint
+## Latest local-only queue schema integrity checkpoint
+
+Runtime source commit `e4dc3eba4bfe61e52b935a90ea78fc7cd9298514`,
+tree `9049f3c9d90d1286ff77a123164bd68f71cc775a`, makes `JobQueue`
+validate an existing owned `jobs` relation under its initialization lock.
+It compares a bounded catalog snapshot with a canonical temporary table,
+including columns, defaults, primary key, checks and indexes, and rejects
+views, triggers, RLS and table or column grants. Counterfeit or drifted
+relations fail closed without dropping or repairing data. The database owner
+can still change the relation later; this is an initialization check in the
+owned laboratory, not continuous database attestation. Focused queue
+contract and PostgreSQL tests passed 49/49 on each Python version, including
+many-column, many-check and column-grant cases.
+
+The clean-pin [PostgreSQL mutation packet](../assurance/postgres-mutations-e4d/README.md)
+at `e4dc3eb` caught 55/55 planted defects, with unchanged source and
+normal owned-server shutdown. Its verifier passed and 3/3 altered-packet
+controls were rejected. The catalog tests passed 20/20 on each Python
+version. These mutations include reconciliation false-consistency faults;
+they do not prove every possible queue schema attack is covered.
+
+| Source-bound same-team check at evidence pin `06ccdbd` | Python 3.12 | Python 3.14 | Packet |
+| --- | --- | --- | --- |
+| Full unit profile | 1,585 pass; zero fail/error/skip | 1,585 pass; zero fail/error/skip | [Unit](../assurance/native-unit-06cc/README.md) |
+| Selected PostgreSQL profile v7 | 316 pass; zero fail/error/skip | 316 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-06cc/README.md) |
+| Local workflow replay | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-06cc/README.md) |
+
+The three source-bound verifiers passed and 11/11 altered-packet controls
+were rejected. All records are same-team offline builder evidence. No GitHub
+access or push occurred. Hosted CI, independently controlled AEGIS Crew and
+Red Team dispatch, protected holdouts, authorized real data/provider work,
+and an independent certification signer remain HELD. Production is
+**NOT_CERTIFIED**.
+
+## Earlier local-only reconciliation checkpoint
 
 Runtime source commit `7ea820798cb23de70c51c176ae59fe4cfc321366`,
 tree `f63f021bf9efac2e14717a0d4480d03dd2ef5859`, adds closed,

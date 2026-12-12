@@ -5,7 +5,15 @@ index, not a verdict. Do not promote builder results to independent assurance.
 
 ## Current local-only update
 
-The latest runtime source is `7ea820798cb23de70c51c176ae59fe4cfc321366`
+The latest runtime source is `e4dc3eba4bfe61e52b935a90ea78fc7cd9298514`
+with fail-closed queue schema validation. Its local mutation and
+source-bound verification packets are indexed at the top of the
+[December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md). The latest
+same-team PostgreSQL campaign caught 55/55 planted defects. These results
+do not lift independent assurance or certification gates. GitHub remains
+paused by the founder.
+
+An earlier runtime source is `7ea820798cb23de70c51c176ae59fe4cfc321366`
 with read-only HELD reconciliation snapshots. The 53/53 local PostgreSQL
 mutation packet and the source-bound unit, PostgreSQL and replay packets are
 indexed at the top of the
