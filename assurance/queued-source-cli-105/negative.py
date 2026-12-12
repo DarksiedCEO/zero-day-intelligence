@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from verify import HERE, ROOT, verify, verify_source_file
+from verify import HERE, ROOT, read_regular, verify, verify_source_file
 
 
 def canonical(value: object) -> bytes:
@@ -76,9 +76,29 @@ def auditor_source_control() -> None:
             raise ValueError("modified auditor bytes were accepted")
 
 
+def oversized_receipt_control() -> None:
+    with tempfile.TemporaryDirectory(
+        prefix="queued-oversized-negative-", dir="/private/tmp"
+    ) as directory:
+        path = Path(directory) / "cycles.jsonl"
+        with path.open("wb") as stream:
+            stream.truncate(1024 * 1024 + 1)
+        try:
+            read_regular(path, 1024 * 1024)
+        except ValueError as exc:
+            if "oversized" not in str(exc):
+                raise
+        else:
+            raise ValueError("oversized receipt was accepted")
+
+
 if __name__ == "__main__":
     verify()
     for name in ("attempt", "payload", "hmac"):
         control(name)
     auditor_source_control()
-    print("untampered packet accepted; 3/3 rehashed queue faults and auditor mutation rejected")
+    oversized_receipt_control()
+    print(
+        "untampered packet accepted; 3/3 queue faults, auditor mutation, "
+        "oversized receipt rejected"
+    )

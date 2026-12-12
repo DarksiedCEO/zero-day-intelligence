@@ -14,6 +14,32 @@ COMMIT = "105f29a7d6dbce29517a82cc35056afb75e84229"
 EXPECTED = {f"{abi}/{name}" for abi in ("312", "314") for name in (
     "summary.json", "cycles.jsonl", "heartbeat.json", "server/lifecycle.json"
 )}
+LIMITS = {
+    "summary.json": 128 * 1024,
+    "cycles.jsonl": 1024 * 1024,
+    "heartbeat.json": 4096,
+    "server/lifecycle.json": 64 * 1024,
+}
+
+
+def read_regular(path: Path, limit: int) -> bytes:
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        before = os.fstat(fd)
+        if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or before.st_size > limit:
+            raise ValueError("unsafe or oversized receipt")
+        with os.fdopen(fd, "rb", closefd=False) as stream:
+            data = stream.read(limit + 1)
+        after = os.fstat(fd)
+        route = os.stat(path, follow_symlinks=False)
+        if (len(data) != before.st_size or not os.path.samestat(after, before)
+                or not os.path.samestat(route, before)
+                or after.st_size != before.st_size or after.st_mtime_ns != before.st_mtime_ns
+                or route.st_size != before.st_size or route.st_mtime_ns != before.st_mtime_ns):
+            raise ValueError("receipt changed during read")
+        return data
+    finally:
+        os.close(fd)
 
 
 @lru_cache(maxsize=1)
@@ -38,13 +64,13 @@ def verify_source_file(path: str, candidate: Path | None = None) -> None:
         ["/usr/bin/git", "show", f"{COMMIT}:{path}"], cwd=ROOT,
         capture_output=True, check=True,
     ).stdout
-    actual = (candidate if candidate is not None else ROOT / path).read_bytes()
+    actual = read_regular(candidate if candidate is not None else ROOT / path, 1024 * 1024)
     if hashlib.sha256(actual).digest() != hashlib.sha256(expected).digest():
         raise ValueError("local auditor or dependency differs from producer pin")
 
 
 def verify() -> dict[str, object]:
-    manifest = json.loads((HERE / "manifest.json").read_text())
+    manifest = json.loads(read_regular(HERE / "manifest.json", 16 * 1024))
     commit, tree = manifest["commit"], manifest["tree"]
     if not all(len(v) == 40 and all(c in "0123456789abcdef" for c in v)
                for v in (commit, tree)):
@@ -59,10 +85,7 @@ def verify() -> dict[str, object]:
         verify_source_file(path)
     for name, expected in manifest["files"].items():
         path = HERE / "raw" / name
-        mode = os.lstat(path).st_mode
-        if not stat.S_ISREG(mode):
-            raise ValueError("nonregular receipt")
-        data = path.read_bytes()
+        data = read_regular(path, LIMITS[name.split("/", 1)[1]])
         if len(data) != expected["bytes"] or hashlib.sha256(data).hexdigest() != expected["sha256"]:
             raise ValueError("raw receipt changed")
     checks = 0

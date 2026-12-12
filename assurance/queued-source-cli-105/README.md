@@ -11,6 +11,8 @@ owned-server lifecycle receipt. `manifest.json` binds their bytes. Run
 `verify.py` and `negative.py` in the local checkout. The verifier checks all
 53 local tool and runtime Python files against the producer Git pin before
 running the auditor; a modified auditor file is an explicit negative control.
+Manifest and raw-file reads are size-bounded and refuse nonregular files;
+an oversized receipt is another negative control.
 This source check does not attest the host, Python interpreter, third-party
 packages or Git binary. These are unsigned,
 same-team builder records; the HMAC key and resolved outcomes never entered
