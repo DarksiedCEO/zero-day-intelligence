@@ -316,3 +316,19 @@ including process-spawn denial. The [retained transport packet](../assurance/rev
 and its three altered-packet controls verified locally. Both attempts ran
 one fixed synthetic task and zero model calls. Specialist activation remains
 UNVERIFIED, reviewer qualification HELD and production NOT_CERTIFIED.
+
+## Latest local integration and calibration receipts
+
+After the reviewer process control and public canaries, clean local commits
+completed these builder checks. Each packet verifier and its altered-packet
+controls passed locally.
+
+| Source commit and tree | Check | Result | Packet |
+| --- | --- | --- | --- |
+| `c638f2b008b1b39f221b71bf831c0eb00d3518a3`, `2f9f7954f0a5cb67c25f69da24e2799f8f95b18c` | Selected PostgreSQL, Python 3.12 and 3.14 | 288/288 each; zero failures, errors or skips | [PostgreSQL](../assurance/selected-postgres-c638/README.md) |
+| `f9b6c0704e404f86a7b124006f55ac76473b379c`, `8ceb3aa6adcaf4c637df841922d7a02f0f1924b0` | Local workflow replay, Python 3.12 and 3.14 | 101/101 verifiers each and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-f9b/README.md) |
+| `c661f3a`, `9bb84f5108c22ff6f877af7a450595f3a8891008` | Core planted-defect calibration | 45/45 killed, including original 13/13 | [Core mutations](../assurance/mutations-c661/README.md) |
+| `7d1d44fd95dfc3124885a4323b85eeaaed4a90e9`, `76c8be87894a9ca8c83af5e15fdc59a7ea2e50c6` | Owned PostgreSQL planted-defect calibration | 44/44 killed; normal server shutdown | [PostgreSQL mutations](../assurance/current-postgres-mutations-7d1/README.md) |
+
+These results bind multiple successive source pins. They are same-team
+laboratory evidence, not external certification. No GitHub access occurred.
