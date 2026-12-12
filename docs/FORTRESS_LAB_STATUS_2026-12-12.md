@@ -332,3 +332,18 @@ controls passed locally.
 
 These results bind multiple successive source pins. They are same-team
 laboratory evidence, not external certification. No GitHub access occurred.
+
+## Bounded source endurance at current local revisions
+
+The [Python 3.12 packet](../assurance/source-soak-b29-7/README.md) binds source
+`b29c26ea0e005b829aa91d54ef537da8716b8016`, tree
+`0533a664b25b653e51fb6d9002af1cbf9e5a7c46`. The
+[Python 3.14 packet](../assurance/source-soak-204-7/README.md) binds source
+`2047daa74b7094ceafe03d6127909c3c0fda4393`, tree
+`5c0db88e1a5744e407231e030d411c4838077cbf`. Each run completed seven
+alternating public synthetic cycles and 168 resolved cases with exact replay
+checks, normal server shutdown and unchanged source. Each offline auditor
+reported `CONSISTENT`; each retained packet verifier and two altered-packet
+controls passed. The requested eight-cycle ceiling was not reached because
+the 240-second wall limit left insufficient time to admit cycle eight.
+Neither run used a live provider or independently owned holdout.
