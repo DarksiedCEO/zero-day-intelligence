@@ -16,12 +16,63 @@ import audit_source_laboratory as auditor  # noqa: E402
 GOLD = ROOT / "assurance/source-cli-91fd9fa/raw/cli/source-final314"
 COMMIT = "91fd9fabeb5334e9087f767c45d9d9c074c2f051"
 TREE = "2877d4d37296aba08e2f61ca57c2ae720a38fce5"
+LATER_COMMIT = "253f3bf0dd6c821fe235f261e841aa12bdeb7fc4"
+LATER_TREE = "b968a174d50ee0e840b8fd74e30d94ebb0a36f4b"
 
 
 def test_original_producer_version_is_admitted():
     result = auditor.audit(GOLD, COMMIT, TREE)
     assert result["state"] == "CONSISTENT", result
     assert result["profile"] == "finite" and result["cycles"] == 2
+
+
+def later_source_identity():
+    """Build a later source receipt from immutable Git blobs, not local files."""
+    summary = json.loads((GOLD / "summary.json").read_bytes())
+    git = auditor.GitReader(ROOT)
+    entries = git.git(
+        "ls-tree", "-rz", LATER_COMMIT, "--", "src", "tools", "uv.lock", "pyproject.toml"
+    )
+    paths = []
+    for entry in entries.rstrip(b"\0").split(b"\0"):
+        path = entry.decode().split("\t", 1)[1]
+        if (
+            path in {"pyproject.toml", "uv.lock"}
+            or path.endswith(".py")
+            or path.startswith("tools/") and path.endswith((".c", ".h"))
+        ):
+            paths.append(path)
+    summary["source"].update(
+        commit=LATER_COMMIT,
+        tree=LATER_TREE,
+        files={path: auditor.digest(git.blob(LATER_COMMIT, path)) for path in paths},
+    )
+    summary["installed"]["files"] = {
+        path.removeprefix("src/zero_day/"): auditor.digest(git.blob(LATER_COMMIT, path))
+        for path in paths if path.startswith("src/zero_day/")
+    }
+    assert len(summary["installed"]["files"]) == 29
+    return summary
+
+
+def test_later_runtime_module_inventory_matches_pinned_git():
+    summary = later_source_identity()
+    identity = auditor.source_identity(summary, LATER_COMMIT, LATER_TREE)
+    assert identity[0] == "CPython-3.14.4"
+
+
+@pytest.mark.parametrize("fault", ["missing", "extra", "changed"])
+def test_later_runtime_module_inventory_rejects_forgery(fault):
+    summary = later_source_identity()
+    installed = summary["installed"]["files"]
+    if fault == "missing":
+        installed.pop("postgres.py")
+    elif fault == "extra":
+        installed["forged.py"] = "0" * 64
+    else:
+        installed["postgres.py"] = "0" * 64
+    with pytest.raises(auditor.base.AuditError):
+        auditor.source_identity(summary, LATER_COMMIT, LATER_TREE)
 
 
 @pytest.fixture

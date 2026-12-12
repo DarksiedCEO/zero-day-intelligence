@@ -202,7 +202,10 @@ def source_identity(s: dict[str, Any], commit: str, tree: str) -> tuple[str, str
             require("/" not in name)
             runtime[name] = digest(body)
     installed = s["installed"]
-    require(len(runtime) == 28 and installed["files"] == runtime and installed["editable"] is False)
+    # The historical producer has 28 modules; later pinned trees may add
+    # modules. Every installed byte is still checked against that tree's
+    # complete Git-derived runtime inventory.
+    require(len(runtime) >= 28 and installed["files"] == runtime and installed["editable"] is False)
     code = digest(canonical(runtime).encode())
     # The packet is bound to its Git source and recorded wheel bytes. Requiring
     # the auditor's *current* runtime digest would make historical pins
