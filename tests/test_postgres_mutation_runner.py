@@ -305,3 +305,36 @@ def test_durable_admission_pg_catalog_preserves_prior_and_collects_exact_cases(t
         (tmp_path / (mutation.name + ".collect.txt")).write_text(result.stdout + result.stderr)
         assert result.returncode == 0, result.stdout + result.stderr
         assert mutation.test.removeprefix("../") in result.stdout.splitlines()
+
+
+def test_preparation_dispatch_pg_catalog_preserves_prior_and_collects_detectors(tmp_path):
+    from dataclasses import asdict
+
+    module = load()
+    assert len(module.MUTATIONS) == 47
+    prior = json.dumps(
+        [asdict(m) for m in module.MUTATIONS[:44]], sort_keys=True, separators=(",", ":")
+    ).encode()
+    assert hashlib.sha256(prior).hexdigest() == (
+        "90f41b7e322981dc6f52062d244cb7e61028c5672cd7420b6c1eaeb9d687d25b"
+    )
+    additions = [m for m in module.MUTATIONS if m.name.startswith("preparation-dispatch-")]
+    assert {m.name for m in additions} == {
+        "preparation-dispatch-preclaim-authorization-omitted",
+        "preparation-dispatch-durable-receipt-comparison-omitted",
+        "preparation-dispatch-ack-result-comparison-omitted",
+    }
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        target = tmp_path / mutation.name
+        target.write_text((root / "src/zero_day" / mutation.path).read_text())
+        module.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        detector = root / "tests" / mutation.test
+        result = subprocess.run(  # noqa: S603 -- fixed pytest collection only
+            [sys.executable, "-I", "-B", "-m", "pytest", "--collect-only", "-q", str(detector)],
+            cwd=root, capture_output=True, text=True, timeout=30,
+        )
+        (tmp_path / (mutation.name + ".collect.txt")).write_text(result.stdout + result.stderr)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert mutation.test.removeprefix("../") in result.stdout.splitlines()

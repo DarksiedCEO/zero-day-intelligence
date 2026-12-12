@@ -417,6 +417,34 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "preparation-dispatch-preclaim-authorization-omitted",
+        "preparation_dispatch.py",
+        "        _authorize(expected, principals, now)\n",
+        "",
+        "../integration/postgres/test_preparation_dispatch.py::"
+        "test_missing_grant_is_denied_before_queue_claim",
+    ),
+    Mutation(
+        "preparation-dispatch-durable-receipt-comparison-omitted",
+        "preparation_dispatch.py",
+        "                prepared != historical\n",
+        "                False\n",
+        "../integration/postgres/test_preparation_dispatch.py::"
+        "test_durable_confirmation_mismatch_leaves_attempt_unacknowledged",
+    ),
+    Mutation(
+        "preparation-dispatch-ack-result-comparison-omitted",
+        "preparation_dispatch.py",
+        "                or completed.result_json != canonical(result)\n",
+        "                or False\n",
+        "../integration/postgres/test_preparation_dispatch.py::"
+        "test_faulty_ack_response_cannot_be_reported_as_dispatch_success",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):

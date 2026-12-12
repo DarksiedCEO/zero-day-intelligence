@@ -458,6 +458,28 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "queue-scalar-preflight-omitted",
+        "job_queue.py",
+        (
+            "        elif type(item) is str:\n"
+            "            remaining -= len(item)\n"
+            "            if remaining < 0:\n"
+            '                raise ValueError("payload exceeds 64 KiB")'
+        ),
+        "        elif type(item) is str:\n            pass",
+        "test_job_queue_contracts.py::test_payload_rejects_obvious_overlimit_inputs_before_encoder",
+    ),
+    Mutation(
+        "queue-incremental-output-cap-omitted",
+        "job_queue.py",
+        "if encoded_bytes > MAX_JOB_JSON_BYTES:",
+        "if False:",
+        "test_job_queue_contracts.py::test_payload_keeps_canonical_bytes_at_exact_limit",
+    ),
+)
+
 
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()

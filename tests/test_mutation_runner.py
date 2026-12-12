@@ -304,7 +304,7 @@ def test_intrinsic_and_startup_catalog_preserves_prior_and_detects_new_guards(tm
         "intrinsic-guarded-score-clipped-loss-bound-ignored": {"log_loss", "baseline_log_loss"},
         "source-preparation-post-reservation-cutoff-ignored": None,
     }
-    assert len(checker.MUTATIONS) == 45
+    assert len(checker.MUTATIONS) == 47
     additions = checker.MUTATIONS[28:32]
     assert {m.name for m in additions} == expected.keys()
     root = Path(__file__).resolve().parents[1]
@@ -383,7 +383,7 @@ def test_evaluation_limit_mutants_are_killed_by_named_regressions(
 ) -> None:
     from xml.etree import ElementTree
 
-    assert tuple(m.name for m in checker.MUTATIONS[43:]) == (
+    assert tuple(m.name for m in checker.MUTATIONS[43:45]) == (
         "evaluation-declared-sample-limit-ignored",
         "evaluation-underreported-sample-limit-ignored",
     )
@@ -407,3 +407,31 @@ def test_evaluation_limit_mutants_are_killed_by_named_regressions(
     assert {case.attrib["name"] for case in cases if case.find("failure") is not None} == {
         mutation.test.split("::")[1]
     }
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["queue-scalar-preflight-omitted", "queue-incremental-output-cap-omitted"],
+)
+def test_queue_input_bound_mutants_are_killed_by_named_regressions(
+    tmp_path: Path, name: str
+) -> None:
+    assert tuple(m.name for m in checker.MUTATIONS[45:]) == (
+        "queue-scalar-preflight-omitted",
+        "queue-incremental-output-cap-omitted",
+    )
+    mutation = next(m for m in checker.MUTATIONS if m.name == name)
+    root = Path(__file__).resolve().parents[1]
+    snapshot = tmp_path / name
+    checker.copy_snapshot(root, snapshot)
+    baseline = checker.run_tests(
+        Path(sys.executable), snapshot, mutation.test, tmp_path / "baseline", 30,
+    )
+    assert baseline["classification"] == "SURVIVED", baseline
+    target = snapshot / "src/zero_day" / mutation.path
+    checker.apply_patch(target, mutation.old, mutation.new)
+    compile(target.read_text(), str(target), "exec")
+    mutant = checker.run_tests(
+        Path(sys.executable), snapshot, mutation.test, tmp_path / "mutant", 30,
+    )
+    assert mutant["classification"] == "KILLED", mutant
