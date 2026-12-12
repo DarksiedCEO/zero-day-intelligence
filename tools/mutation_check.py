@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import cast
 
@@ -125,6 +125,22 @@ MUTATIONS: tuple[Mutation, ...] = (
 
 
 ORIGINAL_MUTATION_NAMES = frozenset(item.name for item in MUTATIONS)
+
+# Keep the original catalog byte-for-byte for historical calibration lineage.
+# These two guards now cache a validated clock instant; rebase only the applied
+# source anchor so the same expiry/chronology bypass is still planted.
+_CURRENT_CLOCK_ANCHORS = {
+    "policy-expiry-ignored": "if instant_microseconds(principal.expires_at) <= now_instant:",
+    "evaluation-chronology-ignored":
+        "if instant_microseconds(item.resolved_at) <= cutoff_instant:",
+}
+
+
+def current_mutation(mutation: Mutation) -> Mutation:
+    anchor = _CURRENT_CLOCK_ANCHORS.get(mutation.name)
+    return replace(mutation, old=anchor) if anchor is not None else mutation
+
+
 MUTATIONS += (
     Mutation(
         "explicit-process-info-deny-removed",
@@ -613,8 +629,11 @@ def main(argv: list[str] | None = None) -> int:
         }, indent=2) + "\n")
         return 1
     results: list[dict[str, object]] = []
-    for mutation in MUTATIONS:
+    for catalog_mutation in MUTATIONS:
+        mutation = current_mutation(catalog_mutation)
         record: dict[str, object] = {"mutation": asdict(mutation), "state": "INCONCLUSIVE"}
+        if mutation is not catalog_mutation:
+            record["catalog_mutation"] = asdict(catalog_mutation)
         patch_bytes = json.dumps(asdict(mutation), sort_keys=True).encode()
         record["patch_sha256"] = hashlib.sha256(patch_bytes).hexdigest()
         results.append(record)

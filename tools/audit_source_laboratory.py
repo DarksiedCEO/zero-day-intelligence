@@ -47,7 +47,6 @@ from zero_day.forecast_book import (  # noqa: E402
 )
 from zero_day.ledger import ZERO, Event, Stage, _digest, canonical  # noqa: E402
 from zero_day.phased_controller import _PacketBuild  # noqa: E402
-from zero_day.registry import registry_digest  # noqa: E402
 from zero_day.source_completion import (  # noqa: E402
     SourceCompletionPacket,
     SourceCompletionRequest,
@@ -65,6 +64,30 @@ from zero_day.source_import import parse_source  # noqa: E402
 
 MAX_LINE = 1024 * 1024
 SPAWN_PROOF_COMMIT = "66313943e1b2317411dfab98cf6440ebfdc13916"
+# This exact registry definition is present at the historical producer pins.
+# Its field values are fixed below; the artifact hashes come from each pin's
+# Git blobs. A changed registry definition requires explicit auditor support,
+# rather than silently interpreting old evidence with the installed version.
+SUPPORTED_REGISTRY_SHA256 = "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb"
+REGISTRY_SPECS = (
+    ("Scout", "observation-scout", "Select bounded provenance-tagged observations.",
+     "Sequence[Observation] + Mission", "tuple[Observation, ...]", "OBSERVE", "primitives.py"),
+    ("Synthesizer", "hypothesis-synthesizer", "Generate competing falsifiable hypotheses.",
+     "Sequence[Observation] + Mission", "tuple[Hypothesis, ...]", "SYNTHESIZE",
+     "cognitive_worker.py"),
+    ("Experimenter", "experiment-evaluator",
+     "Measure candidate losses against a frozen baseline.",
+     "Sequence[Hypothesis] + Sequence[EvaluationCase] + datetime",
+     "tuple[CandidateResult, ...]", "EXPERIMENT", "evaluation.py"),
+    ("Adversary", "counterevidence-adversary",
+     "Identify counterevidence and experiment limits.",
+     "Sequence[CandidateResult] + synthetic: bool", "ChallengeResult", "CHALLENGE",
+     "primitives.py"),
+    ("Arbiter", "disposition-arbiter",
+     "Assign a policy-controlled laboratory disposition.",
+     "Sequence[CandidateResult] + ChallengeResult", "Arbitration", "ARBITRATE",
+     "primitives.py"),
+)
 
 
 class Failure(TypedDict):
@@ -113,7 +136,24 @@ class GitReader(base.Reader):
         return super().git("--no-replace-objects", "-c", "protocol.allow=never", *arguments)
 
 
-def source_identity(s: dict[str, Any], commit: str, tree: str) -> tuple[str, str, bool]:
+def pinned_registry_digest(runtime: dict[str, str]) -> str:
+    """Reconstruct the supported registry from Git-verified producer blobs."""
+    require(runtime.get("registry.py") == SUPPORTED_REGISTRY_SHA256)
+    definitions = []
+    for name, role, task, input_contract, output_contract, capability, artifact in REGISTRY_SPECS:
+        require(artifact in runtime)
+        definitions.append({
+            "name": name, "role": role, "task": task, "version": "0.1.0",
+            "adapter_id": "deterministic-local-v1", "input_contract": input_contract,
+            "output_contract": output_contract, "capability": capability,
+            "artifact_sha256": runtime[artifact],
+            "qualification": "UNQUALIFIED_LABORATORY",
+        })
+    return digest(json.dumps(definitions, sort_keys=True, separators=(",", ":"),
+                             ensure_ascii=True).encode())
+
+
+def source_identity(s: dict[str, Any], commit: str, tree: str) -> tuple[str, str, str, bool]:
     git = GitReader(ROOT)
     for oid in (commit, tree):
         hexadecimal(oid, base.HEX40)
@@ -187,7 +227,7 @@ def source_identity(s: dict[str, Any], commit: str, tree: str) -> tuple[str, str
         / "site-packages"
         / "zero_day"
     )
-    return "CPython-" + version, code, spawn_required
+    return "CPython-" + version, code, pinned_registry_digest(runtime), spawn_required
 
 
 @contextmanager
@@ -609,9 +649,11 @@ def audit(bundle: Path, expected_commit: str, expected_tree: str) -> dict[str, A
             soak, started, finished = run_profile(s)
             require(heartbeat["attempts"] == cycles * (2 if soak else 1))
             stage = "source"
-            runtime, code, spawn_required = source_identity(s, expected_commit, expected_tree)
+            runtime, code, registry, spawn_required = source_identity(
+                s, expected_commit, expected_tree
+            )
             build: _PacketBuild = {"runtime_id":runtime, "code_sha256":code,
-                                   "primitive_registry_sha256":registry_digest()}
+                                   "primitive_registry_sha256":registry}
             stage = "lifecycle"
             lab_id, database = lifecycle(directory, s)
             stage = "cycle_stream"

@@ -68,6 +68,7 @@ def publish(bundle, summary, records):
         "late_utc",
         "disposition",
         "wrong_build",
+        "wrong_registry",
         "model_hash",
         "reply",
         "manifest",
@@ -104,6 +105,9 @@ def test_inconsistent_reports(bundle, fault):
         record["outcomes"]["outcomes"][0]["outcome"] = 0
     elif fault == "wrong_build":
         record["origin_build"]["runtime_id"] = "CPython-3.12.2"
+    elif fault == "wrong_registry":
+        record["origin_build"]["primitive_registry_sha256"] = "0" * 64
+        record["packet"]["primitive_registry_sha256"] = "0" * 64
     elif fault == "model_hash":
         record["model_sha256"]["prepared"] = "0" * 64
     elif fault == "reply":

@@ -35,9 +35,30 @@ def test_core_roster_targets_are_unique_and_present() -> None:
     assert len(checker.MUTATIONS) >= 18
     assert len({item.name for item in checker.MUTATIONS}) == len(checker.MUTATIONS)
     for item in checker.MUTATIONS:
-        assert (root / "src/zero_day" / item.path).read_text().count(item.old) == 1
-        assert item.old != item.new
+        applied = checker.current_mutation(item)
+        assert (root / "src/zero_day" / applied.path).read_text().count(applied.old) == 1
+        assert applied.old != applied.new
         assert (root / "tests" / item.test.split("::")[0]).is_file()
+
+
+def test_rebased_original_clock_mutants_still_detect_defects(tmp_path: Path) -> None:
+    for name in ("policy-expiry-ignored", "evaluation-chronology-ignored"):
+        catalog = next(item for item in checker.MUTATIONS if item.name == name)
+        applied = checker.current_mutation(catalog)
+        assert applied.old != catalog.old and applied.new == catalog.new
+        snapshot = tmp_path / name
+        checker.copy_snapshot(Path(__file__).resolve().parents[1], snapshot)
+        baseline = checker.run_tests(
+            Path(sys.executable), snapshot, applied.test, tmp_path / (name + "-baseline"), 30,
+        )
+        assert baseline["classification"] == "SURVIVED", baseline
+        target = snapshot / "src/zero_day" / applied.path
+        checker.apply_patch(target, applied.old, applied.new)
+        compile(target.read_text(), str(target), "exec")
+        mutant = checker.run_tests(
+            Path(sys.executable), snapshot, applied.test, tmp_path / (name + "-mutant"), 30,
+        )
+        assert mutant["classification"] == "KILLED", mutant
 
 
 def test_genuine_assertion_failure_kills_mutant(tmp_path: Path) -> None:
