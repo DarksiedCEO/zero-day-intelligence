@@ -41,3 +41,7 @@ reviewer authority or production certification path. The local PostgreSQL
 tests exercise real durable preparation, duplicate claim, malformed and
 cross-scope payloads, preclaim authorization, expiry, confirmation mismatch
 and lost acknowledgement. They are builder evidence only.
+
+The fixed `selected-postgres` verification profile includes this integration
+test starting at profile version 4. Earlier profile versions and their pinned
+receipts retain their original narrower scope.
