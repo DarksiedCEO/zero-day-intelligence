@@ -503,6 +503,28 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "reconciliation-completion-hmac-mismatch-accepted",
+        "dispatch_reconciliation.py",
+        "        except ValueError:\n            payload_matches = False\n",
+        "        except ValueError:\n            payload_matches = True\n",
+        "../integration/postgres/test_dispatch_reconciliation.py::"
+        "test_completion_snapshot_requires_external_key_and_original_history",
+    ),
+    Mutation(
+        "reconciliation-queue-success-shortcuts-durable-proof",
+        "dispatch_reconciliation.py",
+        "        and payload_matches is True\n"
+        "        and durable_confirmed\n"
+        "        and result_matches is True\n",
+        "        and True\n",
+        "../integration/postgres/test_dispatch_reconciliation.py::"
+        "test_queue_success_alone_does_not_confirm_source_completion",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):
