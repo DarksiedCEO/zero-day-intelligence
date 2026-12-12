@@ -119,6 +119,69 @@ def _event_digest(tenant: str, seq: int, operation: str, result: str, previous_h
     return hashlib.sha256(content.encode()).hexdigest()
 
 
+_JOURNAL_DEFINITION = sql.SQL(
+    "tenant TEXT NOT NULL, seq INTEGER NOT NULL CHECK(seq>0), "
+    "operation TEXT NOT NULL, result TEXT NOT NULL, previous_hash TEXT NOT NULL, "
+    "hash TEXT NOT NULL, PRIMARY KEY(tenant,seq)"
+)
+_HEADS_DEFINITION = sql.SQL(
+    "tenant TEXT PRIMARY KEY, last_seq INTEGER NOT NULL CHECK(last_seq>0), "
+    "last_hash TEXT NOT NULL, total_bytes BIGINT NOT NULL CHECK(total_bytes>0)"
+)
+
+
+def _evidence_shape(db: Any, relation: int) -> tuple[Any, Any, Any]:
+    """Bounded structural snapshot, including column grants and index semantics."""
+    columns = db.execute(
+        """
+        WITH bounded AS MATERIALIZED (
+            SELECT a.attnum,a.attname,a.atttypid,a.atttypmod,a.attnotnull,a.attcollation,
+                   a.atthasdef,a.attidentity,a.attgenerated,a.attisdropped,a.attacl,
+                   d.adbin,d.adrelid
+            FROM pg_attribute a LEFT JOIN pg_attrdef d
+              ON d.adrelid=a.attrelid AND d.adnum=a.attnum
+            WHERE a.attrelid=%s AND a.attnum>0 LIMIT 7
+        )
+        SELECT attnum,attname,atttypid,atttypmod,attnotnull,attcollation,
+               atthasdef,left(pg_get_expr(adbin,adrelid),8193),
+               attidentity,attgenerated,attisdropped,attacl IS NULL
+        FROM bounded ORDER BY attnum
+        """,
+        (relation,),
+    ).fetchall()
+    constraints = db.execute(
+        """
+        WITH bounded AS MATERIALIZED (
+            SELECT oid,contype,conkey,conbin,conrelid,condeferrable,condeferred,
+                   convalidated,connoinherit,conenforced
+            FROM pg_constraint WHERE conrelid=%s LIMIT 9
+        )
+        SELECT contype,conkey,left(pg_get_expr(conbin,conrelid),8193),
+               condeferrable,condeferred,
+               convalidated,connoinherit,conenforced
+        FROM bounded
+        ORDER BY contype,conkey,left(pg_get_expr(conbin,conrelid),8193)
+        """,
+        (relation,),
+    ).fetchall()
+    indexes = db.execute(
+        """
+        WITH bounded AS MATERIALIZED (
+            SELECT i.*,c.relam FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
+            WHERE i.indrelid=%s LIMIT 2
+        )
+        SELECT indnatts,indnkeyatts,indisunique,indnullsnotdistinct,indisprimary,
+               indisexclusion,indimmediate,indisvalid,indisready,indislive,
+               indkey::smallint[],indclass::oid[],indcollation::oid[],
+               indoption::smallint[],left(pg_get_expr(indexprs,indrelid),8193),
+               left(pg_get_expr(indpred,indrelid),8193),relam
+        FROM bounded ORDER BY indisprimary DESC,indexrelid
+        """,
+        (relation,),
+    ).fetchall()
+    return columns, constraints, indexes
+
+
 class PostgresEvidenceLedger:
     """Standalone laboratory API with tenant-local IDs and bounded replay.
 
@@ -143,27 +206,64 @@ class PostgresEvidenceLedger:
         self.head_table = sql.Identifier(schema, "evidence_heads")
         try:
             with config.connect() as db:
+                db.execute("SET LOCAL search_path TO pg_catalog")
                 db.execute(
                     "SELECT pg_advisory_xact_lock(%s)",
                     (self._lock_key("schema"),),
                 )
-                db.execute(
-                    sql.SQL(
-                        "CREATE TABLE IF NOT EXISTS {} (tenant TEXT NOT NULL, "
-                        "seq INTEGER NOT NULL CHECK(seq>0), operation TEXT NOT NULL, "
-                        "result TEXT NOT NULL, previous_hash TEXT NOT NULL, hash TEXT NOT NULL, "
-                        "PRIMARY KEY(tenant,seq))"
-                    ).format(self.table)
-                )
-                db.execute(
-                    sql.SQL(
-                        "CREATE TABLE IF NOT EXISTS {} (tenant TEXT PRIMARY KEY, "
-                        "last_seq INTEGER NOT NULL CHECK(last_seq>0), last_hash TEXT NOT NULL, "
-                        "total_bytes BIGINT NOT NULL CHECK(total_bytes>0))"
-                    ).format(self.head_table)
-                )
+                for name, table, definition in (
+                    ("evidence_journal", self.table, _JOURNAL_DEFINITION),
+                    ("evidence_heads", self.head_table, _HEADS_DEFINITION),
+                ):
+                    found = db.execute(
+                        "SELECT to_regclass(%s)::oid", (schema + "." + name,)
+                    ).fetchone()
+                    if found is None:
+                        raise EvidenceDenied("evidence relation lookup unavailable")
+                    if found[0] is None:
+                        db.execute(sql.SQL("CREATE TABLE {} ({})").format(table, definition))
+                    self._validate_installation(db, name, definition)
         except psycopg.Error:
             raise PostgresUnavailable("evidence journal initialization unavailable") from None
+
+    def _validate_installation(self, db: Any, name: str, definition: sql.SQL) -> None:
+        row = db.execute(
+            """
+            SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+            WHERE n.nspname=%s AND c.relname=%s AND c.relkind='r'
+              AND c.relpersistence='p' AND c.relowner=current_user::regrole
+              AND NOT c.relrowsecurity AND NOT c.relforcerowsecurity
+              AND NOT c.relhasrules AND c.relacl IS NULL
+              AND NOT EXISTS(SELECT 1 FROM pg_inherits
+                             WHERE c.oid IN (inhrelid,inhparent))
+              AND NOT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=c.oid)
+            """,
+            (self.schema, name),
+        ).fetchone()
+        if row is None:
+            raise EvidenceDenied("unexpected evidence relation")
+        template_name = "evidence_shape_" + name
+        db.execute(
+            sql.SQL("CREATE TEMP TABLE {} ({}) ON COMMIT DROP").format(
+                sql.Identifier(template_name), definition
+            )
+        )
+        template = db.execute(
+            "SELECT to_regclass(%s)::oid", ("pg_temp." + template_name,)
+        ).fetchone()
+        if template is None or template[0] is None:
+            raise EvidenceDenied("evidence shape template unavailable")
+        template_shape = _evidence_shape(db, template[0])
+        # PostgreSQL versions may record NOT NULL constraints in pg_constraint.
+        # Refuse a version whose canonical template exceeds this bounded read.
+        if (
+            len(template_shape[0]) != (6 if name == "evidence_journal" else 4)
+            or len(template_shape[1]) > 8
+            or len(template_shape[2]) != 1
+        ):
+            raise EvidenceDenied("unsupported evidence shape template")
+        if _evidence_shape(db, row[0]) != template_shape:
+            raise EvidenceDenied("unexpected evidence table shape")
 
     def validate_authority(self, authority: EvidenceAuthority) -> None:
         """Validate retained controller authority without reading or mutating storage."""

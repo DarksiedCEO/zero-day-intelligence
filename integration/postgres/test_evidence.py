@@ -122,6 +122,100 @@ def journal_rows(ledger):
         ).fetchall()
 
 
+@pytest.mark.parametrize("name", ["evidence_journal", "evidence_heads"])
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "column", "many_columns", "constraint", "long_constraint", "many_constraints", "index",
+        "grant", "table_grant", "rls", "trigger", "view",
+    ],
+)
+def test_reopen_rejects_counterfeit_evidence_relations_without_repair(evidence, name, fault):
+    ledger, _ = evidence
+    table = sql.Identifier(ledger.schema, name)
+    with ledger.config.connect() as db:
+        if fault == "column":
+            db.execute(sql.SQL("ALTER TABLE {} ADD COLUMN injected TEXT").format(table))
+        elif fault == "many_columns":
+            for number in range(12):
+                db.execute(
+                    sql.SQL("ALTER TABLE {} ADD COLUMN {} TEXT").format(
+                        table, sql.Identifier("injected_" + str(number))
+                    )
+                )
+        elif fault == "constraint":
+            db.execute(
+                sql.SQL("ALTER TABLE {} ADD CONSTRAINT injected CHECK(length(tenant)>0)")
+                .format(table)
+            )
+        elif fault == "long_constraint":
+            db.execute(
+                sql.SQL("ALTER TABLE {} ADD CONSTRAINT injected CHECK(tenant<>{})").format(
+                    table, sql.Literal("x" * 9000)
+                )
+            )
+        elif fault == "many_constraints":
+            for number in range(8):
+                db.execute(
+                    sql.SQL("ALTER TABLE {} ADD CONSTRAINT {} CHECK(length(tenant)>0)")
+                    .format(table, sql.Identifier("injected_" + str(number)))
+                )
+        elif fault == "index":
+            db.execute(
+                sql.SQL("CREATE INDEX {} ON {} (tenant)").format(
+                    sql.Identifier("injected_" + name), table
+                )
+            )
+        elif fault == "grant":
+            db.execute(sql.SQL("GRANT SELECT (tenant) ON {} TO PUBLIC").format(table))
+        elif fault == "table_grant":
+            db.execute(sql.SQL("GRANT SELECT ON {} TO PUBLIC").format(table))
+        elif fault == "rls":
+            db.execute(sql.SQL("ALTER TABLE {} ENABLE ROW LEVEL SECURITY").format(table))
+        elif fault == "trigger":
+            trigger_function = sql.Identifier(ledger.schema, "injected_trigger")
+            db.execute(
+                sql.SQL(
+                    "CREATE FUNCTION {}() RETURNS trigger LANGUAGE plpgsql "
+                    "AS $$BEGIN RETURN NEW; END;$$"
+                ).format(trigger_function)
+            )
+            db.execute(
+                sql.SQL(
+                    "CREATE TRIGGER injected BEFORE INSERT ON {} FOR EACH ROW EXECUTE "
+                    "FUNCTION {}()"
+                ).format(table, trigger_function)
+            )
+        else:
+            db.execute(sql.SQL("DROP TABLE {}").format(table))
+            db.execute(sql.SQL("CREATE VIEW {} AS SELECT 'tenant'::text AS tenant").format(table))
+    with pytest.raises(EvidenceDenied, match="unexpected evidence"):
+        PostgresEvidenceLedger(
+            ledger.config, schema=ledger.schema, authority=EvidenceAuthority()
+        )
+    with ledger.config.connect() as db:
+        row = db.execute(
+            "SELECT c.relkind FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "
+            "WHERE n.nspname=%s AND c.relname=%s",
+            (ledger.schema, name),
+        ).fetchone()
+        assert row is not None and row[0] == ("v" if fault == "view" else "r")
+
+
+def test_evidence_schema_drift_rejection_preserves_existing_rows(evidence):
+    ledger, authority = evidence
+    ledger.add_raw("source", "tenant", b"registered", authority=authority)
+    before = journal_rows(ledger)
+    table = sql.Identifier(ledger.schema, "evidence_journal")
+    with ledger.config.connect() as db:
+        db.execute(sql.SQL("ALTER TABLE {} ADD COLUMN injected TEXT").format(table))
+    with pytest.raises(EvidenceDenied, match="unexpected evidence table shape"):
+        PostgresEvidenceLedger(
+            ledger.config, schema=ledger.schema, authority=EvidenceAuthority()
+        )
+    assert journal_rows(ledger) == before
+
+
 def test_denied_operations_do_not_append_journal(evidence):
     ledger, authority = evidence
     ledger.add_raw("source", "tenant", b"registered", authority=authority)
