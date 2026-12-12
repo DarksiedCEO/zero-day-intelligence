@@ -69,6 +69,16 @@ def verify_source_file(path: str, candidate: Path | None = None) -> None:
         raise ValueError("local auditor or dependency differs from producer pin")
 
 
+def verify_local_inventory(root: Path = ROOT) -> None:
+    actual = {
+        str(path.relative_to(root))
+        for directory in (root / "tools", root / "src/zero_day")
+        for path in directory.rglob("*.py")
+    }
+    if actual != set(source_paths()):
+        raise ValueError("local Python source inventory differs from producer pin")
+
+
 def verify() -> dict[str, object]:
     manifest = json.loads(read_regular(HERE / "manifest.json", 16 * 1024))
     commit, tree = manifest["commit"], manifest["tree"]
@@ -81,6 +91,7 @@ def verify() -> dict[str, object]:
     ).stdout.strip()
     if commit != COMMIT or actual_tree != tree or set(manifest["files"]) != EXPECTED:
         raise ValueError("pin or inventory differs")
+    verify_local_inventory()
     for path in source_paths():
         verify_source_file(path)
     for name, expected in manifest["files"].items():

@@ -10,7 +10,9 @@ The four producer/auditor interpreter combinations returned `CONSISTENT`.
 owned-server lifecycle receipt. `manifest.json` binds their bytes. Run
 `verify.py` and `negative.py` in the local checkout. The verifier checks all
 53 local tool and runtime Python files against the producer Git pin before
-running the auditor; a modified auditor file is an explicit negative control.
+running the auditor, and rejects extra Python files in those import roots.
+A modified auditor file and an untracked import-shadow module are explicit
+negative controls.
 Manifest and raw-file reads are size-bounded and refuse nonregular files;
 an oversized receipt is another negative control.
 This source check does not attest the host, Python interpreter, third-party

@@ -7,7 +7,15 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from verify import HERE, ROOT, read_regular, verify, verify_source_file
+from verify import (
+    HERE,
+    ROOT,
+    read_regular,
+    source_paths,
+    verify,
+    verify_local_inventory,
+    verify_source_file,
+)
 
 
 def canonical(value: object) -> bytes:
@@ -92,13 +100,33 @@ def oversized_receipt_control() -> None:
             raise ValueError("oversized receipt was accepted")
 
 
+def shadow_module_control() -> None:
+    with tempfile.TemporaryDirectory(
+        prefix="queued-shadow-negative-", dir="/private/tmp"
+    ) as directory:
+        root = Path(directory)
+        for name in source_paths():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        (root / "tools/json.py").touch()
+        try:
+            verify_local_inventory(root)
+        except ValueError as exc:
+            if "inventory differs" not in str(exc):
+                raise
+        else:
+            raise ValueError("untracked import-shadow module was accepted")
+
+
 if __name__ == "__main__":
     verify()
     for name in ("attempt", "payload", "hmac"):
         control(name)
     auditor_source_control()
     oversized_receipt_control()
+    shadow_module_control()
     print(
         "untampered packet accepted; 3/3 queue faults, auditor mutation, "
-        "oversized receipt rejected"
+        "oversized receipt and import shadow rejected"
     )

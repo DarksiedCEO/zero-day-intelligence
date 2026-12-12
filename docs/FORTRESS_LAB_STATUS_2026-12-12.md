@@ -23,7 +23,8 @@ lifecycle receipts. Its verifier passed, and three rehashed queue-receipt
 tamper controls were rejected at the semantic cycle check. The packet
 verifier now binds all 53 local tool and runtime Python files to the
 producer Git pin before running the auditor; an altered auditor file was
-rejected. Its manifest and raw reads now enforce fixed size limits and
+rejected. An extra import-shadow Python file was also rejected. Its manifest
+and raw reads now enforce fixed size limits and
 regular-file identity; an oversized receipt was rejected. These receipts
 are unsigned same-team builder evidence; an opaque HMAC tag cannot be
 independently authenticated without its intentionally unexported key.
