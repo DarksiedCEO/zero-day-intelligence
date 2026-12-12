@@ -38,6 +38,63 @@ from zero_day.postgres import (
 )
 from zero_day.temporal import instant_microseconds
 
+_FORECAST_DEFINITION = sql.SQL(
+    "tenant TEXT NOT NULL, mission TEXT NOT NULL, "
+    "forecast TEXT NOT NULL, forecast_sha256 TEXT NOT NULL, outcomes TEXT, "
+    "outcomes_sha256 TEXT, PRIMARY KEY(tenant,mission), "
+    "CHECK((outcomes IS NULL)=(outcomes_sha256 IS NULL))"
+)
+
+
+def _forecast_shape(db: Any, relation: int) -> tuple[Any, Any, Any]:
+    """Compare only bounded catalog rows and bounded rendered expressions."""
+    columns = db.execute(
+        """
+        WITH bounded AS MATERIALIZED (
+            SELECT a.attnum,a.attname,a.atttypid,a.atttypmod,a.attnotnull,a.attcollation,
+                   a.atthasdef,a.attidentity,a.attgenerated,a.attisdropped,a.attacl,
+                   d.adbin,d.adrelid
+            FROM pg_attribute a LEFT JOIN pg_attrdef d
+              ON d.adrelid=a.attrelid AND d.adnum=a.attnum
+            WHERE a.attrelid=%s AND a.attnum>0 LIMIT 7
+        )
+        SELECT attnum,attname,atttypid,atttypmod,attnotnull,attcollation,
+               atthasdef,left(pg_get_expr(adbin,adrelid),8193),
+               attidentity,attgenerated,attisdropped,attacl IS NULL
+        FROM bounded ORDER BY attnum
+        """,
+        (relation,),
+    ).fetchall()
+    constraints = db.execute(
+        """
+        WITH bounded AS MATERIALIZED (
+            SELECT contype,conkey,conbin,conrelid,condeferrable,condeferred,
+                   convalidated,connoinherit,conenforced
+            FROM pg_constraint WHERE conrelid=%s LIMIT 9
+        )
+        SELECT contype,conkey,left(pg_get_expr(conbin,conrelid),8193),
+               condeferrable,condeferred,convalidated,connoinherit,conenforced
+        FROM bounded ORDER BY contype,conkey,left(pg_get_expr(conbin,conrelid),8193)
+        """,
+        (relation,),
+    ).fetchall()
+    indexes = db.execute(
+        """
+        WITH bounded AS MATERIALIZED (
+            SELECT i.*,c.relam FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
+            WHERE i.indrelid=%s LIMIT 2
+        )
+        SELECT indnatts,indnkeyatts,indisunique,indnullsnotdistinct,indisprimary,
+               indisexclusion,indimmediate,indisvalid,indisready,indislive,
+               indkey::smallint[],indclass::oid[],indcollation::oid[],
+               indoption::smallint[],left(pg_get_expr(indexprs,indrelid),8193),
+               left(pg_get_expr(indpred,indrelid),8193),relam
+        FROM bounded ORDER BY indisprimary DESC,indexrelid
+        """,
+        (relation,),
+    ).fetchall()
+    return columns, constraints, indexes
+
 
 class PostgresForecastBook:
     """One immutable forecast and resolution per trusted tenant/mission scope.
@@ -74,18 +131,50 @@ class PostgresForecastBook:
         self.table = sql.Identifier(schema, "forecast_books")
         try:
             with config.connect() as db:
+                db.execute("SET LOCAL search_path TO pg_catalog")
                 db.execute("SELECT pg_advisory_xact_lock(%s)", (self._key("schema", "ddl"),))
-                db.execute(
-                    self._sql(
-                        "CREATE TABLE IF NOT EXISTS {} (tenant TEXT NOT NULL, "
-                        "mission TEXT NOT NULL, "
-                        "forecast TEXT NOT NULL, forecast_sha256 TEXT NOT NULL, outcomes TEXT, "
-                        "outcomes_sha256 TEXT, PRIMARY KEY(tenant,mission), "
-                        "CHECK((outcomes IS NULL)=(outcomes_sha256 IS NULL)))"
+                found = db.execute(
+                    "SELECT to_regclass(%s)::oid", (schema + ".forecast_books",)
+                ).fetchone()
+                if found is None:
+                    raise ForecastBookDenied("forecast relation lookup unavailable")
+                if found[0] is None:
+                    db.execute(
+                        sql.SQL("CREATE TABLE {} ({})").format(self.table, _FORECAST_DEFINITION)
                     )
-                )
+                self._validate_installation(db)
         except psycopg.Error:
             raise PostgresUnavailable("forecast book initialization unavailable") from None
+
+    def _validate_installation(self, db: Any) -> None:
+        row = db.execute(
+            """
+            SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+            WHERE n.nspname=%s AND c.relname='forecast_books' AND c.relkind='r'
+              AND c.relpersistence='p' AND c.relowner=current_user::regrole
+              AND NOT c.relrowsecurity AND NOT c.relforcerowsecurity
+              AND NOT c.relhasrules AND c.relacl IS NULL
+              AND NOT EXISTS(SELECT 1 FROM pg_inherits
+                             WHERE c.oid IN (inhrelid,inhparent))
+              AND NOT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=c.oid)
+            """,
+            (self.schema,),
+        ).fetchone()
+        if row is None:
+            raise ForecastBookDenied("unexpected forecast relation")
+        db.execute(
+            sql.SQL("CREATE TEMP TABLE forecast_shape ({}) ON COMMIT DROP").format(
+                _FORECAST_DEFINITION
+            )
+        )
+        template = db.execute("SELECT to_regclass('pg_temp.forecast_shape')::oid").fetchone()
+        if template is None or template[0] is None:
+            raise ForecastBookDenied("forecast shape template unavailable")
+        shape = _forecast_shape(db, template[0])
+        if len(shape[0]) != 6 or len(shape[1]) > 8 or len(shape[2]) != 1:
+            raise ForecastBookDenied("unsupported forecast shape template")
+        if _forecast_shape(db, row[0]) != shape:
+            raise ForecastBookDenied("unexpected forecast table shape")
 
     def _sql(self, statement: str) -> sql.Composed:
         return sql.SQL(statement).format(self.table)

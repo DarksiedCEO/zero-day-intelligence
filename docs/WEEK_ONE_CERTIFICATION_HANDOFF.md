@@ -15,7 +15,7 @@ defects, including four evidence-table faults; neither result is independent
 assurance. GitHub remains paused by
 the founder and certification remains HELD.
 
-The latest source-bound producer commit is
+An earlier source-bound producer commit is
 `105f29a7d6dbce29517a82cc35056afb75e84229`, with an explicit queued
 synthetic source laboratory command and cross-interpreter offline audit.
 Its same-team receipts and remaining blockers are indexed at the top of the

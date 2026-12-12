@@ -74,6 +74,7 @@ def test_real_retained_gate_and_importer_expire_before_global(soak, monkeypatch,
     for module in (pg, evidence, book):
         monkeypatch.setattr(module, "ensure_lab_schema", lambda *a: None)
     monkeypatch.setattr(evidence.PostgresEvidenceLedger, "_validate_installation", lambda *a: None)
+    monkeypatch.setattr(book.PostgresForecastBook, "_validate_installation", lambda *a: None)
 
     @contextmanager
     def connection(self):

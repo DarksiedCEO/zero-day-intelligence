@@ -82,6 +82,130 @@ def rows(store):
         ).fetchall()
 
 
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "column", "many_columns", "constraint", "long_constraint", "many_constraints",
+        "missing_primary_key", "missing_check", "index", "column_grant", "table_grant",
+        "rls", "trigger", "rule", "owner", "type", "view",
+    ],
+)
+def test_reopen_rejects_counterfeit_forecast_relation_without_repair(book, fault):
+    store, _, _, _ = book
+    table = sql.Identifier(store.schema, "forecast_books")
+    with store.config.connect() as db:
+        if fault == "column":
+            db.execute(sql.SQL("ALTER TABLE {} ADD COLUMN injected TEXT").format(table))
+        elif fault == "many_columns":
+            for number in range(12):
+                db.execute(
+                    sql.SQL("ALTER TABLE {} ADD COLUMN {} TEXT").format(
+                        table, sql.Identifier("injected_" + str(number))
+                    )
+                )
+        elif fault == "constraint":
+            db.execute(
+                sql.SQL("ALTER TABLE {} ADD CONSTRAINT injected CHECK(length(tenant)>0)")
+                .format(table)
+            )
+        elif fault == "long_constraint":
+            db.execute(
+                sql.SQL("ALTER TABLE {} ADD CONSTRAINT injected CHECK(tenant<>{})").format(
+                    table, sql.Literal("x" * 9000)
+                )
+            )
+        elif fault == "many_constraints":
+            for number in range(12):
+                db.execute(
+                    sql.SQL("ALTER TABLE {} ADD CONSTRAINT {} CHECK(length(tenant)>0)")
+                    .format(table, sql.Identifier("injected_" + str(number)))
+                )
+        elif fault in {"missing_primary_key", "missing_check"}:
+            kind = "p" if fault == "missing_primary_key" else "c"
+            name = db.execute(
+                "SELECT conname FROM pg_constraint WHERE conrelid=%s::regclass "
+                "AND contype=%s",
+                (store.schema + ".forecast_books", kind),
+            ).fetchone()
+            assert name is not None
+            db.execute(
+                sql.SQL("ALTER TABLE {} DROP CONSTRAINT {}").format(
+                    table, sql.Identifier(name[0])
+                )
+            )
+        elif fault == "index":
+            db.execute(sql.SQL("CREATE INDEX injected ON {} (tenant)").format(table))
+        elif fault == "column_grant":
+            db.execute(sql.SQL("GRANT SELECT (forecast) ON {} TO PUBLIC").format(table))
+        elif fault == "table_grant":
+            db.execute(sql.SQL("GRANT SELECT ON {} TO PUBLIC").format(table))
+        elif fault == "rls":
+            db.execute(sql.SQL("ALTER TABLE {} ENABLE ROW LEVEL SECURITY").format(table))
+        elif fault == "trigger":
+            trigger_function = sql.Identifier(store.schema, "injected_trigger")
+            db.execute(
+                sql.SQL(
+                    "CREATE FUNCTION {}() RETURNS trigger LANGUAGE plpgsql "
+                    "AS $$BEGIN RETURN NEW; END;$$"
+                ).format(trigger_function)
+            )
+            db.execute(
+                sql.SQL(
+                    "CREATE TRIGGER injected BEFORE INSERT ON {} FOR EACH ROW EXECUTE "
+                    "FUNCTION {}()"
+                ).format(table, trigger_function)
+            )
+        elif fault == "rule":
+            db.execute(
+                sql.SQL("CREATE RULE injected AS ON INSERT TO {} DO INSTEAD NOTHING")
+                .format(table)
+            )
+        elif fault == "owner":
+            role = sql.Identifier("injected_" + uuid4().hex)
+            db.execute(sql.SQL("CREATE ROLE {}").format(role))
+            db.execute(sql.SQL("ALTER TABLE {} OWNER TO {}").format(table, role))
+        elif fault == "type":
+            db.execute(sql.SQL("ALTER TABLE {} ALTER COLUMN forecast TYPE VARCHAR(10000)")
+                       .format(table))
+        else:
+            db.execute(sql.SQL("DROP TABLE {}").format(table))
+            db.execute(sql.SQL("CREATE VIEW {} AS SELECT 'tenant'::text AS tenant").format(table))
+    with pytest.raises(ForecastBookDenied, match="unexpected forecast"):
+        PostgresForecastBook(
+            store.config, schema=store.schema,
+            submission_authority=SubmissionAuthority(),
+            resolution_authority=ResolutionAuthority(),
+            scoring_authority=ScoringAuthority(),
+        )
+    with store.config.connect() as db:
+        row = db.execute(
+            "SELECT c.relkind FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "
+            "WHERE n.nspname=%s AND c.relname='forecast_books'",
+            (store.schema,),
+        ).fetchone()
+        assert row is not None and row[0] == ("v" if fault == "view" else "r")
+
+
+def test_forecast_schema_drift_rejection_preserves_existing_rows(book):
+    store, submit, _, _ = book
+    store.submit(forecast(), authority=submit, now=CUTOFF)
+    before = rows(store)
+    with store.config.connect() as db:
+        db.execute(
+            sql.SQL("ALTER TABLE {} ADD COLUMN injected TEXT").format(
+                sql.Identifier(store.schema, "forecast_books")
+            )
+        )
+    with pytest.raises(ForecastBookDenied, match="unexpected forecast table shape"):
+        PostgresForecastBook(
+            store.config, schema=store.schema,
+            submission_authority=SubmissionAuthority(),
+            resolution_authority=ResolutionAuthority(),
+            scoring_authority=ScoringAuthority(),
+        )
+    assert rows(store) == before
+
+
 def test_freeze_resolve_reopen_and_named_baseline_scoring(pg_config, book):
     store, submit, resolve, score = book
     frozen = forecast()
