@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from decimal import Decimal, DecimalException
 from typing import Annotated, Literal
 
-from pydantic import Field, ValidationError
+from pydantic import Field
 
 from zero_day.contracts import EvidenceState, Identifier, Observation, StrictModel
 from zero_day.evidence import (
@@ -215,8 +215,8 @@ class SourceImporter:
         parsed = parse_source(source, expected_sha256)
         try:
             current = self._clock()
-        except Exception as exc:
-            raise SourceImportDenied("trusted clock unavailable") from exc
+        except Exception:
+            raise SourceImportDenied("trusted clock unavailable") from None
         try:
             if not isinstance(current, datetime) or current.utcoffset() is None:
                 raise SourceImportDenied("aware trusted clock required")
@@ -239,8 +239,8 @@ class SourceImporter:
                 span=span,
                 imported_at=current,
             )
-        except (ValueError, TypeError, OverflowError, ValidationError) as exc:
-            raise SourceImportDenied("invalid import contract or trusted clock") from exc
+        except Exception:
+            raise SourceImportDenied("invalid import contract or trusted clock") from None
         self._last_time = current
         return receipt
 

@@ -1,7 +1,8 @@
 """Source relationships and canonical protocol identities, without PostgreSQL."""
 
 import hashlib
-from datetime import UTC, datetime
+import traceback
+from datetime import UTC, datetime, timedelta, tzinfo
 
 import pytest
 from pydantic import ValidationError
@@ -9,6 +10,37 @@ from pydantic import ValidationError
 from zero_day.evidence import ObservationBinding
 from zero_day.ledger import canonical
 from zero_day.source_gate import EvidenceScope, ObservationRef, SourceManifest
+
+
+class _HostileTimezone(tzinfo):
+    def utcoffset(self, value: datetime | None) -> timedelta | None:
+        raise RuntimeError("SENSITIVE_CLOCK_MARKER")
+
+    def dst(self, value: datetime | None) -> timedelta | None:
+        return None
+
+    def tzname(self, value: datetime | None) -> str | None:
+        return None
+
+
+@pytest.mark.parametrize("fault", ["callback", "timezone"])
+def test_gate_clock_denial_hides_caller_exception(fault: str) -> None:
+    from zero_day.source_gate import SourceGate, SourceGateDenied
+
+    gate = object.__new__(SourceGate)
+
+    def callback() -> datetime:
+        raise RuntimeError("SENSITIVE_CLOCK_MARKER")
+
+    gate._clock = (
+        callback if fault == "callback"
+        else lambda: datetime(2026, 11, 29, tzinfo=_HostileTimezone())
+    )
+    with pytest.raises(SourceGateDenied) as captured:
+        gate._now()
+    assert str(captured.value) == "trusted gate clock unavailable or unrepresentable"
+    assert captured.value.__cause__ is None
+    assert "SENSITIVE_CLOCK_MARKER" not in "".join(traceback.format_exception(captured.value))
 
 
 def binding(**changes):

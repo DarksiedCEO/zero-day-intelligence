@@ -199,8 +199,8 @@ class SourceGate:
             if not isinstance(value, datetime) or value.utcoffset() is None:
                 raise ValueError("aware datetime required")
             return value.astimezone(UTC)
-        except Exception as exc:
-            raise SourceGateDenied("trusted gate clock unavailable or unrepresentable") from exc
+        except Exception:
+            raise SourceGateDenied("trusted gate clock unavailable or unrepresentable") from None
 
     def _authorize(self) -> None:
         self._evidence.validate_authority(self._evidence_authority)

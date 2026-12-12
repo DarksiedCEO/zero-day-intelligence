@@ -2,12 +2,57 @@
 
 import hashlib
 import json
+import traceback
+from datetime import datetime, timedelta, tzinfo
 
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from zero_day.source_import import SourceImportDenied, parse_source
+
+
+class _HostileTimezone(tzinfo):
+    def utcoffset(self, value: datetime | None) -> timedelta | None:
+        raise RuntimeError("SENSITIVE_CLOCK_MARKER")
+
+    def dst(self, value: datetime | None) -> timedelta | None:
+        return None
+
+    def tzname(self, value: datetime | None) -> str | None:
+        return None
+
+
+@pytest.mark.parametrize("fault", ["callback", "timezone"])
+def test_import_clock_denial_hides_caller_exception(fault: str) -> None:
+    from zero_day.source_import import SourceImporter
+
+    class Ledger:
+        def validate_authority(self, authority: object) -> None:
+            pass
+
+    importer = object.__new__(SourceImporter)
+    importer._ledger = Ledger()
+    importer._last_time = None
+
+    def callback() -> datetime:
+        raise RuntimeError("SENSITIVE_CLOCK_MARKER")
+
+    importer._clock = (
+        callback if fault == "callback"
+        else lambda: datetime(2026, 11, 29, tzinfo=_HostileTimezone())
+    )
+    raw = source()
+    with pytest.raises(SourceImportDenied) as captured:
+        importer._prepare(
+            "record", "tenant", "observation", raw, hashlib.sha256(raw).hexdigest(),
+            authority=object(),
+        )
+    assert str(captured.value) in {
+        "trusted clock unavailable", "invalid import contract or trusted clock",
+    }
+    assert captured.value.__cause__ is None
+    assert "SENSITIVE_CLOCK_MARKER" not in "".join(traceback.format_exception(captured.value))
 
 
 def source(**changes):
