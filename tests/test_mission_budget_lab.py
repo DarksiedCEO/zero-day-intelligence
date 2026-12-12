@@ -2,7 +2,9 @@
 
 import gc
 import importlib
+import os
 import sqlite3
+import stat
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -43,6 +45,33 @@ def configured(tmp_path, amount=500_000):
     b, g = owner(tmp_path / "budget.sqlite", initialize=True)
     b.configure(g[api().Role.CONFIGURE], "micro", amount)
     return b, g
+
+
+def test_database_file_requires_private_mode_before_connect(tmp_path, monkeypatch):
+    m = api()
+    b, g = configured(tmp_path)
+    path = tmp_path / "budget.sqlite"
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    path.chmod(0o644)
+    with monkeypatch.context() as mp:
+        mp.setattr(sqlite3, "connect", lambda *args, **kwargs: pytest.fail(
+            "public database reached SQLite"
+        ))
+        with pytest.raises(m.BudgetDenied, match="private regular laboratory database required"):
+            b.balance(g[m.Role.READ])
+    path.chmod(0o600)
+    assert funds(b, g[m.Role.READ]) == (0, 0, 500_000)
+
+
+def test_initialize_normalizes_restrictive_umask(tmp_path):
+    original = os.umask(0o777)
+    try:
+        b, g = owner(tmp_path / "budget.sqlite", initialize=True)
+    finally:
+        os.umask(original)
+    assert stat.S_IMODE((tmp_path / "budget.sqlite").stat().st_mode) == 0o600
+    b.configure(g[api().Role.CONFIGURE], "micro", 1)
+    assert funds(b, g[api().Role.READ]) == (0, 0, 1)
 
 
 def req(key="one", amount=400_000, payload="b" * 64):
@@ -693,6 +722,7 @@ def test_preconfirmation_store_format_is_refused_on_reopen(tmp_path):
         db.execute("CREATE TABLE budget_store (version INTEGER PRIMARY KEY CHECK(version=1), "
                    "ledger_id TEXT NOT NULL)")
         db.execute("INSERT INTO budget_store VALUES (1,'lab')")
+    path.chmod(0o600)
     b, g = owner(path)
     with pytest.raises(m.BudgetCorrupt):
         b.configure(g[m.Role.CONFIGURE], "micro", 1)

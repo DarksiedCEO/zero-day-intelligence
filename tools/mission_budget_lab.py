@@ -291,7 +291,8 @@ class BudgetLedger:
 
     def _connect(self) -> sqlite3.Connection:
         info = self._path.lstat()
-        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o600):
             raise BudgetDenied("private regular laboratory database required")
         return sqlite3.connect(self._path.as_uri() + "?mode=rw", uri=True,
                                isolation_level=None, timeout=1.0)
@@ -317,7 +318,10 @@ class BudgetLedger:
     def initialize(self, grant: Grant) -> None:
         self._authorize(grant, Role.CONFIGURE)
         fd = os.open(self._path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-        os.close(fd)
+        try:
+            os.fchmod(fd, 0o600)
+        finally:
+            os.close(fd)
         # Keep even a partially initialized fresh file for inspection. Never adopt or overwrite it.
         generation = secrets.token_hex(32)
         with self._transaction(grant, Role.CONFIGURE, creating=True) as db:
