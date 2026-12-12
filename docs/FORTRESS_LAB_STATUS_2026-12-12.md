@@ -367,3 +367,10 @@ pipe controls. The [source-bound full unit packet](../assurance/native-unit-901/
 records 1,570/1,570 passed on each of Python 3.12 and 3.14, zero failures,
 errors or skips. Its verifier and three altered-packet controls passed.
 Independent assurance and production certification remain held.
+
+At subsequent source revision `bc421c314e7dfc881c8c2e3a83d1ed099ef3293c`,
+tree `81a6015501ef5724467037adea3605391d670534`, the
+[selected PostgreSQL packet](../assurance/selected-postgres-bc4/README.md)
+records 288/288 passed on each Python version with the bounded installed
+probe active, zero failures, errors or skips. Its verifier and three
+altered-packet controls passed. This is local builder evidence.
