@@ -210,3 +210,13 @@ and five altered-packet controls passed locally. Extra duplicate `.py` files
 in the ignored Python 3.14 environment caused an earlier stale-wheel refusal;
 the clean rerun passed after those extra files were removed. This is builder
 evidence, not independent assurance. GitHub remains paused.
+
+## Next local Fortress task
+
+`tools/verify_laboratory.py` currently redirects child stdout and stderr
+directly into files without a live byte cap. A noisy child could fill local
+storage before the configured timeout. The next bounded task is to enforce
+an aggregate output limit while monitoring the child, terminate and reap its
+process group on excess, retain an explicit failed receipt, and test fast
+output and cleanup in `tests/test_verification_runner.py`. This is an open
+finding, not an implemented or tested control.
