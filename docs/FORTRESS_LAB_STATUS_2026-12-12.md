@@ -15,11 +15,12 @@ counted as a pass.
 | --- | --- | --- | --- |
 | Full source-bound unit profile | 1,516 pass; 0 fail/error/skip | 1,516 pass; 0 fail/error/skip | [Retained packet](../assurance/native-unit-253/README.md) |
 | Selected PostgreSQL profile | 288 pass; 0 fail/error/skip | 288 pass; 0 fail/error/skip | [Retained packet](../assurance/selected-postgres-253/README.md) |
-| Local workflow replay | 101/101 verifiers plus synthetic negative | 101/101 verifiers plus synthetic negative | Ignored local `artifacts/replay-253-*-original/summary.json` |
+| Local workflow replay | 101/101 verifiers plus synthetic negative | 101/101 verifiers plus synthetic negative | [Retained packet](../assurance/local-replay-253/README.md) |
 | Clean-pin mutation run | 43/43 killed | Not run | Ignored local `artifacts/mutation-253/report.json` |
 
-The unit and PostgreSQL packets retain raw receipts, source and installed-wheel
-identities, exact counts, SHA-256 inventories, and three tamper controls each.
+The unit, PostgreSQL and replay packets retain raw receipts, source and
+installed-wheel identities, exact counts and SHA-256 inventories. The unit
+and PostgreSQL packets each have three tamper controls; replay has five.
 The PostgreSQL runs used a clean disposable clone of the same commit and tree
 after the original checkout's installed-wheel preflight timed out. A first
 clone run failed at setup because verified PostgreSQL binaries had not yet
