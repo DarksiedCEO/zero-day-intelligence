@@ -18,6 +18,13 @@ counted as a pass.
 | Local workflow replay | 101/101 verifiers plus synthetic negative | 101/101 verifiers plus synthetic negative | [Retained packet](../assurance/local-replay-253/README.md) |
 | Clean-pin mutation run | 43/43 killed | Not run | Ignored local `artifacts/mutation-253/report.json` |
 
+At the later local evidence commit `efe7f05d2e2fd63f79cd30ff0e969db61ebcc823`
+(tree `55ca8285618fe51cffcf9dd64c59eba56acd8c24`), the owned PostgreSQL
+mutation lane returned `PASSED`: 44/44 mutants killed, clean baselines, source
+unchanged and normal server shutdown. Its [retained packet](../assurance/current-postgres-mutations-efe7/README.md)
+binds the report and process artifacts. This does not replace independent
+hostile examination.
+
 The unit, PostgreSQL and replay packets retain raw receipts, source and
 installed-wheel identities, exact counts and SHA-256 inventories. The unit
 and PostgreSQL packets each have three tamper controls; replay has five.
