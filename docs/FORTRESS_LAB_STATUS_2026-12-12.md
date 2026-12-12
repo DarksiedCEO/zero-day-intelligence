@@ -238,3 +238,9 @@ verifier suite passed 49/49 on both Python versions, with a read-only
 same-team review finding no material defect in that scope. Live disk use
 from direct child-created files remains unbounded; this fix makes no quota
 claim and does not change the assurance hold.
+At combined source revision `d07b7b7881994ba565ae32feef04e32b6fd530a3`,
+tree `57a3ef18d73c09032f2c3f96f58e1dd5f0fcf094`, the source-bound
+[native unit packet](../assurance/native-unit-d07/README.md) records 1,556
+passed, zero failures/errors/skips on each of Python 3.12 and 3.14. Its
+verifier and three altered-packet controls passed locally. This is builder
+evidence, not independent assurance or certification.
