@@ -5,7 +5,15 @@ index, not a verdict. Do not promote builder results to independent assurance.
 
 ## Current local-only update
 
-The latest runtime source is `347a4d890b15e263df381642e7bda404dfb60fae`
+The latest runtime source is `7ea820798cb23de70c51c176ae59fe4cfc321366`
+with read-only HELD reconciliation snapshots. The 53/53 local PostgreSQL
+mutation packet and the source-bound unit, PostgreSQL and replay packets are
+indexed at the top of the
+[December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md).
+These are same-team observations; the queue and source reads are not an
+atomic exactly-once proof. GitHub remains paused by the founder.
+
+An earlier runtime source is `347a4d890b15e263df381642e7bda404dfb60fae`
 with a read-only queue inspection snapshot and one composed synthetic queued
 preparation-to-completion integration test. Its source-bound checks and
 remaining gates are indexed at the top of the

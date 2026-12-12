@@ -1,6 +1,36 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
-## Latest local-only queue inspection and composed workflow checkpoint
+## Latest local-only reconciliation checkpoint
+
+Runtime source commit `7ea820798cb23de70c51c176ae59fe4cfc321366`,
+tree `f63f021bf9efac2e14717a0d4480d03dd2ef5859`, adds closed,
+read-only snapshots for ambiguous one-attempt preparation and completion.
+The caller supplies the expected request, OBSERVE authority and, for
+completion, the external HMAC key. The report compares a queue snapshot
+with the original durable source record and returns no outcomes, key or
+lease token. Missing or conflicting evidence requires an operator;
+`OBSERVED_CONSISTENT` is two non-atomic observations and always retains
+`certification: HELD`. It does not authorize retry, compensation or release.
+
+The clean-pin [owned PostgreSQL mutation packet](../assurance/postgres-mutations-7ea/README.md)
+at `7ea8207` caught 53/53 planted defects, including the two queue
+inspection faults, with unchanged source and normal owned-server shutdown.
+Its verifier passed and 3/3 altered-packet controls were rejected.
+
+| Source-bound same-team check at evidence pin `3e19405` | Python 3.12 | Python 3.14 | Packet |
+| --- | --- | --- | --- |
+| Full unit profile | 1,584 pass; zero fail/error/skip | 1,584 pass; zero fail/error/skip | [Unit](../assurance/native-unit-3e1/README.md) |
+| Selected PostgreSQL profile v7 | 316 pass; zero fail/error/skip | 316 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-3e1/README.md) |
+| Local workflow replay | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-3e1/README.md) |
+
+All three source-bound packet verifiers passed and 11/11 altered-packet
+controls were rejected. This is same-team offline builder evidence. No
+GitHub access or push occurred. Protected real-data holdout custody,
+authorized live provider calls, hosted CI, qualified independent AEGIS Crew
+and Red Team dispatch, and a distinct certification signer remain HELD.
+Production is **NOT_CERTIFIED**.
+
+## Earlier local-only queue inspection and composed workflow checkpoint
 
 Runtime source commit `347a4d890b15e263df381642e7bda404dfb60fae`,
 tree `c4bbd21268be77d0b585516c97b19c454a511f65`, adds a trusted
