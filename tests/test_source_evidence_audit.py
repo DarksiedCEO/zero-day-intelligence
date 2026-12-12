@@ -9,15 +9,102 @@ from pathlib import Path
 
 import pytest
 
+from zero_day.completion_dispatch import _payload as completion_payload
+from zero_day.completion_dispatch import _result as completion_result
+from zero_day.ledger import canonical
+from zero_day.preparation_dispatch import _payload as preparation_payload
+from zero_day.preparation_dispatch import _result as preparation_result
+from zero_day.source_completion import SourceCompletionPacket, SourceCompletionRequest
+from zero_day.source_controller import SourcePreparationReceipt, SourcePreparationRequest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import audit_source_laboratory as auditor  # noqa: E402
+import run_source_laboratory as producer  # noqa: E402
+from soak_laboratory import SoakFailure  # noqa: E402
 
 GOLD = ROOT / "assurance/source-cli-91fd9fa/raw/cli/source-final314"
 COMMIT = "91fd9fabeb5334e9087f767c45d9d9c074c2f051"
 TREE = "2877d4d37296aba08e2f61ca57c2ae720a38fce5"
 LATER_COMMIT = "253f3bf0dd6c821fe235f261e841aa12bdeb7fc4"
 LATER_TREE = "b968a174d50ee0e840b8fd74e30d94ebb0a36f4b"
+
+
+def queued_fixture():
+    record = json.loads((GOLD / "cycles.jsonl").read_bytes().splitlines()[0])
+    preparation = SourcePreparationRequest.model_validate_json(canonical(record["preparation"]))
+    prepared = SourcePreparationReceipt.model_validate_json(canonical(record["prepared"]))
+    completion = SourceCompletionRequest.model_validate_json(canonical(record["completion"]))
+    packet = SourceCompletionPacket.model_validate_json(canonical(record["packet"]))
+    key = bytes(range(32))
+    jobs = {}
+    for name, job_id, payload, result in (
+        (
+            "preparation",
+            "source-preparation",
+            preparation_payload(preparation),
+            preparation_result(prepared),
+        ),
+        (
+            "completion",
+            "source-completion",
+            completion_payload(completion, key),
+            completion_result(packet, completion, key),
+        ),
+    ):
+        jobs[name] = {
+            "job_id": job_id,
+            "status": "SUCCEEDED",
+            "attempts": 1,
+            "max_attempts": 1,
+            "payload_json": canonical(payload),
+            "result_json": canonical(result),
+            "error_code": None,
+        }
+    record["dispatch_mode"] = "queued"
+    record["queue_acknowledgements"] = jobs
+    return record, preparation, prepared, completion, packet
+
+
+def test_queued_acknowledgements_match_durable_packet():
+    auditor.verify_queue(*queued_fixture())
+
+
+def test_unknown_internal_dispatch_mode_fails_closed():
+    with pytest.raises(SoakFailure, match="unsupported dispatch mode"):
+        producer.run_case(None, 0, "positive", None, 0, "queue-typo")
+
+
+def test_queued_profile_is_explicit_and_finite():
+    summary = json.loads((GOLD / "summary.json").read_bytes())
+    assert auditor.run_profile(summary)[3] is False
+    summary["argv"].extend(("--dispatch-mode", "queued"))
+    assert auditor.run_profile(summary)[3] is True
+    summary["argv"][-1] = "unsafe"
+    with pytest.raises(auditor.base.AuditError):
+        auditor.run_profile(summary)
+
+
+@pytest.mark.parametrize("fault", ["attempt", "status", "payload", "result", "hmac", "extra"])
+def test_queued_acknowledgements_reject_tampering(fault):
+    record, preparation, prepared, completion, packet = queued_fixture()
+    jobs = record["queue_acknowledgements"]
+    if fault == "attempt":
+        jobs["completion"]["attempts"] = 2
+    elif fault == "status":
+        jobs["preparation"]["status"] = "RUNNING"
+    elif fault == "payload":
+        jobs["preparation"]["payload_json"] = canonical({})
+    elif fault == "result":
+        jobs["completion"]["result_json"] = canonical({})
+    elif fault == "hmac":
+        result = json.loads(jobs["completion"]["result_json"])
+        result["request_hmac_sha256"] = "0" * 64
+        jobs["completion"]["result_json"] = canonical(result)
+    else:
+        jobs["preparation"]["unexpected"] = True
+    with pytest.raises(auditor.base.AuditError):
+        auditor.verify_queue(record, preparation, prepared, completion, packet)
 
 
 def test_original_producer_version_is_admitted():
@@ -39,7 +126,8 @@ def later_source_identity():
         if (
             path in {"pyproject.toml", "uv.lock"}
             or path.endswith(".py")
-            or path.startswith("tools/") and path.endswith((".c", ".h"))
+            or path.startswith("tools/")
+            and path.endswith((".c", ".h"))
         ):
             paths.append(path)
     summary["source"].update(
@@ -49,7 +137,8 @@ def later_source_identity():
     )
     summary["installed"]["files"] = {
         path.removeprefix("src/zero_day/"): auditor.digest(git.blob(LATER_COMMIT, path))
-        for path in paths if path.startswith("src/zero_day/")
+        for path in paths
+        if path.startswith("src/zero_day/")
     }
     assert len(summary["installed"]["files"]) == 29
     return summary

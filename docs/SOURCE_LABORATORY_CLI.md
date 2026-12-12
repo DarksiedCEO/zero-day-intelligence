@@ -4,6 +4,25 @@ This builder tool runs exactly two public synthetic controls through the v3 sour
 owners. It is an executable demonstration, not a production certification or
 forecasting skill benchmark. No native execution is implied by its unit tests.
 
+`--dispatch-mode direct` is the default. `--dispatch-mode queued` uses the same
+two missions and owners through a fresh owned PostgreSQL `JobQueue`, with one
+`PreparationDispatcher` and one `CompletionDispatcher` acknowledgement per
+mission. It does not enable a live provider or real data. Both jobs have one
+attempt and no automatic retry; an uncertain claim or acknowledgement holds the
+run for operator reconciliation. The completion request and outcome labels stay
+outside the queue. Its HMAC binding key is generated from 32 random bytes in
+memory for each mission and is never written to the database or evidence bundle.
+
+Queued cycle receipts retain each job ID, exact canonical payload and result,
+status, attempt count, maximum attempts and error code after a same-server
+readback. The offline auditor checks those acknowledgements against the typed
+preparation, terminal packet and seven-event mission history. Because the key is
+intentionally absent, the unsigned export can check the opaque HMAC tag's shape
+and equality across queue payload/result, but cannot independently authenticate
+its origin. A committed source pin and independently reproduced execution remain
+necessary for stronger claims. Direct-mode receipt shape and audit rules remain
+unchanged.
+
 ```sh
 .venv/bin/python tools/run_source_laboratory.py \
   --pg-bin "$PWD/artifacts/postgres-lab/install/bin" \

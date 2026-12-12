@@ -7,6 +7,7 @@ import dataclasses
 import hashlib
 import json
 import math
+import secrets
 import sys
 import time
 import uuid
@@ -47,6 +48,9 @@ from soak_laboratory import (  # noqa: E402
 from verify_laboratory import Options as VerificationOptions  # noqa: E402
 from verify_laboratory import check_installed, selected_environment  # noqa: E402
 
+from zero_day.completion_dispatch import CompletionDispatcher  # noqa: E402
+from zero_day.completion_dispatch import _payload as completion_payload  # noqa: E402
+from zero_day.completion_dispatch import _result as completion_result  # noqa: E402
 from zero_day.contracts import Hypothesis, Observation, Outcome  # noqa: E402
 from zero_day.controller import laboratory_principals  # noqa: E402
 from zero_day.durable_source_gate import DurableSourceGate  # noqa: E402
@@ -63,11 +67,15 @@ from zero_day.forecast_book import (  # noqa: E402
     score_frozen,
 )
 from zero_day.isolation import SandboxRunner  # noqa: E402
+from zero_day.job_queue import Job, JobQueue, JobStatus  # noqa: E402
 from zero_day.ledger import ORDER, Stage, canonical  # noqa: E402
 from zero_day.phased_controller import _packet_build  # noqa: E402
 from zero_day.postgres import PostgresConfig, PostgresLedger  # noqa: E402
 from zero_day.postgres_evidence import PostgresEvidenceLedger  # noqa: E402
 from zero_day.postgres_forecast_book import PostgresForecastBook  # noqa: E402
+from zero_day.preparation_dispatch import PreparationDispatcher  # noqa: E402
+from zero_day.preparation_dispatch import _payload as preparation_payload  # noqa: E402
+from zero_day.preparation_dispatch import _result as preparation_result  # noqa: E402
 from zero_day.source_completion import (  # noqa: E402
     SourceCompletion,
     SourceCompletionPacket,
@@ -339,9 +347,38 @@ def export_models(models: Mapping[str, BaseModel]) -> dict[str, Any]:
     return {**bodies, "model_sha256": hashes}
 
 
-def run_case(
-    owners: SimpleNamespace, index: int, kind: str, options: DemoOptions, deadline: float
+def queue_receipt(
+    job: Job, expected_payload: dict[str, Any], expected_result: dict[str, str]
 ) -> dict[str, Any]:
+    """Retain exact durable acknowledgements, excluding leases and secret keys."""
+    require(
+        job.status is JobStatus.SUCCEEDED
+        and job.attempts == job.max_attempts == 1
+        and job.payload_json == canonical(expected_payload)
+        and job.result_json == canonical(expected_result)
+        and job.error_code is None,
+        "queue acknowledgement differs from one-attempt durable result",
+    )
+    return {
+        "job_id": job.job_id,
+        "status": job.status.value,
+        "attempts": job.attempts,
+        "max_attempts": job.max_attempts,
+        "payload_json": job.payload_json,
+        "result_json": job.result_json,
+        "error_code": job.error_code,
+    }
+
+
+def run_case(
+    owners: SimpleNamespace,
+    index: int,
+    kind: str,
+    options: DemoOptions,
+    deadline: float,
+    dispatch_mode: str = "direct",
+) -> dict[str, Any]:
+    require(dispatch_mode in {"direct", "queued"}, "unsupported dispatch mode")
     admit_window(deadline, options, remaining_controls=1)
     now = phase_clock(deadline, options)
     manifest, sources = import_public_sources(owners, index, kind, now)
@@ -360,10 +397,35 @@ def run_case(
     build = _packet_build()
     definition = source_preparation_digest(preparation)
     now()
+    queue = (
+        JobQueue(owners.ledger.config, schema=owners.schema) if dispatch_mode == "queued" else None
+    )
+    preparation_ack = None
     with capture_worker(owners.sandbox) as capture:
-        prepared = owners.prepare.prepare(
-            preparation, principals=laboratory_principals(mission, now=now())
-        )
+        if queue is None:
+            prepared = owners.prepare.prepare(
+                preparation, principals=laboratory_principals(mission, now=now())
+            )
+        else:
+            preparation_dispatcher = PreparationDispatcher(queue, owners.prepare, clock=now)
+            preparation_dispatcher.enqueue(
+                preparation, principals=laboratory_principals(mission, now=now())
+            )
+            acknowledged = preparation_dispatcher.run_once(
+                preparation,
+                "source-lab-preparation",
+                principals=laboratory_principals(mission, now=now()),
+            )
+            if acknowledged is None:
+                raise ValueError("preparation queue claim unavailable")
+            prepared = owners.prepare.historical(
+                preparation, principals=laboratory_principals(mission, now=now())
+            )
+            persisted = queue.inspect(mission.tenant_id, mission.mission_id, acknowledged.job_id)
+            require(persisted == acknowledged, "preparation queue readback differs")
+            preparation_ack = queue_receipt(
+                acknowledged, preparation_payload(preparation), preparation_result(prepared)
+            )
     prepared_at = now()
     frozen = owners.book.frozen(mission.tenant_id, mission.mission_id, authority=owners.sa)
     require(
@@ -409,9 +471,38 @@ def run_case(
         admission_sha256=prepared.admission.admission_sha256,
         outcomes=outcomes,
     )
-    packet = owners.complete.complete(
-        completion, principals=laboratory_principals(mission, now=now())
-    )
+    completion_ack = None
+    if queue is None:
+        packet = owners.complete.complete(
+            completion, principals=laboratory_principals(mission, now=now())
+        )
+    else:
+        # A process-local key binds the trusted request without disclosing its labels
+        # through the queue. It is deliberately never written to the artifact.
+        binding_key = secrets.token_bytes(32)
+        completion_dispatcher = CompletionDispatcher(
+            queue, owners.complete, clock=now, binding_key=binding_key
+        )
+        completion_dispatcher.enqueue(
+            completion, principals=laboratory_principals(mission, now=now())
+        )
+        acknowledged = completion_dispatcher.run_once(
+            completion,
+            "source-lab-completion",
+            principals=laboratory_principals(mission, now=now()),
+        )
+        if acknowledged is None:
+            raise ValueError("completion queue claim unavailable")
+        packet = owners.complete.historical_completion(
+            completion, principals=laboratory_principals(mission, now=now())
+        )
+        persisted = queue.inspect(mission.tenant_id, mission.mission_id, acknowledged.job_id)
+        require(persisted == acknowledged, "completion queue readback differs")
+        completion_ack = queue_receipt(
+            acknowledged,
+            completion_payload(completion, binding_key),
+            completion_result(packet, completion, binding_key),
+        )
     completed_at = now()
     # Reopen ledger/controller wrappers and their database connections. Gate,
     # book and evaluator owners are retained; this is not a fresh-process replay.
@@ -452,7 +543,7 @@ def run_case(
         "outcomes": outcomes,
         "packet": packet,
     }
-    return {
+    receipt = {
         **export_models(exports),
         "index": index,
         "fixture": kind,
@@ -469,6 +560,13 @@ def run_case(
         "certification": "HELD",
         "qualification": "UNQUALIFIED_LABORATORY",
     }
+    if queue is not None:
+        receipt["dispatch_mode"] = "queued"
+        receipt["queue_acknowledgements"] = {
+            "preparation": preparation_ack,
+            "completion": completion_ack,
+        }
+    return receipt
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -478,6 +576,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--duration-seconds", type=float, default=120)
     parser.add_argument("--window-seconds", type=int, default=10)
     parser.add_argument("--deadline-utc", type=parse_deadline_utc)
+    parser.add_argument("--dispatch-mode", choices=("direct", "queued"), default="direct")
     args = parser.parse_args(argv)
     started, wall = time.monotonic(), utc_now()
     heartbeat = BoundedHeartbeat()
@@ -508,7 +607,10 @@ def main(argv: list[str] | None = None) -> int:
             admit_window(deadline, options, remaining_controls=2)
             owners = make_owners(config, phase_clock(deadline, options))
             for index, kind in enumerate(("positive", "negative")):
-                sink.event(run_case(owners, index, kind, options, deadline))
+                if args.dispatch_mode == "direct":
+                    sink.event(run_case(owners, index, kind, options, deadline))
+                else:
+                    sink.event(run_case(owners, index, kind, options, deadline, args.dispatch_mode))
                 report["cycles"] += 1
             report["execution_finished_at"] = phase_clock(deadline, options)().isoformat()
             report.update(state="COMPLETED", reason="both_source_bound_public_controls")

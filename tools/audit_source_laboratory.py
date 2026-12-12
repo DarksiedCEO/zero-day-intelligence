@@ -37,6 +37,7 @@ from audit_laboratory_evidence import (  # noqa: E402
 from soak_laboratory import MAX_DATABASE_BYTES, MAX_OUTPUT_BYTES  # noqa: E402
 from soak_laboratory import parse_deadline_utc as utc  # noqa: E402
 
+from zero_day.completion_dispatch import JOB_ID as COMPLETION_JOB_ID  # noqa: E402
 from zero_day.evidence import BoundObservationReceipt, SourceSpan  # noqa: E402
 from zero_day.forecast_book import (  # noqa: E402
     FrozenForecastBundle,
@@ -47,6 +48,9 @@ from zero_day.forecast_book import (  # noqa: E402
 )
 from zero_day.ledger import ZERO, Event, Stage, _digest, canonical  # noqa: E402
 from zero_day.phased_controller import _PacketBuild  # noqa: E402
+from zero_day.preparation_dispatch import JOB_ID as PREPARATION_JOB_ID  # noqa: E402
+from zero_day.preparation_dispatch import _payload as preparation_payload  # noqa: E402
+from zero_day.preparation_dispatch import _result as preparation_result  # noqa: E402
 from zero_day.source_completion import (  # noqa: E402
     SourceCompletionPacket,
     SourceCompletionRequest,
@@ -70,23 +74,51 @@ SPAWN_PROOF_COMMIT = "66313943e1b2317411dfab98cf6440ebfdc13916"
 # rather than silently interpreting old evidence with the installed version.
 SUPPORTED_REGISTRY_SHA256 = "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb"
 REGISTRY_SPECS = (
-    ("Scout", "observation-scout", "Select bounded provenance-tagged observations.",
-     "Sequence[Observation] + Mission", "tuple[Observation, ...]", "OBSERVE", "primitives.py"),
-    ("Synthesizer", "hypothesis-synthesizer", "Generate competing falsifiable hypotheses.",
-     "Sequence[Observation] + Mission", "tuple[Hypothesis, ...]", "SYNTHESIZE",
-     "cognitive_worker.py"),
-    ("Experimenter", "experiment-evaluator",
-     "Measure candidate losses against a frozen baseline.",
-     "Sequence[Hypothesis] + Sequence[EvaluationCase] + datetime",
-     "tuple[CandidateResult, ...]", "EXPERIMENT", "evaluation.py"),
-    ("Adversary", "counterevidence-adversary",
-     "Identify counterevidence and experiment limits.",
-     "Sequence[CandidateResult] + synthetic: bool", "ChallengeResult", "CHALLENGE",
-     "primitives.py"),
-    ("Arbiter", "disposition-arbiter",
-     "Assign a policy-controlled laboratory disposition.",
-     "Sequence[CandidateResult] + ChallengeResult", "Arbitration", "ARBITRATE",
-     "primitives.py"),
+    (
+        "Scout",
+        "observation-scout",
+        "Select bounded provenance-tagged observations.",
+        "Sequence[Observation] + Mission",
+        "tuple[Observation, ...]",
+        "OBSERVE",
+        "primitives.py",
+    ),
+    (
+        "Synthesizer",
+        "hypothesis-synthesizer",
+        "Generate competing falsifiable hypotheses.",
+        "Sequence[Observation] + Mission",
+        "tuple[Hypothesis, ...]",
+        "SYNTHESIZE",
+        "cognitive_worker.py",
+    ),
+    (
+        "Experimenter",
+        "experiment-evaluator",
+        "Measure candidate losses against a frozen baseline.",
+        "Sequence[Hypothesis] + Sequence[EvaluationCase] + datetime",
+        "tuple[CandidateResult, ...]",
+        "EXPERIMENT",
+        "evaluation.py",
+    ),
+    (
+        "Adversary",
+        "counterevidence-adversary",
+        "Identify counterevidence and experiment limits.",
+        "Sequence[CandidateResult] + synthetic: bool",
+        "ChallengeResult",
+        "CHALLENGE",
+        "primitives.py",
+    ),
+    (
+        "Arbiter",
+        "disposition-arbiter",
+        "Assign a policy-controlled laboratory disposition.",
+        "Sequence[CandidateResult] + ChallengeResult",
+        "Arbitration",
+        "ARBITRATE",
+        "primitives.py",
+    ),
 )
 
 
@@ -118,6 +150,99 @@ COMPACT_FIELDS = set(
     cycle_ordinal cycle_started_at database_sample exact_replay_checks historical_packet_sha256
     ledger_head_sha256 outcome source_count sources_sampled sources_sha256""".split()
 )
+QUEUE_FIELDS = {"dispatch_mode", "queue_acknowledgements"}
+
+
+def verify_queue(
+    r: dict[str, Any],
+    preparation: SourcePreparationRequest,
+    prepared: SourcePreparationReceipt,
+    completion: SourceCompletionRequest,
+    packet: SourceCompletionPacket,
+) -> None:
+    """Check the two one-attempt acknowledgements against durable mission evidence.
+
+    The process-local HMAC key is intentionally absent. Its opaque tag can be
+    compared across the queue payload/result but cannot be independently
+    authenticated from this unsigned export.
+    """
+    require(r["dispatch_mode"] == "queued")
+    acknowledgements = r["queue_acknowledgements"]
+    require(
+        type(acknowledgements) is dict and set(acknowledgements) == {"preparation", "completion"}
+    )
+    for name, job_id in (("preparation", PREPARATION_JOB_ID), ("completion", COMPLETION_JOB_ID)):
+        job = acknowledgements[name]
+        require(
+            type(job) is dict
+            and set(job)
+            == {
+                "job_id",
+                "status",
+                "attempts",
+                "max_attempts",
+                "payload_json",
+                "result_json",
+                "error_code",
+            }
+            and job["job_id"] == job_id
+            and job["status"] == "SUCCEEDED"
+            and type(job["attempts"]) is int
+            and job["attempts"] == 1
+            and type(job["max_attempts"]) is int
+            and job["max_attempts"] == 1
+            and job["error_code"] is None
+            and type(job["payload_json"]) is str
+            and type(job["result_json"]) is str
+        )
+        payload = parse_json(job["payload_json"].encode())
+        result = parse_json(job["result_json"].encode())
+        require(
+            canonical(payload) == job["payload_json"] and canonical(result) == job["result_json"]
+        )
+        if name == "preparation":
+            require(
+                payload == preparation_payload(preparation)
+                and result == preparation_result(prepared)
+            )
+        else:
+            require(
+                type(payload) is dict
+                and set(payload)
+                == {
+                    "format_version",
+                    "kind",
+                    "request_hmac_sha256",
+                    "definition_sha256",
+                    "checkpoint_sha256",
+                    "admission_sha256",
+                }
+                and type(payload["format_version"]) is int
+                and payload["format_version"] == 1
+                and payload["kind"] == "synthetic-source-completion-v1"
+                and payload["definition_sha256"] == completion.definition_sha256
+                and payload["checkpoint_sha256"] == completion.checkpoint_sha256
+                and payload["admission_sha256"] == completion.admission_sha256
+                and type(result) is dict
+                and set(result)
+                == {
+                    "status",
+                    "request_hmac_sha256",
+                    "definition_sha256",
+                    "checkpoint_sha256",
+                    "ledger_head_sha256",
+                    "certification",
+                }
+                and result["status"] == packet.arbitration.outcome.value
+                and result["definition_sha256"] == packet.definition_sha256
+                and result["checkpoint_sha256"] == packet.checkpoint_sha256
+                and result["ledger_head_sha256"] == packet.ledger_head_sha256
+                and result["certification"] == "HELD"
+                and type(payload["request_hmac_sha256"]) is str
+                and re.fullmatch(r"[0-9a-f]{64}", payload["request_hmac_sha256"])
+                and result["request_hmac_sha256"] == payload["request_hmac_sha256"]
+            )
+
 
 def seconds(value: object) -> float:
     if isinstance(value, bool) or not isinstance(value, (float, int)):
@@ -142,15 +267,23 @@ def pinned_registry_digest(runtime: dict[str, str]) -> str:
     definitions = []
     for name, role, task, input_contract, output_contract, capability, artifact in REGISTRY_SPECS:
         require(artifact in runtime)
-        definitions.append({
-            "name": name, "role": role, "task": task, "version": "0.1.0",
-            "adapter_id": "deterministic-local-v1", "input_contract": input_contract,
-            "output_contract": output_contract, "capability": capability,
-            "artifact_sha256": runtime[artifact],
-            "qualification": "UNQUALIFIED_LABORATORY",
-        })
-    return digest(json.dumps(definitions, sort_keys=True, separators=(",", ":"),
-                             ensure_ascii=True).encode())
+        definitions.append(
+            {
+                "name": name,
+                "role": role,
+                "task": task,
+                "version": "0.1.0",
+                "adapter_id": "deterministic-local-v1",
+                "input_contract": input_contract,
+                "output_contract": output_contract,
+                "capability": capability,
+                "artifact_sha256": runtime[artifact],
+                "qualification": "UNQUALIFIED_LABORATORY",
+            }
+        )
+    return digest(
+        json.dumps(definitions, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
+    )
 
 
 def source_identity(s: dict[str, Any], commit: str, tree: str) -> tuple[str, str, str, bool]:
@@ -211,8 +344,7 @@ def source_identity(s: dict[str, Any], commit: str, tree: str) -> tuple[str, str
     # the auditor's *current* runtime digest would make historical pins
     # unverifiable after an unrelated source change.
     spawn_required = (
-        git.git("merge-base", SPAWN_PROOF_COMMIT, commit).decode().strip()
-        == SPAWN_PROOF_COMMIT
+        git.git("merge-base", SPAWN_PROOF_COMMIT, commit).decode().strip() == SPAWN_PROOF_COMMIT
     )
     require(hexadecimal(source["interpreter_sha256"]) == installed["executable_sha256"])
     require(
@@ -270,8 +402,12 @@ def regular(root: int, name: str, limit: int) -> Iterator[BinaryIO]:
                 require(stream.tell() == before.st_size)
             route = os.stat(parts[-1], dir_fd=parent, follow_symlinks=False)
             for status in (os.fstat(fd), route):
-                require(os.path.samestat(status, before) and status.st_size == before.st_size
-                        and status.st_mtime_ns == before.st_mtime_ns and status.st_nlink == 1)
+                require(
+                    os.path.samestat(status, before)
+                    and status.st_size == before.st_size
+                    and status.st_mtime_ns == before.st_mtime_ns
+                    and status.st_nlink == 1
+                )
         finally:
             os.close(fd)
     finally:
@@ -318,15 +454,20 @@ def lifecycle(root: int, s: dict[str, Any]) -> tuple[str, str]:
 
 
 def worker_sources(
-    r: dict[str, Any], prep: SourcePreparationRequest, frozen: FrozenForecastBundle,
-    events: list[Event], sampled: bool, spawn_required: bool,
+    r: dict[str, Any],
+    prep: SourcePreparationRequest,
+    frozen: FrozenForecastBundle,
+    events: list[Event],
+    sampled: bool,
+    spawn_required: bool,
 ) -> tuple[datetime, str]:
     capture = r["worker_capture"]
     finite.validate_worker(capture, prep, frozen, r["fixture"], require_spawn=spawn_required)
     finite.validate_checkpoint_worker(capture, events)
     checks = capture["startups"][0]["checks"]
-    require(len(checks) == (8 if spawn_required else 7)
-            and all(c["passed"] is True for c in checks))
+    require(
+        len(checks) == (8 if spawn_required else 7) and all(c["passed"] is True for c in checks)
+    )
     worker = capture["workers"][0]
     require(integer(worker["result"]["returncode"]) == 0)
     for name, body in (
@@ -392,12 +533,22 @@ def worker_sources(
 
 
 def verify_cycle(
-    r: dict[str, Any], i: int, soak: bool, build: _PacketBuild, lab_id: str, database: str,
-    installed_exe: str, schema: str | None, spawn_required: bool,
+    r: dict[str, Any],
+    i: int,
+    soak: bool,
+    build: _PacketBuild,
+    lab_id: str,
+    database: str,
+    installed_exe: str,
+    schema: str | None,
+    spawn_required: bool,
+    queued: bool = False,
 ) -> tuple[datetime, datetime, EvidenceScope]:
     sampled = not soak or compact.source_sample(i)
     fields = CYCLE_FIELDS | (COMPACT_FIELDS if soak else {"historical_packet"})
-    require(set(r) == fields | ({"sources"} if sampled else set()))
+    require(
+        set(r) == fields | ({"sources"} if sampled else set()) | (QUEUE_FIELDS if queued else set())
+    )
     require(
         r["origin_build_limit"] == "Observed build; packet fields alone do not authenticate origin."
     )
@@ -409,12 +560,20 @@ def verify_cycle(
     completion = SourceCompletionRequest.model_validate_json(canonical(r["completion"]))
     outcomes = OutcomeBundle.model_validate_json(canonical(r["outcomes"]))
     packet = SourceCompletionPacket.model_validate_json(canonical(r["packet"]))
-    exports = finite.export_models({
-        "preparation": prep, "prepared": ready, "frozen": frozen,
-        "completion": completion, "outcomes": outcomes, "packet": packet,
-    })
+    exports = finite.export_models(
+        {
+            "preparation": prep,
+            "prepared": ready,
+            "frozen": frozen,
+            "completion": completion,
+            "outcomes": outcomes,
+            "packet": packet,
+        }
+    )
     for key, value in exports.items():
         same(value, r[key])
+    if queued:
+        verify_queue(r, prep, ready, completion, packet)
     same(r["origin_build"], build)
     require(all(getattr(packet, k) == v for k, v in build.items()))
     definition = _definition(prep, build)
@@ -432,7 +591,8 @@ def verify_cycle(
     )
     ref_scope = prep.manifest.refs[0].scope
     require(
-        ref_scope.lab_id == lab_id and ref_scope.database == database
+        ref_scope.lab_id == lab_id
+        and ref_scope.database == database
         and re.fullmatch("genesis_source_cli_[0-9a-f]{32}", ref_scope.schema_name)
     )
     if schema is not None:
@@ -538,7 +698,7 @@ def verify_cycle(
     return start, completed, ref_scope
 
 
-def run_profile(s: dict[str, Any]) -> tuple[bool, datetime, datetime]:
+def run_profile(s: dict[str, Any]) -> tuple[bool, datetime, datetime, bool]:
     argv = s["argv"]
     base.command(argv)
     name = Path(argv[0]).name
@@ -548,8 +708,12 @@ def run_profile(s: dict[str, Any]) -> tuple[bool, datetime, datetime]:
     allowed = {"--duration-seconds", "--window-seconds", "--deadline-utc", "--output", "--pg-bin"}
     if soak:
         allowed.add("--max-cycles")
+    else:
+        allowed.add("--dispatch-mode")
     flags = dict(zip(argv[1::2], argv[2::2], strict=True))
     require(len(flags) * 2 + 1 == len(argv) and {"--pg-bin", "--output"} <= flags.keys() <= allowed)
+    queued = not soak and flags.get("--dispatch-mode", "direct") == "queued"
+    require(soak or flags.get("--dispatch-mode", "direct") in {"direct", "queued"})
     duration = seconds(s["requested_duration_seconds" if soak else "requested_work_seconds"])
     window = int(flags.get("--window-seconds", "30" if soak else "10"))
     require(0 < duration <= (compact.MAX_WORK if soak else 120) and 2 <= window <= 30)
@@ -585,9 +749,9 @@ def run_profile(s: dict[str, Any]) -> tuple[bool, datetime, datetime]:
         )
         require((s["cycles"] == count) == (s["reason"] == "cycle_limit") and s["cycles"] <= count)
         if s["reason"] == "insufficient_wall_cycle_window":
-            require((expected_deadline-end).total_seconds() < window+6)
+            require((expected_deadline - end).total_seconds() < window + 6)
         if s["reason"] == "insufficient_cycle_window":
-            require(duration-s["elapsed_through_loop_return_seconds"] < window+6)
+            require(duration - s["elapsed_through_loop_return_seconds"] < window + 6)
         require(
             s["fixtures_observed"] == ["negative", "positive"]
             and integer(s["exact_replay_checks"]) == s["cycles"]
@@ -600,7 +764,7 @@ def run_profile(s: dict[str, Any]) -> tuple[bool, datetime, datetime]:
         require((None if s["deadline_utc"] is None else utc(s["deadline_utc"])) == arg_deadline)
         if arg_deadline is not None:
             require(end <= arg_deadline)
-    return soak, start, end
+    return soak, start, end, queued
 
 
 def sample(obj: dict[str, Any], phase: str, ordinal: int, start: datetime, end: datetime) -> None:
@@ -621,8 +785,10 @@ def audit(bundle: Path, expected_commit: str, expected_tree: str) -> dict[str, A
             summary = metadata(directory, "summary.json", 2 * MAX_LINE)
             s = parse_json(summary)
             hb = parse_json(metadata(directory, "heartbeat.json", 1024))
-            require(set(hb) == {"summary_sha256", "heartbeat", "authoritative_results",
-                                "snapshot_phase"})
+            require(
+                set(hb)
+                == {"summary_sha256", "heartbeat", "authoritative_results", "snapshot_phase"}
+            )
             require(
                 s["state"] == "COMPLETED"
                 and s["server_stopped"] is True
@@ -649,14 +815,17 @@ def audit(bundle: Path, expected_commit: str, expected_tree: str) -> dict[str, A
             )
             cycles = integer(s["cycles"], 2)
             require(cycles <= compact.MAX_CYCLES)
-            soak, started, finished = run_profile(s)
+            soak, started, finished, queued = run_profile(s)
             require(heartbeat["attempts"] == cycles * (2 if soak else 1))
             stage = "source"
             runtime, code, registry, spawn_required = source_identity(
                 s, expected_commit, expected_tree
             )
-            build: _PacketBuild = {"runtime_id":runtime, "code_sha256":code,
-                                   "primitive_registry_sha256":registry}
+            build: _PacketBuild = {
+                "runtime_id": runtime,
+                "code_sha256": code,
+                "primitive_registry_sha256": registry,
+            }
             stage = "lifecycle"
             lab_id, database = lifecycle(directory, s)
             stage = "cycle_stream"
@@ -683,8 +852,16 @@ def audit(bundle: Path, expected_commit: str, expected_tree: str) -> dict[str, A
                     r = parse_json(line)
                     require(line == (canonical(r) + "\n").encode())
                     start, completed, this_scope = verify_cycle(
-                        r, count, soak, build, lab_id, database, s["installed"]["executable"],
-                        s["schema"] if soak else None, spawn_required,
+                        r,
+                        count,
+                        soak,
+                        build,
+                        lab_id,
+                        database,
+                        s["installed"]["executable"],
+                        s["schema"] if soak else None,
+                        spawn_required,
+                        queued,
                     )
                     require(scope is None or this_scope == scope)
                     scope = this_scope
@@ -700,7 +877,8 @@ def audit(bundle: Path, expected_commit: str, expected_tree: str) -> dict[str, A
                             started <= cs <= start <= completed <= ce <= finished
                             and ce <= limit <= utc(s["deadline_utc"])
                             and prior_end <= cs
-                            and min(cs + timedelta(seconds=120), utc(s["deadline_utc"])) <= limit
+                            and min(cs + timedelta(seconds=120), utc(s["deadline_utc"]))
+                            <= limit
                             <= min(start + timedelta(seconds=120), utc(s["deadline_utc"]))
                         )
                         seconds(r["cycle_elapsed_before_emission_seconds"])
@@ -727,13 +905,25 @@ def audit(bundle: Path, expected_commit: str, expected_tree: str) -> dict[str, A
                 sample(final, "final", count, previous, finished)
                 same(s["database_samples"], [*samples, final])
             return {
-                "state": "CONSISTENT", "profile": "compact" if soak else "finite",
-                "commit": expected_commit, "tree": expected_tree, "cycles": cycles,
-                "resolved_cases": cycles * 24, "cycle_stream": s["cycle_stream"],
+                "state": "CONSISTENT",
+                "profile": "compact" if soak else "finite",
+                "commit": expected_commit,
+                "tree": expected_tree,
+                "cycles": cycles,
+                "resolved_cases": cycles * 24,
+                "cycle_stream": s["cycle_stream"],
                 "scope": "Offline consistency of unsigned laboratory records only",
             }
-    except (OSError, LookupError, ValueError, AttributeError, TypeError, OverflowError,
-            RecursionError, subprocess.SubprocessError):
+    except (
+        OSError,
+        LookupError,
+        ValueError,
+        AttributeError,
+        TypeError,
+        OverflowError,
+        RecursionError,
+        subprocess.SubprocessError,
+    ):
         failure: Failure = {"stage": stage, "cycle_ordinal": ordinal}
         return {"state": "INCONSISTENT", "error": failure}
 
