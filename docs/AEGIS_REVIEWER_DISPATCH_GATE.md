@@ -19,12 +19,14 @@ It does not enforce custody of calibration answers or hidden holdouts.
 Role prose limiting Bash uses is not an operating-system read boundary.
 
 The Zero-Day reviewer capsule has completed fixed public source-bound
-transport canaries with nine native startup checks and fifteen actual scope
+transport canaries with nine native startup checks and sixteen actual scope
 checks. Its trusted parent established nonmutating host write-open baselines;
 the sandboxed fixed reader was denied reads and write-opens outside staged
 inputs, including scratch symlink aliases. The probe now records UID, effective
 UID, GID and effective GID; the parent rejects any mismatch in the scope
-response or outer transport receipt. No model or AEGIS specialist was
+response or outer transport receipt. The actual task scope also denies a
+fixed harmless interpreter process-spawn attempt and fails the gate if that
+result is missing or false. No model or AEGIS specialist was
 dispatched. No protected answer was opened. These are builder controls, not
 independent reviewer isolation.
 

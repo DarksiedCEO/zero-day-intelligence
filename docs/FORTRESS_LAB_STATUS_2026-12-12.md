@@ -287,3 +287,17 @@ These results do not establish an aggregate disk quota or independent hostile
 assurance. Hosted CI, qualified independent AEGIS Crew and Red Team dispatch,
 protected reviewer custody, real licensed data and signed certification remain
 held. GitHub was not accessed.
+
+## Actual reviewer-scope process control, local only
+
+Source commit `a40c9fc880a24934c96369703e4f18120d34f3b7`, tree
+`4b8847b97d56e55af0664e19d45fcafc43e9dfe6`, adds a required
+process-spawn denial check to the capsule's actual reviewer task scope.
+The fixed scope probe attempts to spawn a harmless local interpreter and
+reaps it if unexpectedly allowed; a missing or false result blocks task
+dispatch. Native reviewer capsule and CLI tests passed 70/70 under the
+macOS Seatbelt permission. An earlier restricted runner produced 18
+environment permission failures; those are not counted as passing tests.
+Read-only same-team review found no material defect in this bounded change.
+Independent reviewer custody, protected-key isolation, qualified specialist
+dispatch and a distinct signer remain HELD.
