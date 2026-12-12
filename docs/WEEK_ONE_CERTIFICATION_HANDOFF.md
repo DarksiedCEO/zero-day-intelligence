@@ -3,6 +3,20 @@
 **Status: HELD. Production: NOT_CERTIFIED.** This is an assignment and evidence
 index, not a verdict. Do not promote builder results to independent assurance.
 
+## Current local-only update
+
+The producer pins below are the historical handoff baseline. The later
+[December 12 Fortress checkpoint](FORTRESS_LAB_STATUS_2026-12-12.md) lists
+the current local-only source-bound unit and PostgreSQL packets, workflow
+replay, mutation calibration, reviewer-scope canaries and bounded endurance
+receipts. The latest runtime code change is `901dad3df9023391caf6116c88c85839338c3d00`
+(tree `b4fad484259125858cab05270321ecdbea77ea5f`); it passed 1,570
+unit tests on each Python version. The later PostgreSQL profile at
+`bc421c314e7dfc881c8c2e3a83d1ed099ef3293c` passed 288 on each.
+These are same-team records. An independent operator must select and reproduce
+the exact final review revision; neither these results nor the local branch
+HEAD lifts the gate below. GitHub has not been contacted during this update.
+
 ## Exact material to review
 
 Repository: `DarksiedCEO/zero-day-intelligence`, branch
