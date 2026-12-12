@@ -20,8 +20,14 @@ virtual environment directory must be current-owned, regular and not writable by
 other users. Standard Python executable symlinks are supported and their resolved
 bytes are hashed. Before pytest, an isolated interpreter probe rejects editable
 installations, packages outside that environment, extra/missing runtime Python
-files, or any installed runtime bytes that differ from current source. Source
-bytes are also bound to the clean Git commit/tree by the canonical fingerprint.
+files, or any installed runtime bytes that differ from current source. The
+probe stdout and stderr share a 128 KiB capture limit enforced while reading.
+The isolated probe has a monotonic deadline; timeout, excess output or a read
+failure triggers an attempted process-group kill and immediate-child reap.
+A descendant-held-pipe control proves timely timeout, not that every
+descendant was reaped. The preflight remains a builder check of an owned
+installed wheel. Source bytes are also bound to the clean Git commit/tree by
+the canonical fingerprint.
 The supervisor extends that inventory with tracked test/integration Python files.
 It compares the actual Python file inventory under both roots (including Git-ignored
 files) and the root conftest against the Git set, refusing extra, missing or symlinked
