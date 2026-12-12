@@ -152,3 +152,25 @@ All five packet verifiers and their altered-packet controls passed locally.
 These are same-team builder results. Hosted CI, independent AEGIS Crew and Red
 Team dispatch, protected reviewer custody, real licensed data and signed
 certification remain held. GitHub remains paused at the founder's direction.
+
+## Private SQLite mission ledger, local only
+
+Source commit `ef3c3d63405840eed41519bbb07622f156c15f5a`, tree
+`5a9b0a302e3a5a49df2653bff3477a853404f1e0`, makes the synthetic
+mission ledger create mode-`0600` files and refuse existing symlinked,
+hard-linked, nonregular, foreign-owned or permissive files before SQLite
+operations. Reopens recheck the path, and a relative path is pinned at
+construction. Focused ledger, persistence and CLI tests passed 64/64. A
+read-only same-team review found no remaining material issue in that scope.
+Same-UID path substitution between check and open remains outside this claim.
+
+The [source-bound native unit packet](../assurance/native-unit-ef3/README.md)
+retains 1,540/1,540 passed on Python 3.12 and 1,540/1,540 on Python 3.14,
+with zero failures, errors or skips. Its verifier and three altered-packet
+controls passed locally. Earlier direct full-suite attempts failed under an
+incompatible default macOS SDK and sandbox availability; an initial gated
+attempt refused extra duplicate `.py` files in an ignored virtual environment.
+Those attempts are not counted as passing. The passing runs used the explicit
+compatible SDK, matching noneditable wheels and clean installed inventories.
+This remains builder evidence; independent assurance and certification stay
+held. GitHub was not accessed.
