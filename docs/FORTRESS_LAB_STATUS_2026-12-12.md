@@ -30,7 +30,14 @@ rejected. The clean-pin [owned PostgreSQL mutation packet](../assurance/postgres
 at `a096338` caught 59/59 planted defects, including four new evidence
 table validation faults. Its verifier passed and 3/3 altered packets were
 rejected; the source remained unchanged and the owned server shut down
-normally. No GitHub access or push occurred. These are
+normally. After that campaign, the queued public synthetic command completed
+both controls on Python 3.12 and 3.14 at `fca1aeb`, tree
+`400b807c256993802c3918ec957f040fdca3b32e`; all four
+producer/auditor interpreter pairings returned `CONSISTENT`. The
+[queued command packet](../assurance/queued-source-cli-fca/README.md)
+retains both streams and lifecycle receipts. Its verifier passed, and
+three rehashed queue faults plus auditor-byte, oversized-receipt and
+import-shadow controls were rejected. No GitHub access or push occurred. These are
 same-team builder records. Independent AEGIS Crew/Red Team dispatch,
 protected holdout custody, authorized real data/provider work, hosted CI
 and an independent signer remain HELD. Production is **NOT_CERTIFIED**.
