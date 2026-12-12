@@ -6,6 +6,10 @@ This queue performs no task execution, provider calls or mission-budget accounti
 
 Instantiate `JobQueue(pg_config, schema='genesis_<owned-name>')`. Jobs use the composite `(tenant, mission, job_id)` identity. Re-enqueueing the same canonical payload and attempt cap returns the current job; changing either raises `QueueConflict`. Payloads and successful results must be finite JSON objects with string keys, no Python-only values, and a maximum canonical encoded size of 64 KiB. Attempt caps are integers from 1 through 3; booleans are rejected. Returned `Job` and `JobLease` models are frozen and validate their fields. `job.payload` returns a new decoded object.
 
+Input traversal is bounded before serialization. The canonical JSON encoder
+stops once combined UTF-8 output exceeds 64 KiB. One escaped string chunk can
+temporarily allocate more than 64 KiB; this is not a process-memory quota.
+
 `claim(tenant, mission, worker_id, now=<aware datetime>, lease_seconds=30)` transactionally locks one queued job with `FOR UPDATE SKIP LOCKED`, increments its attempt count and issues a fresh random token. The TTL accepts integers 1 through 120 seconds. Empty queues return `None`. All timestamps normalize to UTC before arithmetic; naive timestamps and expiration overflow fail before a transaction changes state.
 
 `complete(lease, result={}, now=...)` and `fail(lease, error_code='identifier', now=...)` require a RUNNING job with matching scope, worker, token, attempt and expiration. The supplied acknowledgement time must precede expiration; equality is expired. A stale, cross-scope, altered or duplicate acknowledgement raises `QueueConflict`. Time is supplied by the trusted controller, which must use an authoritative clock; workers must not choose acknowledgement times.
