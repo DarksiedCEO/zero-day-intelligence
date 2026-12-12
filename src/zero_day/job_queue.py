@@ -398,10 +398,19 @@ class JobQueue:
             return self._recover(db, tenant, mission, now)
 
     def claim(
-        self, tenant: str, mission: str, worker_id: str, *, now: datetime, lease_seconds: int = 30
+        self,
+        tenant: str,
+        mission: str,
+        worker_id: str,
+        *,
+        now: datetime,
+        lease_seconds: int = 30,
+        job_id: str | None = None,
     ) -> JobLease | None:
         _scope(tenant, mission)
         _identifier(worker_id)
+        if job_id is not None:
+            _identifier(job_id)
         now = _time(now)
         if type(lease_seconds) is not int or not 1 <= lease_seconds <= 120:
             raise ValueError("lease_seconds must be 1..120")
@@ -411,13 +420,22 @@ class JobQueue:
             raise ValueError("lease expiration overflow") from None
         with self._db() as db:
             self._recover(db, tenant, mission, now)
-            row = db.execute(
+            query = (
                 self._sql(
+                    "SELECT @columns FROM {} WHERE tenant=%s AND mission=%s "
+                    "AND job_id=%s AND status='QUEUED' AND attempts<max_attempts "
+                    "ORDER BY job_id FOR UPDATE SKIP LOCKED LIMIT 1"
+                )
+                if job_id is not None
+                else self._sql(
                     "SELECT @columns FROM {} WHERE tenant=%s AND mission=%s "
                     "AND status='QUEUED' AND attempts<max_attempts ORDER BY job_id "
                     "FOR UPDATE SKIP LOCKED LIMIT 1"
-                ),
-                (tenant, mission),
+                )
+            )
+            row = db.execute(
+                query,
+                (tenant, mission, job_id) if job_id is not None else (tenant, mission),
             ).fetchone()
             if row is None:
                 return None

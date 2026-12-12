@@ -42,7 +42,7 @@ Profile version **4** has two choices:
   `source_bound_discovery`, `source_evaluation`, `durable_source_gate`,
   `source_gate`, `forecast_book`, `observation_binding`, `source_import`,
   `evidence`, `persistence_ack`, `source_controller`, `preparation_dispatch`,
-  `ledger_read_limits`, and `source_completion`.
+  `completion_dispatch`, `ledger_read_limits`, and `source_completion`.
 
 The exact profile version and selector list appear in every receipt. This native
 profile excludes forced-kill lifecycle suites and does not claim full native

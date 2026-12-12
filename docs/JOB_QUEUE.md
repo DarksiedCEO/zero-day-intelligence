@@ -10,7 +10,7 @@ Input traversal is bounded before serialization. The canonical JSON encoder
 stops once combined UTF-8 output exceeds 64 KiB. One escaped string chunk can
 temporarily allocate more than 64 KiB; this is not a process-memory quota.
 
-`claim(tenant, mission, worker_id, now=<aware datetime>, lease_seconds=30)` transactionally locks one queued job with `FOR UPDATE SKIP LOCKED`, increments its attempt count and issues a fresh random token. The TTL accepts integers 1 through 120 seconds. Empty queues return `None`. All timestamps normalize to UTC before arithmetic; naive timestamps and expiration overflow fail before a transaction changes state.
+`claim(tenant, mission, worker_id, now=<aware datetime>, lease_seconds=30, job_id=None)` transactionally locks one queued job with `FOR UPDATE SKIP LOCKED`, increments its attempt count and issues a fresh random token. Trusted dispatchers pass `job_id` to select that task atomically, so another queued job in the mission is not charged. The TTL accepts integers 1 through 120 seconds. Empty queues return `None`. All timestamps normalize to UTC before arithmetic; naive timestamps and expiration overflow fail before a transaction changes state.
 
 `complete(lease, result={}, now=...)` and `fail(lease, error_code='identifier', now=...)` require a RUNNING job with matching scope, worker, token, attempt and expiration. The supplied acknowledgement time must precede expiration; equality is expired. A stale, cross-scope, altered or duplicate acknowledgement raises `QueueConflict`. Time is supplied by the trusted controller, which must use an authoritative clock; workers must not choose acknowledgement times.
 

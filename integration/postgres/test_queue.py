@@ -52,6 +52,23 @@ def test_concurrent_claims_charge_once(queue):
     assert queue.claim("tenant", "mission", "worker", now=NOW) is None
 
 
+def test_filtered_claim_does_not_charge_another_queued_job(queue):
+    queue.enqueue("tenant", "mission", "aaa-unrelated", {"kind": "other"})
+    queue.enqueue("tenant", "mission", "source-completion", {"kind": "completion"})
+    assert queue.claim(
+        "tenant", "mission", "worker", now=NOW, job_id="missing"
+    ) is None
+    unrelated = queue.enqueue("tenant", "mission", "aaa-unrelated", {"kind": "other"})
+    assert unrelated.status is JobStatus.QUEUED and unrelated.attempts == 0
+    lease = queue.claim(
+        "tenant", "mission", "worker", now=NOW, job_id="source-completion"
+    )
+    assert lease is not None and lease.job.job_id == "source-completion"
+    unrelated = queue.enqueue("tenant", "mission", "aaa-unrelated", {"kind": "other"})
+    assert unrelated.status is JobStatus.QUEUED and unrelated.attempts == 0
+    assert queue.complete(lease, result={"ok": True}, now=NOW).status is JobStatus.SUCCEEDED
+
+
 def test_expired_is_held_then_explicit_retry_and_stale_ack_rejected(queue, monkeypatch):
     queue.enqueue("tenant", "mission", "job", {}, 2)
     old = queue.claim("tenant", "mission", "worker", now=NOW, lease_seconds=1)

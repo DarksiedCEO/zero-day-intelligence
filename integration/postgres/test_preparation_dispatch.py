@@ -116,6 +116,15 @@ def test_dispatch_ack_only_after_durable_frozen_checkpoint(lab):
         lab.queue.retry("tenant", "mission", "source-preparation")
 
 
+def test_preparation_dispatch_does_not_charge_unrelated_job(lab):
+    lab.queue.enqueue("tenant", "mission", "aaa-unrelated", {"kind": "other"})
+    lab.dispatcher.enqueue(lab.request, principals=lab.grants)
+    completed = lab.dispatcher.run_once(lab.request, "worker", principals=lab.grants)
+    assert completed is not None and completed.status is JobStatus.SUCCEEDED
+    unrelated = lab.queue.enqueue("tenant", "mission", "aaa-unrelated", {"kind": "other"})
+    assert unrelated.status is JobStatus.QUEUED and unrelated.attempts == 0
+
+
 @pytest.mark.parametrize("tamper", ["scope", "digest"])
 def test_tampered_or_cross_scope_job_never_prepares(lab, tamper):
     payload = _payload(lab.request)

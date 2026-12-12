@@ -148,7 +148,11 @@ class PreparationDispatcher:
             raise ValueError("source freeze deadline expired")
         try:
             lease = self._queue.claim(
-                expected.mission.tenant_id, expected.mission.mission_id, worker_id, now=now
+                expected.mission.tenant_id,
+                expected.mission.mission_id,
+                worker_id,
+                now=now,
+                job_id=JOB_ID,
             )
         except Exception as exc:
             raise PreparationDispatchHeld(
