@@ -26,7 +26,13 @@ passed on each interpreter. The failed report remains locally at
 | Local workflow replay | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-1dc/README.md) |
 
 All three packet verifiers passed and 11/11 altered-packet controls were
-rejected. The earlier 59/59 PostgreSQL mutation campaign at `a096338`
+rejected. At `610adc4`, tree
+`72c90fe8e5f09ac5a52f2e2eeea04d96c7ad389c`, the queued public
+synthetic command completed both controls on Python 3.12 and 3.14;
+all four cross-interpreter audits returned `CONSISTENT`. The
+[queued packet](../assurance/queued-source-cli-610/README.md) verified
+both raw streams and rejected three rehashed queue faults plus changed
+auditor, oversized receipt and import-shadow controls. The earlier 59/59 PostgreSQL mutation campaign at `a096338`
 predates the forecast-table change; forecast-specific calibration is not
 claimed here. These are same-team offline builder results. Hosted CI,
 independent AEGIS Crew/Red Team dispatch, protected holdout custody,
