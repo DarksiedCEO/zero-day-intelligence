@@ -128,6 +128,7 @@ deployments are part of this laboratory.
 - [Current engineering status and open gates](docs/GENESIS_STATUS_2026-12-11.md)
 - [Week-one exit decision and remaining gates](docs/WEEK_ONE_EXIT_DECISION.md)
 - [Week-one certification handoff](docs/WEEK_ONE_CERTIFICATION_HANDOFF.md)
+- [Latest Fortress laboratory checkpoint](docs/FORTRESS_LAB_STATUS_2026-12-11.md)
 - [Latest implementation and evidence checkpoint](docs/FORECAST_BOOK_REPORT.md)
 
 - [Mission](docs/GENESIS_MISSION.md)
