@@ -98,3 +98,33 @@ The packet verifiers and altered-packet controls passed locally. These are
 same-team builder records. Hosted CI, qualified independent AEGIS and Red Team
 dispatch, protected reviewer custody and signed certification remain held.
 GitHub has not been accessed since the founder paused it.
+
+## Bounded queue recovery, local only
+
+The first recovery-snapshot change at `580d553` capped expired targets and
+masked oversized payload and result text. A second review found that stored
+job IDs and error codes could still be oversized and enter the temporary
+snapshot. Commit `807e1f6` corrected that residual gap and added tests that
+inspect the actual temporary snapshot and unchanged job state. Commit
+`06c1a6ab8da45f8e6755e5c2cdebe15e858c623c`, tree
+`17ac5d5a4de96ca2f738125d7379af9389526dcb`, documents the 128-target
+laboratory cap. The final focused owned-PostgreSQL queue suite passed 15/15
+on both Python versions. Larger backlogs fail closed and require operator
+resolution; no partial recovery occurs.
+
+The final source-bound builder records at `06c1a6a` are:
+
+| Check | Python 3.12 | Python 3.14 | Retained packet |
+| --- | --- | --- | --- |
+| Full unit profile | 1,531 passed; 0 failures/errors/skips | 1,531 passed; 0 failures/errors/skips | [Unit](../assurance/native-unit-06c/README.md) |
+| Selected PostgreSQL profile | 288 passed; 0 failures/errors/skips | 288 passed; 0 failures/errors/skips | [PostgreSQL](../assurance/selected-postgres-06c/README.md) |
+| Local retained workflow replay | 101/101 verifiers and synthetic negative | 101/101 verifiers and synthetic negative | [Replay](../assurance/local-replay-06c/README.md) |
+| Core mutation calibration | 43/43 killed | Not run | [Core mutations](../assurance/mutations-06c/README.md) |
+| Owned PostgreSQL mutation calibration | 44/44 killed | Not run | [PostgreSQL mutations](../assurance/current-postgres-mutations-06c/README.md) |
+
+The packets and their altered-packet controls passed locally. The selected
+PostgreSQL profile does not include `test_queue.py`; the separate 15-test
+owned-PostgreSQL run covers the new recovery behavior. The campaign still
+does not establish database disk quota, independent hostile qualification,
+hosted CI or production certification. The founder's GitHub pause remains in
+force; all commits in this section are local only.
