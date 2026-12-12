@@ -824,3 +824,13 @@ both interpreters passed 1,596 unit tests, 356 selected PostgreSQL tests,
 and 101 local replay verifiers. A malicious database owner can still
 change the table after construction; forecast-specific mutation
 calibration is pending.
+
+## D083 — Calibrate forecast storage guards with owned PostgreSQL faults
+
+Four forecast-book mutations each omit one table grant, column grant,
+shape-comparison or trigger check. Matching owned PostgreSQL tests passed
+as baselines and killed all four planted defects. At clean pin `1984a01`,
+the full campaign killed 63/63 faults with unchanged source and normal
+owned-server shutdown. The retained packet verifier passed and rejected
+three altered packets. This calibrates named builder-side detectors only;
+it does not establish independent review or production certification.

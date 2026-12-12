@@ -9,7 +9,9 @@ The latest runtime source is `cbf0b44` with fail-closed forecast-book table
 validation. The corrected source-bound checks at `1dcf11c` are indexed
 at the top of the [December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md).
 An earlier unit run found four stale mutation-catalog assertions; the
-corrected 1,596-test profiles passed on both Python versions. These are
+corrected 1,596-test profiles passed on both Python versions. The local
+63/63 owned PostgreSQL mutation campaign at `1984a01` includes four
+forecast-table guards. These are
 same-team checks and do not lift the HELD certification gate.
 
 An earlier runtime source is `1f99cb83ccdeac150a2b430e6a9dae0ea0d5cc28`

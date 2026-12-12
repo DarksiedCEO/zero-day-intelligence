@@ -32,9 +32,12 @@ synthetic command completed both controls on Python 3.12 and 3.14;
 all four cross-interpreter audits returned `CONSISTENT`. The
 [queued packet](../assurance/queued-source-cli-610/README.md) verified
 both raw streams and rejected three rehashed queue faults plus changed
-auditor, oversized receipt and import-shadow controls. The earlier 59/59 PostgreSQL mutation campaign at `a096338`
-predates the forecast-table change; forecast-specific calibration is not
-claimed here. These are same-team offline builder results. Hosted CI,
+auditor, oversized receipt and import-shadow controls. The clean-pin
+[PostgreSQL mutation packet](../assurance/postgres-mutations-198/README.md)
+at `1984a01` caught 63/63 planted faults, including four new forecast
+table guards; its verifier passed and 3/3 altered packets were rejected.
+The source stayed unchanged and the owned server shut down normally.
+These are same-team offline builder results. Hosted CI,
 independent AEGIS Crew/Red Team dispatch, protected holdout custody,
 authorized real data/provider work and a distinct signer remain HELD.
 Production is **NOT_CERTIFIED**. No GitHub action occurred.
