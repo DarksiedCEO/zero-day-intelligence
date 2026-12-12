@@ -174,3 +174,20 @@ Those attempts are not counted as passing. The passing runs used the explicit
 compatible SDK, matching noneditable wheels and clean installed inventories.
 This remains builder evidence; independent assurance and certification stay
 held. GitHub was not accessed.
+
+## Private mission lock boundary, local only
+
+Source commit `6b59084bf46a167a8aef7d046b9d8649a774c24b`, tree
+`38cbde65fc2c69741dbcca63e6260fa00a0a17e3`, validates the opened
+lock directory's owner and exact mode `0700`, and the lock file's type,
+owner, single-link identity and exact mode `0600` before acquiring the OS
+lock. Nonblocking open prevents a planted FIFO from stalling the caller.
+The FIFO negative runs in a timed subprocess. Focused ledger, persistence and
+CLI tests passed 67/67; a read-only same-team review found no material defect
+within this bounded change. Same-UID path replacement remains outside scope.
+
+The [source-bound native unit packet](../assurance/native-unit-6b5/README.md)
+retains 1,543/1,543 passed on Python 3.12 and 1,543/1,543 on Python 3.14,
+with zero failures, errors or skips. Its verifier and three altered-packet
+controls passed locally. This remains builder evidence; independent assurance,
+real licensed data and certification are held. GitHub was not accessed.
