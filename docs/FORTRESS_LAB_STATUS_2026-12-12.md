@@ -128,3 +128,27 @@ owned-PostgreSQL run covers the new recovery behavior. The campaign still
 does not establish database disk quota, independent hostile qualification,
 hosted CI or production certification. The founder's GitHub pause remains in
 force; all commits in this section are local only.
+
+## Evidence and budget integrity follow-up, local only
+
+The source revision `e8c238e3ad37c50a103fc78c2651df2187c1d64f`, tree
+`c8d87024f4ac952d4aa7b872f0725ed45fb8db22`, adds two bounded repairs.
+Evidence invalidation validates the complete descendant closure and planned
+replacements before mutating records; a poisoned cross-tenant descendant now
+leaves the ledger unchanged. The synthetic mission-budget SQLite laboratory
+requires an owned, single-link regular file with mode `0600` and initializes
+new files under a restrictive mask. These changes do not confer live-provider
+authorization or close same-user path-swap threats.
+
+| Source-bound builder check | Python 3.12 | Python 3.14 | Retained packet |
+| --- | --- | --- | --- |
+| Full native unit profile | 1,534 passed; 0 failures/errors/skips | 1,534 passed; 0 failures/errors/skips | [Unit](../assurance/native-unit-e8c/README.md) |
+| Selected PostgreSQL profile | 288 passed; 0 failures/errors/skips | 288 passed; 0 failures/errors/skips | [PostgreSQL](../assurance/selected-postgres-e8c/README.md) |
+| Local retained workflow replay | 101/101 verifiers and synthetic negative | 101/101 verifiers and synthetic negative | [Replay](../assurance/local-replay-e8c/README.md) |
+| Core mutation calibration | 43/43 killed, including original 13/13 | Not run | [Core mutations](../assurance/mutations-e8c/README.md) |
+| Owned PostgreSQL mutation calibration | 44/44 killed | Not run | [PostgreSQL mutations](../assurance/current-postgres-mutations-e8c/README.md) |
+
+All five packet verifiers and their altered-packet controls passed locally.
+These are same-team builder results. Hosted CI, independent AEGIS Crew and Red
+Team dispatch, protected reviewer custody, real licensed data and signed
+certification remain held. GitHub remains paused at the founder's direction.

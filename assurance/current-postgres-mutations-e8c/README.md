@@ -1,0 +1,3 @@
+# Local PostgreSQL mutation calibration at e8c238e
+
+At commit `e8c238e3ad37c50a103fc78c2651df2187c1d64f`, tree `c8d87024f4ac952d4aa7b872f0725ed45fb8db22`, the 44-defect PostgreSQL catalog returned `PASSED`, 44/44 killed, clean baselines, `PINNED_CLEAN`, unchanged source and normal owned-server shutdown. `raw.zip` retains the report, server lifecycle, log and all baseline/mutant process artifacts. `manifest.json` hashes all 444 members and the archive. Run `python assurance/current-postgres-mutations-e8c/verify.py` and `python assurance/current-postgres-mutations-e8c/negative.py`. The negative control rejects three altered packets. Same-team builder evidence only; independent assurance and certification remain held.
