@@ -342,17 +342,21 @@ class EvidenceLedger:
         return expected
 
     def _invalidate(self, record: EvidenceRecord, state: EvidenceState) -> EvidenceRecord:
-        self.__records[record.record_id] = record.model_copy(
+        # Validate the complete stored lineage before changing any record. A
+        # poisoned descendant must not leave the root or earlier descendants
+        # partly invalidated when the operation is denied.
+        original = tuple(self.__records.values())
+        replacements = {record.record_id: record.model_copy(
             update={
                 "state": state,
                 "version": record.version + 1,
             }
-        )
+        )}
         invalidated = {record.record_id}
         while True:
             descendants = [
                 r
-                for r in self.__records.values()
+                for r in original
                 if r.record_id not in invalidated and invalidated.intersection(r.parents)
             ]
             if not descendants:
@@ -362,12 +366,13 @@ class EvidenceLedger:
                     raise EvidenceDenied("invalid cross-tenant lineage")
                 invalidated.add(descendant.record_id)
                 if descendant.state not in {EvidenceState.REJECTED, EvidenceState.RETRACTED}:
-                    self.__records[descendant.record_id] = descendant.model_copy(
+                    replacements[descendant.record_id] = descendant.model_copy(
                         update={
                             "state": EvidenceState.CONTESTED,
                             "version": descendant.version + 1,
                         }
                     )
+        self.__records.update(replacements)
         return self.__records[record.record_id]
 
     def transition(

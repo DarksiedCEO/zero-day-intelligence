@@ -211,6 +211,27 @@ def test_retraction_contests_transitive_dependents_without_affecting_other_tenan
         ledger.transition("h", "t", EvidenceState.PROVENANCE_RESOLVED, authority=authority)
 
 
+def test_poisoned_descendant_denies_retraction_without_partial_changes() -> None:
+    ledger, authority = setup_ledger()
+    ledger.add_raw("r", "tenant-a", b"signal", authority=authority)
+    ledger.add_hypothesis("h", "tenant-a", ("r",), authority=authority)
+    ledger.add_raw("other-root", "tenant-b", b"other", authority=authority)
+    ledger.add_hypothesis("other-child", "tenant-b", ("other-root",), authority=authority)
+
+    # Simulate damaged stored lineage. Public insertion rejects this crossing;
+    # invalidation must still fail atomically if storage is poisoned.
+    records = ledger._EvidenceLedger__records
+    records["other-child"] = records["other-child"].model_copy(update={"parents": ("h",)})
+    before = dict(records)
+
+    with pytest.raises(EvidenceDenied, match="invalid cross-tenant lineage"):
+        ledger.retract("r", "tenant-a", authority=authority)
+
+    assert records == before
+    assert records["r"].state is EvidenceState.RAW
+    assert records["h"].state is EvidenceState.HYPOTHESIS
+
+
 def test_untyped_transitions_and_forged_authority_fail_closed() -> None:
     ledger, authority = setup_ledger()
     raw = ledger.add_raw("r", "t", b"signal", authority=authority)
