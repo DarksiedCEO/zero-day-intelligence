@@ -250,3 +250,9 @@ tree `54a474a842a3ff1af3db849222fea700f16079d9`, passed the
 288/288 on Python 3.12 and 288/288 on Python 3.14, with no failures, errors
 or skips. Its packet verifier and three altered-packet controls passed.
 These are source-bound same-team builder checks, not certification.
+At source revision `6c629d25cb73714e79cd56a10456f5713bdc4664`, tree
+`5ad3190e1b352134a36d93b3a02eed2934ffbdbf`, the
+[local replay](../assurance/local-replay-6c6/README.md) passed 101/101
+retained verifiers and one persisted synthetic `NO_DISCOVERY` mission on
+each of Python 3.12 and 3.14. Its packet verifier and five altered-packet
+controls passed. The certification state remained `HELD`.
