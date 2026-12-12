@@ -65,17 +65,19 @@ def test_real_retained_gate_and_importer_expire_before_global(soak, monkeypatch,
     from zero_day.source_import import SourceImportDenied
 
     current = clocks(soak, monkeypatch)
-    # Real owner construction and retained capabilities. Suppress schema/DDL storage calls only.
+    # Real owner construction and retained capabilities. Suppress schema/DDL
+    # storage and catalog reads; owned PostgreSQL tests cover table validation.
     import zero_day.postgres as pg
     import zero_day.postgres_evidence as evidence
     import zero_day.postgres_forecast_book as book
 
     for module in (pg, evidence, book):
         monkeypatch.setattr(module, "ensure_lab_schema", lambda *a: None)
+    monkeypatch.setattr(evidence.PostgresEvidenceLedger, "_validate_installation", lambda *a: None)
 
     @contextmanager
     def connection(self):
-        yield SimpleNamespace(execute=lambda *a: None)
+        yield SimpleNamespace(execute=lambda *a: SimpleNamespace(fetchone=lambda: (None,)))
 
     monkeypatch.setattr(PostgresConfig, "connect", connection)
     monkeypatch.setattr(soak.finite.DurableSourceGate, "_install", lambda self: None)
