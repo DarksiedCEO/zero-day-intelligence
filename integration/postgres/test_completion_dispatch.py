@@ -54,8 +54,14 @@ def test_missing_grant_does_not_claim_job(build):
     queue, dispatch = dispatcher(lab)
     dispatch.enqueue(lab.request, principals=lab.grants)
     grants = {cap: grant for cap, grant in lab.grants.items() if cap is not Capability.CHALLENGE}
-    with pytest.raises(PolicyDenied, match="required completion capability missing"):
+    try:
         dispatch.run_once(lab.request, "worker", principals=grants)
+    except PolicyDenied as exc:
+        assert str(exc) == "required completion capability missing"
+    except Exception as exc:
+        pytest.fail(f"wrong exception before claim: {type(exc).__name__}", pytrace=False)
+    else:
+        pytest.fail("missing grant was accepted before claim", pytrace=False)
     existing = queue.enqueue("t", "m", "source-completion", _payload(lab.request, KEY))
     assert existing.status is JobStatus.QUEUED and existing.attempts == 0
 
@@ -137,3 +143,21 @@ def test_lost_ack_is_held_for_manual_reconciliation(build, monkeypatch):
         queue.enqueue("t", "m", "source-completion", _payload(lab.request, KEY)).status
         is JobStatus.SUCCEEDED
     )
+
+
+def test_corrupt_historical_completion_cannot_be_acknowledged(build, monkeypatch):
+    lab = build(probability=0.5)
+    queue, dispatch = dispatcher(lab)
+    dispatch.enqueue(lab.request, principals=lab.grants)
+    original = lab.service.historical_completion
+
+    def corrupt(*args, **kwargs):
+        packet = original(*args, **kwargs)
+        return packet.model_copy(update={"ledger_head_sha256": "0" * 64})
+
+    monkeypatch.setattr(lab.service, "historical_completion", corrupt)
+    with pytest.raises(CompletionDispatchHeld):
+        dispatch.run_once(lab.request, "worker", principals=lab.grants)
+    assert len(lab.ledger.history("t", "m")) == 7
+    pending = queue.enqueue("t", "m", "source-completion", _payload(lab.request, KEY))
+    assert pending.status is JobStatus.RUNNING and pending.attempts == 1
