@@ -9,16 +9,18 @@ The latest runtime source is `64cfcf621cd80a230c936bf526d9a370c1ed64dd`
 with a bounded synthetic completion dispatcher and atomic job-ID filtering.
 Its source-bound unit, PostgreSQL and replay packets are indexed at the top
 of the [December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md).
-These are same-team checks; mutation calibration for this new dispatcher and
-all independent certification gates remain open. GitHub remains paused by
+These are same-team checks. The later owned PostgreSQL mutation packet at
+`b29cf0c478fa8fa709fb421ebe4d88651aaaa000` caught 51/51 planted
+defects, including four new queue and completion dispatcher faults. All
+independent certification gates remain open. GitHub remains paused by
 the founder.
 
 The earlier local preparation dispatcher and mutation checkpoint is indexed
 at the top of the [December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md).
 Its runtime source was `9baffe9a13826059300451c71044a18ef4f7061d`;
 later verification and packet commits are same-team evidence. The selected
-PostgreSQL profile now includes the dispatcher and passes 300 tests per Python
-version; the latest core and owned PostgreSQL mutation campaigns each caught
+PostgreSQL profile at that earlier pin included preparation dispatch and passed 300 tests per Python
+version; the core and owned PostgreSQL mutation campaigns at that time each caught
 47/47 planted defects. These records do not lift any certification gate.
 GitHub remains paused by the founder.
 

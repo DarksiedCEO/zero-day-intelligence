@@ -24,15 +24,19 @@ The packet verifiers accepted the raw receipts and rejected 11/11 altered
 packet controls. A preceding unit run without the verified macOS 15.4 SDK
 failed 31 native shared-memory cases while 1,550 cases passed; it remains
 failed evidence in local artifacts. The corrected SDK run passed. The
-current 47/47 core and 47/47 owned PostgreSQL mutation packets predate the
-completion dispatcher and do **not** calibrate this new code. Additional
-planted-defect checks and independent hostile review remain open. Outcome
+[owned PostgreSQL mutation packet](../assurance/postgres-mutations-b29/README.md)
+at clean commit `b29cf0c478fa8fa709fb421ebe4d88651aaaa000`, tree
+`e56d185674bc0f9b4db1f23b8ddefab9dd18decc`, caught 51/51 planted
+defects, including four new queue and completion dispatcher faults. Its
+verifier accepted the raw receipts and rejected 3/3 altered controls. The
+47/47 core mutation packet predates this dispatcher. Independent hostile
+review remains open. Outcome
 custody, real licensed data, provider authorization, hosted CI, qualified
 AEGIS Crew and Red Team dispatch, independent signing, and certification
 remain HELD. No GitHub access or push occurred. Production remains
 **NOT_CERTIFIED**.
 
-## Latest local-only preparation dispatcher checkpoint
+## Earlier local-only preparation dispatcher checkpoint
 
 The runtime source commit `9baffe9a13826059300451c71044a18ef4f7061d`
 (tree `153bae1d0aef05f13e1bc39530f5fd5b73e1ab79`) adds a bounded,
