@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from zero_day.temporal import LosslessAwareDatetime, instant_microseconds
 
 LOG_LOSS_EPSILON = 1e-15
+MAX_EVALUATION_CASES = 4096
 
 
 class EvaluationError(ValueError):
@@ -92,11 +93,16 @@ def evaluate(cases: Sequence[EvaluationCase], *, cutoff: datetime) -> Evaluation
         raise EvaluationError("cutoff must be a timezone-aware datetime") from None
     if not isinstance(cases, Sequence) or isinstance(cases, (str, bytes, bytearray)):
         raise EvaluationError("cases must be a sequence of EvaluationCase entries")
-    if not cases:
+    sample_size = len(cases)
+    if sample_size == 0:
         raise EvaluationError("cannot score an empty sample")
+    if sample_size > MAX_EVALUATION_CASES:
+        raise EvaluationError("evaluation sample exceeds the case limit")
     snapshot: list[EvaluationCase] = []
     identifiers: set[str] = set()
     for record in cases:
+        if len(snapshot) >= MAX_EVALUATION_CASES:
+            raise EvaluationError("evaluation sample exceeds the case limit")
         if not isinstance(record, EvaluationCase):
             raise EvaluationError("each sample entry must be an EvaluationCase")
         # Revalidation also rejects instances changed with Pydantic's unchecked

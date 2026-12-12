@@ -8,7 +8,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 from pydantic import ValidationError
 
-from zero_day.evaluation import EvaluationCase, EvaluationError, evaluate
+from zero_day.evaluation import MAX_EVALUATION_CASES, EvaluationCase, EvaluationError, evaluate
 
 CUTOFF = datetime(2026, 1, 2, tzinfo=UTC)
 
@@ -111,6 +111,29 @@ def test_cutoff_timezone_interrupt_is_not_swallowed() -> None:
 def test_empty_sample_is_not_a_passing_score() -> None:
     with pytest.raises(EvaluationError, match="empty"):
         evaluate([], cutoff=CUTOFF)
+
+
+def test_oversized_sample_is_rejected_before_reading_entries() -> None:
+    sample = (object(),) * (MAX_EVALUATION_CASES + 1)
+    with pytest.raises(EvaluationError, match="case limit"):
+        evaluate(sample, cutoff=CUTOFF)  # type: ignore[arg-type]
+
+
+def test_maximum_sample_is_scored() -> None:
+    sample = tuple(case(case_id=f"case-{index}") for index in range(MAX_EVALUATION_CASES))
+    assert evaluate(sample, cutoff=CUTOFF).count == MAX_EVALUATION_CASES
+
+
+def test_underreported_sequence_cannot_exceed_limit() -> None:
+    class Underreported(tuple[object, ...]):
+        def __len__(self) -> int:
+            return 1
+
+    entries = tuple(case(case_id=f"case-{index}") for index in range(MAX_EVALUATION_CASES))
+    sample = Underreported((*entries, object()))
+    assert len(sample) == 1
+    with pytest.raises(EvaluationError, match="case limit"):
+        evaluate(sample, cutoff=CUTOFF)  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize("bad", [None, "", "sample", iter(())])
