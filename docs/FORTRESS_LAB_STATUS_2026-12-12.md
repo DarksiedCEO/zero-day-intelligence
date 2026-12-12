@@ -301,3 +301,18 @@ environment permission failures; those are not counted as passing tests.
 Read-only same-team review found no material defect in this bounded change.
 Independent reviewer custody, protected-key isolation, qualified specialist
 dispatch and a distinct signer remain HELD.
+
+At source revision `30568d647a8dd5bb79eb6dab8026a1e76687f32a`, tree
+`48d9ed5f452913b6054e23309224d6834d487915`, the full native unit
+profile passed 1,565/1,565 on each of Python 3.12 and 3.14 with zero
+failures, errors or skips. The [source-bound unit packet](../assurance/native-unit-305/README.md)
+and its three altered-packet controls verified locally.
+
+At revision `bdf264ece82956a7505455d831d76c313ee3e263`, tree
+`687cbeb917c7f300353e72f829cc481996a22041`, fresh public AEGIS
+transport canaries completed on both Python versions. Each recorded all
+nine native startup checks and all sixteen actual-task-scope checks passing,
+including process-spawn denial. The [retained transport packet](../assurance/reviewer-scope-bdf/README.md)
+and its three altered-packet controls verified locally. Both attempts ran
+one fixed synthetic task and zero model calls. Specialist activation remains
+UNVERIFIED, reviewer qualification HELD and production NOT_CERTIFIED.
