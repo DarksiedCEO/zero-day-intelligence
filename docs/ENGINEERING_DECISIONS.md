@@ -798,3 +798,14 @@ unit run exposed two outdated clock-test storage stubs; the corrected
 clock fixture and source-bound rerun at `1144498` passed 1,595 unit tests,
 339 selected PostgreSQL tests and 101 workflow verifiers per interpreter.
 The earlier failed receipt remains retained locally.
+
+## D081 — Calibrate evidence table guards with owned PostgreSQL faults
+
+Four new catalog mutations each remove one of the evidence table ACL,
+column ACL, shape-comparison or trigger guards. Their matching owned
+PostgreSQL tests killed all four in an isolated focused run. At clean pin
+`a096338`, the full campaign killed 59/59 planted faults with unchanged
+source and normal owned-server shutdown. The retained packet's verifier
+passed and three altered-packet controls were rejected. This measures the
+named builder-side detectors, not exhaustive attack resistance or
+independent AEGIS qualification.

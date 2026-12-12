@@ -10,7 +10,9 @@ with fail-closed evidence journal and heads schema validation. Its corrected
 source-bound unit, selected PostgreSQL and replay receipts are indexed at
 the top of the [December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md).
 The first unit run exposed two fixture failures, which were corrected and
-rerun; neither result is independent assurance. GitHub remains paused by
+rerun. A local owned PostgreSQL campaign at `a096338` killed 59/59 planted
+defects, including four evidence-table faults; neither result is independent
+assurance. GitHub remains paused by
 the founder and certification remains HELD.
 
 The latest source-bound producer commit is

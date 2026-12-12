@@ -26,8 +26,11 @@ The failed report remains at `artifacts/native-unit-1f99-312` locally.
 | Local workflow replay | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-114/README.md) |
 
 The three packet verifiers passed and 11/11 altered-packet controls were
-rejected. Mutation calibration for the new evidence-table boundary is
-pending at this checkpoint. No GitHub access or push occurred. These are
+rejected. The clean-pin [owned PostgreSQL mutation packet](../assurance/postgres-mutations-a096/README.md)
+at `a096338` caught 59/59 planted defects, including four new evidence
+table validation faults. Its verifier passed and 3/3 altered packets were
+rejected; the source remained unchanged and the owned server shut down
+normally. No GitHub access or push occurred. These are
 same-team builder records. Independent AEGIS Crew/Red Team dispatch,
 protected holdout custody, authorized real data/provider work, hosted CI
 and an independent signer remain HELD. Production is **NOT_CERTIFIED**.
