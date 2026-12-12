@@ -440,6 +440,24 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "evaluation-declared-sample-limit-ignored",
+        "evaluation.py",
+        "if sample_size > MAX_EVALUATION_CASES:",
+        "if False:",
+        "test_evaluation.py::test_oversized_sample_is_rejected_before_reading_entries",
+    ),
+    Mutation(
+        "evaluation-underreported-sample-limit-ignored",
+        "evaluation.py",
+        "if len(snapshot) >= MAX_EVALUATION_CASES:",
+        "if False:",
+        "test_evaluation.py::test_underreported_sequence_cannot_exceed_limit",
+    ),
+)
+
+
 
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
