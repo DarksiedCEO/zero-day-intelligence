@@ -188,7 +188,8 @@ def test_selected_profile_closed_and_environment_excludes_secrets(tmp_path, monk
     assert all(name in argv for name in t.PROFILES["selected-postgres"])
     assert "integration/postgres/test_preparation_dispatch.py" in argv
     assert "integration/postgres/test_completion_dispatch.py" in argv
-    assert t.PROFILE_VERSION == 5
+    assert "integration/postgres/test_dispatch_workflow.py" in argv
+    assert t.PROFILE_VERSION == 6
     assert "SUPER_SECRET" not in env and "PYTEST_ADDOPTS" not in env
     assert env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] == "1"
 

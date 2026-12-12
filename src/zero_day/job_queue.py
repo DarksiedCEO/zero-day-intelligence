@@ -172,7 +172,8 @@ _COLUMNS = (
     "max_attempts,attempts,status,"
     "CASE WHEN result IS NULL THEN NULL "
     "WHEN octet_length(result) BETWEEN 1 AND 65536 THEN result ELSE '' END,"
-    "error_code"
+    "CASE WHEN error_code IS NULL THEN NULL "
+    "WHEN octet_length(error_code) BETWEEN 1 AND 64 THEN error_code ELSE '' END"
 )
 
 
@@ -240,6 +241,64 @@ class JobQueue:
             ),
             (tenant, mission, job_id),
         ).fetchone()
+
+    def inspect(self, tenant: str, mission: str, job_id: str) -> Job | None:
+        """Read one bounded queue snapshot without recovery or state mutation.
+
+        The returned job is not a stable decision across concurrent commits.
+        This call never reveals lease token or worker identity.
+        """
+        _scope(tenant, mission, job_id)
+        with self._db() as db:
+            db.execute("SET TRANSACTION READ ONLY")
+            row = db.execute(
+                self._sql(
+                    "SELECT @columns,"
+                    "CASE WHEN worker_id IS NULL THEN NULL "
+                    "WHEN octet_length(worker_id) BETWEEN 1 AND 64 THEN worker_id ELSE '' END,"
+                    "CASE WHEN token IS NULL THEN NULL "
+                    "WHEN octet_length(token) BETWEEN 1 AND 64 THEN token ELSE '' END,"
+                    "expires_at FROM {} "
+                    "WHERE tenant=%s AND mission=%s AND job_id=%s"
+                ),
+                (tenant, mission, job_id),
+            ).fetchone()
+        if row is None:
+            return None
+        if not isinstance(row, (tuple, list)) or len(row) != 12:
+            raise QueueConflict("stored queue state is unavailable")
+        job = _job(row)
+        worker, token, expiry = row[9:12]
+        if job.status is JobStatus.RUNNING:
+            try:
+                _identifier(worker)
+                _identifier(token)
+                _time(expiry)
+            except (ValueError, TypeError):
+                raise QueueConflict("stored queue state is unavailable") from None
+            if job.attempts < 1 or job.result_json is not None or job.error_code is not None:
+                raise QueueConflict("stored queue state is unavailable")
+        elif worker is not None or token is not None or expiry is not None:
+            raise QueueConflict("stored queue state is unavailable")
+        if (
+            job.status is JobStatus.SUCCEEDED
+            and (job.attempts < 1 or job.result_json is None or job.error_code is not None)
+        ) or (
+            job.status is JobStatus.FAILED
+            and (job.attempts < 1 or job.error_code is None or job.result_json is not None)
+        ) or (
+            job.status is JobStatus.QUEUED
+            and (
+                job.attempts >= job.max_attempts
+                or job.result_json is not None
+                or job.error_code is not None
+            )
+        ) or (
+            job.status is JobStatus.HELD
+            and (job.attempts < 1 or job.result_json is not None or job.error_code is not None)
+        ):
+            raise QueueConflict("stored queue state is unavailable")
+        return job
 
     @staticmethod
     def _expected(

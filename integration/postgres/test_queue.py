@@ -35,6 +35,63 @@ def test_enqueue_idempotency_and_scope(queue):
         queue.complete(lease, result={}, now=NOW)
 
 
+def test_inspect_is_nonmutating_bounded_snapshot(queue):
+    assert queue.inspect("tenant", "mission", "missing") is None
+    queued = queue.enqueue("tenant", "mission", "job", {"value": 1})
+    assert queue.inspect("tenant", "mission", "job") == queued
+    assert queue.inspect("other", "mission", "job") is None
+    lease = queue.claim("tenant", "mission", "worker", now=NOW, job_id="job")
+    assert lease is not None
+    running = queue.inspect("tenant", "mission", "job")
+    assert running == lease.job and running.attempts == 1
+    succeeded = queue.complete(lease, result={"ok": True}, now=NOW)
+    assert queue.inspect("tenant", "mission", "job") == succeeded
+    assert queue.inspect("tenant", "mission", "job") == succeeded
+
+
+@pytest.mark.parametrize("column", ["worker_id", "error_code"])
+def test_inspect_rejects_oversized_stored_metadata_before_return(queue, column):
+    queue.enqueue("tenant", "mission", "job", {})
+    with queue._db() as db:
+        if column == "worker_id":
+            db.execute(
+                sql.SQL(
+                    "UPDATE {} SET status='RUNNING',attempts=1,worker_id=%s,token=%s,"
+                    "expires_at=%s WHERE tenant=%s AND mission=%s AND job_id=%s"
+                ).format(queue.table),
+                ("w" * 100_000, "a" * 64, NOW + timedelta(seconds=30),
+                 "tenant", "mission", "job"),
+            )
+        else:
+            db.execute(
+                sql.SQL(
+                    "UPDATE {} SET status='FAILED',attempts=1,error_code=%s "
+                    "WHERE tenant=%s AND mission=%s AND job_id=%s"
+                ).format(queue.table),
+                ("e" * 100_000, "tenant", "mission", "job"),
+            )
+    with pytest.raises(QueueConflict, match="stored queue state is unavailable"):
+        queue.inspect("tenant", "mission", "job")
+
+
+@pytest.mark.parametrize(
+    "status,attempts,error_code",
+    [("QUEUED", 1, None), ("HELD", 0, None), ("QUEUED", 0, "bad")],
+)
+def test_inspect_rejects_inconsistent_stored_status(queue, status, attempts, error_code):
+    queue.enqueue("tenant", "mission", "job", {})
+    with queue._db() as db:
+        db.execute(
+            sql.SQL(
+                "UPDATE {} SET status=%s,attempts=%s,error_code=%s "
+                "WHERE tenant=%s AND mission=%s AND job_id=%s"
+            ).format(queue.table),
+            (status, attempts, error_code, "tenant", "mission", "job"),
+        )
+    with pytest.raises(QueueConflict, match="stored queue state is unavailable"):
+        queue.inspect("tenant", "mission", "job")
+
+
 def test_concurrent_claims_charge_once(queue):
     for i in range(10):
         queue.enqueue("tenant", "mission", f"job{i}", {"i": i})
