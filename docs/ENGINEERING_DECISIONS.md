@@ -781,3 +781,20 @@ controls detect modified auditor bytes, an import-shadow file and an
 oversized receipt. The verifier still trusts the local Git binary, Python
 interpreter, third-party libraries and host; it cannot sign or independently
 certify the packet.
+
+## D080 — Reject counterfeit evidence storage without repair
+
+The evidence journal used `CREATE TABLE IF NOT EXISTS` and then trusted any
+preexisting relations. At `1f99cb8`, both the journal and heads compare
+bounded catalog snapshots with canonical temporary tables under the owned
+schema lock. The check rejects changed columns, checks, indexes, access
+grants, RLS, rules, triggers, inheritance, owner or relation type without
+dropping or repairing existing data. The query limits catalog rows before
+expanding expressions for comparison. Owned PostgreSQL tests passed 45/45
+on each Python version, including preserved rows after rejection. A
+database owner can still alter a relation after initialization; this is
+fail-closed startup validation, not continuous attestation. The first full
+unit run exposed two outdated clock-test storage stubs; the corrected
+clock fixture and source-bound rerun at `1144498` passed 1,595 unit tests,
+339 selected PostgreSQL tests and 101 workflow verifiers per interpreter.
+The earlier failed receipt remains retained locally.

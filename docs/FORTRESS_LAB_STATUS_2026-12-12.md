@@ -1,5 +1,37 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
+## Latest local-only evidence-storage schema checkpoint
+
+Runtime source commit `1f99cb83ccdeac150a2b430e6a9dae0ea0d5cc28`, tree
+`9c126bf7e566c1f49f012a799c8cd0b62f3a5a55`, makes the owned
+PostgreSQL evidence journal and heads reject preexisting counterfeit or
+drifted relations at initialization. Under the existing advisory schema
+lock, both tables are compared with bounded canonical temporary templates.
+Owner, persistence, RLS, rules, triggers, table and column grants,
+inheritance, columns, checks, primary keys and indexes are checked without
+dropping or repairing data. A later change by the database owner remains
+outside this initialization check. Focused evidence PostgreSQL tests passed
+45/45 on both Python versions, including row preservation on rejection.
+
+The first full unit run at this source found two clock-test stub failures:
+1,593 pass, two fail, zero errors/skips. The unit-only clock fixture was
+updated to model the new catalog response while retaining its clock
+assertions; real schema checks remain covered by owned PostgreSQL tests.
+The failed report remains at `artifacts/native-unit-1f99-312` locally.
+
+| Source-bound check at corrected pin `1144498` | Python 3.12 | Python 3.14 | Packet |
+| --- | --- | --- | --- |
+| Full unit profile | 1,595 pass; zero fail/error/skip | 1,595 pass; zero fail/error/skip | [Unit](../assurance/native-unit-114/README.md) |
+| Selected PostgreSQL profile v7 | 339 pass; zero fail/error/skip | 339 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-114/README.md) |
+| Local workflow replay | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-114/README.md) |
+
+The three packet verifiers passed and 11/11 altered-packet controls were
+rejected. Mutation calibration for the new evidence-table boundary is
+pending at this checkpoint. No GitHub access or push occurred. These are
+same-team builder records. Independent AEGIS Crew/Red Team dispatch,
+protected holdout custody, authorized real data/provider work, hosted CI
+and an independent signer remain HELD. Production is **NOT_CERTIFIED**.
+
 ## Latest local-only queued command checkpoint
 
 Source commit `105f29a7d6dbce29517a82cc35056afb75e84229`, tree

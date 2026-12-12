@@ -5,6 +5,14 @@ index, not a verdict. Do not promote builder results to independent assurance.
 
 ## Current local-only update
 
+The latest runtime source is `1f99cb83ccdeac150a2b430e6a9dae0ea0d5cc28`
+with fail-closed evidence journal and heads schema validation. Its corrected
+source-bound unit, selected PostgreSQL and replay receipts are indexed at
+the top of the [December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md).
+The first unit run exposed two fixture failures, which were corrected and
+rerun; neither result is independent assurance. GitHub remains paused by
+the founder and certification remains HELD.
+
 The latest source-bound producer commit is
 `105f29a7d6dbce29517a82cc35056afb75e84229`, with an explicit queued
 synthetic source laboratory command and cross-interpreter offline audit.
@@ -14,7 +22,7 @@ composes existing dispatchers but does not demonstrate a live provider,
 hidden evaluation or independent assurance. GitHub remains paused by the
 founder, and certification remains HELD.
 
-The latest runtime source is `e4dc3eba4bfe61e52b935a90ea78fc7cd9298514`
+An earlier runtime source is `e4dc3eba4bfe61e52b935a90ea78fc7cd9298514`
 with fail-closed queue schema validation. Its local mutation and
 source-bound verification packets are indexed at the top of the
 [December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md). The latest
