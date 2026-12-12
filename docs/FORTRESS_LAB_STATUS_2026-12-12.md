@@ -1,6 +1,34 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
-## Latest local-only completion dispatcher checkpoint
+## Latest local-only queue inspection and composed workflow checkpoint
+
+Runtime source commit `347a4d890b15e263df381642e7bda404dfb60fae`,
+tree `c4bbd21268be77d0b585516c97b19c454a511f65`, adds a trusted
+read-only `JobQueue.inspect()` snapshot and one real PostgreSQL test that
+composes queued preparation with separately supplied synthetic outcomes and
+queued completion. The snapshot masks oversized stored values before client
+transfer and validates status and attempt invariants. It has no recovery,
+retry or write effect; concurrent changes and cross-ledger consistency still
+require operator review. `JobQueue` construction may initialize its table.
+The composed test records three durable preparation events, seven terminal
+events, two confirmed queue acknowledgements, and no outcome labels in the
+completion queue payload. This is an offline fixture, not a real data run.
+
+| Source-bound same-team check at `347a4d8` | Python 3.12 | Python 3.14 | Packet |
+| --- | --- | --- | --- |
+| Full unit profile | 1,582 pass; zero fail/error/skip | 1,582 pass; zero fail/error/skip | [Unit](../assurance/native-unit-347/README.md) |
+| Selected PostgreSQL profile v6 | 310 pass; zero fail/error/skip | 310 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-347/README.md) |
+| Local workflow replay | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-347/README.md) |
+
+All three packet verifiers passed and 11/11 altered-packet controls were
+rejected. The 51/51 owned PostgreSQL mutation campaign at the earlier
+`b29cf0c` pin does not calibrate the new inspection API. These are same-team
+builder records. No GitHub access or push occurred. Independent AEGIS and
+Red Team dispatch, protected holdout custody, hosted CI, authorized live
+provider and licensed data, and a distinct signer remain HELD. Production
+is **NOT_CERTIFIED**.
+
+## Earlier local-only completion dispatcher checkpoint
 
 Runtime source commit `64cfcf621cd80a230c936bf526d9a370c1ed64dd`,
 tree `622aed889e763f4380a2b923da60043416e65dd9`, adds a

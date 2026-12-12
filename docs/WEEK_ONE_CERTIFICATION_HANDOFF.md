@@ -5,7 +5,15 @@ index, not a verdict. Do not promote builder results to independent assurance.
 
 ## Current local-only update
 
-The latest runtime source is `64cfcf621cd80a230c936bf526d9a370c1ed64dd`
+The latest runtime source is `347a4d890b15e263df381642e7bda404dfb60fae`
+with a read-only queue inspection snapshot and one composed synthetic queued
+preparation-to-completion integration test. Its source-bound checks and
+remaining gates are indexed at the top of the
+[December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md). Inspection
+does not authorize a retry or settle an ambiguous cross-ledger outcome.
+GitHub remains paused by the founder.
+
+An earlier runtime source is `64cfcf621cd80a230c936bf526d9a370c1ed64dd`
 with a bounded synthetic completion dispatcher and atomic job-ID filtering.
 Its source-bound unit, PostgreSQL and replay packets are indexed at the top
 of the [December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md).
