@@ -78,3 +78,23 @@ commits and packets were created **locally only**:
 
 No local-only commit in this section has been pushed. The independent gates
 above remain held.
+
+## Combined local revision verification
+
+The later clean local revision `9e2b71acab440849ead42e49ec0856fce84c6b17`,
+tree `695b84587715db8e89002a9fe001926a69724d85`, combines the marker,
+clock and auditor repairs. Its source-bound, noneditable-wheel builder checks
+completed as follows:
+
+| Check | Python 3.12 | Python 3.14 | Retained packet |
+| --- | --- | --- | --- |
+| Full unit profile | 1,531 passed; 0 failures/errors/skips | 1,531 passed; 0 failures/errors/skips | [Unit](../assurance/native-unit-9e2/README.md) |
+| Selected PostgreSQL profile | 288 passed; 0 failures/errors/skips | 288 passed; 0 failures/errors/skips | [PostgreSQL](../assurance/selected-postgres-9e2/README.md) |
+| Local retained workflow replay | 101/101 verifiers and synthetic negative | 101/101 verifiers and synthetic negative | [Replay](../assurance/local-replay-9e2/README.md) |
+| Core mutation calibration | 43/43 killed, including original 13/13 | Not run | [Core mutations](../assurance/mutations-9e2/README.md) |
+| Owned PostgreSQL mutation calibration | 44/44 killed | Not run | [PostgreSQL mutations](../assurance/current-postgres-mutations-9e2/README.md) |
+
+The packet verifiers and altered-packet controls passed locally. These are
+same-team builder records. Hosted CI, qualified independent AEGIS and Red Team
+dispatch, protected reviewer custody and signed certification remain held.
+GitHub has not been accessed since the founder paused it.

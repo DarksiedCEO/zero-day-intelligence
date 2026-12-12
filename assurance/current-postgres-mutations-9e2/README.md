@@ -1,0 +1,3 @@
+# Local PostgreSQL mutation calibration at 9e2b71a
+
+At commit `9e2b71acab440849ead42e49ec0856fce84c6b17`, tree `695b84587715db8e89002a9fe001926a69724d85`, the 44-defect PostgreSQL catalog returned `PASSED`, 44/44 killed, clean baselines, `PINNED_CLEAN`, unchanged source and normal owned-server shutdown. `raw.zip` retains the report, server lifecycle, log and all baseline/mutant process artifacts. `manifest.json` hashes all 444 members and the archive. Run `python assurance/current-postgres-mutations-9e2/verify.py` and `python assurance/current-postgres-mutations-9e2/negative.py`. The negative control rejects three altered packets. Same-team builder evidence only; independent assurance and certification remain held.
