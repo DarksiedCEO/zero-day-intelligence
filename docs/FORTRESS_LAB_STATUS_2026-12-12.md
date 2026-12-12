@@ -1,5 +1,25 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
+## Latest local-only forecast mutation and verification checkpoint
+
+The forecast-table mutation catalog was expanded at `1984a01` to 63
+planted defects. The full owned PostgreSQL campaign killed 63/63 at that
+clean pin, with unchanged source and normal server shutdown; its packet
+verifier passed and rejected 3/3 altered packets. The corrected catalog
+unit tests pin the prior 59-entry prefix and the four new forecast guards.
+
+| Source-bound check at `6a7496d` | Python 3.12 | Python 3.14 | Packet |
+| --- | --- | --- | --- |
+| Full unit profile | 1,597 pass; zero fail/error/skip | 1,597 pass; zero fail/error/skip | [Unit](../assurance/native-unit-6a7/README.md) |
+| Selected PostgreSQL profile v7 | 356 pass; zero fail/error/skip | 356 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-6a7/README.md) |
+| Local workflow replay | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-6a7/README.md) |
+
+All three packet verifiers passed and 11/11 altered-packet controls were
+rejected. These are same-team offline builder observations, not independent
+AEGIS assurance. Hosted CI, qualified Crew/Red Team dispatch, protected
+holdout custody, authorized real data/provider work and a distinct signer
+remain HELD. Production is **NOT_CERTIFIED**. No GitHub access occurred.
+
 ## Latest local-only forecast-storage schema checkpoint
 
 Runtime source commit `cbf0b44` makes the owned PostgreSQL `forecast_books`

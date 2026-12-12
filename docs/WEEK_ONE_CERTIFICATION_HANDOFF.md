@@ -5,6 +5,13 @@ index, not a verdict. Do not promote builder results to independent assurance.
 
 ## Current local-only update
 
+The latest source-bound builder checkpoint is `6a7496d`, with 1,597 full
+unit tests, 356 selected PostgreSQL tests and 101 workflow verifiers passed
+per Python version. The 63/63 owned PostgreSQL mutation packet at `1984a01`
+includes four forecast-table guards. Exact receipts are indexed at the top
+of the [December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md).
+This does not lift the independent assurance or certification hold.
+
 The latest runtime source is `cbf0b44` with fail-closed forecast-book table
 validation. The corrected source-bound checks at `1dcf11c` are indexed
 at the top of the [December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md).
