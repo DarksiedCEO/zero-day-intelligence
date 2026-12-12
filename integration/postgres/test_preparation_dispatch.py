@@ -168,8 +168,14 @@ def test_committed_preparation_with_ack_failure_requires_reconciliation(lab, mon
 def test_missing_grant_is_denied_before_queue_claim(lab):
     lab.dispatcher.enqueue(lab.request, principals=lab.grants)
     grants = {cap: grant for cap, grant in lab.grants.items() if cap is not Capability.EXPERIMENT}
-    with pytest.raises(PolicyDenied, match="required preparation capability missing"):
+    try:
         lab.dispatcher.run_once(lab.request, "worker", principals=grants)
+    except PolicyDenied as exc:
+        assert str(exc) == "required preparation capability missing"
+    except Exception as exc:
+        pytest.fail(f"wrong exception before claim: {type(exc).__name__}", pytrace=False)
+    else:
+        pytest.fail("missing grant was accepted before claim", pytrace=False)
     queued = lab.queue.enqueue("tenant", "mission", "source-preparation", _payload(lab.request))
     assert queued.status is JobStatus.QUEUED and queued.attempts == 0
 
