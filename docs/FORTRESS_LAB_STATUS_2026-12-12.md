@@ -44,3 +44,37 @@ Hosted GitHub Actions execution, independently controlled reviewer isolation,
 qualified AEGIS Crew and Red Team dispatch, a distinct signer, and licensed
 real-data holdout evidence remain open. No paid provider call, main merge,
 production deployment or certification occurred.
+
+## Later local-only work
+
+The founder paused all GitHub access until explicitly resumed. The following
+commits and packets were created **locally only**:
+
+- `0ad7d1ff3a7a18c44d1f9968eedbbce3c7b046d8`, tree
+  `e126ed840992f11e39a47e645148cef01af30efe`: PostgreSQL root and alias
+  owner markers now use checked, bounded file-descriptor reads. FIFO,
+  oversized, hard-linked and wrongly permissioned marker tests were added.
+  The exact-source [unit packet](../assurance/native-unit-0ad/README.md)
+  records 1,523/1,523 passed on each of Python 3.12 and 3.14; the
+  [PostgreSQL packet](../assurance/selected-postgres-0ad/README.md) records
+  288/288 passed on each; the [replay packet](../assurance/local-replay-0ad/README.md)
+  records 101/101 verifiers and a synthetic negative mission on each.
+- The [bounded source soak](../assurance/source-soak-0ad-19/README.md) at that
+  same source pin completed 19 alternating positive and negative cycles,
+  456 resolved cases, with the source unchanged and server stopped. Its
+  480-second ceiling ended before cycle 20. The first auditor attempt rejected
+  the bundle because it required a stale 28-module count; it is not counted
+  as an audit pass.
+- `5d88b50a1a030e6a237a3a1652dcf1a260767c31`: source gate and importer
+  clock denials no longer display caller-controlled exception text in standard
+  tracebacks. The focused suite passed 70 tests; a read-only same-team review
+  found no material regression.
+- `9a75812f5082c22856ac5174c27528efac76bdc6`: the source auditor now
+  derives the complete runtime inventory from pinned Git blobs and requires
+  exact equality with the installed noneditable wheel. Its 44 focused tests
+  passed, including historical and 29-module current cases. It subsequently
+  reported the 19-cycle bundle `CONSISTENT`; this is offline consistency of
+  unsigned records, not independent assurance.
+
+No local-only commit in this section has been pushed. The independent gates
+above remain held.

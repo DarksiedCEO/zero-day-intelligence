@@ -1,0 +1,3 @@
+# Bounded source soak at 0ad7d1f
+
+At commit `0ad7d1ff3a7a18c44d1f9968eedbbce3c7b046d8`, tree `e126ed840992f11e39a47e645148cef01af30efe`, the Python 3.12 public synthetic source soak completed **19 cycles** (456 resolved cases), alternating positive `HELD` and negative `NO_DISCOVERY`. The requested ceiling was 480 seconds and 20 cycles; the driver stopped with `insufficient_wall_cycle_window` before cycle 20. Server stopped and source was unchanged. The offline source auditor reported `CONSISTENT` for the unsigned bundle. `raw.zip` and `manifest.json` retain and hash the receipts. Run `python assurance/source-soak-0ad-19/verify.py` and `python assurance/source-soak-0ad-19/negative.py`. This is builder evidence, not independent assurance or certification.
