@@ -311,7 +311,7 @@ def test_preparation_dispatch_pg_catalog_preserves_prior_and_collects_detectors(
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 51
+    assert len(module.MUTATIONS) == 53
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:44]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -344,14 +344,14 @@ def test_completion_dispatch_catalog_preserves_prior_and_collects_detectors(tmp_
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 51
+    assert len(module.MUTATIONS) == 53
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:47]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
         "bb24350fb43177115ff63e6cb480d49a17ce54abb7c02a001011206bd8859bfe"
     )
-    additions = module.MUTATIONS[47:]
+    additions = module.MUTATIONS[47:51]
     assert {m.name for m in additions} == {
         "queue-filtered-claim-job-id-ignored",
         "completion-dispatch-request-hmac-ignored",
@@ -372,3 +372,39 @@ def test_completion_dispatch_catalog_preserves_prior_and_collects_detectors(tmp_
         (tmp_path / (mutation.name + ".collect.txt")).write_text(result.stdout + result.stderr)
         assert result.returncode == 0, result.stdout + result.stderr
         assert mutation.test.removeprefix("../") in result.stdout.splitlines()
+
+
+def test_queue_inspection_catalog_preserves_prior_and_collects_detectors(tmp_path):
+    from dataclasses import asdict
+
+    module = load()
+    assert len(module.MUTATIONS) == 53
+    prior = json.dumps(
+        [asdict(m) for m in module.MUTATIONS[:51]], sort_keys=True, separators=(",", ":")
+    ).encode()
+    assert hashlib.sha256(prior).hexdigest() == (
+        "0547085d93d36dd290f60e82b9791ec6196a5f0cc99299e4026c00869363a4f3"
+    )
+    additions = module.MUTATIONS[51:]
+    assert {m.name for m in additions} == {
+        "queue-inspect-tenant-scope-ignored",
+        "queue-inspect-queued-state-validation-omitted",
+    }
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        target = tmp_path / mutation.name
+        target.write_text((root / "src/zero_day" / mutation.path).read_text())
+        module.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        detector = root / "tests" / mutation.test
+        result = subprocess.run(  # noqa: S603 -- fixed pytest collection only
+            [sys.executable, "-I", "-B", "-m", "pytest", "--collect-only", "-q", str(detector)],
+            cwd=root, capture_output=True, text=True, timeout=30,
+        )
+        (tmp_path / (mutation.name + ".collect.txt")).write_text(result.stdout + result.stderr)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert any(
+            item == mutation.test.removeprefix("../")
+            or item.startswith(mutation.test.removeprefix("../") + "[")
+            for item in result.stdout.splitlines()
+        )

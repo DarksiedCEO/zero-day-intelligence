@@ -481,6 +481,28 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "queue-inspect-tenant-scope-ignored",
+        "job_queue.py",
+        '                    "WHERE tenant=%s AND mission=%s AND job_id=%s"\n'
+        "                ),\n"
+        "                (tenant, mission, job_id),\n",
+        '                    "WHERE %s::text IS NOT NULL AND mission=%s AND job_id=%s"\n'
+        "                ),\n"
+        "                (tenant, mission, job_id),\n",
+        "../integration/postgres/test_queue.py::test_inspect_is_nonmutating_bounded_snapshot",
+    ),
+    Mutation(
+        "queue-inspect-queued-state-validation-omitted",
+        "job_queue.py",
+        "            job.status is JobStatus.QUEUED\n            and (\n",
+        "            False\n            and (\n",
+        "../integration/postgres/test_queue.py::test_inspect_rejects_inconsistent_stored_status",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):
