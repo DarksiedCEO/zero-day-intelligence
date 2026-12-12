@@ -47,14 +47,60 @@ def owned_config(tmp_path: Path) -> PostgresConfig:
     root.mkdir(parents=True, mode=0o700)
     (root / "data").mkdir(mode=0o700)
     (root / "socket").mkdir(mode=0o700)
-    (root / ".genesis-postgres-lab.json").write_text(
+    marker = root / ".genesis-postgres-lab.json"
+    marker.write_text(
         json.dumps(
             {"kind": "zero-day-postgres-lab", "lab_id": "test", "data_dir": str(root / "data")}
         )
     )
+    marker.chmod(0o600)
     denial_file = root / ".genesis-empty-pgpass"
     denial_file.touch(mode=0o600)
     return config(root)
+
+
+@pytest.mark.parametrize("fault", ["oversized", "public", "hardlink", "directory"])
+def test_unsafe_root_marker_rejected(tmp_path: Path, fault: str) -> None:
+    import os
+
+    settings = owned_config(tmp_path)
+    marker = settings.owned_root / ".genesis-postgres-lab.json"
+    if fault == "oversized":
+        marker.write_bytes(b" " * 4097)
+    elif fault == "public":
+        marker.chmod(0o644)
+    elif fault == "hardlink":
+        os.link(marker, settings.owned_root / "second-link")
+    else:
+        marker.unlink()
+        marker.mkdir()
+    with pytest.raises(PostgresScopeError):
+        settings._validate()
+
+
+def test_root_fifo_marker_rejected_without_blocking(tmp_path: Path) -> None:
+    import os
+    import threading
+
+    settings = owned_config(tmp_path)
+    marker = settings.owned_root / ".genesis-postgres-lab.json"
+    marker.unlink()
+    os.mkfifo(marker, 0o600)
+    outcome: list[BaseException | None] = []
+
+    def validate() -> None:
+        try:
+            settings._validate()
+        except BaseException as error:
+            outcome.append(error)
+        else:
+            outcome.append(None)
+
+    reader = threading.Thread(target=validate, daemon=True)
+    reader.start()
+    reader.join(timeout=1)
+    assert not reader.is_alive(), "FIFO marker blocked scope validation"
+    assert len(outcome) == 1 and isinstance(outcome[0], PostgresScopeError)
 
 
 def test_rejects_libpq_host_list_before_driver(
@@ -189,7 +235,11 @@ def test_inherited_real_password_file_rejected(
 
 
 @pytest.mark.parametrize(
-    "fault", ["valid", "public", "public-marker", "wrong-marker", "parent-link"]
+    "fault",
+    [
+        "valid", "public", "public-marker", "wrong-marker", "parent-link",
+        "oversized-marker", "fifo-marker",
+    ],
 )
 def test_socket_alias_route_validation(tmp_path: Path, fault: str) -> None:
     import json
@@ -214,11 +264,36 @@ def test_socket_alias_route_validation(tmp_path: Path, fault: str) -> None:
             marker.write_text(json.dumps({"lab_id": "forged", "target": str(settings.socket_dir)}))
         elif fault == "public-marker":
             marker.chmod(0o644)
+        elif fault == "oversized-marker":
+            marker.write_bytes(b" " * 4097)
+        elif fault == "fifo-marker":
+            import os
+
+            marker.unlink()
+            os.mkfifo(marker, 0o600)
         elif fault == "parent-link":
             parent_link = settings.owned_root / "route"
             parent_link.symlink_to(alias, target_is_directory=True)
             route = parent_link / "socket"
-        if fault == "valid":
+        if fault == "fifo-marker":
+            import threading
+
+            outcome: list[BaseException | None] = []
+
+            def validate() -> None:
+                try:
+                    replace(settings, socket_dir=route)._validate()
+                except BaseException as error:
+                    outcome.append(error)
+                else:
+                    outcome.append(None)
+
+            reader = threading.Thread(target=validate, daemon=True)
+            reader.start()
+            reader.join(timeout=1)
+            assert not reader.is_alive(), "FIFO alias marker blocked scope validation"
+            assert len(outcome) == 1 and isinstance(outcome[0], PostgresScopeError)
+        elif fault == "valid":
             replace(settings, socket_dir=route)._validate()
         else:
             with pytest.raises(PostgresScopeError):

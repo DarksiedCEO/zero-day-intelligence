@@ -35,6 +35,30 @@ class PostgresScopeError(ValueError):
     """Configuration or server identity escaped the owned laboratory scope."""
 
 
+_MAX_OWNER_MARKER_BYTES = 4096
+
+
+def _read_owned_marker(path: Path) -> Any:
+    """Read a small, private regular marker through a checked file descriptor."""
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        info = os.fstat(fd)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or info.st_uid != os.getuid()
+            or stat.S_IMODE(info.st_mode) != 0o600
+            or info.st_nlink != 1
+            or info.st_size > _MAX_OWNER_MARKER_BYTES
+        ):
+            raise ValueError("unsafe PostgreSQL owner marker")
+        data = os.read(fd, _MAX_OWNER_MARKER_BYTES + 1)
+        if len(data) > _MAX_OWNER_MARKER_BYTES:
+            raise ValueError("oversized PostgreSQL owner marker")
+        return json.loads(data)
+    finally:
+        os.close(fd)
+
+
 def _no_symlink_route(path: Path) -> None:
     """Canonical owned storage routes may not traverse replaceable links."""
     if any(part.is_symlink() for part in (path, *path.parents)):
@@ -67,15 +91,7 @@ def _validate_socket_route(route: Path, target: Path, lab_id: str) -> None:
     if Path(os.readlink(route)) != target:
         raise ValueError("indirect socket link")
     marker = alias / "owner.json"
-    info = marker.lstat()
-    if (
-        not stat.S_ISREG(info.st_mode)
-        or info.st_uid != os.getuid()
-        or stat.S_IMODE(info.st_mode) != 0o600
-        or info.st_nlink != 1
-    ):
-        raise ValueError("unsafe socket alias marker")
-    owner = json.loads(marker.read_text())
+    owner = _read_owned_marker(marker)
     if owner.get("lab_id") != lab_id or owner.get("target") != str(target):
         raise ValueError("socket alias identity mismatch")
 
@@ -136,9 +152,7 @@ class PostgresConfig:
             ):
                 raise ValueError
             marker = root / ".genesis-postgres-lab.json"
-            if marker.is_symlink() or marker.stat().st_uid != os.getuid():
-                raise ValueError
-            value = json.loads(marker.read_text())
+            value = _read_owned_marker(marker)
             if (
                 value.get("kind") != "zero-day-postgres-lab"
                 or value.get("lab_id") != self.lab_id
