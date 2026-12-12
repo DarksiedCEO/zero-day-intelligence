@@ -36,6 +36,9 @@ parents are allowed. Invalidated parents cannot support new derived records.
   dependents; previously retracted descendants stay retracted. Retractions and
   rejections are terminal. Contested or unknown records can only be rejected
   or invalidated further, never silently rehabilitated.
+  The in-memory owner validates the complete reachable lineage before applying
+  an invalidation. If a damaged cross-tenant link is found, it denies the
+  operation without changing any record in that ledger instance.
 - Each successful state change increments that record's version. Returned old
   immutable records remain snapshots; consumers must reread current state
   before relying on a prior snapshot.

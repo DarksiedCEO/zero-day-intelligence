@@ -8,6 +8,12 @@ A microunit is one millionth of a US dollar. Section 13 of `ARCHITECTURE_DECISIO
 
 Import `mission_budget_lab` with the repository’s `tools/` directory available to the host. The operator chooses a new, previously nonexistent file in a private directory and retains the actual four grants. The following example uses a fixed laboratory clock.
 
+Initialization creates the SQLite file with owner-only mode `0600`, including
+under a restrictive process umask. Every open requires an owner-UID regular
+file with exactly one link and mode `0600`; a public-mode file is denied before
+SQLite access. The operator-provisioned parent directory and same-UID path
+replacement remain outside this file-mode check.
+
 ```python
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -63,6 +69,6 @@ SQLite `BEGIN IMMEDIATE` serializes competing owner instances on the same file. 
 
 Each mission admits at most 1,024 distinct attempts for its lifetime. Its maximum history has 3,073 decisions, including initial configuration and at most three per attempt. Metadata bounds precede fetching event bodies, with a 4,096-byte cap per body. Replays verify canonical bytes, scope, phase, cost identity, capacity and nondecreasing UTC instants. The owner stores identifiers and digests, never a source body, provider response or billing credentials. These limits apply within a mission. They do not impose a global file-size limit or prevent a trusted filesystem operator from rolling back or copying a store.
 
-The trusted local host owns the operator grants, database directory, process, synthetic evidence and costs. The sidecar makes no external exactly-once guarantee or claim about the accuracy of provider billing. A paid integration would require separate authority, an enforceable cost bound, credential custody, a durable reconciliation policy and an atomic budget/stage decision in the chosen runtime’s database. Adding it to the runtime also requires versioning the 28-file closure and preserving earlier mission-definition identities.
+The trusted local host owns the operator grants, database directory, process, synthetic evidence and costs. The sidecar makes no external exactly-once guarantee or claim about the accuracy of provider billing. A paid integration would require separate authority, an enforceable cost bound, credential custody, a durable reconciliation policy and an atomic budget/stage decision in the chosen runtime’s database. Adding it to the runtime also requires versioning the runtime source closure and preserving earlier mission-definition identities.
 
 The focused checks are in `tests/test_mission_budget_lab.py`. Run `python -I -B -m pytest -q -p no:cacheprovider -W error tests/test_mission_budget_lab.py` from the repository root with the project dependencies installed.
