@@ -21,6 +21,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_CHILD_OUTPUT_BYTES = 16 * 1024 * 1024
+MAX_JUNIT_BYTES = 16 * 1024 * 1024
 _OUTPUT_READ_BYTES = 64 * 1024
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
@@ -349,10 +350,31 @@ def execute_child(
     return record
 
 
-def junit_counts(path: Path) -> dict[str, int]:
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > 16 * 1024 * 1024:
-        raise ValueError("regular bounded JUnit required")
-    raw = path.read_bytes()
+def _bounded_artifact(path: Path, limit: int) -> bytes:
+    """Read one regular artifact with a byte cap and stable descriptor identity."""
+    descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    try:
+        before = os.fstat(descriptor)
+        if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+                or before.st_size > limit):
+            raise ValueError("regular bounded artifact required")
+        with os.fdopen(os.dup(descriptor), "rb", buffering=0) as stream:
+            raw = stream.read(limit + 1)
+        after = os.fstat(descriptor)
+        path_after = path.lstat()
+        def identity(info: os.stat_result) -> tuple[int, ...]:
+            return (info.st_dev, info.st_ino, info.st_size,
+                    info.st_mtime_ns, info.st_ctime_ns)
+        if (len(raw) != before.st_size or len(raw) > limit
+                or identity(before) != identity(after)
+                or identity(after) != identity(path_after)):
+            raise ValueError("artifact changed during bounded read")
+        return raw
+    finally:
+        os.close(descriptor)
+
+
+def _junit_counts(raw: bytes) -> dict[str, int]:
     if b"<!DOCTYPE" in raw or b"<!ENTITY" in raw or b"\x00" in raw:
         raise ValueError("JUnit declarations forbidden")
     root = ET.fromstring(raw.decode("utf-8"))  # noqa: S314 -- bounded UTF8; no DTD/entities
@@ -376,6 +398,10 @@ def junit_counts(path: Path) -> dict[str, int]:
     ):
         raise ValueError("JUnit aggregate totals disagree with cases")
     return counts
+
+
+def junit_counts(path: Path) -> dict[str, int]:
+    return _junit_counts(_bounded_artifact(path, MAX_JUNIT_BYTES))
 
 
 def publish(output: Path, value: dict[str, Any]) -> None:
@@ -430,6 +456,7 @@ def run(options: Options, output: Path) -> dict[str, Any]:
         "started_at": datetime.now(UTC).isoformat(),
         "artifact_hashes": {},
     }
+    junit_body: bytes | None = None
     try:
         check_deadline(None, options.deadline_utc)
         inspection = time.monotonic() + 15
@@ -468,7 +495,8 @@ def run(options: Options, output: Path) -> dict[str, Any]:
         if after != source:
             raise ValueError("source identity changed during verification")
         summary["source_unchanged"] = True
-        counts = junit_counts(output / "junit.xml")
+        junit_body = _bounded_artifact(output / "junit.xml", MAX_JUNIT_BYTES)
+        counts = _junit_counts(junit_body)
         summary["junit"] = counts
         child = summary["child"]
         if (
@@ -488,8 +516,23 @@ def run(options: Options, output: Path) -> dict[str, Any]:
         summary["error"] = type(exc).__name__ + ": " + str(exc)
     for name in ("stdout.log", "stderr.log", "junit.xml"):
         path = output / name
-        if path.is_file() and not path.is_symlink():
-            summary["artifact_hashes"][name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        try:
+            body = _bounded_artifact(
+                path, MAX_JUNIT_BYTES if name == "junit.xml" else MAX_CHILD_OUTPUT_BYTES
+            )
+            if name == "junit.xml" and junit_body is not None and body != junit_body:
+                raise ValueError("JUnit changed after evaluation")
+            summary["artifact_hashes"][name] = hashlib.sha256(body).hexdigest()
+        except (OSError, ValueError) as exc:
+            summary["state"] = "FAILED"
+            summary.setdefault("artifact_hash_errors", {})[name] = (
+                type(exc).__name__ + ": " + str(exc)
+            )
+    if summary["state"] == "PASS" and set(summary["artifact_hashes"]) != {
+        "stdout.log", "stderr.log", "junit.xml"
+    }:
+        summary["state"] = "FAILED"
+        summary["error"] = "required artifact hash missing"
     summary["elapsed_before_publication_seconds"] = time.monotonic() - run_started
     summary["recorded_before_publication_at"] = datetime.now(UTC).isoformat()
     summary["assurance"] = "BUILDER_ONLY_NOT_CERTIFICATION"

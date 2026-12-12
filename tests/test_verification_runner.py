@@ -284,6 +284,77 @@ def test_junit_mismatching_totals_rejected(tmp_path):
         t.junit_counts(xml)
 
 
+def test_oversized_junit_is_never_read_without_a_bound(tmp_path, monkeypatch):
+    t = load()
+    xml = tmp_path / "junit.xml"
+    with xml.open("wb") as stream:
+        stream.truncate(t.MAX_JUNIT_BYTES + 1)
+    original = Path.read_bytes
+
+    def no_unbounded_junit_read(path):
+        if path == xml:
+            pytest.fail("unbounded JUnit read attempted")
+        return original(path)
+
+    monkeypatch.setattr(Path, "read_bytes", no_unbounded_junit_read)
+    with pytest.raises(ValueError, match="bounded artifact"):
+        t.junit_counts(xml)
+
+
+def test_oversized_junit_cannot_be_hashed_after_rejection(tmp_path, monkeypatch):
+    t, out, _ = setup(tmp_path, monkeypatch)
+    child = t.execute_child
+
+    def oversized_child(*args):
+        record = child(*args)
+        with (out / "junit.xml").open("wb") as stream:
+            stream.truncate(t.MAX_JUNIT_BYTES + 1)
+        return record
+
+    monkeypatch.setattr(t, "execute_child", oversized_child)
+    receipt = t.run(t.Options(), out)
+    assert receipt["state"] == "FAILED"
+    assert "junit.xml" not in receipt["artifact_hashes"]
+    assert "junit.xml" in receipt["artifact_hash_errors"]
+    assert json.loads((out / "summary.json").read_text())["state"] == "FAILED"
+
+
+def test_junit_growth_during_bounded_read_is_rejected(tmp_path, monkeypatch):
+    t = load()
+    xml = tmp_path / "junit.xml"
+    xml.write_text('<testsuite tests="0" failures="0" errors="0" skipped="0"/>')
+    original = Path.lstat
+
+    def grow_before_final_path_check(path, *args, **kwargs):
+        if path == xml:
+            with xml.open("ab") as stream:
+                stream.write(b"growth")
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "lstat", grow_before_final_path_check)
+    with pytest.raises(ValueError, match="changed during bounded read"):
+        t.junit_counts(xml)
+
+
+def test_changed_junit_between_parse_and_hash_revokes_pass(tmp_path, monkeypatch):
+    t, out, _ = setup(tmp_path, monkeypatch)
+    original = t._bounded_artifact
+    reads = [0]
+
+    def change_after_parse(path, limit):
+        if path.name == "junit.xml":
+            reads[0] += 1
+            if reads[0] == 2:
+                path.write_text('<testsuite tests="0" failures="0" errors="0" skipped="0"/>')
+        return original(path, limit)
+
+    monkeypatch.setattr(t, "_bounded_artifact", change_after_parse)
+    receipt = t.run(t.Options(), out)
+    assert reads[0] == 2
+    assert receipt["state"] == "FAILED"
+    assert "junit.xml" in receipt["artifact_hash_errors"]
+
+
 @pytest.mark.parametrize("stage", ["directory-fsync", "directory-close"])
 def test_late_publication_fault_removes_pass_summary(tmp_path, monkeypatch, stage):
     t = load()
