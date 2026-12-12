@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone, tzinfo
 
 import pytest
 from hypothesis import given
@@ -67,6 +67,66 @@ def test_freeze_and_resolution_enforce_distinct_temporal_gates():
     for now in (CUTOFF, CUTOFF.replace(tzinfo=None)):
         with pytest.raises(ForecastBookDenied):
             validate_resolution(frozen, resolved, now=now)
+
+
+@pytest.mark.parametrize("fault", [TypeError, RuntimeError])
+def test_controller_clock_timezone_fault_fails_closed(fault):
+    class BrokenTimezone(tzinfo):
+        def utcoffset(self, dt):
+            raise fault("untrusted timezone details")
+
+        def dst(self, dt):
+            return timedelta(0)
+
+    frozen = bundle()
+    hostile_now = datetime(2026, 1, 2, tzinfo=BrokenTimezone())
+    for operation in (
+        lambda: validate_freeze(frozen, now=hostile_now),
+        lambda: validate_resolution(frozen, outcomes(frozen), now=hostile_now),
+    ):
+        with pytest.raises(ForecastBookDenied, match="aware controller clock required") as exc:
+            operation()
+        assert "untrusted timezone details" not in str(exc.value)
+
+
+@pytest.mark.parametrize("field", ["cutoff", "forecast_at", "resolved_at"])
+@pytest.mark.parametrize("fault", [TypeError, RuntimeError])
+def test_direct_timestamp_model_rejects_faulty_timezone_without_details(field, fault):
+    class BrokenTimezone(tzinfo):
+        def utcoffset(self, dt):
+            raise fault("untrusted timezone details")
+
+        def dst(self, dt):
+            return timedelta(0)
+
+        def __repr__(self):
+            return "REPR_SECRET"
+
+    hostile = datetime(2026, 1, 2, tzinfo=BrokenTimezone())
+    with pytest.raises(ValidationError, match="timestamp cannot be represented") as exc:
+        if field == "resolved_at":
+            ResolvedOutcome(case_id="a", outcome=1, resolved_at=hostile)
+        else:
+            values = bundle().model_dump()
+            values[field] = hostile
+            FrozenForecastBundle.model_validate(values)
+    assert "untrusted timezone details" not in str(exc.value)
+    assert "REPR_SECRET" not in str(exc.value)
+
+
+def test_direct_timestamp_model_does_not_swallow_interrupt():
+    class InterruptedTimezone(tzinfo):
+        def utcoffset(self, dt):
+            raise KeyboardInterrupt
+
+        def dst(self, dt):
+            return timedelta(0)
+
+    with pytest.raises(KeyboardInterrupt):
+        ResolvedOutcome(
+            case_id="a", outcome=1,
+            resolved_at=datetime(2026, 1, 2, tzinfo=InterruptedTimezone()),
+        )
 
 
 def test_closed_strict_models_reject_partial_duplicate_and_coercion():

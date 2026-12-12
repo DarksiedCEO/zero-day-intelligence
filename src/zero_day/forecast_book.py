@@ -3,10 +3,19 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from datetime import UTC, datetime
 from typing import Annotated, Literal, Self
 
-from pydantic import AwareDatetime, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    AwareDatetime,
+    ConfigDict,
+    Field,
+    TypeAdapter,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 
 from zero_day.contracts import Identifier, StrictModel
 from zero_day.evaluation import EvaluationCase, EvaluationSummary, evaluate
@@ -17,6 +26,7 @@ MAX_CASES = 4096
 MAX_CANDIDATES = 8
 MAX_BUNDLE_BYTES = 4 * 1024 * 1024
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+_JSON_DATETIME = TypeAdapter(AwareDatetime)
 
 
 class ForecastBookDenied(ValueError):
@@ -44,7 +54,7 @@ class ScoringAuthority:
 
 
 class _Contract(StrictModel):
-    model_config = ConfigDict(revalidate_instances="always")
+    model_config = ConfigDict(revalidate_instances="always", hide_input_in_errors=True)
 
 
 class _Versioned(_Contract):
@@ -75,8 +85,18 @@ def _utc_timestamp(value: datetime) -> datetime:
         if value.utcoffset() is None:
             raise ValueError
         return value.astimezone(UTC)
-    except (OverflowError, ValueError, TypeError):
+    except Exception:  # Caller-supplied tzinfo may raise any ordinary exception.
         raise ValueError("timestamp cannot be represented exactly in UTC") from None
+
+
+def _canonical_timestamp_input(value: object, *, json_mode: bool) -> object:
+    # Pydantic's datetime parser can include a tzinfo exception's text in its
+    # ValidationError before an after-validator gets control.
+    if isinstance(value, datetime):
+        return _utc_timestamp(value)
+    if json_mode and isinstance(value, str):
+        return _utc_timestamp(_JSON_DATETIME.validate_json(json.dumps(value), strict=True))
+    return value
 
 
 class CandidateForecast(_Contract):
@@ -101,6 +121,11 @@ class FrozenForecastBundle(_Versioned):
         tuple[CandidateForecast, ...], Field(min_length=1, max_length=MAX_CANDIDATES)
     ]
 
+    @field_validator("cutoff", "forecast_at", mode="before")
+    @classmethod
+    def canonical_input_instants(cls, value: object, info: ValidationInfo) -> object:
+        return _canonical_timestamp_input(value, json_mode=info.mode == "json")
+
     @field_validator("cutoff", "forecast_at")
     @classmethod
     def canonical_instants(cls, value: datetime) -> datetime:
@@ -123,6 +148,11 @@ class ResolvedOutcome(_Contract):
     case_id: Identifier
     outcome: Annotated[int, Field(ge=0, le=1)]
     resolved_at: AwareDatetime
+
+    @field_validator("resolved_at", mode="before")
+    @classmethod
+    def canonical_resolution_input(cls, value: object, info: ValidationInfo) -> object:
+        return _canonical_timestamp_input(value, json_mode=info.mode == "json")
 
     @field_validator("resolved_at")
     @classmethod
@@ -190,9 +220,12 @@ def _outcome_snapshot(bundle: OutcomeBundle) -> OutcomeBundle:
 
 
 def _instant(now: datetime) -> int:
-    if not isinstance(now, datetime) or now.utcoffset() is None:
-        raise ForecastBookDenied("aware controller clock required")
-    return instant_microseconds(now)
+    try:
+        if not isinstance(now, datetime) or now.utcoffset() is None:
+            raise ValueError
+        return instant_microseconds(now)
+    except Exception:  # The controller clock can carry caller-supplied tzinfo.
+        raise ForecastBookDenied("aware controller clock required") from None
 
 
 def forecast_digest(bundle: FrozenForecastBundle) -> str:
