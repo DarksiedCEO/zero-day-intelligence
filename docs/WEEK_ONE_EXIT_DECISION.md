@@ -8,6 +8,10 @@ implementation branch is `codex/genesis-implementation`. Its latest evidence
 packets are listed in [the engineering status](GENESIS_STATUS_2026-12-04.md).
 The subsequent [Dec 5 checkpoint](GENESIS_STATUS_2026-12-05.md) records
 additional reviewer boundary work without changing this held decision.
+The [Dec 12 local checkpoint](FORTRESS_LAB_STATUS_2026-12-12.md) records later
+source-bound tests, mutation calibration, public reviewer-scope canaries and
+bounded source endurance on both Python versions. Those same-team results do
+not lift the independent assurance, provider/data or certification holds.
 
 | Mission acceptance criterion | Current disposition | Evidence or next required action |
 | --- | --- | --- |
