@@ -8,7 +8,10 @@ The four producer/auditor interpreter combinations returned `CONSISTENT`.
 
 `raw/` retains each summary, canonical cycle stream, heartbeat metadata and
 owned-server lifecycle receipt. `manifest.json` binds their bytes. Run
-`verify.py` and `negative.py` in the local checkout. The verifier checks all
+`verify.py` and `negative.py` from a checkout of the exact producer commit
+with this packet copied into the same relative path. A later checkout with
+changed runtime or tool source intentionally fails this local pin check. The
+verifier checks all
 53 local tool and runtime Python files against the producer Git pin before
 running the auditor, and rejects extra Python files in those import roots.
 A modified auditor file and an untracked import-shadow module are explicit

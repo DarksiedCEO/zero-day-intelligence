@@ -754,3 +754,30 @@ passed 99 retained verifiers and a persisted negative mission, as did 3.12.
 The failed preflight summary is retained in the packet. The duplicate-file
 actor is unknown, so the gate must continue checking installed inventory
 rather than treating a successful package-manager exit as sufficient proof.
+
+## D078 — Expose the bounded source loop through one-attempt queue dispatch
+
+The previous source command demonstrated direct preparation and completion,
+while the durable queue composition existed only in an integration test. At
+`105f29a`, the finite public synthetic command gained explicit `queued` mode
+using the existing preparation and completion dispatchers, with one attempt
+per job and no automatic retry. It keeps resolution labels and a fresh
+per-mission HMAC key outside the queue. Two actual owned-PostgreSQL runs, one
+per Python version, completed both positive and negative controls. The
+offline auditor checks queue acknowledgements against the durable mission
+packet and accepts both producer versions from either auditor interpreter.
+The auditor uses the recorded producer runtime identity for the preparation
+digest; recomputing with its own Python identity was a detected false
+negative. The retained packet rejects rehashed queue tampering. These are
+public same-team builder observations, not live discovery or certification.
+
+## D079 — Pin the queued packet verifier to its producer source
+
+The first queued packet verifier could run a later changed auditor. At
+`9c0ec47`, it checks the exact 53 tool and runtime Python files in the
+producer Git tree, rejects extra Python files in those import roots, and
+bounds manifest/raw reads before running the offline auditor. Negative
+controls detect modified auditor bytes, an import-shadow file and an
+oversized receipt. The verifier still trusts the local Git binary, Python
+interpreter, third-party libraries and host; it cannot sign or independently
+certify the packet.
