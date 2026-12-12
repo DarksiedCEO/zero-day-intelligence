@@ -347,3 +347,23 @@ reported `CONSISTENT`; each retained packet verifier and two altered-packet
 controls passed. The requested eight-cycle ceiling was not reached because
 the 240-second wall limit left insufficient time to admit cycle eight.
 Neither run used a live provider or independently owned holdout.
+
+## Installed-wheel preflight output bound
+
+Source commit `901dad3df9023391caf6116c88c85839338c3d00`, tree
+`b4fad484259125858cab05270321ecdbea77ea5f`, now caps the
+installed-wheel identity probe's combined stdout and stderr at 128 KiB
+while reading. It applies the deadline through pipe EOF and attempts to
+kill the isolated process group and reap the immediate child on timeout,
+excess output or read failure. This closes a preflight memory and stall gap
+that the prior post-capture stdout check did not cover. The descendant-held
+pipe control proves timely timeout; it does not prove that every descendant
+was reaped. A separate read-only same-team review found no material defect
+in the bounded patch.
+
+The focused verifier suite passed 59/59 on both Python versions, including
+oversized stdout, oversized stderr, aggregate overflow and descendant-held
+pipe controls. The [source-bound full unit packet](../assurance/native-unit-901/README.md)
+records 1,570/1,570 passed on each of Python 3.12 and 3.14, zero failures,
+errors or skips. Its verifier and three altered-packet controls passed.
+Independent assurance and production certification remain held.
