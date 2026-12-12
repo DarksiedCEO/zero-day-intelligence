@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_CHILD_OUTPUT_BYTES = 16 * 1024 * 1024
 MAX_JUNIT_BYTES = 16 * 1024 * 1024
 MAX_CHILD_FILE_BYTES = 64 * 1024 * 1024
+MAX_INSTALLED_PROBE_BYTES = 128 * 1024
 _OUTPUT_READ_BYTES = 64 * 1024
 _FILE_LIMIT_BOOTSTRAP = (
     "import os,resource,sys\n"
@@ -254,17 +255,54 @@ def validate_installed(value: dict[str, Any], python: Path) -> None:
 
 
 def check_installed(python: Path, env: dict[str, str], deadline: float) -> dict[str, Any]:
-    result = subprocess.run(  # noqa: S603 -- fixed probe in selected owned environment
-        [str(python), "-I", "-c", INSTALLED_PROBE],
-        cwd=ROOT,
-        env=env,
-        capture_output=True,
-        timeout=max(0.001, deadline - time.monotonic()),
-        check=True,
+    argv = [str(python), "-I", "-c", INSTALLED_PROBE]
+    if time.monotonic() >= deadline:
+        raise TimeoutError("installed manifest deadline expired")
+    child = subprocess.Popen(  # noqa: S603 -- fixed probe in selected owned environment
+        argv, cwd=ROOT, env=env, stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE, start_new_session=True,
     )
-    if len(result.stdout) > 128 * 1024:
-        raise ValueError("installed manifest capacity exceeded")
-    value = json.loads(result.stdout)
+    output = bytearray()
+    captured_bytes = 0
+    try:
+        if child.stdout is None or child.stderr is None:
+            raise ValueError("installed manifest pipes unavailable")
+        with selectors.DefaultSelector() as reader:
+            for pipe in (child.stdout, child.stderr):
+                os.set_blocking(pipe.fileno(), False)
+                reader.register(pipe, selectors.EVENT_READ)
+            while reader.get_map() or child.poll() is None:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError("installed manifest deadline expired")
+                for key, _ in reader.select(min(0.25, remaining)):
+                    available = MAX_INSTALLED_PROBE_BYTES - captured_bytes
+                    data = os.read(key.fd, min(_OUTPUT_READ_BYTES, available + 1))
+                    if not data:
+                        reader.unregister(key.fileobj)
+                    elif len(data) > available:
+                        raise ValueError("installed manifest capacity exceeded")
+                    else:
+                        captured_bytes += len(data)
+                        if key.fileobj is child.stdout:
+                            output.extend(data)
+        if time.monotonic() >= deadline:
+            raise TimeoutError("installed manifest deadline expired")
+        if child.returncode != 0:
+            raise subprocess.CalledProcessError(child.returncode, argv)
+        value = json.loads(output)
+    except BaseException:
+        try:
+            os.killpg(child.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        child.wait()
+        raise
+    finally:
+        if child.stdout is not None:
+            child.stdout.close()
+        if child.stderr is not None:
+            child.stderr.close()
     if not isinstance(value, dict):
         raise ValueError("installed manifest must be an object")
     validate_installed(value, python)

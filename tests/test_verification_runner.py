@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 import sys
+import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -577,6 +578,52 @@ def test_virtual_environment_alias_is_rejected(tmp_path, monkeypatch):
     (tmp_path / ".venv").symlink_to(real, target_is_directory=True)
     with pytest.raises(ValueError, match="regular virtual"):
         t.interpreter(".venv")
+
+
+@pytest.mark.parametrize("stream", (1, 2))
+def test_installed_probe_caps_each_output_stream_during_read(monkeypatch, stream):
+    t = load()
+    monkeypatch.setattr(
+        t, "INSTALLED_PROBE",
+        f"import os; os.write({stream}, b'x' * {t.MAX_INSTALLED_PROBE_BYTES + 1})",
+    )
+    with pytest.raises(ValueError, match="capacity exceeded"):
+        t.check_installed(Path(sys.executable), dict(os.environ), time.monotonic() + 3)
+
+
+def test_installed_probe_caps_combined_output(monkeypatch):
+    t = load()
+    monkeypatch.setattr(
+        t,
+        "INSTALLED_PROBE",
+        "import os; os.write(1, b'x' * 70000); os.write(2, b'y' * 70000)",
+    )
+    with pytest.raises(ValueError, match="capacity exceeded"):
+        t.check_installed(Path(sys.executable), dict(os.environ), time.monotonic() + 3)
+
+
+def test_installed_probe_accepts_bounded_json_and_checks_identity(monkeypatch):
+    t = load()
+    monkeypatch.setattr(t, "INSTALLED_PROBE", "print('{\"ok\":true}')")
+    seen = []
+    monkeypatch.setattr(t, "validate_installed", lambda value, python: seen.append((value, python)))
+    python = Path(sys.executable)
+    result = t.check_installed(python, dict(os.environ), time.monotonic() + 3)
+    assert result == {"ok": True} and seen == [(result, python)]
+
+
+def test_installed_probe_times_out_when_descendant_holds_pipes(monkeypatch):
+    t = load()
+    monkeypatch.setattr(
+        t, "INSTALLED_PROBE",
+        "import subprocess,sys; "
+        "subprocess.Popen([sys.executable,'-c','import time;time.sleep(5)']); "
+        "print('{}')",
+    )
+    started = time.monotonic()
+    with pytest.raises(TimeoutError, match="deadline expired"):
+        t.check_installed(Path(sys.executable), dict(os.environ), started + 0.5)
+    assert time.monotonic() - started < 2
 
 
 def test_valid_installed_manifest_matches_selected_regular_environment(tmp_path, monkeypatch):
