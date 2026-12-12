@@ -2,7 +2,16 @@ from datetime import UTC, datetime
 
 import pytest
 
-from zero_day.job_queue import Job, JobLease, JobQueue, JobStatus, _payload, _scope, _time
+from zero_day.job_queue import (
+    MAX_JOB_JSON_BYTES,
+    Job,
+    JobLease,
+    JobQueue,
+    JobStatus,
+    _payload,
+    _scope,
+    _time,
+)
 
 
 def test_required_job_id_cannot_be_omitted_with_none():
@@ -46,6 +55,17 @@ def test_models_reject_coercion_and_invalid_json():
     job = Job("t", "m", "j", "{}", 1, 1, JobStatus.RUNNING, None, None)
     with pytest.raises(ValueError):
         JobLease(job, "worker", "token", True, datetime(2026, 1, 1, tzinfo=UTC))
+
+
+def test_stored_model_rejects_oversized_json_before_parsing(monkeypatch):
+    def unexpected_parse(_encoded):
+        pytest.fail("oversized stored JSON reached parser")
+
+    with monkeypatch.context() as guard:
+        guard.setattr("zero_day.job_queue.json.loads", unexpected_parse)
+        with pytest.raises(ValueError, match="invalid canonical job JSON"):
+            Job("t", "m", "j", "x" * (MAX_JOB_JSON_BYTES + 1),
+                1, 0, JobStatus.QUEUED, None, None)
 
 
 def test_payload_rejects_non_json_python_values():

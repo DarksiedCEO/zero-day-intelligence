@@ -31,6 +31,9 @@ class JobStatus(StrEnum):
     HELD = "HELD"
 
 
+MAX_JOB_JSON_BYTES = 65_536
+
+
 def _payload(value: dict[str, Any]) -> str:
     if not isinstance(value, dict):
         raise ValueError("payload must be an object")
@@ -50,7 +53,7 @@ def _payload(value: dict[str, Any]) -> str:
     try:
         validate(value)
         encoded = canonical(value)
-        if len(encoded.encode()) > 65536:
+        if len(encoded.encode()) > MAX_JOB_JSON_BYTES:
             raise ValueError("payload exceeds 64 KiB")
         return encoded
     except (TypeError, OverflowError, RecursionError) as exc:
@@ -90,7 +93,14 @@ class Job:
             raise ValueError("invalid job state")
         for encoded in (self.payload_json, self.result_json):
             if encoded is not None:
-                if not isinstance(encoded, str) or _payload(json.loads(encoded)) != encoded:
+                # Check character count before UTF-8 encoding or JSON parsing:
+                # every encoded character takes at least one byte.
+                if (
+                    not isinstance(encoded, str)
+                    or not 0 < len(encoded) <= MAX_JOB_JSON_BYTES
+                    or len(encoded.encode()) > MAX_JOB_JSON_BYTES
+                    or _payload(json.loads(encoded)) != encoded
+                ):
                     raise ValueError("invalid canonical job JSON")
         if self.payload_json is None:
             raise ValueError("missing job payload")
@@ -123,7 +133,17 @@ class JobLease:
         object.__setattr__(self, "expires_at", _time(self.expires_at))
 
 
-_COLUMNS = "tenant,mission,job_id,payload,max_attempts,attempts,status,result,error_code"
+# PostgreSQL evaluates the byte-size guard before returning either text body
+# to the client. An invalid stored body is represented by a tiny non-JSON
+# sentinel so _job rejects it; NULL would be unsafe for the optional result.
+_COLUMNS = (
+    "tenant,mission,job_id,"
+    "CASE WHEN octet_length(payload) BETWEEN 1 AND 65536 THEN payload ELSE '' END,"
+    "max_attempts,attempts,status,"
+    "CASE WHEN result IS NULL THEN NULL "
+    "WHEN octet_length(result) BETWEEN 1 AND 65536 THEN result ELSE '' END,"
+    "error_code"
+)
 
 
 def _job(row: Any) -> Job:

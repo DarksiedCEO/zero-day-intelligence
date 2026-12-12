@@ -147,3 +147,46 @@ def test_concurrent_duplicate_enqueue_and_ack_identity(queue):
     assert success.status == JobStatus.SUCCEEDED and success.attempts == 2
     with pytest.raises(QueueConflict):
         queue.retry("tenant", "mission", "same")
+
+
+def test_oversized_stored_payload_is_masked_before_claim_or_ack(queue):
+    queue.enqueue("tenant", "mission", "queued", {}, 2)
+    oversized = '{"x":"' + "x" * 65536 + '"}'
+    with queue._db() as db:
+        db.execute(
+            sql.SQL("UPDATE {} SET payload=%s WHERE tenant=%s AND mission=%s AND job_id=%s")
+            .format(queue.table),
+            (oversized, "tenant", "mission", "queued"),
+        )
+        row = queue._row(db, "tenant", "mission", "queued")
+        assert row[3] == "", "oversized body must not be transferred to Python"
+    with pytest.raises(QueueConflict, match="stored queue state is unavailable"):
+        queue.claim("tenant", "mission", "worker", now=NOW)
+
+    queue.enqueue("tenant", "othermission", "running", {}, 1)
+    lease = queue.claim("tenant", "othermission", "worker", now=NOW)
+    with queue._db() as db:
+        db.execute(
+            sql.SQL("UPDATE {} SET payload=%s WHERE tenant=%s AND mission=%s AND job_id=%s")
+            .format(queue.table),
+            (oversized, "tenant", "othermission", "running"),
+        )
+    with pytest.raises(QueueConflict):
+        queue.complete(lease, result={"ok": True}, now=NOW)
+
+
+def test_oversized_stored_result_is_masked_before_retry(queue):
+    queue.enqueue("tenant", "mission", "failed", {}, 2)
+    lease = queue.claim("tenant", "mission", "worker", now=NOW)
+    queue.fail(lease, error_code="expected_failure", now=NOW)
+    oversized = '{"x":"' + "x" * 65536 + '"}'
+    with queue._db() as db:
+        db.execute(
+            sql.SQL("UPDATE {} SET result=%s WHERE tenant=%s AND mission=%s AND job_id=%s")
+            .format(queue.table),
+            (oversized, "tenant", "mission", "failed"),
+        )
+        row = queue._row(db, "tenant", "mission", "failed")
+        assert row[7] == "", "oversized result must not be transferred to Python"
+    with pytest.raises(QueueConflict, match="stored queue state is unavailable"):
+        queue.retry("tenant", "mission", "failed")
