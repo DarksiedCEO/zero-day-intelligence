@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sqlite3
+import stat
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -235,7 +236,16 @@ class Ledger:
             os.close(directory_fd)
 
     def __init__(self, path: Path):
-        self.path = path
+        self.path = path.absolute()
+        try:
+            fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+        except FileExistsError:
+            pass
+        else:
+            try:
+                os.fchmod(fd, 0o600)
+            finally:
+                os.close(fd)
         with self._db() as db:
             db.execute("""CREATE TABLE IF NOT EXISTS missions (
                 tenant TEXT NOT NULL, mission TEXT NOT NULL, definition TEXT NOT NULL,
@@ -255,7 +265,20 @@ class Ledger:
 
     @contextmanager
     def _db(self) -> Iterator[LedgerConnection]:
-        db = sqlite3.connect(self.path, timeout=5, isolation_level=None)
+        try:
+            info = self.path.lstat()
+        except FileNotFoundError:
+            raise LedgerConflict("private regular laboratory ledger required") from None
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or info.st_nlink != 1
+            or info.st_uid != os.getuid()
+            or stat.S_IMODE(info.st_mode) != 0o600
+        ):
+            raise LedgerConflict("private regular laboratory ledger required")
+        db = sqlite3.connect(
+            self.path.absolute().as_uri() + "?mode=rw", uri=True, timeout=5, isolation_level=None
+        )
         db.text_factory = _sqlite_text
         try:
             db.execute("PRAGMA foreign_keys=ON")

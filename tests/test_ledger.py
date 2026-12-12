@@ -3,6 +3,7 @@ import os
 import selectors
 import signal
 import sqlite3
+import stat
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -16,6 +17,68 @@ from zero_day.ledger import BudgetExhausted, Ledger, LedgerConflict, LedgerCorru
 
 def register(ledger, limit=16):
     ledger.register("tenant", "mission", "a" * 64, max_steps=limit)
+
+
+def test_ledger_creates_private_regular_file(tmp_path):
+    path = tmp_path / "run.sqlite"
+    Ledger(path)
+    info = path.lstat()
+    assert stat.S_ISREG(info.st_mode)
+    assert info.st_nlink == 1
+    assert info.st_uid == os.getuid()
+    assert stat.S_IMODE(info.st_mode) == 0o600
+
+
+@pytest.mark.parametrize("kind", ["symlink", "hardlink", "permissive"])
+def test_ledger_rejects_unsafe_existing_file_before_ddl(tmp_path, kind):
+    target = tmp_path / "target.sqlite"
+    with closing(sqlite3.connect(target)) as db, db:
+        db.execute("CREATE TABLE sentinel (value TEXT NOT NULL)")
+        db.execute("INSERT INTO sentinel VALUES ('intact')")
+    path = tmp_path / "run.sqlite"
+    if kind == "symlink":
+        path.symlink_to(target)
+    elif kind == "hardlink":
+        target.chmod(0o600)
+        os.link(target, path)
+    else:
+        path = target
+        path.chmod(0o644)
+    before = target.read_bytes()
+    with pytest.raises(LedgerConflict, match="private regular laboratory ledger"):
+        Ledger(path)
+    assert target.read_bytes() == before
+    with closing(sqlite3.connect(target)) as db:
+        assert db.execute("SELECT value FROM sentinel").fetchall() == [("intact",)]
+        assert db.execute("SELECT name FROM sqlite_master WHERE name='missions'").fetchall() == []
+
+
+def test_ledger_reopen_rejects_replaced_unsafe_file(tmp_path):
+    path = tmp_path / "run.sqlite"
+    ledger = Ledger(path)
+    replacement = tmp_path / "replacement.sqlite"
+    with closing(sqlite3.connect(replacement)) as db, db:
+        db.execute("CREATE TABLE sentinel (value INTEGER)")
+    path.unlink()
+    path.symlink_to(replacement)
+    before = replacement.read_bytes()
+    with pytest.raises(LedgerConflict, match="private regular laboratory ledger"):
+        ledger.register("tenant", "mission", "a" * 64, max_steps=1)
+    assert replacement.read_bytes() == before
+
+
+def test_relative_ledger_path_does_not_drift_with_cwd(tmp_path, monkeypatch):
+    first = tmp_path / "first"
+    second = tmp_path / "second"
+    first.mkdir()
+    second.mkdir()
+    monkeypatch.chdir(first)
+    ledger = Ledger(Path("run.sqlite"))
+    assert ledger.path == first / "run.sqlite"
+    monkeypatch.chdir(second)
+    register(ledger)
+    assert (first / "run.sqlite").is_file()
+    assert not (second / "run.sqlite").exists()
 
 
 def test_chain_and_idempotent_stage(tmp_path):
@@ -374,6 +437,7 @@ def test_existing_sqlite_encoding_round_trips_exact_limit(tmp_path, encoding):
         )
         db.execute("CREATE TABLE keeper (n INTEGER)")
         assert db.execute("PRAGMA encoding").fetchone() == (encoding,)
+    path.chmod(0o600)
     ledger = Ledger(path)
     register(ledger)
     value = {"v": "x" * (1_048_576 - len('{"v":""}'))}
