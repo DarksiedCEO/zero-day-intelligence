@@ -51,11 +51,15 @@ def authorize(
         raise PolicyDenied("invalid authorization contract") from None
     if not isinstance(capability, Capability):
         raise PolicyDenied("typed capability required")
-    if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
-        raise PolicyDenied("aware authorization clock required")
+    try:
+        if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
+            raise ValueError
+        now_instant = instant_microseconds(now)
+    except Exception:  # Caller-supplied tzinfo can raise any ordinary exception.
+        raise PolicyDenied("aware authorization clock required") from None
     if principal.tenant_id != mission.tenant_id or principal.mission_id != mission.mission_id:
         raise PolicyDenied("principal scope mismatch")
-    if instant_microseconds(principal.expires_at) <= instant_microseconds(now):
+    if instant_microseconds(principal.expires_at) <= now_instant:
         raise PolicyDenied("principal session expired")
     if capability not in principal.capabilities:
         raise PolicyDenied("capability not granted")

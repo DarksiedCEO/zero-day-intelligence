@@ -61,12 +61,12 @@ def _payload(value: dict[str, Any]) -> str:
 
 
 def _time(value: datetime) -> datetime:
-    if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:
-        raise ValueError("aware timestamp required")
     try:
+        if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError
         return value.astimezone(UTC)
-    except (OverflowError, ValueError) as exc:
-        raise ValueError("timestamp outside supported range") from exc
+    except Exception:  # A caller-supplied tzinfo can raise any ordinary exception.
+        raise ValueError("queue timestamp cannot be represented in UTC") from None
 
 
 @dataclass(frozen=True)

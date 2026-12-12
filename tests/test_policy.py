@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, tzinfo
 
 import pytest
 from pydantic import ValidationError
@@ -67,6 +67,36 @@ def test_runtime_strings_cannot_impersonate_capabilities(capability: object) -> 
 def test_naive_authorization_clock_is_denied() -> None:
     with pytest.raises(PolicyDenied):
         authorize(principal(), mission(), Capability.OBSERVE, NOW.replace(tzinfo=None))
+
+
+@pytest.mark.parametrize("fault", [TypeError, RuntimeError])
+def test_faulty_authorization_clock_denies_without_leaking_details(fault) -> None:
+    class BrokenTimezone(tzinfo):
+        def utcoffset(self, dt):
+            raise fault("untrusted timezone detail")
+
+        def dst(self, dt):
+            return timedelta(0)
+
+    hostile_now = datetime(2026, 1, 1, tzinfo=BrokenTimezone())
+    with pytest.raises(PolicyDenied, match="aware authorization clock required") as exc:
+        authorize(principal(), mission(), Capability.OBSERVE, hostile_now)
+    assert "untrusted timezone detail" not in str(exc.value)
+
+
+def test_authorization_clock_does_not_swallow_interrupt() -> None:
+    class InterruptedTimezone(tzinfo):
+        def utcoffset(self, dt):
+            raise KeyboardInterrupt
+
+        def dst(self, dt):
+            return timedelta(0)
+
+    with pytest.raises(KeyboardInterrupt):
+        authorize(
+            principal(), mission(), Capability.OBSERVE,
+            datetime(2026, 1, 1, tzinfo=InterruptedTimezone()),
+        )
 
 
 @pytest.mark.parametrize(

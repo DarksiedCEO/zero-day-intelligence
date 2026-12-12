@@ -84,8 +84,12 @@ def evaluate(cases: Sequence[EvaluationCase], *, cutoff: datetime) -> Evaluation
     timestamp contract, not the truthfulness of source timestamps or isolation
     of the process supplying them. Log loss clips to [1e-15, 1 - 1e-15].
     """
-    if not isinstance(cutoff, datetime) or cutoff.utcoffset() is None:
-        raise EvaluationError("cutoff must be a timezone-aware datetime")
+    try:
+        if not isinstance(cutoff, datetime) or cutoff.utcoffset() is None:
+            raise ValueError
+        cutoff_instant = instant_microseconds(cutoff)
+    except Exception:  # Caller-supplied tzinfo can raise any ordinary exception.
+        raise EvaluationError("cutoff must be a timezone-aware datetime") from None
     if not isinstance(cases, Sequence) or isinstance(cases, (str, bytes, bytearray)):
         raise EvaluationError("cases must be a sequence of EvaluationCase entries")
     if not cases:
@@ -101,9 +105,9 @@ def evaluate(cases: Sequence[EvaluationCase], *, cutoff: datetime) -> Evaluation
         if item.case_id in identifiers:
             raise EvaluationError(f"duplicate evaluation case: {item.case_id}")
         identifiers.add(item.case_id)
-        if instant_microseconds(item.forecast_at) > instant_microseconds(cutoff):
+        if instant_microseconds(item.forecast_at) > cutoff_instant:
             raise EvaluationError("forecast timestamp is after the frozen cutoff")
-        if instant_microseconds(item.resolved_at) <= instant_microseconds(cutoff):
+        if instant_microseconds(item.resolved_at) <= cutoff_instant:
             raise EvaluationError("resolved outcome is not in the chronological holdout")
         snapshot.append(item)
     count = len(snapshot)

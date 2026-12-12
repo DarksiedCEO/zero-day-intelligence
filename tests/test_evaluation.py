@@ -1,7 +1,7 @@
 """Independent arithmetic and hostile inputs for the offline authority evaluator."""
 
 import math
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone, tzinfo
 
 import pytest
 from hypothesis import given
@@ -79,6 +79,33 @@ def test_case_rejects_naive_timestamp(field: str) -> None:
 def test_cutoff_requires_aware_datetime() -> None:
     with pytest.raises(EvaluationError, match="cutoff"):
         evaluate([case()], cutoff=datetime(2026, 1, 2))
+
+
+@pytest.mark.parametrize("fault", [TypeError, RuntimeError])
+def test_cutoff_timezone_fault_fails_closed(fault: type[Exception]) -> None:
+    class BrokenTimezone(tzinfo):
+        def utcoffset(self, dt: datetime | None) -> timedelta | None:
+            raise fault("untrusted timezone detail")
+
+        def dst(self, dt: datetime | None) -> timedelta | None:
+            return timedelta(0)
+
+    hostile_cutoff = datetime(2026, 1, 2, tzinfo=BrokenTimezone())
+    with pytest.raises(EvaluationError, match="cutoff must be a timezone-aware datetime") as exc:
+        evaluate([case()], cutoff=hostile_cutoff)
+    assert "untrusted timezone detail" not in str(exc.value)
+
+
+def test_cutoff_timezone_interrupt_is_not_swallowed() -> None:
+    class InterruptedTimezone(tzinfo):
+        def utcoffset(self, dt: datetime | None) -> timedelta | None:
+            raise KeyboardInterrupt
+
+        def dst(self, dt: datetime | None) -> timedelta | None:
+            return timedelta(0)
+
+    with pytest.raises(KeyboardInterrupt):
+        evaluate([case()], cutoff=datetime(2026, 1, 2, tzinfo=InterruptedTimezone()))
 
 
 def test_empty_sample_is_not_a_passing_score() -> None:

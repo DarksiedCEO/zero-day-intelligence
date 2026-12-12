@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta, tzinfo
 
 import pytest
 
@@ -36,6 +36,41 @@ def test_timestamp_requires_aware_and_normalizes_utc():
     with pytest.raises(ValueError):
         _time(datetime(2026, 1, 1))
     assert _time(datetime(2026, 1, 1, tzinfo=UTC)).tzinfo is UTC
+
+
+@pytest.mark.parametrize("fault", [TypeError, RuntimeError])
+def test_faulty_timezone_clock_fails_closed_before_queue_io(fault):
+    class BrokenTimezone(tzinfo):
+        def utcoffset(self, dt):
+            raise fault("untrusted timezone detail")
+
+        def dst(self, dt):
+            return timedelta(0)
+
+    now = datetime(2026, 1, 1, tzinfo=BrokenTimezone())
+    job = Job("t", "m", "j", "{}", 1, 1, JobStatus.RUNNING, None, None)
+    queue = JobQueue.__new__(JobQueue)  # Any database access would fail here.
+    for operation in (
+        lambda: _time(now),
+        lambda: JobLease(job, "worker", "token", 1, now),
+        lambda: queue.claim("t", "m", "worker", now=now),
+        lambda: queue.recover("t", "m", now=now),
+    ):
+        with pytest.raises(ValueError) as exc:
+            operation()
+        assert "untrusted timezone detail" not in str(exc.value)
+
+
+def test_queue_timestamp_does_not_swallow_interrupt():
+    class InterruptedTimezone(tzinfo):
+        def utcoffset(self, dt):
+            raise KeyboardInterrupt
+
+        def dst(self, dt):
+            return timedelta(0)
+
+    with pytest.raises(KeyboardInterrupt):
+        _time(datetime(2026, 1, 1, tzinfo=InterruptedTimezone()))
 
 
 def test_models_are_frozen():
