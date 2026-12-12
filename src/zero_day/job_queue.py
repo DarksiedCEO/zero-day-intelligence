@@ -193,6 +193,55 @@ def _scope(tenant: str, mission: str, *job_ids: str) -> None:
         _identifier(value)
 
 
+_QUEUE_DEFINITION = sql.SQL(
+    "tenant TEXT NOT NULL, mission TEXT NOT NULL, job_id TEXT NOT NULL, "
+    "payload TEXT NOT NULL, max_attempts INTEGER NOT NULL "
+    "CHECK(max_attempts BETWEEN 1 AND 3), "
+    "attempts INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL, "
+    "result TEXT, error_code TEXT, "
+    "worker_id TEXT, token TEXT, expires_at TIMESTAMPTZ, "
+    "PRIMARY KEY(tenant,mission,job_id), "
+    "CHECK(attempts BETWEEN 0 AND max_attempts), "
+    "CHECK(status IN ('QUEUED','RUNNING','SUCCEEDED','FAILED','HELD'))"
+)
+
+
+def _queue_shape(db: Any, relation: int) -> tuple[Any, Any, Any]:
+    columns = db.execute(
+        """
+        SELECT a.attnum,a.attname,a.atttypid,a.atttypmod,a.attnotnull,a.attcollation,
+               a.atthasdef,pg_get_expr(d.adbin,d.adrelid),a.attidentity,a.attgenerated,
+               a.attisdropped,a.attacl
+        FROM pg_attribute a LEFT JOIN pg_attrdef d
+          ON d.adrelid=a.attrelid AND d.adnum=a.attnum
+        WHERE a.attrelid=%s AND a.attnum>0 ORDER BY a.attnum LIMIT 13
+        """,
+        (relation,),
+    ).fetchall()
+    constraints = db.execute(
+        """
+        SELECT contype,conkey,pg_get_expr(conbin,conrelid),condeferrable,condeferred,
+               convalidated,connoinherit,conenforced
+        FROM pg_constraint WHERE conrelid=%s
+        ORDER BY contype,conkey,pg_get_expr(conbin,conrelid) LIMIT 5
+        """,
+        (relation,),
+    ).fetchall()
+    indexes = db.execute(
+        """
+        SELECT i.indnatts,i.indnkeyatts,i.indisunique,i.indnullsnotdistinct,i.indisprimary,
+               i.indisexclusion,i.indimmediate,i.indisvalid,i.indisready,i.indislive,
+               i.indkey::smallint[],i.indclass::oid[],i.indcollation::oid[],
+               i.indoption::smallint[],pg_get_expr(i.indexprs,i.indrelid),
+               pg_get_expr(i.indpred,i.indrelid),c.relam
+        FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
+        WHERE i.indrelid=%s ORDER BY i.indisprimary DESC,i.indexrelid LIMIT 2
+        """,
+        (relation,),
+    ).fetchall()
+    return columns, constraints, indexes
+
+
 class JobQueue:
     def __init__(self, config: PostgresConfig, *, schema: str):
         ensure_lab_schema(config, schema)
@@ -201,26 +250,52 @@ class JobQueue:
         self.table = sql.Identifier(schema, "jobs")
         try:
             with config.connect() as db:
+                db.execute("SET LOCAL search_path TO pg_catalog")
                 lock_key = int.from_bytes(
                     hashlib.sha256((schema + ":jobs").encode()).digest()[:8], "big", signed=True
                 )
                 db.execute("SELECT pg_advisory_xact_lock(%s)", (lock_key,))
-                db.execute(
-                    sql.SQL(
-                        "CREATE TABLE IF NOT EXISTS {} ("
-                        "tenant TEXT NOT NULL, mission TEXT NOT NULL, job_id TEXT NOT NULL, "
-                        "payload TEXT NOT NULL, max_attempts INTEGER NOT NULL "
-                        "CHECK(max_attempts BETWEEN 1 AND 3), "
-                        "attempts INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL, "
-                        "result TEXT, error_code TEXT, "
-                        "worker_id TEXT, token TEXT, expires_at TIMESTAMPTZ, "
-                        "PRIMARY KEY(tenant,mission,job_id), "
-                        "CHECK(attempts BETWEEN 0 AND max_attempts), "
-                        "CHECK(status IN ('QUEUED','RUNNING','SUCCEEDED','FAILED','HELD')))"
-                    ).format(self.table)
-                )
+                relation_row = db.execute(
+                    "SELECT to_regclass(%s)::oid", (schema + ".jobs",)
+                ).fetchone()
+                if relation_row is None:
+                    raise QueueConflict("queue relation lookup unavailable")
+                relation = relation_row[0]
+                if relation is None:
+                    db.execute(
+                        sql.SQL("CREATE TABLE {} ({})").format(self.table, _QUEUE_DEFINITION)
+                    )
+                self._validate_installation(db)
         except psycopg.Error:
             raise PostgresUnavailable("queue initialization failed") from None
+
+    def _validate_installation(self, db: Any) -> None:
+        row = db.execute(
+            """
+            SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+            WHERE n.nspname=%s AND c.relname='jobs' AND c.relkind='r'
+              AND c.relpersistence='p' AND c.relowner=current_user::regrole
+              AND NOT c.relrowsecurity AND NOT c.relforcerowsecurity
+              AND NOT c.relhasrules AND c.relacl IS NULL
+              AND NOT EXISTS(SELECT 1 FROM pg_inherits
+                             WHERE c.oid IN (inhrelid,inhparent))
+              AND NOT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=c.oid)
+            """,
+            (self.schema,),
+        ).fetchone()
+        if row is None:
+            raise QueueConflict("unexpected queue relation")
+        db.execute(
+            sql.SQL("CREATE TEMP TABLE queue_shape ({}) ON COMMIT DROP").format(
+                _QUEUE_DEFINITION
+            )
+        )
+        template_row = db.execute("SELECT 'pg_temp.queue_shape'::regclass::oid").fetchone()
+        if template_row is None or template_row[0] is None:
+            raise QueueConflict("queue shape template unavailable")
+        template = template_row[0]
+        if _queue_shape(db, row[0]) != _queue_shape(db, template):
+            raise QueueConflict("unexpected queue table shape")
 
     def _sql(self, text: str) -> sql.Composed:
         return sql.SQL(text.replace("@columns", _COLUMNS)).format(self.table)

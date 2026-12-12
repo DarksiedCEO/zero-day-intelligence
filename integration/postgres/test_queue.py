@@ -9,6 +9,7 @@ import pytest
 from psycopg import sql
 
 from zero_day.job_queue import MAX_RECOVERY_TARGETS, JobQueue, JobStatus, QueueConflict
+from zero_day.postgres import ensure_lab_schema
 
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
@@ -33,6 +34,114 @@ def test_enqueue_idempotency_and_scope(queue):
     assert queue.complete(lease, result={"ok": True}, now=NOW).status == JobStatus.SUCCEEDED
     with pytest.raises(QueueConflict):
         queue.complete(lease, result={}, now=NOW)
+
+
+@pytest.mark.parametrize(
+    "drift",
+    [
+        "column", "many_columns", "type", "check", "many_checks", "primary",
+        "default", "index", "trigger", "rls", "acl", "column_acl",
+    ],
+)
+def test_reopen_rejects_counterfeit_queue_table_without_repair(queue, drift):
+    original = queue.enqueue("tenant", "mission", "sentinel", {"value": 1})
+    with queue._db() as db:
+        if drift == "column":
+            db.execute(sql.SQL("ALTER TABLE {} ADD COLUMN bypass TEXT").format(queue.table))
+        elif drift == "many_columns":
+            for i in range(30):
+                db.execute(
+                    sql.SQL("ALTER TABLE {} ADD COLUMN {} TEXT").format(
+                        queue.table, sql.Identifier(f"extra_{i}")
+                    )
+                )
+        elif drift == "type":
+            db.execute(
+                sql.SQL("ALTER TABLE {} ALTER COLUMN payload TYPE VARCHAR(100)").format(
+                    queue.table
+                )
+            )
+        elif drift == "check":
+            name = db.execute(
+                "SELECT conname FROM pg_constraint WHERE conrelid=to_regclass(%s) "
+                "AND contype='c' AND conkey=%s::smallint[]",
+                (queue.schema + ".jobs", [5]),
+            ).fetchone()
+            assert name is not None
+            db.execute(
+                sql.SQL("ALTER TABLE {} DROP CONSTRAINT {}").format(
+                    queue.table, sql.Identifier(name[0])
+                )
+            )
+        elif drift == "many_checks":
+            for i in range(30):
+                db.execute(
+                    sql.SQL("ALTER TABLE {} ADD CONSTRAINT {} CHECK (tenant IS NOT NULL)").format(
+                        queue.table, sql.Identifier(f"extra_check_{i}")
+                    )
+                )
+        elif drift == "primary":
+            name = db.execute(
+                "SELECT conname FROM pg_constraint WHERE conrelid=to_regclass(%s) "
+                "AND contype='p'",
+                (queue.schema + ".jobs",),
+            ).fetchone()
+            assert name is not None
+            db.execute(
+                sql.SQL("ALTER TABLE {} DROP CONSTRAINT {}").format(
+                    queue.table, sql.Identifier(name[0])
+                )
+            )
+        elif drift == "default":
+            db.execute(
+                sql.SQL("ALTER TABLE {} ALTER COLUMN attempts DROP DEFAULT").format(queue.table)
+            )
+        elif drift == "index":
+            db.execute(
+                sql.SQL("CREATE INDEX {} ON {} (job_id)").format(
+                    sql.Identifier("extra_" + uuid4().hex), queue.table
+                )
+            )
+        elif drift == "trigger":
+            db.execute(
+                sql.SQL(
+                    "CREATE TRIGGER extra BEFORE UPDATE ON {} FOR EACH ROW "
+                    "EXECUTE FUNCTION pg_catalog.suppress_redundant_updates_trigger()"
+                ).format(queue.table)
+            )
+        elif drift == "rls":
+            db.execute(sql.SQL("ALTER TABLE {} ENABLE ROW LEVEL SECURITY").format(queue.table))
+        elif drift == "column_acl":
+            db.execute(sql.SQL("GRANT SELECT (payload) ON {} TO PUBLIC").format(queue.table))
+        else:
+            db.execute(sql.SQL("GRANT SELECT ON {} TO PUBLIC").format(queue.table))
+    with pytest.raises(QueueConflict, match="unexpected queue"):
+        JobQueue(queue.config, schema=queue.schema)
+    with queue._db() as db:
+        stored = db.execute(
+            sql.SQL("SELECT tenant,mission,job_id,payload FROM {} WHERE job_id=%s").format(
+                queue.table
+            ),
+            ("sentinel",),
+        ).fetchone()
+    assert stored == (original.tenant, original.mission, original.job_id, original.payload_json)
+
+
+def test_reopen_rejects_preexisting_view_without_modifying_it(pg_config):
+    schema = "genesis_queue_" + uuid4().hex
+    ensure_lab_schema(pg_config, schema)
+    with pg_config.connect() as db:
+        db.execute(
+            sql.SQL("CREATE VIEW {} AS SELECT 'decoy'::text AS tenant").format(
+                sql.Identifier(schema, "jobs")
+            )
+        )
+    with pytest.raises(QueueConflict, match="unexpected queue relation"):
+        JobQueue(pg_config, schema=schema)
+    with pg_config.connect() as db:
+        row = db.execute("SELECT relkind FROM pg_class WHERE oid=to_regclass(%s)",
+                         (schema + ".jobs",)).fetchone()
+    assert row == ("v",)
 
 
 def test_inspect_is_nonmutating_bounded_snapshot(queue):
