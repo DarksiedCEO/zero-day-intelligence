@@ -8,7 +8,7 @@ from uuid import uuid4
 import pytest
 from psycopg import sql
 
-from zero_day.job_queue import JobQueue, JobStatus, QueueConflict
+from zero_day.job_queue import MAX_RECOVERY_TARGETS, JobQueue, JobStatus, QueueConflict
 
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
@@ -190,3 +190,71 @@ def test_oversized_stored_result_is_masked_before_retry(queue):
         assert row[7] == "", "oversized result must not be transferred to Python"
     with pytest.raises(QueueConflict, match="stored queue state is unavailable"):
         queue.retry("tenant", "mission", "failed")
+
+
+@pytest.mark.parametrize("column", ["payload", "result"])
+def test_recovery_rejects_oversized_stored_body_before_update(queue, column):
+    queue.enqueue("tenant", "mission", "damaged", {}, 1)
+    lease = queue.claim("tenant", "mission", "worker", now=NOW, lease_seconds=1)
+    assert lease is not None
+    oversized = '{"x":"' + "x" * 65536 + '"}'
+    with queue._db() as db:
+        db.execute(
+            sql.SQL("UPDATE {} SET {}=%s WHERE tenant=%s AND mission=%s AND job_id=%s")
+            .format(queue.table, sql.Identifier(column)),
+            (oversized, "tenant", "mission", "damaged"),
+        )
+    expired = NOW + timedelta(seconds=1)
+    with queue._db() as db:
+        with pytest.raises(QueueConflict, match="recovery target set is unavailable"):
+            queue._recover(db, "tenant", "mission", expired)
+        stored_payload, stored_result, size_ok = db.execute(
+            "SELECT payload,result,body_size_ok FROM pg_temp.genesis_recovery_targets"
+        ).fetchone()
+        assert size_ok is False
+        assert (stored_payload if column == "payload" else stored_result) == "", (
+            "oversized text must be masked before TEMP materialization"
+        )
+    with queue._db() as db:
+        assert db.execute(
+            sql.SQL("SELECT status,token,worker_id FROM {} WHERE tenant=%s AND mission=%s")
+            .format(queue.table),
+            ("tenant", "mission"),
+        ).fetchone() == ("RUNNING", lease.token, "worker")
+    queue.enqueue("tenant", "healthy", "normal", {}, 1)
+    queue.claim("tenant", "healthy", "worker", now=NOW, lease_seconds=1)
+    assert queue.recover("tenant", "healthy", now=expired) == 1
+
+
+def test_recovery_target_count_is_bounded_and_atomic(queue):
+    expired = NOW + timedelta(seconds=1)
+    with queue._db() as db:
+        db.execute(
+            sql.SQL(
+                "INSERT INTO {} (tenant,mission,job_id,payload,max_attempts,attempts,"
+                "status,worker_id,token,expires_at) "
+                "SELECT %s,%s,'job-'||n,'{{}}',1,1,'RUNNING','worker','token',%s "
+                "FROM generate_series(0,%s) AS n"
+            ).format(queue.table),
+            ("tenant", "bulk", NOW, MAX_RECOVERY_TARGETS),
+        )
+    with pytest.raises(QueueConflict, match="recovery target set is unavailable"):
+        queue.recover("tenant", "bulk", now=expired)
+    with queue._db() as db:
+        assert db.execute(
+            sql.SQL("SELECT count(*) FROM {} WHERE tenant=%s AND mission=%s "
+                    "AND status='RUNNING'").format(queue.table),
+            ("tenant", "bulk"),
+        ).fetchone() == (MAX_RECOVERY_TARGETS + 1,)
+        db.execute(
+            sql.SQL("DELETE FROM {} WHERE tenant=%s AND mission=%s AND job_id=%s")
+            .format(queue.table),
+            ("tenant", "bulk", f"job-{MAX_RECOVERY_TARGETS}"),
+        )
+    assert queue.recover("tenant", "bulk", now=expired) == MAX_RECOVERY_TARGETS
+    with queue._db() as db:
+        assert db.execute(
+            sql.SQL("SELECT count(*) FROM {} WHERE tenant=%s AND mission=%s "
+                    "AND status='HELD'").format(queue.table),
+            ("tenant", "bulk"),
+        ).fetchone() == (MAX_RECOVERY_TARGETS,)

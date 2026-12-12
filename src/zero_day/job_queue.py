@@ -32,6 +32,7 @@ class JobStatus(StrEnum):
 
 
 MAX_JOB_JSON_BYTES = 65_536
+MAX_RECOVERY_TARGETS = 128
 
 
 def _payload(value: dict[str, Any]) -> str:
@@ -284,24 +285,33 @@ class JobQueue:
             return self._confirmed(db, self._expected(expected))
 
     def _recover(self, db: Any, tenant: str, mission: str, now: datetime) -> int:
-        # A server-local target set retains exact expected rows without an
-        # unbounded Python fetch. It belongs only to this fresh transaction and
-        # is dropped at commit/rollback; SQL timeouts still apply. This is not a
-        # production disk quota or a least-privilege TEMP qualification.
+        # Retain at most one excess row so a large expired set fails closed
+        # before DML. Mask oversized stored bodies in SQL before the TEMP
+        # snapshot; exact text confirmation remains available for valid rows.
+        # This is a per-call bound, not a production disk quota.
         db.execute(
             self._sql(
                 "CREATE TEMP TABLE genesis_recovery_targets ON COMMIT DROP AS "
-                "SELECT job_id,payload,max_attempts,attempts,result,error_code FROM {} "
+                "SELECT job_id,CASE WHEN octet_length(payload) BETWEEN 1 AND 65536 "
+                "THEN payload ELSE '' END AS payload,max_attempts,attempts,"
+                "CASE WHEN result IS NULL OR octet_length(result) BETWEEN 1 AND 65536 "
+                "THEN result ELSE '' END AS result,error_code,"
+                "(octet_length(payload) BETWEEN 1 AND 65536 AND "
+                "(result IS NULL OR octet_length(result) BETWEEN 1 AND 65536)) "
+                "AS body_size_ok FROM {} "
                 "WHERE tenant=%s AND mission=%s AND status='RUNNING' AND expires_at<=%s "
-                "ORDER BY job_id FOR UPDATE"
+                "ORDER BY job_id LIMIT %s FOR UPDATE"
             ),
-            (tenant, mission, now),
+            (tenant, mission, now, MAX_RECOVERY_TARGETS + 1),
         )
-        target_count = db.execute(
-            "SELECT count(*) FROM pg_temp.genesis_recovery_targets"
-        ).fetchone()[0]
+        target_count, sizes_ok = db.execute(
+            "SELECT count(*),coalesce(bool_and(body_size_ok),true) "
+            "FROM pg_temp.genesis_recovery_targets"
+        ).fetchone()
         if target_count == 0:
             return 0
+        if target_count > MAX_RECOVERY_TARGETS or sizes_ok is not True:
+            raise QueueConflict("queue recovery target set is unavailable")
         written = db.execute(
             self._sql(
                 "UPDATE {} SET status='HELD',token=NULL,worker_id=NULL,"
