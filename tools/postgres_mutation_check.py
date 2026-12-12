@@ -525,6 +525,42 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "evidence-table-grant-check-omitted",
+        "postgres_evidence.py",
+        "AND NOT c.relhasrules AND c.relacl IS NULL",
+        "AND NOT c.relhasrules",
+        "../integration/postgres/test_evidence.py::"
+        "test_reopen_rejects_counterfeit_evidence_relations_without_repair[table_grant-evidence_journal]",
+    ),
+    Mutation(
+        "evidence-column-grant-check-omitted",
+        "postgres_evidence.py",
+        "attidentity,attgenerated,attisdropped,attacl IS NULL",
+        "attidentity,attgenerated,attisdropped,TRUE",
+        "../integration/postgres/test_evidence.py::"
+        "test_reopen_rejects_counterfeit_evidence_relations_without_repair[grant-evidence_journal]",
+    ),
+    Mutation(
+        "evidence-table-shape-comparison-omitted",
+        "postgres_evidence.py",
+        "if _evidence_shape(db, row[0]) != template_shape:",
+        "if False:",
+        "../integration/postgres/test_evidence.py::"
+        "test_reopen_rejects_counterfeit_evidence_relations_without_repair[column-evidence_journal]",
+    ),
+    Mutation(
+        "evidence-trigger-check-omitted",
+        "postgres_evidence.py",
+        "AND NOT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=c.oid)",
+        "AND TRUE",
+        "../integration/postgres/test_evidence.py::"
+        "test_reopen_rejects_counterfeit_evidence_relations_without_repair[trigger-evidence_journal]",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):
