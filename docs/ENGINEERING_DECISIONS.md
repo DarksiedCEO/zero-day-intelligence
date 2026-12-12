@@ -809,3 +809,18 @@ source and normal owned-server shutdown. The retained packet's verifier
 passed and three altered-packet controls were rejected. This measures the
 named builder-side detectors, not exhaustive attack resistance or
 independent AEGIS qualification.
+
+## D082 — Reject counterfeit forecast storage at startup
+
+The forecast book previously accepted any preexisting `forecast_books`
+relation after `CREATE TABLE IF NOT EXISTS`. At `cbf0b44`, its constructor
+compares a bounded catalog snapshot with a canonical temporary table under
+the existing schema lock and rejects changed type, owner, columns,
+constraints, index, grants, RLS, rules, triggers or inheritance without
+repair. Focused owned PostgreSQL tests passed 51/51 per interpreter,
+including preserved stored rows. The first full unit run exposed four
+stale mutation-catalog count assertions. At corrected pin `1dcf11c`,
+both interpreters passed 1,596 unit tests, 356 selected PostgreSQL tests,
+and 101 local replay verifiers. A malicious database owner can still
+change the table after construction; forecast-specific mutation
+calibration is pending.

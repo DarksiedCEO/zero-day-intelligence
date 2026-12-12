@@ -1,5 +1,38 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
+## Latest local-only forecast-storage schema checkpoint
+
+Runtime source commit `cbf0b44` makes the owned PostgreSQL `forecast_books`
+relation fail closed on preexisting counterfeit or drifted schema. Under
+its existing advisory lock, a bounded catalog snapshot is compared with
+a canonical temporary table. Owner, persistence, RLS, rules, triggers,
+table and column grants, inheritance, columns/defaults, checks, primary
+key and index shape are covered without dropping or repairing stored rows.
+The database owner can still alter the table after initialization. The
+focused owned PostgreSQL suite passed 51/51 on both Python versions,
+including row preservation and excessive metadata cases.
+
+The first full unit run at `cbf0b44` had 1,591 passes and four failures:
+existing mutation-catalog tests still expected 55 entries after the prior
+four evidence guards brought the catalog to 59. The tests now pin the
+59-entry roster and the four new detector names; 21 mutation-runner tests
+passed on each interpreter. The failed report remains locally at
+`artifacts/native-unit-cbf-312`.
+
+| Source-bound check at corrected pin `1dcf11c` | Python 3.12 | Python 3.14 | Packet |
+| --- | --- | --- | --- |
+| Full unit profile | 1,596 pass; zero fail/error/skip | 1,596 pass; zero fail/error/skip | [Unit](../assurance/native-unit-1dc/README.md) |
+| Selected PostgreSQL profile v7 | 356 pass; zero fail/error/skip | 356 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-1dc/README.md) |
+| Local workflow replay | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-1dc/README.md) |
+
+All three packet verifiers passed and 11/11 altered-packet controls were
+rejected. The earlier 59/59 PostgreSQL mutation campaign at `a096338`
+predates the forecast-table change; forecast-specific calibration is not
+claimed here. These are same-team offline builder results. Hosted CI,
+independent AEGIS Crew/Red Team dispatch, protected holdout custody,
+authorized real data/provider work and a distinct signer remain HELD.
+Production is **NOT_CERTIFIED**. No GitHub action occurred.
+
 ## Latest local-only evidence-storage schema checkpoint
 
 Runtime source commit `1f99cb83ccdeac150a2b430e6a9dae0ea0d5cc28`, tree
