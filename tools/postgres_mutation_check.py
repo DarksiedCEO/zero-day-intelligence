@@ -561,6 +561,42 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "forecast-table-grant-check-omitted",
+        "postgres_forecast_book.py",
+        "AND NOT c.relhasrules AND c.relacl IS NULL",
+        "AND NOT c.relhasrules",
+        "../integration/postgres/test_forecast_book.py::"
+        "test_reopen_rejects_counterfeit_forecast_relation_without_repair[table_grant]",
+    ),
+    Mutation(
+        "forecast-column-grant-check-omitted",
+        "postgres_forecast_book.py",
+        "attidentity,attgenerated,attisdropped,attacl IS NULL",
+        "attidentity,attgenerated,attisdropped,TRUE",
+        "../integration/postgres/test_forecast_book.py::"
+        "test_reopen_rejects_counterfeit_forecast_relation_without_repair[column_grant]",
+    ),
+    Mutation(
+        "forecast-table-shape-comparison-omitted",
+        "postgres_forecast_book.py",
+        "if _forecast_shape(db, row[0]) != shape:",
+        "if False:",
+        "../integration/postgres/test_forecast_book.py::"
+        "test_reopen_rejects_counterfeit_forecast_relation_without_repair[column]",
+    ),
+    Mutation(
+        "forecast-trigger-check-omitted",
+        "postgres_forecast_book.py",
+        "AND NOT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=c.oid)",
+        "AND TRUE",
+        "../integration/postgres/test_forecast_book.py::"
+        "test_reopen_rejects_counterfeit_forecast_relation_without_repair[trigger]",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):
