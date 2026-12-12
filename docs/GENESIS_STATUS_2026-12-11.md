@@ -36,6 +36,14 @@ protected answer custody, or actual AEGIS specialist dispatch.
 | Local workflow replay | 101/101 retained verifiers and a fresh persisted synthetic `NO_DISCOVERY` mission | 101/101 retained verifiers and a fresh persisted synthetic `NO_DISCOVERY` mission | [Replay packet](../assurance/local-replay-f079/README.md) |
 | Reviewer capsule focused native tests | 68 passed | 68 passed | Local test output; no independent qualification |
 
+After the evidence commit, the clean-pin mutation campaign ran at
+`d722f1c555ba031ab68613c828a92e351ee72181`, tree
+`8dc44b6eb55c153601027e1492b4f97d4ab887ab`. It killed **43/43** planted
+defects with **43 passing clean baselines**, including the original **13/13**
+calibration mutants. The [mutation packet](../assurance/mutations-d722/README.md)
+retains the raw process and JUnit records; its exact-pin verifier passed and
+three altered-packet controls were rejected. This is builder calibration only.
+
 The profiles used the explicit macOS 15.4 SDK. An earlier broad test attempt
 selected the host's incompatible macOS 27 SDK and encountered linker failures;
 two replay tests also ran while their source was being revised. That attempt
