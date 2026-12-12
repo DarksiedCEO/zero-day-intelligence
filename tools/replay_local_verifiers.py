@@ -121,6 +121,7 @@ def _negative_history(directory: int) -> dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix="replay-ledger-") as temporary:
         database = Path(temporary) / "negative.sqlite"
         database.write_bytes(raw)
+        database.chmod(0o600)
         events = Ledger(database).history("laboratory", "synthetic-negative")
     with sqlite3.connect(":memory:") as db:
         db.deserialize(raw)
