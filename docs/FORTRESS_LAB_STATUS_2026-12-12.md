@@ -16,7 +16,7 @@ counted as a pass.
 | Full source-bound unit profile | 1,516 pass; 0 fail/error/skip | 1,516 pass; 0 fail/error/skip | [Retained packet](../assurance/native-unit-253/README.md) |
 | Selected PostgreSQL profile | 288 pass; 0 fail/error/skip | 288 pass; 0 fail/error/skip | [Retained packet](../assurance/selected-postgres-253/README.md) |
 | Local workflow replay | 101/101 verifiers plus synthetic negative | 101/101 verifiers plus synthetic negative | [Retained packet](../assurance/local-replay-253/README.md) |
-| Clean-pin mutation run | 43/43 killed | Not run | Ignored local `artifacts/mutation-253/report.json` |
+| Clean-pin mutation run | 43/43 killed | Not run | [Retained packet](../assurance/mutations-253/README.md) |
 
 At the later local evidence commit `efe7f05d2e2fd63f79cd30ff0e969db61ebcc823`
 (tree `55ca8285618fe51cffcf9dd64c59eba56acd8c24`), the owned PostgreSQL
