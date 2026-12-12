@@ -209,7 +209,7 @@ def test_recovery_rejects_oversized_stored_body_before_update(queue, column):
         with pytest.raises(QueueConflict, match="recovery target set is unavailable"):
             queue._recover(db, "tenant", "mission", expired)
         stored_payload, stored_result, size_ok = db.execute(
-            "SELECT payload,result,body_size_ok FROM pg_temp.genesis_recovery_targets"
+            "SELECT payload,result,target_shape_ok FROM pg_temp.genesis_recovery_targets"
         ).fetchone()
         assert size_ok is False
         assert (stored_payload if column == "payload" else stored_result) == "", (
@@ -224,6 +224,42 @@ def test_recovery_rejects_oversized_stored_body_before_update(queue, column):
     queue.enqueue("tenant", "healthy", "normal", {}, 1)
     queue.claim("tenant", "healthy", "worker", now=NOW, lease_seconds=1)
     assert queue.recover("tenant", "healthy", now=expired) == 1
+
+
+@pytest.mark.parametrize(
+    ("column", "value"),
+    [
+        ("job_id", "x" * 65),
+        ("error_code", "x" * 65536),
+        ("job_id", "!"),
+        ("error_code", "!"),
+    ],
+)
+def test_recovery_rejects_invalid_stored_identifiers_before_update(queue, column, value):
+    queue.enqueue("tenant", "mission", "damaged", {}, 1)
+    lease = queue.claim("tenant", "mission", "worker", now=NOW, lease_seconds=1)
+    assert lease is not None
+    with queue._db() as db:
+        db.execute(
+            sql.SQL("UPDATE {} SET {}=%s WHERE tenant=%s AND mission=%s AND job_id=%s")
+            .format(queue.table, sql.Identifier(column)),
+            (value, "tenant", "mission", "damaged"),
+        )
+    with queue._db() as db:
+        with pytest.raises(QueueConflict, match="recovery target set is unavailable"):
+            queue._recover(db, "tenant", "mission", NOW + timedelta(seconds=1))
+        stored_id, stored_error, shape_ok = db.execute(
+            "SELECT job_id,error_code,target_shape_ok FROM pg_temp.genesis_recovery_targets"
+        ).fetchone()
+        expected = value if len(value) <= 64 else ""
+        assert (stored_id if column == "job_id" else stored_error) == expected
+        assert shape_ok is (len(value) <= 64)
+    with queue._db() as db:
+        assert db.execute(
+            sql.SQL("SELECT status,token,worker_id FROM {} WHERE tenant=%s AND mission=%s")
+            .format(queue.table),
+            ("tenant", "mission"),
+        ).fetchone() == ("RUNNING", lease.token, "worker")
 
 
 def test_recovery_target_count_is_bounded_and_atomic(queue):

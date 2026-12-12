@@ -288,30 +288,45 @@ class JobQueue:
         # Retain at most one excess row so a large expired set fails closed
         # before DML. Mask oversized stored bodies in SQL before the TEMP
         # snapshot; exact text confirmation remains available for valid rows.
+        # The bounded sort key preserves the prior order for valid identifiers.
         # This is a per-call bound, not a production disk quota.
         db.execute(
             self._sql(
                 "CREATE TEMP TABLE genesis_recovery_targets ON COMMIT DROP AS "
-                "SELECT job_id,CASE WHEN octet_length(payload) BETWEEN 1 AND 65536 "
+                "SELECT CASE WHEN octet_length(job_id) BETWEEN 1 AND 64 "
+                "THEN job_id ELSE '' END AS job_id,"
+                "CASE WHEN octet_length(payload) BETWEEN 1 AND 65536 "
                 "THEN payload ELSE '' END AS payload,max_attempts,attempts,"
                 "CASE WHEN result IS NULL OR octet_length(result) BETWEEN 1 AND 65536 "
-                "THEN result ELSE '' END AS result,error_code,"
-                "(octet_length(payload) BETWEEN 1 AND 65536 AND "
-                "(result IS NULL OR octet_length(result) BETWEEN 1 AND 65536)) "
-                "AS body_size_ok FROM {} "
+                "THEN result ELSE '' END AS result,"
+                "CASE WHEN error_code IS NULL OR octet_length(error_code) BETWEEN 1 AND 64 "
+                "THEN error_code ELSE '' END AS error_code,"
+                "(octet_length(job_id) BETWEEN 1 AND 64 AND "
+                "octet_length(payload) BETWEEN 1 AND 65536 AND "
+                "(result IS NULL OR octet_length(result) BETWEEN 1 AND 65536) AND "
+                "(error_code IS NULL OR octet_length(error_code) BETWEEN 1 AND 64)) "
+                "AS target_shape_ok FROM {} "
                 "WHERE tenant=%s AND mission=%s AND status='RUNNING' AND expires_at<=%s "
-                "ORDER BY job_id LIMIT %s FOR UPDATE"
+                "ORDER BY left(job_id,64) COLLATE \"C\",ctid LIMIT %s FOR UPDATE"
             ),
             (tenant, mission, now, MAX_RECOVERY_TARGETS + 1),
         )
-        target_count, sizes_ok = db.execute(
-            "SELECT count(*),coalesce(bool_and(body_size_ok),true) "
+        targets = db.execute(
+            "SELECT job_id,error_code,target_shape_ok "
             "FROM pg_temp.genesis_recovery_targets"
-        ).fetchone()
+        ).fetchall()
+        target_count = len(targets)
         if target_count == 0:
             return 0
-        if target_count > MAX_RECOVERY_TARGETS or sizes_ok is not True:
+        if target_count > MAX_RECOVERY_TARGETS or any(not row[2] for row in targets):
             raise QueueConflict("queue recovery target set is unavailable")
+        try:
+            for job_id, error_code, _ in targets:
+                _identifier(job_id)
+                if error_code is not None:
+                    _identifier(error_code)
+        except ValueError:
+            raise QueueConflict("queue recovery target set is unavailable") from None
         written = db.execute(
             self._sql(
                 "UPDATE {} SET status='HELD',token=NULL,worker_id=NULL,"
