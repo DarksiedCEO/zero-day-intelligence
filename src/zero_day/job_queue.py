@@ -39,24 +39,53 @@ def _payload(value: dict[str, Any]) -> str:
     if not isinstance(value, dict):
         raise ValueError("payload must be an object")
 
+    remaining = MAX_JOB_JSON_BYTES
+    nodes = 0
+
     def validate(item: Any) -> None:
+        nonlocal remaining, nodes
+        nodes += 1
+        if nodes > MAX_JOB_JSON_BYTES:
+            raise ValueError("payload exceeds 64 KiB")
         if type(item) is dict:
+            if len(item) > MAX_JOB_JSON_BYTES:
+                raise ValueError("payload exceeds 64 KiB")
             for key, child in item.items():
                 if type(key) is not str:
                     raise ValueError("JSON keys must be strings")
+                remaining -= len(key)
+                if remaining < 0:
+                    raise ValueError("payload exceeds 64 KiB")
                 validate(child)
         elif type(item) is list:
+            if len(item) > MAX_JOB_JSON_BYTES:
+                raise ValueError("payload exceeds 64 KiB")
             for child in item:
                 validate(child)
-        elif item is not None and type(item) not in (str, bool, int, float):
+        elif type(item) is str:
+            remaining -= len(item)
+            if remaining < 0:
+                raise ValueError("payload exceeds 64 KiB")
+        elif type(item) is int:
+            # Decimal output needs at least one digit per four value bits.
+            if item.bit_length() // 4 > remaining:
+                raise ValueError("payload exceeds 64 KiB")
+        elif item is not None and type(item) not in (bool, float):
             raise ValueError("non-JSON value")
 
     try:
         validate(value)
-        encoded = canonical(value)
-        if len(encoded.encode()) > MAX_JOB_JSON_BYTES:
-            raise ValueError("payload exceeds 64 KiB")
-        return encoded
+        # iterencode emits the same canonical JSON as dumps but lets us stop
+        # before materializing output larger than the queue's byte capacity.
+        encoder = json.JSONEncoder(sort_keys=True, separators=(",", ":"), allow_nan=False)
+        chunks: list[str] = []
+        encoded_bytes = 0
+        for chunk in encoder.iterencode(value):
+            encoded_bytes += len(chunk.encode("utf-8"))
+            if encoded_bytes > MAX_JOB_JSON_BYTES:
+                raise ValueError("payload exceeds 64 KiB")
+            chunks.append(chunk)
+        return "".join(chunks)
     except (TypeError, OverflowError, RecursionError) as exc:
         raise ValueError("invalid JSON payload") from exc
 

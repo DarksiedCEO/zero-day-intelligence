@@ -12,6 +12,7 @@ from zero_day.job_queue import (
     _scope,
     _time,
 )
+from zero_day.ledger import canonical
 
 
 def test_required_job_id_cannot_be_omitted_with_none():
@@ -30,6 +31,39 @@ def test_payload_is_finite_canonical_and_bounded():
     for value in ({"x": float("nan")}, {"x": float("inf")}, {"x": "a" * 65536}, []):
         with pytest.raises(ValueError):
             _payload(value)
+
+
+def test_payload_keeps_canonical_bytes_at_exact_limit():
+    value = {"x": "a" * (MAX_JOB_JSON_BYTES - len(canonical({"x": ""})))}
+    assert _payload(value) == canonical(value)
+    assert len(_payload(value).encode()) == MAX_JOB_JSON_BYTES
+    with pytest.raises(ValueError, match="exceeds 64 KiB"):
+        _payload({"x": value["x"] + "a"})
+
+
+def test_payload_rejects_obvious_overlimit_inputs_before_encoder(monkeypatch):
+    def unexpected_encode(self, value):
+        pytest.fail("obvious overlimit payload reached JSON encoder")
+
+    with monkeypatch.context() as guard:
+        guard.setattr("zero_day.job_queue.json.JSONEncoder.iterencode", unexpected_encode)
+        for value in ({"x": "a" * (MAX_JOB_JSON_BYTES + 1)},
+                      {"x": [None] * (MAX_JOB_JSON_BYTES + 1)}):
+            with pytest.raises(ValueError, match="exceeds 64 KiB"):
+                _payload(value)
+
+
+def test_payload_stops_incremental_encoding_before_large_result():
+    with pytest.raises(ValueError, match="exceeds 64 KiB"):
+        _payload({"x": [None] * 20_000})
+
+
+def test_payload_matches_canonical_for_supported_nested_values():
+    for value in (
+        {"z": [None, True, False, -12, 1.25, "é", "\n"], "a": {}},
+        {"nested": [{"x": "\u2028", "y": -0.0}], "empty": []},
+    ):
+        assert _payload(value) == canonical(value)
 
 
 def test_timestamp_requires_aware_and_normalizes_utc():
