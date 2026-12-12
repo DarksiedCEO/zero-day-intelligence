@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from verify import HERE, ROOT, verify
+from verify import HERE, ROOT, verify, verify_source_file
 
 
 def canonical(value: object) -> bytes:
@@ -59,8 +59,26 @@ def control(fault: str) -> None:
             )
 
 
+def auditor_source_control() -> None:
+    with tempfile.TemporaryDirectory(
+        prefix="queued-auditor-negative-", dir="/private/tmp"
+    ) as directory:
+        path = Path(directory) / "audit_source_laboratory.py"
+        path.write_bytes(
+            (ROOT / "tools/audit_source_laboratory.py").read_bytes() + b"\n# changed\n"
+        )
+        try:
+            verify_source_file("tools/audit_source_laboratory.py", path)
+        except ValueError as exc:
+            if "differs from producer pin" not in str(exc):
+                raise
+        else:
+            raise ValueError("modified auditor bytes were accepted")
+
+
 if __name__ == "__main__":
     verify()
     for name in ("attempt", "payload", "hmac"):
         control(name)
-    print("untampered packet accepted; 3/3 rehashed queued faults rejected")
+    auditor_source_control()
+    print("untampered packet accepted; 3/3 rehashed queue faults and auditor mutation rejected")

@@ -5,13 +5,42 @@ import json
 import os
 import stat
 import subprocess
+from functools import lru_cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+COMMIT = "105f29a7d6dbce29517a82cc35056afb75e84229"
 EXPECTED = {f"{abi}/{name}" for abi in ("312", "314") for name in (
     "summary.json", "cycles.jsonl", "heartbeat.json", "server/lifecycle.json"
 )}
+
+
+@lru_cache(maxsize=1)
+def source_paths() -> tuple[str, ...]:
+    result = subprocess.run(  # noqa: S603 -- fixed local Git with pinned commit
+        ["/usr/bin/git", "ls-tree", "-r", "--name-only", COMMIT,
+         "tools", "src/zero_day"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    )
+    paths = [line for line in result.stdout.splitlines() if line.endswith(".py")]
+    if (len(paths) != 53 or len(paths) != len(set(paths))
+            or any(not path.startswith(("tools/", "src/zero_day/"))
+                   or ".." in Path(path).parts for path in paths)):
+        raise ValueError("pinned Python source inventory differs")
+    return tuple(paths)
+
+
+def verify_source_file(path: str, candidate: Path | None = None) -> None:
+    if path not in source_paths():
+        raise ValueError("source path outside pinned inventory")
+    expected = subprocess.run(  # noqa: S603 -- fixed local Git with inventory path
+        ["/usr/bin/git", "show", f"{COMMIT}:{path}"], cwd=ROOT,
+        capture_output=True, check=True,
+    ).stdout
+    actual = (candidate if candidate is not None else ROOT / path).read_bytes()
+    if hashlib.sha256(actual).digest() != hashlib.sha256(expected).digest():
+        raise ValueError("local auditor or dependency differs from producer pin")
 
 
 def verify() -> dict[str, object]:
@@ -24,8 +53,10 @@ def verify() -> dict[str, object]:
         ["/usr/bin/git", "rev-parse", f"{commit}^{{tree}}"], cwd=ROOT,
         capture_output=True, text=True, check=True,
     ).stdout.strip()
-    if actual_tree != tree or set(manifest["files"]) != EXPECTED:
+    if commit != COMMIT or actual_tree != tree or set(manifest["files"]) != EXPECTED:
         raise ValueError("pin or inventory differs")
+    for path in source_paths():
+        verify_source_file(path)
     for name, expected in manifest["files"].items():
         path = HERE / "raw" / name
         mode = os.lstat(path).st_mode

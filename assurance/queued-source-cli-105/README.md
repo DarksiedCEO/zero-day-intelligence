@@ -8,7 +8,11 @@ The four producer/auditor interpreter combinations returned `CONSISTENT`.
 
 `raw/` retains each summary, canonical cycle stream, heartbeat metadata and
 owned-server lifecycle receipt. `manifest.json` binds their bytes. Run
-`verify.py` and `negative.py` in the local checkout. These are unsigned,
+`verify.py` and `negative.py` in the local checkout. The verifier checks all
+53 local tool and runtime Python files against the producer Git pin before
+running the auditor; a modified auditor file is an explicit negative control.
+This source check does not attest the host, Python interpreter, third-party
+packages or Git binary. These are unsigned,
 same-team builder records; the HMAC key and resolved outcomes never entered
 the queue. The auditor cannot authenticate the opaque HMAC tag without that
 key. Real data, independent assurance, hosted CI and certification remain

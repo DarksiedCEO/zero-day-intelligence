@@ -20,7 +20,10 @@ The direct-mode Python 3.12 command and audit also passed. The
 [queued command packet](../assurance/queued-source-cli-105/README.md) retains
 the canonical cycle streams, summaries, heartbeat metadata and owned-server
 lifecycle receipts. Its verifier passed, and three rehashed queue-receipt
-tamper controls were rejected at the semantic cycle check. These receipts
+tamper controls were rejected at the semantic cycle check. The packet
+verifier now binds all 53 local tool and runtime Python files to the
+producer Git pin before running the auditor; an altered auditor file was
+rejected. These receipts
 are unsigned same-team builder evidence; an opaque HMAC tag cannot be
 independently authenticated without its intentionally unexported key.
 
