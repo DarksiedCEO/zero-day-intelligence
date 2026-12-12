@@ -223,3 +223,10 @@ remain outside the live quota. The standalone evaluator change at `a12d408`
 caps samples at 4,096 even when a custom sequence underreports its length;
 focused tests passed 58/58 on both Python versions. These are builder checks
 and do not change the HELD / NOT_CERTIFIED assurance state.
+At combined source revision `00aee81e2be4b8062ccda58a6bdee2e6ce0deead`,
+tree `d63e33dc4ed7b38c968a457a5845405e78cf0fda`, the source-bound
+[native unit packet](../assurance/native-unit-00a/README.md) records 1,552
+passed, zero failures/errors/skips on each of Python 3.12 and 3.14. Its
+verifier and three altered-packet controls passed locally. The child output
+receipt recorded 1,793 captured bytes, below the new 16 MiB cap, in each run.
+This remains same-team builder evidence.
