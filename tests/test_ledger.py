@@ -177,6 +177,56 @@ def test_mission_execution_lock_is_nonblocking_and_releases(tmp_path):
         pass
 
 
+def test_mission_lock_refuses_permissive_directory(tmp_path):
+    ledger = Ledger(tmp_path / "run.sqlite")
+    directory = tmp_path / ".genesis-locks"
+    directory.mkdir()
+    directory.chmod(0o777)
+    with pytest.raises(LedgerConflict, match="private mission lock directory"):
+        with ledger.exclusive("tenant", "mission"):
+            pytest.fail("permissive lock directory was accepted")
+    assert list(directory.iterdir()) == []
+
+
+@pytest.mark.parametrize("kind", ["permissive", "fifo"])
+def test_mission_lock_refuses_unsafe_file(tmp_path, kind):
+    ledger = Ledger(tmp_path / "run.sqlite")
+    with ledger.exclusive("tenant", "mission"):
+        pass
+    lock = next((tmp_path / ".genesis-locks").glob("*.lock"))
+    if kind == "permissive":
+        lock.chmod(0o666)
+    else:
+        lock.unlink()
+        os.mkfifo(lock, 0o600)
+        source = Path(__file__).resolve().parents[1] / "src"
+        code = """
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from zero_day.ledger import Ledger, LedgerConflict
+try:
+    with Ledger(Path(sys.argv[2])).exclusive('tenant', 'mission'):
+        raise SystemExit(2)
+except LedgerConflict:
+    raise SystemExit(0)
+"""
+        try:
+            result = subprocess.run(  # noqa: S603 -- trusted local regression probe
+                [sys.executable, "-I", "-c", code, str(source), str(ledger.path)],
+                capture_output=True,
+                text=True,
+                timeout=3,
+            )
+        except subprocess.TimeoutExpired:
+            pytest.fail("FIFO lock open blocked past the regression deadline")
+        assert result.returncode == 0, result.stderr
+        return
+    with pytest.raises(LedgerConflict, match="private regular mission lock file"):
+        with ledger.exclusive("tenant", "mission"):
+            pytest.fail("unsafe lock file was accepted")
+
+
 def test_capacity_is_checked_before_execution(tmp_path):
     ledger = Ledger(tmp_path / "run.sqlite")
     register(ledger, limit=1)

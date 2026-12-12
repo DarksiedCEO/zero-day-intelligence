@@ -219,12 +219,28 @@ class Ledger:
         directory_fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         lock_fd = -1
         try:
+            directory_info = os.fstat(directory_fd)
+            if (
+                not stat.S_ISDIR(directory_info.st_mode)
+                or directory_info.st_uid != os.getuid()
+                or stat.S_IMODE(directory_info.st_mode) != 0o700
+            ):
+                raise LedgerConflict("private mission lock directory required")
             name = hashlib.sha256(canonical([tenant, mission]).encode()).hexdigest() + ".lock"
             lock_fd = os.open(
-                name, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600, dir_fd=directory_fd
+                name,
+                os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK,
+                0o600,
+                dir_fd=directory_fd,
             )
-            if os.fstat(lock_fd).st_nlink != 1:
-                raise LedgerConflict("hard-linked lock file rejected")
+            lock_info = os.fstat(lock_fd)
+            if (
+                not stat.S_ISREG(lock_info.st_mode)
+                or lock_info.st_uid != os.getuid()
+                or lock_info.st_nlink != 1
+                or stat.S_IMODE(lock_info.st_mode) != 0o600
+            ):
+                raise LedgerConflict("private regular mission lock file required")
             try:
                 fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError as exc:
