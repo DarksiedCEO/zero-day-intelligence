@@ -244,3 +244,9 @@ tree `57a3ef18d73c09032f2c3f96f58e1dd5f0fcf094`, the source-bound
 passed, zero failures/errors/skips on each of Python 3.12 and 3.14. Its
 verifier and three altered-packet controls passed locally. This is builder
 evidence, not independent assurance or certification.
+The later clean local revision `e726fb188fc612f72d117263addab48e9b8d4d46`,
+tree `54a474a842a3ff1af3db849222fea700f16079d9`, passed the
+[selected PostgreSQL profile](../assurance/selected-postgres-e726/README.md):
+288/288 on Python 3.12 and 288/288 on Python 3.14, with no failures, errors
+or skips. Its packet verifier and three altered-packet controls passed.
+These are source-bound same-team builder checks, not certification.
