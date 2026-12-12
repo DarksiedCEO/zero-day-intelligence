@@ -49,7 +49,7 @@ from zero_day.forecast_book import (  # noqa: E402
 from zero_day.ledger import ZERO, Event, Stage, _digest, canonical  # noqa: E402
 from zero_day.phased_controller import _PacketBuild  # noqa: E402
 from zero_day.preparation_dispatch import JOB_ID as PREPARATION_JOB_ID  # noqa: E402
-from zero_day.preparation_dispatch import _payload as preparation_payload  # noqa: E402
+from zero_day.preparation_dispatch import PAYLOAD_KIND  # noqa: E402
 from zero_day.preparation_dispatch import _result as preparation_result  # noqa: E402
 from zero_day.source_completion import (  # noqa: E402
     SourceCompletionPacket,
@@ -202,7 +202,13 @@ def verify_queue(
         )
         if name == "preparation":
             require(
-                payload == preparation_payload(preparation)
+                payload
+                == {
+                    "format_version": 1,
+                    "kind": PAYLOAD_KIND,
+                    "definition_sha256": prepared.definition_sha256,
+                    "request": preparation.model_dump(mode="json"),
+                }
                 and result == preparation_result(prepared)
             )
         else:

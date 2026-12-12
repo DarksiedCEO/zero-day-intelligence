@@ -37,12 +37,14 @@ def queued_fixture():
     completion = SourceCompletionRequest.model_validate_json(canonical(record["completion"]))
     packet = SourceCompletionPacket.model_validate_json(canonical(record["packet"]))
     key = bytes(range(32))
+    preparation_queue_payload = preparation_payload(preparation)
+    preparation_queue_payload["definition_sha256"] = prepared.definition_sha256
     jobs = {}
     for name, job_id, payload, result in (
         (
             "preparation",
             "source-preparation",
-            preparation_payload(preparation),
+            preparation_queue_payload,
             preparation_result(prepared),
         ),
         (
@@ -68,6 +70,20 @@ def queued_fixture():
 
 def test_queued_acknowledgements_match_durable_packet():
     auditor.verify_queue(*queued_fixture())
+
+
+def test_queued_preparation_uses_recorded_runtime_digest():
+    record, preparation, prepared, completion, packet = queued_fixture()
+    # The producer's runtime identity may differ from the auditor's Python.
+    # Full cycle audit separately verifies this digest against the pinned build.
+    other_digest = "a" * 64
+    prepared = prepared.model_copy(update={"definition_sha256": other_digest})
+    job = record["queue_acknowledgements"]["preparation"]
+    payload = json.loads(job["payload_json"])
+    payload["definition_sha256"] = other_digest
+    job["payload_json"] = canonical(payload)
+    job["result_json"] = canonical(preparation_result(prepared))
+    auditor.verify_queue(record, preparation, prepared, completion, packet)
 
 
 def test_unknown_internal_dispatch_mode_fails_closed():

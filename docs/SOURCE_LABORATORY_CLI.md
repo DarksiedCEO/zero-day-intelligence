@@ -19,7 +19,10 @@ readback. The offline auditor checks those acknowledgements against the typed
 preparation, terminal packet and seven-event mission history. Because the key is
 intentionally absent, the unsigned export can check the opaque HMAC tag's shape
 and equality across queue payload/result, but cannot independently authenticate
-its origin. A committed source pin and independently reproduced execution remain
+its origin. The preparation digest is checked against the recorded producer
+runtime and source pin, so auditing with a different supported Python version
+does not recalculate it using the auditor's own runtime identity. A committed
+source pin and independently reproduced execution remain
 necessary for stronger claims. Direct-mode receipt shape and audit rules remain
 unchanged.
 
