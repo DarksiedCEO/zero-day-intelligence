@@ -230,3 +230,11 @@ passed, zero failures/errors/skips on each of Python 3.12 and 3.14. Its
 verifier and three altered-packet controls passed locally. The child output
 receipt recorded 1,793 captured bytes, below the new 16 MiB cap, in each run.
 This remains same-team builder evidence.
+The later local source commit `81d33d39548d0506ac6a29ad42b8cffdc819cfa5`,
+tree `dc7bd8155684ceb9996660cd569304ed6ff32519`, bounds the JUnit parser
+and all retained artifact hashing reads. A missing, oversized, changed or
+unsafe artifact now revokes PASS before the receipt is published. Its focused
+verifier suite passed 49/49 on both Python versions, with a read-only
+same-team review finding no material defect in that scope. Live disk use
+from direct child-created files remains unbounded; this fix makes no quota
+claim and does not change the assurance hold.

@@ -304,6 +304,14 @@ def test_oversized_junit_is_never_read_without_a_bound(tmp_path, monkeypatch):
 def test_oversized_junit_cannot_be_hashed_after_rejection(tmp_path, monkeypatch):
     t, out, _ = setup(tmp_path, monkeypatch)
     child = t.execute_child
+    original = Path.read_bytes
+
+    def no_unbounded_junit_read(path):
+        if path == out / "junit.xml":
+            pytest.fail("oversized JUnit was read without a bound")
+        return original(path)
+
+    monkeypatch.setattr(Path, "read_bytes", no_unbounded_junit_read)
 
     def oversized_child(*args):
         record = child(*args)

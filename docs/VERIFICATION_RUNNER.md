@@ -91,7 +91,11 @@ records the failed limit and vetoes PASS even if a child exits zero or leaves
 green JUnit. This bounds bytes retained in the two output logs. Direct child
 writes to JUnit or other files in the output directory are not live quota
 controlled; JUnit is limited to 16 MiB before parsing, but that check occurs
-after the child exits. Direct-child reaping does not prove descendants stopped.
+after the child exits. The JUnit parser and all three retained artifact hashes
+use bounded descriptor reads with regular-file and stable-identity checks.
+A missing, oversized or changed artifact revokes PASS before publication;
+the JUnit bytes hashed must match those parsed. Direct-child reaping does not
+prove descendants stopped.
 
 The runner is a small deterministic builder supervisor. Same-host/UID tampering,
 compromised Python/Git/compiler/kernel, forged JUnit by malicious tests, and
