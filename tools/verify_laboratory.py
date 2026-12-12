@@ -7,6 +7,7 @@ import hashlib
 import json
 import math
 import os
+import selectors
 import signal
 import stat
 import subprocess
@@ -19,6 +20,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+MAX_CHILD_OUTPUT_BYTES = 16 * 1024 * 1024
+_OUTPUT_READ_BYTES = 64 * 1024
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 from soak_laboratory import (  # noqa: E402
@@ -268,31 +271,59 @@ def execute_child(
         "timed_out": False,
         "forced": False,
         "shutdown_actions": [],
+        "output_limit_bytes": MAX_CHILD_OUTPUT_BYTES,
+        "output_captured_bytes": 0,
+        "output_limit_exceeded": False,
     }
     with (output / "stdout.log").open("xb") as stdout, (output / "stderr.log").open("xb") as stderr:
         try:
             check_deadline(deadline, deadline_utc)
             child = subprocess.Popen(  # noqa: S603 -- fixed profile argv, no shell
-                argv, cwd=ROOT, env=env, stdout=stdout, stderr=stderr, start_new_session=True
+                argv, cwd=ROOT, env=env, stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE, start_new_session=True
             )
         except Exception as exc:
             record["launch_error"] = type(exc).__name__ + ": " + str(exc)
         else:
             record["pid"] = child.pid
+            pipes_open = True
             try:
-                while child.poll() is None:
-                    check_deadline(deadline, deadline_utc)
-                    remaining = min(0.25, max(0.001, deadline - time.monotonic()))
-                    try:
-                        child.wait(timeout=remaining)
-                    except subprocess.TimeoutExpired:
-                        pass
+                if child.stdout is None or child.stderr is None:
+                    raise ValueError("child output pipes unavailable")
+                with selectors.DefaultSelector() as reader:
+                    for pipe, sink in ((child.stdout, stdout), (child.stderr, stderr)):
+                        os.set_blocking(pipe.fileno(), False)
+                        reader.register(pipe, selectors.EVENT_READ, sink)
+                    while reader.get_map() or child.poll() is None:
+                        check_deadline(deadline, deadline_utc)
+                        remaining = min(0.25, max(0.001, deadline - time.monotonic()))
+                        for key, _ in reader.select(remaining):
+                            available = MAX_CHILD_OUTPUT_BYTES - record["output_captured_bytes"]
+                            data = os.read(key.fd, min(_OUTPUT_READ_BYTES, available + 1))
+                            if not data:
+                                reader.unregister(key.fileobj)
+                                pipes_open = bool(reader.get_map())
+                                continue
+                            if len(data) > available:
+                                if available:
+                                    key.data.write(data[:available])
+                                    record["output_captured_bytes"] += available
+                                record["output_limit_exceeded"] = True
+                                raise ValueError("child output byte limit exceeded")
+                            key.data.write(data)
+                            record["output_captured_bytes"] += len(data)
+                        if not reader.get_map() and child.poll() is None:
+                            try:
+                                child.wait(timeout=remaining)
+                            except subprocess.TimeoutExpired:
+                                pass
                 check_deadline(deadline, deadline_utc)
             except BaseException as exc:
                 record["timed_out"] = isinstance(exc, (TimeoutError, SoakFailure))
                 record["wait_error"] = type(exc).__name__ + ": " + str(exc)
                 for sig, grace in [(signal.SIGINT, 10), (signal.SIGTERM, 5), (signal.SIGKILL, 5)]:
-                    if child.poll() is not None:
+                    if (child.poll() is not None and not record["output_limit_exceeded"]
+                            and not pipes_open):
                         break
                     record["shutdown_actions"].append({"signal": int(sig), "grace_seconds": grace})
                     if sig != signal.SIGINT:
@@ -305,6 +336,11 @@ def execute_child(
                         child.wait(timeout=grace)
                     except subprocess.TimeoutExpired:
                         pass
+            finally:
+                if child.stdout is not None:
+                    child.stdout.close()
+                if child.stderr is not None:
+                    child.stderr.close()
             record["returncode"] = child.poll()
             record["child_reaped"] = record["returncode"] is not None
     record["wait_finished_at"] = datetime.now(UTC).isoformat()
@@ -439,6 +475,7 @@ def run(options: Options, output: Path) -> dict[str, Any]:
             child["returncode"] == 0
             and not child["timed_out"]
             and not child["forced"]
+            and not child["output_limit_exceeded"]
             and "launch_error" not in child
             and "wait_error" not in child
             and counts["tests"] > 0

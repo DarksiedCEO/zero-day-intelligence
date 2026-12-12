@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import os
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -17,6 +18,16 @@ def load():
     sys.modules[spec.name] = tool
     spec.loader.exec_module(tool)
     return tool
+
+
+def closed_writer_streams():
+    """Pipe-backed fake child streams with immediate EOF."""
+    streams = []
+    for _ in range(2):
+        read_fd, write_fd = os.pipe()
+        os.close(write_fd)
+        streams.append(os.fdopen(read_fd, "rb", buffering=0))
+    return streams
 
 
 def setup(tmp_path, monkeypatch, *, cases=2, failures=0, skips=0, errors=0, rc=0):
@@ -60,6 +71,7 @@ def setup(tmp_path, monkeypatch, *, cases=2, failures=0, skips=0, errors=0, rc=0
             "returncode": rc,
             "timed_out": False,
             "forced": False,
+            "output_limit_exceeded": False,
             "started_at": "start",
             "wait_finished_at": "finish",
             "elapsed_through_wait_seconds": 0.25,
@@ -224,6 +236,9 @@ def test_child_deadline_fault_reaps_owned_process(tmp_path, monkeypatch):
         pid = 123456
         rc = None
 
+        def __init__(self):
+            self.stdout, self.stderr = closed_writer_streams()
+
         def poll(self):
             return self.rc
 
@@ -243,7 +258,7 @@ def test_child_deadline_fault_reaps_owned_process(tmp_path, monkeypatch):
 
     monkeypatch.setattr(t, "check_deadline", clock)
     result = t.execute_child(["fixed"], {}, tmp_path, 10, None)
-    assert result["timed_out"] and result["child_reaped"] and not result["forced"]
+    assert result["timed_out"] and result["child_reaped"]
     assert result["returncode"] == -2 and events[0][1] == 123456
 
 
@@ -303,6 +318,9 @@ def test_child_wait_error_is_failed_and_cleaned_up(tmp_path, monkeypatch):
         rc = None
         calls = 0
 
+        def __init__(self):
+            self.stdout, self.stderr = closed_writer_streams()
+
         def poll(self):
             return self.rc
 
@@ -316,6 +334,104 @@ def test_child_wait_error_is_failed_and_cleaned_up(tmp_path, monkeypatch):
     monkeypatch.setattr(t.os, "killpg", lambda *a: None)
     r = t.execute_child(["fixed"], {}, tmp_path, 10, None)
     assert "wait fault" in r["wait_error"] and r["child_reaped"]
+
+
+def test_child_output_exact_aggregate_limit_can_complete(tmp_path, monkeypatch):
+    t = load()
+    monkeypatch.setattr(t, "MAX_CHILD_OUTPUT_BYTES", 1024)
+    code = "import os; os.write(1, b'a' * 512); os.write(2, b'b' * 512)"
+    receipt = t.execute_child([sys.executable, "-I", "-c", code], {}, tmp_path, 5, None)
+    assert receipt["returncode"] == 0 and receipt["child_reaped"]
+    assert receipt["output_limit_bytes"] == receipt["output_captured_bytes"] == 1024
+    assert receipt["output_limit_exceeded"] is False
+    assert (tmp_path / "stdout.log").read_bytes() == b"a" * 512
+    assert (tmp_path / "stderr.log").read_bytes() == b"b" * 512
+
+
+def test_child_flood_is_bounded_and_reaped(tmp_path, monkeypatch):
+    t = load()
+    monkeypatch.setattr(t, "MAX_CHILD_OUTPUT_BYTES", 4096)
+    code = (
+        "import os,time\n"
+        "while True:\n"
+        " os.write(1, b'a' * 1024)\n"
+        " os.write(2, b'b' * 1024)\n"
+        " time.sleep(0.001)\n"
+    )
+    receipt = t.execute_child([sys.executable, "-I", "-c", code], {}, tmp_path, 5, None)
+    stdout = (tmp_path / "stdout.log").stat().st_size
+    stderr = (tmp_path / "stderr.log").stat().st_size
+    assert receipt["output_limit_exceeded"] is True
+    assert "output byte limit exceeded" in receipt["wait_error"]
+    assert receipt["output_captured_bytes"] == stdout + stderr == 4096
+    assert receipt["child_reaped"] and receipt["returncode"] is not None
+    assert receipt["shutdown_actions"]
+    assert receipt["elapsed_through_wait_seconds"] < 5
+
+
+def test_one_byte_over_limit_fails_even_after_child_exit_zero(tmp_path, monkeypatch):
+    t = load()
+    monkeypatch.setattr(t, "MAX_CHILD_OUTPUT_BYTES", 1024)
+    code = "import os; os.write(1, b'x' * 1025)"
+    receipt = t.execute_child([sys.executable, "-I", "-c", code], {}, tmp_path, 5, None)
+    assert receipt["output_limit_exceeded"] is True
+    assert receipt["output_captured_bytes"] == 1024
+    assert (tmp_path / "stdout.log").stat().st_size == 1024
+    assert receipt["child_reaped"]
+
+
+def test_descendant_held_pipe_is_bounded_by_deadline(tmp_path):
+    t = load()
+    code = (
+        "import subprocess,sys\n"
+        "subprocess.Popen([sys.executable, '-I', '-c', 'import time; time.sleep(5)'], "
+        "stdout=sys.stdout, stderr=sys.stderr)\n"
+    )
+    receipt = t.execute_child([sys.executable, "-I", "-c", code], {}, tmp_path, 0.3, None)
+    assert receipt["timed_out"] and receipt["child_reaped"]
+    assert receipt["shutdown_actions"]
+    assert receipt["elapsed_through_wait_seconds"] < 5
+
+
+def test_child_pipe_read_error_fails_and_reaps(tmp_path, monkeypatch):
+    t = load()
+    original = t.os.read
+    popen = t.subprocess.Popen
+    launched = [False]
+
+    def launch(*args, **kwargs):
+        child = popen(*args, **kwargs)
+        launched[0] = True
+        return child
+
+    def failed_read(fd, count):
+        if launched[0]:
+            raise OSError("injected pipe read failure")
+        return original(fd, count)
+
+    monkeypatch.setattr(t.subprocess, "Popen", launch)
+    monkeypatch.setattr(t.os, "read", failed_read)
+    code = "import os,time; os.write(1,b'x'); time.sleep(10)"
+    receipt = t.execute_child([sys.executable, "-I", "-c", code], {}, tmp_path, 5, None)
+    monkeypatch.setattr(t.os, "read", original)
+    assert "injected pipe read failure" in receipt["wait_error"]
+    assert receipt["child_reaped"] and receipt["shutdown_actions"]
+
+
+def test_reported_output_overflow_vetoes_green_junit(tmp_path, monkeypatch):
+    t, out, _ = setup(tmp_path, monkeypatch)
+    original = t.execute_child
+
+    def falsely_green(*args):
+        receipt = original(*args)
+        receipt["output_limit_exceeded"] = True
+        receipt["returncode"] = 0
+        return receipt
+
+    monkeypatch.setattr(t, "execute_child", falsely_green)
+    receipt = t.run(t.Options(), out)
+    assert receipt["state"] == "FAILED"
+    assert receipt["child"]["output_limit_exceeded"] is True
 
 
 def test_junit_utf16_entities_rejected(tmp_path):
