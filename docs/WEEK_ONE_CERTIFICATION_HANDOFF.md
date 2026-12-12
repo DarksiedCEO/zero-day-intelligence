@@ -5,6 +5,15 @@ index, not a verdict. Do not promote builder results to independent assurance.
 
 ## Current local-only update
 
+The latest source-bound producer commit is
+`105f29a7d6dbce29517a82cc35056afb75e84229`, with an explicit queued
+synthetic source laboratory command and cross-interpreter offline audit.
+Its same-team receipts and remaining blockers are indexed at the top of the
+[December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md). The run
+composes existing dispatchers but does not demonstrate a live provider,
+hidden evaluation or independent assurance. GitHub remains paused by the
+founder, and certification remains HELD.
+
 The latest runtime source is `e4dc3eba4bfe61e52b935a90ea78fc7cd9298514`
 with fail-closed queue schema validation. Its local mutation and
 source-bound verification packets are indexed at the top of the

@@ -1,5 +1,44 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
+## Latest local-only queued command checkpoint
+
+Source commit `105f29a7d6dbce29517a82cc35056afb75e84229`, tree
+`b723f1575946ac81fe530f6c457634e7980430c7`, adds an explicit
+`--dispatch-mode queued` to the finite public synthetic source laboratory.
+It composes the existing one-attempt preparation and completion dispatchers
+with the owned PostgreSQL queue. The queue retains no outcome labels or
+request-binding key. Its same-server readback acknowledgements are exported
+and checked by the offline auditor against the durable seven-event mission
+record. A reviewer found and the builder fixed a silent direct fallback for
+an invalid internal mode. Cross-version auditing then exposed a local
+runtime-identity digest error; the auditor now checks the recorded digest
+against the producer source pin instead of recomputing it as the auditor.
+
+Both Python 3.12 and 3.14 queued commands completed two synthetic controls,
+and all four producer/auditor interpreter pairings returned `CONSISTENT`.
+The direct-mode Python 3.12 command and audit also passed. The
+[queued command packet](../assurance/queued-source-cli-105/README.md) retains
+the canonical cycle streams, summaries, heartbeat metadata and owned-server
+lifecycle receipts. Its verifier passed, and three rehashed queue-receipt
+tamper controls were rejected at the semantic cycle check. These receipts
+are unsigned same-team builder evidence; an opaque HMAC tag cannot be
+independently authenticated without its intentionally unexported key.
+
+| Source-bound check at `105f29a` | Python 3.12 | Python 3.14 | Packet |
+| --- | --- | --- | --- |
+| Full unit profile | 1,595 pass; zero fail/error/skip | 1,595 pass; zero fail/error/skip | [Unit](../assurance/native-unit-105/README.md) |
+| Selected PostgreSQL profile v7 | 316 pass; zero fail/error/skip | 316 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-105/README.md) |
+| Local workflow replay | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-105/README.md) |
+
+The three source-bound packet verifiers passed and 11/11 altered-packet
+controls were rejected. The most recent owned PostgreSQL mutation campaign
+remains 55/55 at the earlier runtime source `e4dc3eb`; this command-only
+change is not covered by that mutation catalog. No GitHub access or push
+occurred. Hosted CI, independently controlled AEGIS Crew and Red Team
+dispatch, protected holdouts, authorized real data/provider work, and an
+independent certification signer remain HELD. Production is
+**NOT_CERTIFIED**.
+
 ## Latest local-only queue schema integrity checkpoint
 
 Runtime source commit `e4dc3eba4bfe61e52b935a90ea78fc7cd9298514`,
