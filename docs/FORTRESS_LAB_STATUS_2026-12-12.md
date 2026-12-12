@@ -191,3 +191,22 @@ retains 1,543/1,543 passed on Python 3.12 and 1,543/1,543 on Python 3.14,
 with zero failures, errors or skips. Its verifier and three altered-packet
 controls passed locally. This remains builder evidence; independent assurance,
 real licensed data and certification are held. GitHub was not accessed.
+
+## Private replay snapshot integration, local only
+
+At source commit `c6792a7c9f350b14939c4c2d8f65061cbe14087f`, tree
+`442a69efda00685101318076f9fec0afe9be8225`, the retained-workflow
+replay initially completed 101 verifiers and its synthetic mission, then
+failed while reopening a copied SQLite snapshot: the replay helper had
+created that private temporary copy with the system's default file mode.
+The helper now sets mode `0600` before the hardened ledger opens it; its
+focused suite passed 10/10. The initial failed replay is retained in local
+artifacts and is not counted as a pass.
+
+The [replay packet](../assurance/local-replay-c679/README.md) records clean
+reruns at that exact commit: Python 3.12 and 3.14 each passed 101/101 retained
+verifiers plus one persisted synthetic `NO_DISCOVERY` mission. Its verifier
+and five altered-packet controls passed locally. Extra duplicate `.py` files
+in the ignored Python 3.14 environment caused an earlier stale-wheel refusal;
+the clean rerun passed after those extra files were removed. This is builder
+evidence, not independent assurance. GitHub remains paused.
