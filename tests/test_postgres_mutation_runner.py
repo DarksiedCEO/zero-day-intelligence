@@ -311,7 +311,7 @@ def test_preparation_dispatch_pg_catalog_preserves_prior_and_collects_detectors(
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 47
+    assert len(module.MUTATIONS) == 51
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:44]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -323,6 +323,40 @@ def test_preparation_dispatch_pg_catalog_preserves_prior_and_collects_detectors(
         "preparation-dispatch-preclaim-authorization-omitted",
         "preparation-dispatch-durable-receipt-comparison-omitted",
         "preparation-dispatch-ack-result-comparison-omitted",
+    }
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        target = tmp_path / mutation.name
+        target.write_text((root / "src/zero_day" / mutation.path).read_text())
+        module.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        detector = root / "tests" / mutation.test
+        result = subprocess.run(  # noqa: S603 -- fixed pytest collection only
+            [sys.executable, "-I", "-B", "-m", "pytest", "--collect-only", "-q", str(detector)],
+            cwd=root, capture_output=True, text=True, timeout=30,
+        )
+        (tmp_path / (mutation.name + ".collect.txt")).write_text(result.stdout + result.stderr)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert mutation.test.removeprefix("../") in result.stdout.splitlines()
+
+
+def test_completion_dispatch_catalog_preserves_prior_and_collects_detectors(tmp_path):
+    from dataclasses import asdict
+
+    module = load()
+    assert len(module.MUTATIONS) == 51
+    prior = json.dumps(
+        [asdict(m) for m in module.MUTATIONS[:47]], sort_keys=True, separators=(",", ":")
+    ).encode()
+    assert hashlib.sha256(prior).hexdigest() == (
+        "bb24350fb43177115ff63e6cb480d49a17ce54abb7c02a001011206bd8859bfe"
+    )
+    additions = module.MUTATIONS[47:]
+    assert {m.name for m in additions} == {
+        "queue-filtered-claim-job-id-ignored",
+        "completion-dispatch-request-hmac-ignored",
+        "completion-dispatch-preclaim-authorization-omitted",
+        "completion-dispatch-durable-packet-comparison-omitted",
     }
     root = Path(__file__).resolve().parents[1]
     for mutation in additions:

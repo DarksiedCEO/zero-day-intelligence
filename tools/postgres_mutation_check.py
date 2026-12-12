@@ -445,6 +445,42 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "queue-filtered-claim-job-id-ignored",
+        "job_queue.py",
+        "AND job_id=%s AND status='QUEUED' AND attempts<max_attempts ",
+        "AND %s::text IS NOT NULL AND status='QUEUED' AND attempts<max_attempts ",
+        "../integration/postgres/test_queue.py::"
+        "test_filtered_claim_does_not_charge_another_queued_job",
+    ),
+    Mutation(
+        "completion-dispatch-request-hmac-ignored",
+        "completion_dispatch.py",
+        'or not hmac.compare_digest(value["request_hmac_sha256"], wanted["request_hmac_sha256"])',
+        "or False",
+        "../integration/postgres/test_completion_dispatch.py::"
+        "test_missing_binding_key_holds_before_source_completion",
+    ),
+    Mutation(
+        "completion-dispatch-preclaim-authorization-omitted",
+        "completion_dispatch.py",
+        "        _authorize(expected, principals, now)\n",
+        "",
+        "../integration/postgres/test_completion_dispatch.py::"
+        "test_missing_grant_does_not_claim_job",
+    ),
+    Mutation(
+        "completion-dispatch-durable-packet-comparison-omitted",
+        "completion_dispatch.py",
+        "                completed != historical\n",
+        "                False\n",
+        "../integration/postgres/test_completion_dispatch.py::"
+        "test_corrupt_historical_completion_cannot_be_acknowledged",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):
