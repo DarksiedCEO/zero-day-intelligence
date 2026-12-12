@@ -256,3 +256,14 @@ At source revision `6c629d25cb73714e79cd56a10456f5713bdc4664`, tree
 retained verifiers and one persisted synthetic `NO_DISCOVERY` mission on
 each of Python 3.12 and 3.14. Its packet verifier and five altered-packet
 controls passed. The certification state remained `HELD`.
+
+The later local source commit `95a98683d0e87484f652161b11c8205a55a84acf`,
+tree `62083a391c4ac926a82621e55cb0dbf22ddb1ede`, adds a fixed
+same-interpreter launch bootstrap that applies a 64 MiB OS file-size limit
+before executing pytest. A native negative control wrote exactly to its
+4 KiB test limit, failed on the next byte and reaped the child. Focused
+verifier tests passed 54/54 on both Python versions. This bounds each
+child-created file, not the aggregate number or total size of files. Full
+unit and selected PostgreSQL compatibility checks are still required at
+this checkpoint; no production or certification claim follows from the
+focused test.

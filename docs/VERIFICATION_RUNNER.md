@@ -46,6 +46,14 @@ Future selectors require an explicit
 profile version change. The native fixture starts its own fresh PostgreSQL server
 through the canonical lifecycle harness; this supervisor owns no database logic.
 
+The supervisor launches the selected interpreter with a fixed isolated Python
+bootstrap. It sets the OS `RLIMIT_FSIZE` to 64 MiB, then `exec`s the exact
+selected pytest argv. The receipt records both the actual bootstrap `argv`
+and underlying `pytest_argv`, plus the per-file limit. This is a hard
+**per-file** child write limit inherited by descendants; it is not an
+aggregate output-directory quota. A child can create many files below the
+limit. The fixed profile selector version remains 3.
+
 The environment passed to pytest is constructed from fixed nonsecret fields.
 Ambient pytest options, plugin autoloading, PostgreSQL configuration and provider
 credentials are not inherited. An explicitly supplied `--sdk` must be a canonical
