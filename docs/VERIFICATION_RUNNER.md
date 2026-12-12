@@ -85,8 +85,13 @@ or storage failure cannot be made atomic with process exit or terminal delivery.
 Neither filesystem finalization nor source reads have a hard elapsed-time bound.
 Source inspection uses a 15-second command/checkpoint budget before and another
 after execution. In-flight filesystem calls, host sleep and shutdown allow grace.
-Child output files are not actively quota-monitored and have no byte-limit claim.
-JUnit is limited to16MiB before parsing; this is not a live output quota.
+Child stdout and stderr are drained concurrently through pipes, with a 16 MiB
+aggregate capture limit. Exceeding it terminates the owned child process group,
+records the failed limit and vetoes PASS even if a child exits zero or leaves
+green JUnit. This bounds bytes retained in the two output logs. Direct child
+writes to JUnit or other files in the output directory are not live quota
+controlled; JUnit is limited to 16 MiB before parsing, but that check occurs
+after the child exits. Direct-child reaping does not prove descendants stopped.
 
 The runner is a small deterministic builder supervisor. Same-host/UID tampering,
 compromised Python/Git/compiler/kernel, forged JUnit by malicious tests, and

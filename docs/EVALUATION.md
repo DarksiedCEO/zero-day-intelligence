@@ -18,6 +18,10 @@ Probabilities must be finite and within `[0, 1]`. Case identifiers must be
 nonblank, at most 128 characters, and unique within the sample. Empty samples
 cannot produce scores. The evaluator revalidates model instances at entry,
 including instances modified through unchecked Pydantic copy APIs.
+The standalone evaluator accepts at most 4,096 cases. It rejects a larger
+reported sequence before validating entries and also stops at the limit if a
+custom sequence underreports its length. This bounds per-case scoring work;
+it does not prove the caller's own sequence implementation is trustworthy.
 
 All timestamps must be timezone-aware. Forecasts must be frozen at or before the
 mission cutoff, while outcomes must resolve strictly after it. Equivalent

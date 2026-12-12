@@ -213,10 +213,13 @@ evidence, not independent assurance. GitHub remains paused.
 
 ## Next local Fortress task
 
-`tools/verify_laboratory.py` currently redirects child stdout and stderr
-directly into files without a live byte cap. A noisy child could fill local
-storage before the configured timeout. The next bounded task is to enforce
-an aggregate output limit while monitoring the child, terminate and reap its
-process group on excess, retain an explicit failed receipt, and test fast
-output and cleanup in `tests/test_verification_runner.py`. This is an open
-finding, not an implemented or tested control.
+At this checkpoint, `tools/verify_laboratory.py` redirected child stdout and
+stderr directly into files without a live byte cap. The subsequent local
+change at `26fe641` implements a 16 MiB aggregate pipe cap, failure receipt,
+and process-group cleanup on excess. Focused verifier controls passed 45/45
+on both Python versions; a same-team read-only review found no material
+defect in the stdout/stderr boundary. Direct JUnit and other artifact writes
+remain outside the live quota. The standalone evaluator change at `a12d408`
+caps samples at 4,096 even when a custom sequence underreports its length;
+focused tests passed 58/58 on both Python versions. These are builder checks
+and do not change the HELD / NOT_CERTIFIED assurance state.
