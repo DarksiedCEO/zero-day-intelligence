@@ -1,5 +1,37 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
+## Latest local-only preparation dispatcher checkpoint
+
+The runtime source commit `9baffe9a13826059300451c71044a18ef4f7061d`
+(tree `153bae1d0aef05f13e1bc39530f5fd5b73e1ab79`) adds a bounded,
+one-attempt PostgreSQL preparation dispatcher. It binds a trusted expected
+request to a digest-only queue payload, checks authorization before claim,
+checks the durable frozen preparation receipt, and requires an exact queue
+acknowledgement. A failed or uncertain acknowledgement requires manual
+reconciliation; it does not trigger an automatic retry. The earlier queue
+change bounds payload traversal and encoding before PostgreSQL insertion.
+These are offline laboratory components, not live provider execution.
+
+| Local builder evidence | Python 3.12 | Python 3.14 | Packet |
+| --- | --- | --- | --- |
+| Source-bound full unit at `9baffe9` | 1,576 pass; zero fail/error/skip | 1,576 pass; zero fail/error/skip | [Unit](../assurance/native-unit-9ba/README.md) |
+| Selected PostgreSQL profile v4 at `1d1b659` | 300 pass; zero fail/error/skip | 300 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-1d1/README.md) |
+| Retained workflow replay at `35fa05a` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-35f/README.md) |
+| Clean-pin core mutation at `d2f02f1` | 47/47 killed, original 13/13 | Not run | [Core mutations](../assurance/mutations-d2f/README.md) |
+| Owned PostgreSQL mutation at `d086cb5` | 47/47 killed | Not run | [PostgreSQL mutations](../assurance/postgres-mutations-d086/README.md) |
+
+The mutation packets bind the source trees, detector blobs, process receipts,
+and raw artifact hashes. Their verifiers passed and six altered-packet
+controls were rejected. An earlier PostgreSQL mutation attempt killed 46/47
+and classified the preclaim authorization detector as **INCONCLUSIVE** because
+its wrong-exception path escaped the test. The detector was corrected at
+`d086cb5`, and only the later clean-pin 47/47 run is counted as a pass.
+The failed attempt remains in local artifacts. All records are same-team
+builder evidence. Hosted CI, independent AEGIS Crew and Red Team dispatch,
+reviewer isolation and signing, licensed real-data holdouts, and live provider
+authorization remain HELD. Production remains **NOT_CERTIFIED**. The founder's
+GitHub pause remains in effect; no commit in this checkpoint was pushed.
+
 **Builder verification advanced; Fortress MVP remains HELD / NOT_CERTIFIED.**
 
 The implementation branch `codex/genesis-implementation` is pushed at

@@ -5,6 +5,15 @@ index, not a verdict. Do not promote builder results to independent assurance.
 
 ## Current local-only update
 
+The current local preparation dispatcher and mutation checkpoint is indexed
+at the top of the [December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md).
+Its latest runtime source is `9baffe9a13826059300451c71044a18ef4f7061d`;
+later verification and packet commits are same-team evidence. The selected
+PostgreSQL profile now includes the dispatcher and passes 300 tests per Python
+version; the latest core and owned PostgreSQL mutation campaigns each caught
+47/47 planted defects. These records do not lift any certification gate.
+GitHub remains paused by the founder.
+
 The producer pins below are the historical handoff baseline. The later
 [December 12 Fortress checkpoint](FORTRESS_LAB_STATUS_2026-12-12.md) lists
 the current local-only source-bound unit and PostgreSQL packets, workflow
