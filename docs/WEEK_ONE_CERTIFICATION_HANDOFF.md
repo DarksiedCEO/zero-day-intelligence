@@ -30,9 +30,11 @@ The [matching Python 3.14 endurance packet](../assurance/source-soak-42d-enduran
 also records 20 cycles and 480 synthetic cases with a consistent offline
 audit and 3/3 altered-packet rejections; its workflow step is likewise unrun.
 
-The next substantial local build is [Block 19 evidence decay](BLOCK19_EVIDENCE_DECAY_HANDOFF.md),
-which remains a proposed implementation sequence. Direct unqualified
-`STALE` promotion is still denied.
+[Block 19 evidence decay](BLOCK19_EVIDENCE_DECAY_HANDOFF.md) now has a local
+controller-owned expiry operation and `STALE` propagation. Direct unqualified
+`STALE` promotion remains denied. Its source-bound verification is indexed
+separately from the historical checkpoint above. [Block 20 readiness](BLOCK20_QUALIFICATION_READINESS.md)
+remains a builder consistency inventory; independent qualification is held.
 
 ## Earlier local-only update
 
