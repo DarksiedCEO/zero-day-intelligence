@@ -760,6 +760,14 @@ MUTATIONS += (
         "../integration/postgres/test_durable_domain_gate.py::"
         "test_missing_controller_experiment_permission_denies_plan",
     ),
+    Mutation(
+        "durable-domain-snapshot-authority-omitted",
+        "durable_domain_manifest.py",
+        "        owner.validate_authority(authority)\n",
+        "",
+        "../integration/postgres/test_durable_domain_manifest.py::"
+        "test_wrong_authority_denied_before_connection",
+    ),
 )
 
 
