@@ -1,5 +1,37 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
+## Held integrated laboratory follow-up — December 13
+
+At clean source commit `d360cc69377368806e51d4827d1945bbffb30f09`,
+tree `5a0381f28a383470839d31835180d87e106690ac`, the offline
+integration packet joins the prior-only synthetic sports series with the
+frozen toy sports-to-advertising target. A local command produced identical
+17,980-byte packets on Python 3.12 and 3.14, SHA-256
+`1a0106f1e20429333dcd59d77fa834bf03bf50badb83826a005568d88e080876`.
+Its verifier accepted each packet at the exact source and rejected a changed
+disposition even with a recalculated supplied hash. The retained
+[demo packet](../assurance/integrated-demo-d360cc6/README.md) remains
+`NO_DISCOVERY`, `UNQUALIFIED_LABORATORY`, `HELD`.
+
+| Source-bound check at `d360cc6` | Python 3.12 | Python 3.14 | Retained packet |
+| --- | --- | --- | --- |
+| Full unit profile v10 | 1,746 pass; zero fail/error/skip | 1,746 pass; zero fail/error/skip | [Unit](../assurance/native-unit-d360cc6/README.md) |
+| Selected PostgreSQL profile v10 | 503 pass; zero fail/error/skip | 503 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-d360cc6/README.md) |
+| Local workflow replay | 117/117 verifiers and synthetic `NO_DISCOVERY` | 117/117 verifiers and synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-d360cc6/README.md) |
+| General mutation campaign | 69/69 planted defects caught | Not repeated | [General mutations](../assurance/mutations-d360cc6/README.md) |
+| PostgreSQL mutation campaign | 77/77 planted defects caught | Not repeated | [PostgreSQL mutations](../assurance/postgres-mutations-d360cc6/README.md) |
+
+Five same-team evidence packet verifiers passed and 21/21 altered packets
+were rejected. The [readiness report](../assurance/readiness-d360cc6.json)
+returned `LOCAL_BUILDER_EVIDENCE_CONSISTENT`, qualification `HELD` and
+production `NOT_CERTIFIED`. A read-only same-team review found no concrete
+defect in each new slice, but this is not independent AEGIS dispatch. The
+domain packet does not yet bind exact sports source bytes to the durable
+evidence owner; the [prerequisite](DOMAIN_SOURCE_BINDING_PLAN.md) requires a
+new versioned owner format. Hosted CI, protected holdout custody, qualified
+specialists, licensed real data, authorized provider use and a distinct
+signer remain held. GitHub was not used.
+
 ## Follow-up local-only sports receipt and PostgreSQL checkpoint — December 13
 
 At clean source commit `d0cd4036e74d44d61338658f84c26f8d2bc99ded`, tree

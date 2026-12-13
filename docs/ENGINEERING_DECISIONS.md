@@ -1132,3 +1132,22 @@ supplied the synthetic labels. Full unit profiles passed 1,725/1,725 on each
 Python version, 68/68 general mutations were caught, 117/117 local workflow
 verifiers passed, and selected PostgreSQL profile v10 passed 503/503 on each
 Python version at this exact source pin. These remain builder results.
+
+## D106 — Keep synthetic domain integration held and separately verifiable
+
+The offline `integrated_lab` contract joins a prior-only sports series to a
+toy cross-domain advertising freeze and completion. It retains the exact
+source rounds, frozen plan, target receipt and their digests; direct parsing
+replays their identities and scores. The fixed local demo publishes a
+deterministic packet at a clean commit/tree with `NO_DISCOVERY` and `HELD`,
+and a separate local verifier requires an out-of-band digest and replays the
+packet against the same source. This is a mechanism test, not Block 26
+completion. `observation_crossref` stays separate because these fixtures
+have no authenticated source-manifest mapping.
+
+The source formats are genuinely incompatible: sports case bytes and the
+durable evidence owner's current `SyntheticSource` bytes have different
+closed schemas, and their frozen sample/manifest digests differ. The next
+durable domain step needs a versioned owner-issued sports binding with mixed
+format replay and a domain-aware admission contract. Equal-looking caller
+hashes do not establish that join. See `docs/DOMAIN_SOURCE_BINDING_PLAN.md`.
