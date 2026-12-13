@@ -16,6 +16,7 @@ def test_constructor_rejects_untrusted_owners_without_database() -> None:
         DurableDomainGate(
             object(),
             object(),  # type: ignore[arg-type]
+            object(),  # type: ignore[arg-type]
             evidence_authority=EvidenceAuthority(),
             submission_authority=SubmissionAuthority(),
             mission=object(),

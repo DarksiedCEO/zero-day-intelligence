@@ -785,6 +785,23 @@ MUTATIONS += (
         "../integration/postgres/test_postgres_mission_grant.py::"
         "test_revocation_single_field_tampering_cannot_reactivate",
     ),
+    Mutation(
+        "domain-plan-full-grant-mission-comparison-omitted",
+        "durable_domain_gate.py",
+        'if canonical(grant.mission.model_dump(mode="json")) != canonical(\n',
+        'if False and canonical(grant.mission.model_dump(mode="json")) != canonical(\n',
+        "../integration/postgres/test_durable_domain_gate.py::"
+        "test_grant_must_share_exact_owner_config_and_full_mission",
+    ),
+    Mutation(
+        "domain-plan-postforecast-grant-admitted",
+        "durable_domain_gate.py",
+        "                if instant_microseconds(grant.issued_at) > "
+        "instant_microseconds(frozen.forecast_at):\n",
+        "                if False:\n",
+        "../integration/postgres/test_durable_domain_gate.py::"
+        "test_postforecast_issued_grant_cannot_qualify_historical_plan",
+    ),
 )
 
 

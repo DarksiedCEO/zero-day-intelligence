@@ -1245,9 +1245,24 @@ module alone grants no forecast admission or independent identity proof.
 
 ## D114 — Plant explicit domain authority defects
 
-Four appended PostgreSQL mutations remove the held planner's `EXPERIMENT`
+Six appended PostgreSQL mutations remove the held planner's `EXPERIMENT`
 authorization, the durable snapshot's owner-authority precheck, the grant's
-principal comparison, and its revocation digest check. Their negative tests
+principal comparison, its revocation digest check, the full grant mission
+comparison, and the grant issuance chronology check. Their negative tests
 and mutation catalog collection pass locally. The full
-84-mutation campaign must be run at a clean final source pin before claiming
+86-mutation campaign must be run at a clean final source pin before claiming
 these defects were caught in an executed campaign.
+
+## D115 — Require the current local grant for held domain planning
+
+The held domain planner now requires the exact same owned PostgreSQL config
+object and schema for mission grants, evidence and forecast storage. On one
+connection it checks the current grant first, then replays source evidence,
+then inspects the unused forecast identity. It compares the complete grant
+Mission and Principal to controller-held values, rejects a grant issued after
+the proposed forecast time, and retains the grant body and digest as audit
+identity. Concurrent revocation and retraction are blocked by their respective
+transaction locks while the plan is assembled. The plan remains `HELD` and
+writes no forecast or admission. Its serialized grant is not a capability.
+External issuer authentication, actual source custody and the same-transaction
+immutable admission write remain open.

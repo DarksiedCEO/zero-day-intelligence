@@ -33,6 +33,7 @@ from zero_day.policy import Capability, PolicyDenied, Principal, authorize
 from zero_day.postgres import PostgresScopeError, PostgresUnavailable
 from zero_day.postgres_evidence import PostgresEvidenceLedger
 from zero_day.postgres_forecast_book import PostgresForecastBook
+from zero_day.postgres_mission_grant import MissionGrant, PostgresMissionGrantLedger
 from zero_day.source_gate import EvidenceScope
 from zero_day.sports import MAX_SPORTS_CASES, SportsForecastSample, freeze_sports
 from zero_day.temporal import LosslessAwareDatetime, instant_microseconds
@@ -49,6 +50,8 @@ class DomainEligibilityPlan(StrictModel):
 
     format_version: Literal[1] = 1
     snapshot: DurableSportsManifestSnapshot
+    grant: MissionGrant
+    grant_sha256: Digest
     forecast: FrozenForecastBundle
     forecast_sha256: Digest
     checked_at: LosslessAwareDatetime
@@ -67,6 +70,13 @@ class DomainEligibilityPlan(StrictModel):
         sample = self.snapshot.manifest.sample
         if (
             self.forecast_sha256 != forecast_digest(self.forecast)
+            or self.grant_sha256 != self.grant.sha256()
+            or self.grant.mission.tenant_id != sample.tenant_id
+            or self.grant.mission.mission_id != sample.mission_id
+            or instant_microseconds(self.grant.mission.cutoff)
+            != instant_microseconds(sample.cutoff)
+            or instant_microseconds(self.grant.issued_at)
+            > instant_microseconds(self.forecast.forecast_at)
             or self.forecast != freeze_sports(sample, self.forecast.candidates)
             or self.forecast.dataset_sha256 != self.snapshot.sample_sha256
             or self.snapshot.manifest_sha256 == self.snapshot.sample_sha256
@@ -98,6 +108,7 @@ class DurableDomainGate:
         self,
         evidence: PostgresEvidenceLedger,
         book: PostgresForecastBook,
+        grants: PostgresMissionGrantLedger,
         *,
         evidence_authority: EvidenceAuthority,
         submission_authority: SubmissionAuthority,
@@ -108,8 +119,11 @@ class DurableDomainGate:
         if (
             type(evidence) is not PostgresEvidenceLedger
             or type(book) is not PostgresForecastBook
+            or type(grants) is not PostgresMissionGrantLedger
             or evidence.config is not book.config
+            or evidence.config is not grants.config
             or evidence.schema != book.schema
+            or evidence.schema != grants.schema
             or type(mission) is not Mission
             or type(principal) is not Principal
             or not callable(clock)
@@ -124,7 +138,7 @@ class DurableDomainGate:
             book._submission(submission_authority)
         except (ValueError, TypeError, AttributeError) as exc:
             raise DomainGateDenied("invalid controller authority") from exc
-        self._evidence, self._book = evidence, book
+        self._evidence, self._book, self._grants = evidence, book, grants
         self._evidence_authority = evidence_authority
         self._submission_authority = submission_authority
         self._mission, self._principal, self._clock = mission, principal, clock
@@ -189,6 +203,22 @@ class DurableDomainGate:
                 raise DomainGateDenied("sample or forecast differs from controller mission")
             validate_freeze(frozen, now=now)
             with self._evidence.config.connect() as db:
+                grant = self._grants.current_locked(
+                    db,
+                    self._mission.tenant_id,
+                    self._mission.mission_id,
+                    principal=self._principal,
+                    capability=Capability.EXPERIMENT,
+                    now=now,
+                )
+                if canonical(grant.mission.model_dump(mode="json")) != canonical(
+                    self._mission.model_dump(mode="json")
+                ) or canonical(grant.principal.model_dump(mode="json")) != canonical(
+                    self._principal.model_dump(mode="json")
+                ):
+                    raise DomainGateDenied("current grant differs from controller scope")
+                if instant_microseconds(grant.issued_at) > instant_microseconds(frozen.forecast_at):
+                    raise DomainGateDenied("grant was issued after proposed forecast")
                 owner, seq, head, _ = self._evidence._load(db, checked_sample.tenant_id)
                 manifest = assemble_sports_manifest(
                     checked_sample,
@@ -221,6 +251,8 @@ class DurableDomainGate:
                 )
                 return DomainEligibilityPlan(
                     snapshot=snapshot,
+                    grant=grant,
+                    grant_sha256=grant.sha256(),
                     forecast=frozen,
                     forecast_sha256=forecast_digest(frozen),
                     checked_at=now,
