@@ -26,6 +26,15 @@ Hosted CI, independent AEGIS Crew/Red Team dispatch, protected holdout
 custody, authorized real data/provider execution and a distinct signer remain
 HELD. Production is **NOT_CERTIFIED**. No GitHub action occurred.
 
+At retained packet commit `c3d549f5def6f1e32d16f76c28baa15e58aa5a03`,
+tree `8f424dc142582661a4de406d9b44262016f04397`, a bounded
+[two-interpreter public synthetic source smoke](../assurance/source-soak-c3d-smoke/README.md)
+completed two cycles and 48 resolved cases per Python version after the
+lock change. The offline source auditor reported `CONSISTENT` for each
+unsigned run. The packet verifier passed and 2/2 altered packets were
+rejected. This is local workflow evidence, not independent assurance or
+predictive skill.
+
 ## Earlier local-only retained-evidence budget checkpoint
 
 At source commit `919ec39cdec914e72782f76aca3e1f310e925827`, tree
