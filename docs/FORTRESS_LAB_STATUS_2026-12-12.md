@@ -1,6 +1,31 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
-## Latest local-only ledger expression and mutation checkpoint
+## Latest local-only evidence and forecast expression checkpoint
+
+At source commit `f4efc733bd4891580c579eabc617704616c98d6e`, tree
+`c229de007f5350c8528e38bb53d10f570b55362e`, the PostgreSQL evidence
+journal and forecast book reject oversized stored catalog expressions before
+rendering defaults, CHECKs, index expressions and predicates. Each component
+has four focused regressions covering fail-closed reopen and preservation of
+existing rows. Same-team read-only reviews found no material defect. Stored
+expression size does not strictly bound deparse CPU or output expansion.
+
+| Source-bound check at `f4efc73` | Python 3.12 | Python 3.14 | Packet |
+| --- | --- | --- | --- |
+| Full unit profile | 1,611 pass; zero fail/error/skip | 1,611 pass; zero fail/error/skip | [Unit](../assurance/native-unit-f4e/README.md) |
+| Selected PostgreSQL profile v9 | 497 pass; zero fail/error/skip | 497 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-f4e/README.md) |
+| Local workflow replay | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-f4e/README.md) |
+
+The [PostgreSQL mutation packet](../assurance/postgres-mutations-f4e/README.md)
+at the same source pin caught 74/74 planted faults. The
+[general mutation packet](../assurance/mutations-f4e/README.md) caught 49/49
+with native permissions. All five packet verifiers passed and 17/17
+altered-packet controls were rejected. These are offline builder results. Hosted CI,
+independent AEGIS Crew/Red Team dispatch, protected holdout custody,
+authorized real data/provider execution and a distinct signer remain HELD.
+Production is **NOT_CERTIFIED**. No GitHub action occurred.
+
+## Earlier local-only ledger expression and mutation checkpoint
 
 At source commit `ab797623d680d1134d07f8ba3b710a6691002c89`, tree
 `36df518fe0b9deefcee9481a83905ef214f7df04`, the PostgreSQL mission
