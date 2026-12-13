@@ -224,7 +224,7 @@ def test_controller_clock_and_authority_fail_before_database(setup_gate, monkeyp
             gate.plan(sample, bindings, frozen)
 
 
-def test_missing_controller_experiment_permission_denies_plan(setup_gate):
+def test_missing_controller_experiment_permission_denies_plan(setup_gate, monkeypatch):
     (
         _,
         owner,
@@ -249,8 +249,13 @@ def test_missing_controller_experiment_permission_denies_plan(setup_gate):
         principal=principal.model_copy(update={"capabilities": frozenset()}),
         clock=lambda: NOW,
     )
-    with pytest.raises(DomainGateDenied):
-        denied.plan(sample, bindings, frozen)
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            owner.config.__class__, "connect",
+            lambda _self: pytest.fail("missing permission reached database"),
+        )
+        with pytest.raises(DomainGateDenied):
+            denied.plan(sample, bindings, frozen)
     with book.config.connect() as db:
         assert book._load(db, "tenant", "mission", include_outcomes=False) is None
 
@@ -406,7 +411,11 @@ def test_grant_revocation_waits_for_locked_plan_then_denies_later(setup_gate, mo
 
 
 @pytest.mark.parametrize("setup_gate", [FORECAST + timedelta(minutes=5)], indirect=True)
-def test_postforecast_issued_grant_cannot_qualify_historical_plan(setup_gate):
+def test_postforecast_issued_grant_cannot_qualify_historical_plan(setup_gate, monkeypatch):
     gate, _, _, _, _, _, _, sample, bindings, frozen, _, _ = setup_gate
+    monkeypatch.setattr(
+        "zero_day.durable_domain_gate.DomainEligibilityPlan",
+        lambda **_kwargs: pytest.fail("late grant reached output construction"),
+    )
     with pytest.raises(DomainGateDenied):
         gate.plan(sample, bindings, frozen)

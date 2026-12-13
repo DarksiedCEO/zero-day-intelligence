@@ -164,7 +164,7 @@ def test_retraction_waits_for_snapshot_replay_and_full_mapping(owned, monkeypatc
 def test_wrong_authority_denied_before_connection(owned, monkeypatch):
     owner, _, sample, bindings = owned
 
-    def forbidden():
+    def forbidden(_self):
         pytest.fail("wrong authority reached database")
 
     monkeypatch.setattr(owner.config.__class__, "connect", forbidden)

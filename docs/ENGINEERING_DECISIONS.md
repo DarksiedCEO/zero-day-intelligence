@@ -1266,3 +1266,17 @@ transaction locks while the plan is assembled. The plan remains `HELD` and
 writes no forecast or admission. Its serialized grant is not a capability.
 External issuer authentication, actual source custody and the same-transaction
 immutable admission write remain open.
+
+## D116 — Repair mutation detectors that only tested redundant denial
+
+The first 86-defect PostgreSQL run at `16ecd22` caught 83 and left three
+survivors. The planner permission and grant chronology tests observed only a
+final denial, which another guard supplied after the target check was removed.
+The snapshot pre-I/O test's zero-argument monkeypatch caused a `TypeError`
+that its subject caught as an expected denial. The tests now assert the
+specific pre-I/O and pre-output boundaries with correctly bound test hooks.
+The failed campaign remains inconclusive. A new clean-source mutation run is
+required before claiming all six new domain authority defects are caught.
+A simultaneous 3.14 unit run failed one deadline-sensitive test while four
+heavy lanes overlapped; that run is not passing evidence and will be repeated
+without competing lanes.
