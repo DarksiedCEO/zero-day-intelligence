@@ -217,6 +217,53 @@ def test_reopen_rejects_modified_installed_shape(lab, change):
         lab.opened()
 
 
+@pytest.mark.parametrize(
+    "fault",
+    ["table_grant", "column_grant", "default", "force_rls", "many_columns", "many_checks"],
+)
+def test_reopen_rejects_admission_catalog_drift_without_repair(lab, fault):
+    table = lab.gate._table
+    with lab.config.connect() as db:
+        if fault == "table_grant":
+            db.execute(sql.SQL("GRANT SELECT ON {} TO PUBLIC").format(table))
+        elif fault == "column_grant":
+            db.execute(sql.SQL("GRANT SELECT (tenant) ON {} TO PUBLIC").format(table))
+        elif fault == "default":
+            db.execute(sql.SQL("ALTER TABLE {} ALTER COLUMN tenant SET DEFAULT 'x'").format(table))
+        elif fault == "force_rls":
+            db.execute(sql.SQL("ALTER TABLE {} FORCE ROW LEVEL SECURITY").format(table))
+        elif fault == "many_columns":
+            for number in range(16):
+                db.execute(
+                    sql.SQL("ALTER TABLE {} ADD COLUMN {} text").format(
+                        table, sql.Identifier("injected_" + str(number))
+                    )
+                )
+        else:
+            for number in range(16):
+                db.execute(
+                    sql.SQL("ALTER TABLE {} ADD CONSTRAINT {} CHECK(length(tenant)>0)").format(
+                        table, sql.Identifier("injected_" + str(number))
+                    )
+                )
+    with pytest.raises(PostgresScopeError, match="admission"):
+        lab.opened()
+    with lab.config.connect() as db:
+        relation = db.execute(
+            "SELECT to_regclass(%s)", (lab.schema + ".source_admissions_v1",)
+        ).fetchone()
+        assert relation is not None and relation[0] is not None
+
+
+def test_reopen_rejection_preserves_existing_admission(lab):
+    decision = lab.gate.submit(lab.bundle, lab.manifest)
+    with lab.config.connect() as db:
+        db.execute(sql.SQL("GRANT SELECT (tenant) ON {} TO PUBLIC").format(lab.gate._table))
+    with pytest.raises(PostgresScopeError, match="admission"):
+        lab.opened()
+    assert lab.gate.historical("t", "m") == decision
+
+
 @pytest.mark.parametrize("drift", ["guard_columns", "extra_unique_index", "extra_plain_index"])
 def test_reopen_checks_guard_coverage_and_exact_primary_index(lab, drift):
     with lab.config.connect() as db:

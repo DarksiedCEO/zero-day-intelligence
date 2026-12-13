@@ -162,18 +162,35 @@ _FK = sql.SQL(
 def _shape(db: Any, relation: int) -> tuple[Any, Any, Any]:
     columns = db.execute(
         """
+        WITH bounded AS MATERIALIZED (
+            SELECT a.attnum,a.attname,a.atttypid,a.atttypmod,a.attnotnull,
+                   a.attcollation,a.atthasdef,a.attidentity,a.attgenerated,
+                   a.attisdropped,a.attacl,d.adbin,d.adrelid
+            FROM pg_attribute a LEFT JOIN pg_attrdef d
+              ON d.adrelid=a.attrelid AND d.adnum=a.attnum
+            WHERE a.attrelid=%s AND a.attnum>0 LIMIT 7
+        )
         SELECT attnum,attname,atttypid,atttypmod,attnotnull,attcollation,
-               atthasdef,attidentity,attgenerated,attisdropped
-        FROM pg_attribute WHERE attrelid=%s AND attnum>0 ORDER BY attnum
+               atthasdef,attidentity,attgenerated,attisdropped,attacl IS NULL,
+               CASE WHEN pg_column_size(adbin)<=8192
+                    THEN left(pg_get_expr(adbin,adrelid),8193) END
+        FROM bounded ORDER BY attnum
     """,
         (relation,),
     ).fetchall()
     rules = db.execute(
         """
-        SELECT contype,conkey,pg_get_expr(conbin,conrelid),condeferrable,condeferred,
-               convalidated,connoinherit,conenforced
-        FROM pg_constraint WHERE conrelid=%s AND contype<>'f'
-        ORDER BY contype,conkey,pg_get_expr(conbin,conrelid)
+        WITH bounded AS MATERIALIZED (
+            SELECT contype,conkey,conbin,conrelid,condeferrable,condeferred,
+                   convalidated,connoinherit,conenforced,conislocal,coninhcount
+            FROM pg_constraint WHERE conrelid=%s AND contype<>'f' LIMIT 12
+        )
+        SELECT contype,conkey,
+               CASE WHEN pg_column_size(conbin)<=8192
+                    THEN left(pg_get_expr(conbin,conrelid),8193) END,
+               condeferrable,condeferred,convalidated,connoinherit,conenforced,
+               conislocal,coninhcount
+        FROM bounded ORDER BY contype,conkey,3
     """,
         (relation,),
     ).fetchall()
@@ -181,14 +198,20 @@ def _shape(db: Any, relation: int) -> tuple[Any, Any, Any]:
     # Names, OIDs of individual indexes, and maintenance state vary across relations.
     indexes = db.execute(
         """
+        WITH bounded AS MATERIALIZED (
+            SELECT i.*,c.relam FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
+            WHERE i.indrelid=%s LIMIT 2
+        )
         SELECT i.indnatts,i.indnkeyatts,i.indisunique,i.indnullsnotdistinct,i.indisprimary,
                i.indisexclusion,i.indimmediate,i.indisvalid,i.indisready,i.indislive,
                i.indkey::smallint[],i.indclass::oid[],i.indcollation::oid[],i.indoption::smallint[],
-               pg_get_expr(i.indexprs,i.indrelid),pg_get_expr(i.indpred,i.indrelid),c.relam,
+               CASE WHEN pg_column_size(i.indexprs)<=8192
+                    THEN left(pg_get_expr(i.indexprs,i.indrelid),8193) END,
+               CASE WHEN pg_column_size(i.indpred)<=8192
+                    THEN left(pg_get_expr(i.indpred,i.indrelid),8193) END,i.relam,
                EXISTS(SELECT 1 FROM pg_constraint k WHERE k.conrelid=i.indrelid
                       AND k.contype='p' AND k.conindid=i.indexrelid)
-        FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
-        WHERE i.indrelid=%s ORDER BY i.indisprimary DESC,i.indexrelid LIMIT 2
+        FROM bounded i ORDER BY i.indisprimary DESC,i.indexrelid
     """,
         (relation,),
     ).fetchall()
@@ -275,7 +298,8 @@ class DurableSourceGate:
             """
             SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
             WHERE n.nspname=%s AND c.relname=%s AND c.relkind='r' AND c.relpersistence='p'
-            AND c.relowner=current_user::regrole AND NOT c.relrowsecurity AND NOT c.relhasrules
+            AND c.relowner=current_user::regrole AND NOT c.relrowsecurity
+            AND NOT c.relforcerowsecurity AND NOT c.relhasrules AND c.relacl IS NULL
             AND NOT EXISTS(SELECT 1 FROM pg_inherits WHERE c.oid IN (inhrelid,inhparent))
         """,
             (schema, _TABLE),
@@ -287,13 +311,16 @@ class DurableSourceGate:
             sql.SQL("CREATE TEMP TABLE admission_shape ({}) ON COMMIT DROP").format(_DEFINITION)
         )
         template = db.execute("SELECT 'pg_temp.admission_shape'::regclass::oid").fetchone()[0]
-        if _shape(db, template) != _shape(db, relation):
+        template_shape = _shape(db, template)
+        if (len(template_shape[0]), len(template_shape[1]), len(template_shape[2])) != (5, 11, 1):
+            raise PostgresScopeError("unsupported durable admission shape template")
+        if template_shape != _shape(db, relation):
             raise PostgresScopeError("unexpected durable admission table shape")
         keys = db.execute(
             """
             SELECT conkey,confkey,confrelid=to_regclass(%s),confupdtype::text,confdeltype::text,
                    confmatchtype::text,convalidated,condeferrable,condeferred,conenforced
-            FROM pg_constraint WHERE conrelid=%s AND contype='f'
+            FROM pg_constraint WHERE conrelid=%s AND contype='f' LIMIT 2
         """,
             (schema + ".forecast_books", relation),
         ).fetchall()
@@ -301,9 +328,12 @@ class DurableSourceGate:
             raise PostgresScopeError("unexpected durable admission forecast link")
         enabled = db.execute(
             """
-            SELECT count(*),bool_and(t.tgenabled='O')
-            FROM pg_trigger t JOIN pg_constraint c ON c.oid=t.tgconstraint
-            WHERE c.conrelid=%s AND c.contype='f' AND t.tgisinternal
+            WITH bounded AS MATERIALIZED (
+                SELECT t.tgenabled FROM pg_trigger t
+                JOIN pg_constraint c ON c.oid=t.tgconstraint
+                WHERE c.conrelid=%s AND c.contype='f' AND t.tgisinternal LIMIT 5
+            )
+            SELECT count(*),bool_and(tgenabled='O') FROM bounded
         """,
             (relation,),
         ).fetchone()
@@ -313,11 +343,13 @@ class DurableSourceGate:
             """
             SELECT t.tgname,t.tgtype,t.tgenabled::text,t.tgnargs,t.tgqual IS NULL,t.tgconstraint,
                    cardinality(t.tgattr::smallint[])=0,
-                   n.nspname,p.proname,l.lanname,p.prosrc,p.proowner=current_user::regrole,
+                   n.nspname,p.proname,l.lanname,
+                   CASE WHEN octet_length(p.prosrc)<=8192 THEN p.prosrc END,
+                   p.proowner=current_user::regrole,
                    p.pronargs,p.prorettype='trigger'::regtype,p.prosecdef,p.proconfig IS NULL
             FROM pg_trigger t JOIN pg_proc p ON p.oid=t.tgfoid
             JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_language l ON l.oid=p.prolang
-            WHERE t.tgrelid=%s AND NOT t.tgisinternal
+            WHERE t.tgrelid=%s AND NOT t.tgisinternal LIMIT 2
         """,
             (relation,),
         ).fetchall()
