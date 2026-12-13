@@ -354,7 +354,13 @@ def test_intrinsic_and_startup_catalog_preserves_prior_and_detects_new_guards(tm
         "intrinsic-guarded-score-clipped-loss-bound-ignored": {"log_loss", "baseline_log_loss"},
         "source-preparation-post-reservation-cutoff-ignored": None,
     }
-    assert len(checker.MUTATIONS) == 70
+    assert len(checker.MUTATIONS) == 74
+    assert {m.name for m in checker.MUTATIONS[-4:]} == {
+        "synth-copied-worker-hash-ignored",
+        "synth-final-cutoff-recheck-ignored",
+        "evaluator-invalid-field-detail-exposed",
+        "evaluator-hostile-forecast-timezone-unfrozen",
+    }
     assert len({item.name for item in checker.MUTATIONS[:54]}) == 54
     additions = checker.MUTATIONS[28:32]
     assert {m.name for m in additions} == expected.keys()
@@ -403,7 +409,7 @@ def test_process_spawn_mutant_is_appended_and_killed(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("mutation", checker.MUTATIONS[47:49], ids=lambda item: item.name)
 def test_sqlite_schema_mutants_are_detected(tmp_path: Path, mutation) -> None:
-    assert len(checker.MUTATIONS) == 70
+    assert len(checker.MUTATIONS) == 74
     assert len({item.name for item in checker.MUTATIONS[:54]}) == 54
     assert {item.name for item in checker.MUTATIONS[47:49]} == {
         "sqlite-ledger-partial-schema-accepted",
@@ -613,7 +619,9 @@ def test_cross_domain_boundary_mutants_are_killed_by_behavior(
 
 
 def test_sports_receipt_score_replay_mutant_is_killed(tmp_path: Path) -> None:
-    mutation = checker.MUTATIONS[-3]
+    mutation = next(
+        m for m in checker.MUTATIONS if m.name == "sports-series-receipt-score-replay-omitted"
+    )
     assert mutation.name == "sports-series-receipt-score-replay-omitted"
     root = Path(__file__).resolve().parents[1]
     snapshot = tmp_path / mutation.name
@@ -632,7 +640,9 @@ def test_sports_receipt_score_replay_mutant_is_killed(tmp_path: Path) -> None:
 
 
 def test_integrated_transfer_digest_mutant_is_killed(tmp_path: Path) -> None:
-    mutation = checker.MUTATIONS[-2]
+    mutation = next(
+        m for m in checker.MUTATIONS if m.name == "integrated-transfer-digest-unchecked"
+    )
     assert mutation.name == "integrated-transfer-digest-unchecked"
     root = Path(__file__).resolve().parents[1]
     snapshot = tmp_path / mutation.name
