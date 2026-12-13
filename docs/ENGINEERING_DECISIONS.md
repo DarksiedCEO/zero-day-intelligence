@@ -981,3 +981,16 @@ passed 129/129 on each Python version; same-team read-only review found no
 material bypass or partial insertion. Four new mutation controls target the
 record, source and two quote guards. These limits bound retained payloads,
 not exact Python process memory, temporary allocations or CPU time.
+
+## D094 — Check JUnit case outcomes inside retained packets
+
+A same-team packet review reproduced a false green in the 919 unit packet:
+after inserting a failed testcase into JUnit and recomputing its outer
+hashes, the verifier still accepted the unchanged zero-failure suite
+counters. The current 919 unit, selected PostgreSQL and two mutation
+packet verifiers now compare suite inventory and counters with actual
+testcase outcomes. Each has a negative control that recomputes the packet
+hashes around a contradictory JUnit file; the altered copy is rejected.
+The earlier packets remain historical builder records with this known
+self-check limitation. The corrected packet scripts do not add an
+independent signer or lift the certification hold.

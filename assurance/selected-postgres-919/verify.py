@@ -72,12 +72,17 @@ def verify() -> dict[str, object]:
             xml = archive.read(prefix + "junit.xml")
             require(len(xml) < 1_000_000 and b"<!DOCTYPE" not in xml and
                     b"<!ENTITY" not in xml, "unsafe JUnit")
-            suite = next(ET.fromstring(xml).iter("testsuite"))  # noqa: S314 -- bounded XML
+            root = ET.fromstring(xml)  # noqa: S314 -- bounded XML
+            suites = list(root.iter("testsuite"))
+            require(len(suites) == 1, "JUnit suite inventory differs")
+            suite = suites[0]
             counts = {key: int(suite.attrib[key]) for key in
                       ("tests", "failures", "errors", "skipped")}
             cases = list(suite.iter("testcase"))
             require(counts == {"tests": 497, "failures": 0, "errors": 0, "skipped": 0}
                     and len(cases) == 497, "JUnit accounting differs")
+            require(not any(node.tag in {"failure", "error", "skipped"}
+                            for node in root.iter()), "JUnit case outcome differs")
             require(summary["state"] == "PASS"
                     and summary["profile"] == "selected-postgres"
                     and summary["profile_version"] == 9

@@ -46,21 +46,34 @@ def selected_cases(data: bytes, test: str, killed: bool) -> int:
         "unsafe JUnit structure",
     )
     tree = ET.fromstring(data)  # noqa: S314 -- bounded hashed JUnit, no declarations
-    cases = list(tree.iter("testcase"))
+    require(tree.tag == "testsuites" and len(tree) == 1 and
+            tree[0].tag == "testsuite", "JUnit suite structure differs")
+    suite = tree[0]
+    cases = list(suite)
+    require(bool(cases) and all(case.tag == "testcase" for case in cases),
+            "JUnit cases differ")
     selected = test.split("::", 1)[1].split("[", 1)[0]
-    failures = list(tree.iter("failure"))
+    counts = {field: 0 for field in ("failure", "error", "skipped")}
+    for case in cases:
+        outcomes = list(case)
+        require(len(outcomes) <= 1 and all(outcome.tag in counts for outcome in outcomes),
+                "JUnit case outcome differs")
+        for outcome in outcomes:
+            counts[outcome.tag] += 1
     require(
-        bool(cases)
-        and all(
+        all(
             case.get("name") == selected or str(case.get("name")).startswith(selected + "[")
             for case in cases
         )
-        and not list(tree.iter("error"))
-        and not list(tree.iter("skipped"))
-        and (bool(failures) if killed else not failures),
+        and suite.get("tests") == str(len(cases))
+        and suite.get("failures") == str(counts["failure"])
+        and suite.get("errors") == str(counts["error"])
+        and suite.get("skipped") == str(counts["skipped"])
+        and counts["error"] == counts["skipped"] == 0
+        and (counts["failure"] > 0 if killed else counts["failure"] == 0),
         "baseline or mutant test result differs",
     )
-    return len(failures)
+    return counts["failure"]
 
 
 def verify() -> dict[str, object]:

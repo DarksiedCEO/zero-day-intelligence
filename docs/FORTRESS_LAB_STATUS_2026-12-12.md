@@ -21,11 +21,19 @@ The [PostgreSQL mutation packet](../assurance/postgres-mutations-919/README.md)
 at the same source pin caught 74/74 planted faults. The
 [general mutation packet](../assurance/mutations-919/README.md) caught 53/53
 with native permissions, including four new evidence budget guards. All five
-packet verifiers passed and 17/17 altered-packet controls were rejected.
+packet verifiers passed and 21/21 altered-packet controls were rejected.
 These are offline builder results. Hosted CI, independent AEGIS Crew/Red Team
 dispatch, protected holdout custody, authorized real data/provider execution
 and a distinct signer remain HELD. Production is **NOT_CERTIFIED**. No GitHub
 action occurred.
+
+At retained packet commit `4ce86fbe9055c1c70438c6b4b76ef1deda50b898`,
+tree `07445d67eb86603aa310c1ea67b88ac2417252a4`, a bounded
+[two-interpreter public synthetic source smoke](../assurance/source-soak-4ce-smoke/README.md)
+completed two cycles and 48 resolved cases per Python version. The offline
+source auditor reported `CONSISTENT` for each unsigned run; the packet
+verifier passed and 2/2 altered packets were rejected. It establishes local
+workflow consistency only, not independent assurance or predictive skill.
 
 ## Earlier local-only evidence and forecast expression checkpoint
 

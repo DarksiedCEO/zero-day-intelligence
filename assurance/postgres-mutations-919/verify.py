@@ -36,18 +36,35 @@ def cases(data: bytes, selected: str | None, killed: bool) -> tuple[int, int]:
     require(len(data) <= 300_000 and b"<!DOCTYPE" not in data and
             b"<!ENTITY" not in data, "unsafe JUnit input")
     root = ET.fromstring(data)  # noqa: S314 -- bounded hashed XML
-    tests = list(root.iter("testcase"))
-    failures = list(root.iter("failure"))
-    require(bool(tests) and not list(root.iter("error")) and
-            not list(root.iter("skipped")) and
-            (bool(failures) if killed else not failures),
-            "JUnit baseline or mutant result differs")
+    require(root.tag == "testsuites" and len(root) == 1 and
+            root[0].tag == "testsuite", "JUnit suite structure differs")
+    suite = root[0]
+    tests = list(suite)
+    require(bool(tests) and all(test.tag == "testcase" for test in tests),
+            "JUnit cases differ")
+    failures = 0
+    for test in tests:
+        outcomes = list(test)
+        require(len(outcomes) <= 1 and all(outcome.tag in
+                ("failure", "error", "skipped") for outcome in outcomes),
+                "JUnit case outcome differs")
+        failures += sum(outcome.tag == "failure" for outcome in outcomes)
+    counts = {field: sum(any(outcome.tag == field for outcome in test)
+                         for test in tests)
+              for field in ("failure", "error", "skipped")}
+    require(suite.get("tests") == str(len(tests)) and
+            suite.get("failures") == str(counts["failure"]) and
+            suite.get("errors") == str(counts["error"]) and
+            suite.get("skipped") == str(counts["skipped"]) and
+            counts["error"] == counts["skipped"] == 0 and
+            (failures > 0 if killed else failures == 0),
+            "JUnit baseline or mutant counters differ")
     if selected is not None:
         name = selected.split("::", 1)[1].split("[", 1)[0]
         require(all(test.get("name") == name or
                     str(test.get("name")).startswith(name + "[") for test in tests),
                 "selected test differs")
-    return len(tests), len(failures)
+    return len(tests), failures
 
 
 def verify() -> dict[str, Any]:
