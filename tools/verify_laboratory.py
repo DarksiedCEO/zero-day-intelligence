@@ -43,7 +43,7 @@ from soak_laboratory import (  # noqa: E402
     unchanged,
 )
 
-PROFILE_VERSION = 9
+PROFILE_VERSION = 10
 PROFILES = {
     "unit": ("tests",),
     "selected-postgres": tuple(
@@ -53,6 +53,7 @@ PROFILES = {
             "source_evaluation",
             "durable_source_gate",
             "source_gate",
+            "local_claim_overlap",
             "forecast_book",
             "sports",
             "observation_binding",
