@@ -1295,3 +1295,16 @@ verifiers and their negative controls passed again. These checks establish
 same-team local consistency, not independent execution, source custody,
 specialist qualification or certification. The original AEGIS v4 66/68
 mutation result and its two survivors remain separate outstanding evidence.
+
+## D118 — Prepare domain admission storage without granting admission
+
+A closed held record can retain the full local grant, distinct sample and
+manifest digests, current owner mapping, evidence head and frozen forecast.
+Its PostgreSQL scaffold validates the owned table shape and reads bounded,
+canonical historical rows. It exposes no insert method. The table has no
+database immutability guard, so this is preparatory storage rather than a
+durable admission or trustworthy audit trail. The future guarded writer must
+add that boundary and construct its record from fresh grant/evidence/forecast
+checks in the same transaction. Two new planted defects target table shape
+and body-bound enforcement; their execution result must be recorded at an
+exact clean source revision before any mutation claim is made.

@@ -805,6 +805,26 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "domain-admission-table-shape-comparison-omitted",
+        "postgres_domain_admission.py",
+        "            or _forecast_shape(db, row[0]) != shape\n",
+        "            or False\n",
+        "../integration/postgres/test_postgres_domain_admission.py::"
+        "test_extra_column_rejected_on_reopen",
+    ),
+    Mutation(
+        "domain-admission-body-bound-omitted",
+        "postgres_domain_admission.py",
+        '    "CHECK(octet_length(body) BETWEEN 1 AND 131072), "\n',
+        "",
+        "../integration/postgres/test_postgres_domain_admission.py::"
+        "test_owned_table_reopens_and_rejects_malformed_sql_rows",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):

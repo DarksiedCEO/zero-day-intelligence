@@ -47,7 +47,9 @@ these contracts.
 2. Define a domain admission receipt retaining both sample and manifest
    digests, exact owner refs, evidence head, mission grant identity, forecast
    digest, laboratory scope and held qualification. Keep it immutable and
-   bounded, with table owner, ACL, trigger and shape checks.
+   bounded, with table owner, ACL, trigger and shape checks. **The typed held
+   receipt and preparatory table/read path are implemented; no write API or
+   database immutability guard exists yet.**
 3. In one owned transaction, check the current grant, replay all domain source
    bindings, enforce quote/import/forecast/cutoff chronology, freeze the
    forecast with `require_fresh`, insert the admission receipt, confirm both

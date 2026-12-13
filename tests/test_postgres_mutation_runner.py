@@ -344,7 +344,7 @@ def test_preparation_dispatch_pg_catalog_preserves_prior_and_collects_detectors(
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 86
+    assert len(module.MUTATIONS) == 88
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:44]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -377,7 +377,7 @@ def test_completion_dispatch_catalog_preserves_prior_and_collects_detectors(tmp_
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 86
+    assert len(module.MUTATIONS) == 88
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:47]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -411,7 +411,7 @@ def test_queue_inspection_catalog_preserves_prior_and_collects_detectors(tmp_pat
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 86
+    assert len(module.MUTATIONS) == 88
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:51]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -447,7 +447,7 @@ def test_reconciliation_catalog_preserves_prior_and_collects_detectors(tmp_path)
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 86
+    assert len(module.MUTATIONS) == 88
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:53]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -479,7 +479,7 @@ def test_evidence_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 86
+    assert len(module.MUTATIONS) == 88
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:55]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -517,7 +517,7 @@ def test_forecast_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 86
+    assert len(module.MUTATIONS) == 88
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:59]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -551,7 +551,7 @@ def test_ledger_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 86
+    assert len(module.MUTATIONS) == 88
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:63]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -609,7 +609,7 @@ def test_marker_and_queue_catalog_detectors(tmp_path, prefix, prior_count, prior
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 86
+    assert len(module.MUTATIONS) == 88
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:prior_count]],
         sort_keys=True, separators=(",", ":"),
@@ -646,6 +646,38 @@ def test_expiry_catalog_has_exact_patch_sites_and_collects_detectors(tmp_path):
         assert original.read_text().count(mutation.old) == 1
         target = tmp_path / mutation.name
         target.write_text(original.read_text())
+        module.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        detector = mutation.test.removeprefix("../")
+        result = subprocess.run(  # noqa: S603 -- fixed collection-only invocation
+            [sys.executable, "-I", "-B", "-m", "pytest", "--collect-only", "-q", detector],
+            cwd=root, capture_output=True, text=True, timeout=30,
+        )
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert detector in result.stdout.splitlines()
+
+
+def test_domain_admission_catalog_preserves_prior_and_collects_detectors(tmp_path):
+    from dataclasses import asdict
+
+    module = load()
+    assert len(module.MUTATIONS) == 88
+    prior = json.dumps(
+        [asdict(m) for m in module.MUTATIONS[:86]],
+        sort_keys=True, separators=(",", ":"),
+    ).encode()
+    assert hashlib.sha256(prior).hexdigest() == (
+        "ec8fa65fd265fbdf29cbcc44197b7333a753507dacb0edefc1cda11a2a957418"
+    )
+    additions = module.MUTATIONS[86:]
+    assert {m.name for m in additions} == {
+        "domain-admission-table-shape-comparison-omitted",
+        "domain-admission-body-bound-omitted",
+    }
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        target = tmp_path / mutation.name
+        target.write_text((root / "src/zero_day" / mutation.path).read_text())
         module.apply_patch(target, mutation.old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = mutation.test.removeprefix("../")

@@ -43,7 +43,7 @@ from soak_laboratory import (  # noqa: E402
     unchanged,
 )
 
-PROFILE_VERSION = 14
+PROFILE_VERSION = 15
 PROFILES = {
     "unit": ("tests",),
     "selected-postgres": tuple(
@@ -61,6 +61,7 @@ PROFILES = {
             "durable_domain_manifest",
             "durable_domain_gate",
             "postgres_mission_grant",
+            "postgres_domain_admission",
             "source_import",
             "evidence",
             "persistence_ack",
