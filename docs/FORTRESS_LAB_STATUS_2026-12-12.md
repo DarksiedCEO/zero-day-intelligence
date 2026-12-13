@@ -1,5 +1,32 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
+## Latest local-only discovery-aid checkpoint
+
+At clean source commit `830b4fd0ab8f8eb7d18827db8cabfc1b4512a646`, tree
+`89a181b84c297d34067354923e6e821204b035de`, the laboratory has bounded
+observation cross-reference, prior-only synthetic sports series comparison,
+and synthetic advertising response calibration. Cross-reference and both
+domain receipts remain `HELD`; no novelty, predictive skill, or causal lift
+is established. Two read-only same-team reviews found and led to sports
+receipt lineage and inventory fixes; a read-only advertising review led to
+binding the declared synthetic sample into its receipt.
+
+| Source-bound check at `830b4fd` | Python 3.12 | Python 3.14 | Retained packet |
+| --- | --- | --- | --- |
+| Full unit profile v10 | 1,714 pass; zero fail/error/skip | 1,714 pass; zero fail/error/skip | [Unit](../assurance/native-unit-830/README.md) |
+| Selected PostgreSQL profile v10 | 503 pass; zero fail/error/skip | 503 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-830/README.md) |
+| Local workflow replay | 117/117 verifiers and synthetic `NO_DISCOVERY` | 117/117 verifiers and synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-830/README.md) |
+| General mutation campaign | 65/65 planted defects caught | Not repeated | [General mutations](../assurance/mutations-830/README.md) |
+| PostgreSQL mutation campaign | 77/77 planted defects caught | Not repeated | [PostgreSQL mutations](../assurance/postgres-mutations-830/README.md) |
+
+All five same-team packet verifiers passed and 21/21 altered-packet controls
+were rejected. The local Block 20 readiness checker returned
+`LOCAL_BUILDER_EVIDENCE_CONSISTENT` with qualification `HELD` and production
+`NOT_CERTIFIED`. These are local builder results. Hosted CI, independent AEGIS
+Crew/Red Team dispatch, protected holdout custody, a distinct signer, licensed
+real data and authorized live provider execution remain outstanding. No GitHub
+action occurred.
+
 ## Latest local-only concurrent evidence budget checkpoint
 
 At source commit `c1757dd3b6ce1282da949278f496656f421556e2`, tree

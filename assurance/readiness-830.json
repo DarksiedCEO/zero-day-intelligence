@@ -1,0 +1,56 @@
+{
+  "checks": {
+    "core_mutations": {
+      "killed": 65,
+      "mutations": 65,
+      "report_sha256": "307ac5b6881e886fbfa3620b20e6301108568e952babbf4580ccdbd9592be764"
+    },
+    "postgres_mutations": {
+      "killed": 77,
+      "mutations": 77,
+      "report_sha256": "8cd6d248052f3da490a775643274edb06eaf145857a6fa0d9f1b4e08bea9f076"
+    },
+    "postgres_python312": {
+      "profile": "selected-postgres",
+      "skips": 0,
+      "summary_sha256": "ce20681b3725dc996fdb5cfa0d6aa73913a799eefa26e31d8cd56690dd2a4bea",
+      "tests": 503
+    },
+    "postgres_python314": {
+      "profile": "selected-postgres",
+      "skips": 0,
+      "summary_sha256": "b20d4f2c78ae4b7e9ee42239596c6d4b0d9de9d24bb53a599265eca33faf2153",
+      "tests": 503
+    },
+    "unit_python312": {
+      "profile": "unit",
+      "skips": 0,
+      "summary_sha256": "a5fa632df3a99a91352a773b528a45c121c918dfb15f0904677979a749298027",
+      "tests": 1714
+    },
+    "unit_python314": {
+      "profile": "unit",
+      "skips": 0,
+      "summary_sha256": "994e2a3bfda172f26085bd73945e0ffed3f844804ea1621ae15610a5a92e0b7a",
+      "tests": 1714
+    }
+  },
+  "external_gates": {
+    "hosted_ci": "HELD",
+    "independent_reviewer": "HELD",
+    "independent_signer": "HELD",
+    "protected_holdout": "HELD"
+  },
+  "limitations": [
+    "Local consistency does not prove that the recorded commands ran.",
+    "A producer controlling the host can forge all local receipts.",
+    "No specialist qualification, independent AEGIS verdict or production certification is established."
+  ],
+  "primitive_count": 5,
+  "production": "NOT_CERTIFIED",
+  "qualification": "HELD",
+  "registry_digest": "0349337bc9788163a86c4b0eb9f575c58377a6aa5b64387c7e36b6df3ff85816",
+  "source_commit": "830b4fd0ab8f8eb7d18827db8cabfc1b4512a646",
+  "source_tree": "89a181b84c297d34067354923e6e821204b035de",
+  "state": "LOCAL_BUILDER_EVIDENCE_CONSISTENT"
+}
