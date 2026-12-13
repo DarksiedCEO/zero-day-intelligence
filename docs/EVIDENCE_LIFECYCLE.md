@@ -15,6 +15,11 @@ IDs are append-only and globally unique in one ledger. All reads and parent
 references are tenant scoped. Each parent must exist before its child, which
 prevents self references, forward references and cycles. At most 64 unique
 parents are allowed. Invalidated parents cannot support new derived records.
+One ledger defaults to at most 4,096 records, 64 MiB of distinct stored
+tenant/source bytes and 64 MiB of retained span quote bytes, including
+observation binding receipts. Trusted callers may lower but cannot raise
+these ceilings. The limits bound retained payloads, not exact process memory
+or temporary parser work.
 
 ## Supported operations
 
@@ -54,7 +59,10 @@ receipts with provenance, independent replication and evidence decay rules are
 not implemented. No independent receipts, semantic qualification or certification
 are claimed.
 
-This single-controller store does not support concurrent writers, persistence,
+This single-controller store serializes supported writes to one in-process
+ledger instance so concurrent callers cannot overrun its retained-data
+budgets. Reads are not transactional snapshots, and the lock provides no
+coordination across processes. The store does not provide persistence,
 signed audit history, source licensing adjudication or automatic packet-wide
 recomputation. Retraction updates the ledger's dependency closure; downstream
 consumers must check current records and reevaluate their own derived outputs.
