@@ -11,7 +11,7 @@ import binascii
 import hashlib
 from collections import deque
 from collections.abc import Callable
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 
 import psycopg
@@ -21,7 +21,9 @@ from pydantic import Field, TypeAdapter, ValidationError, field_validator
 from zero_day.contracts import EvidenceState, Identifier, StrictModel
 from zero_day.evidence import (
     BindingIdentity,
+    BoundDomainCaseReceipt,
     BoundObservationReceipt,
+    Digest,
     EvidenceAuthority,
     EvidenceDenied,
     EvidenceLedger,
@@ -98,6 +100,32 @@ class _BindObservation(BindingIdentity):
         return value
 
 
+class _BindDomainCase(StrictModel):
+    """Separate domain-case journal operation; v1 Observation wire is unchanged."""
+
+    version: Literal[4]
+    operation: Literal["bind_synthetic_domain_case"]
+    record_id: Identifier
+    tenant_id: Identifier
+    record_version: Literal[3]
+    domain_source_format: Literal[1]
+    source_sha256: Digest
+    domain: Literal["sports", "advertising"]
+    imported_at: LosslessAwareDatetime
+
+    @field_validator("version", "record_version", "domain_source_format", mode="before")
+    @classmethod
+    def exact_integer(cls, value: object) -> object:
+        if type(value) is not int:
+            raise ValueError("integer domain journal version required")
+        return value
+
+    @field_validator("imported_at")
+    @classmethod
+    def utc_imported_at(cls, value: datetime) -> datetime:
+        return value.astimezone(UTC)
+
+
 class _Expire(StrictModel):
     """Recorded owner decision; journal replay never samples a clock."""
 
@@ -118,7 +146,7 @@ class _Expire(StrictModel):
 
 
 Operation = Annotated[
-    _Raw | _Derived | _Transition | _BindObservation | _Expire,
+    _Raw | _Derived | _Transition | _BindObservation | _BindDomainCase | _Expire,
     Field(discriminator="operation"),
 ]
 _OPERATION = TypeAdapter[Operation](Operation)
@@ -322,7 +350,7 @@ class PostgresEvidenceLedger:
 
     def _apply(
         self, ledger: EvidenceLedger, operation: Operation
-    ) -> EvidenceRecord | ObservationBinding:
+    ) -> EvidenceRecord | ObservationBinding | BoundDomainCaseReceipt:
         if isinstance(operation, _Expire):
             return ledger._apply_expiry(
                 ExpiryDecision(
@@ -341,6 +369,15 @@ class PostgresEvidenceLedger:
                 operation.tenant_id,
                 operation.source_sha256,
                 operation.observation_id,
+                operation.imported_at,
+                authority=self.__authority,
+            )
+        if isinstance(operation, _BindDomainCase):
+            return ledger._bind_synthetic_domain_case(
+                operation.record_id,
+                operation.tenant_id,
+                operation.source_sha256,
+                operation.domain,
                 operation.imported_at,
                 authority=self.__authority,
             )
@@ -466,7 +503,7 @@ class PostgresEvidenceLedger:
             operation = decode_operation(encoded)
             if operation.tenant_id != tenant:
                 raise EvidenceDenied("evidence journal tenant mismatch")
-            if isinstance(operation, _BindObservation) and tuple(recent) != (
+            if isinstance(operation, (_BindObservation, _BindDomainCase)) and tuple(recent) != (
                 (operation.record_id, "add_raw"),
                 (operation.record_id, EvidenceState.PROVENANCE_RESOLVED.value),
                 (operation.record_id, EvidenceState.SOURCE_REPORTED.value),
@@ -510,7 +547,7 @@ class PostgresEvidenceLedger:
             operation = _OPERATION.validate_python(value)
         except ValidationError as exc:
             raise EvidenceDenied("invalid evidence operation") from exc
-        if isinstance(operation, _BindObservation):
+        if isinstance(operation, (_BindObservation, _BindDomainCase)):
             raise EvidenceDenied("binding requires a fresh atomic import")
         record = self._commit((operation,), authority)
         if not isinstance(record, EvidenceRecord):
@@ -519,7 +556,7 @@ class PostgresEvidenceLedger:
 
     def _commit(
         self, operations: tuple[Operation, ...], authority: EvidenceAuthority
-    ) -> EvidenceRecord | BoundObservationReceipt:
+    ) -> EvidenceRecord | BoundObservationReceipt | BoundDomainCaseReceipt:
         self._authorize(authority)
         first = operations[0]
         try:
@@ -532,9 +569,9 @@ class PostgresEvidenceLedger:
                     if seq >= MAX_EVENTS:
                         raise EvidenceDenied("evidence journal event capacity exceeded")
                     record = self._apply(ledger, operation)
-                    if not isinstance(operation, _BindObservation) and record != ledger.get(
-                        operation.record_id, operation.tenant_id
-                    ):
+                    if not isinstance(
+                        operation, (_BindObservation, _BindDomainCase)
+                    ) and record != ledger.get(operation.record_id, operation.tenant_id):
                         raise EvidenceDenied("evidence operation result mismatch")
                     result = canonical(record.model_dump(mode="json"))
                     size = len(encoded.encode()) + len(result.encode()) + EVENT_DIGEST_BYTES
@@ -583,6 +620,16 @@ class PostgresEvidenceLedger:
                     if bound.model_dump_json() != original.model_dump_json():
                         raise EvidenceDenied("binding was not confirmed by replay")
                     return bound
+                if isinstance(record, BoundDomainCaseReceipt):
+                    bound_domain = persisted.historical_domain_binding(
+                        first.record_id, first.tenant_id, authority=authority
+                    )
+                    original_domain = ledger.historical_domain_binding(
+                        first.record_id, first.tenant_id, authority=authority
+                    )
+                    if bound_domain.model_dump_json() != original_domain.model_dump_json():
+                        raise EvidenceDenied("domain binding was not confirmed by replay")
+                    return bound_domain
                 return expected
         except psycopg.Error:
             raise PostgresUnavailable("evidence journal transaction unavailable") from None
@@ -642,6 +689,93 @@ class PostgresEvidenceLedger:
         if type(result) is not BoundObservationReceipt:
             raise EvidenceDenied("bound import was not confirmed")
         return result
+
+    def _import_bound_domain_source(
+        self,
+        record_id: str,
+        tenant_id: str,
+        source: bytes,
+        span: SourceSpan,
+        domain: Literal["sports", "advertising"],
+        imported_at: datetime,
+        *,
+        authority: EvidenceAuthority,
+    ) -> BoundDomainCaseReceipt:
+        """Atomically journal a separate domain source and owner-derived case."""
+        self._authorize(authority)
+        raw = _Raw(
+            version=1,
+            operation="add_raw",
+            tenant_id=tenant_id,
+            record_id=record_id,
+            source_base64=base64.b64encode(source).decode(),
+        )
+        resolved = _Transition(
+            version=1,
+            operation="transition",
+            record_id=record_id,
+            tenant_id=tenant_id,
+            target=EvidenceState.PROVENANCE_RESOLVED,
+            supporting_spans=(),
+        )
+        reported = _Transition(
+            version=1,
+            operation="transition",
+            record_id=record_id,
+            tenant_id=tenant_id,
+            target=EvidenceState.SOURCE_REPORTED,
+            supporting_spans=(span,),
+        )
+        bind = _BindDomainCase(
+            version=4,
+            operation="bind_synthetic_domain_case",
+            record_id=record_id,
+            tenant_id=tenant_id,
+            record_version=3,
+            domain_source_format=1,
+            source_sha256=span.source_sha256,
+            domain=domain,
+            imported_at=imported_at,
+        )
+        result = self._commit((raw, resolved, reported, bind), authority)
+        if type(result) is not BoundDomainCaseReceipt:
+            raise EvidenceDenied("domain import was not confirmed")
+        return result
+
+    def historical_domain_binding(
+        self, record_id: str, tenant_id: str, *, authority: EvidenceAuthority
+    ) -> BoundDomainCaseReceipt:
+        self._authorize(authority)
+        try:
+            _identifier(record_id)
+            _identifier(tenant_id)
+            with self.config.connect() as db:
+                ledger, _, _, _ = self._load(db, tenant_id)
+                return ledger.historical_domain_binding(record_id, tenant_id, authority=authority)
+        except psycopg.Error:
+            raise PostgresUnavailable("domain binding read unavailable") from None
+        except (EvidenceDenied, PostgresScopeError):
+            raise
+        except (ValueError, TypeError, OverflowError):
+            raise EvidenceDenied("domain binding read denied") from None
+
+    def verify_current_domain_binding(
+        self, tenant_id: str, candidate: BoundDomainCaseReceipt, *, authority: EvidenceAuthority
+    ) -> BoundDomainCaseReceipt:
+        self._authorize(authority)
+        try:
+            _identifier(tenant_id)
+            with self.config.connect() as db:
+                ledger, _, _, _ = self._load(db, tenant_id)
+                return ledger.verify_current_domain_binding(
+                    tenant_id, candidate, authority=authority
+                )
+        except psycopg.Error:
+            raise PostgresUnavailable("domain binding read unavailable") from None
+        except (EvidenceDenied, PostgresScopeError):
+            raise
+        except (ValueError, TypeError, OverflowError):
+            raise EvidenceDenied("domain binding read denied") from None
 
     def historical_binding(
         self, record_id: str, tenant_id: str, *, authority: EvidenceAuthority

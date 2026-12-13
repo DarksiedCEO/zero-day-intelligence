@@ -13,16 +13,20 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from zero_day.advertising_lab import parse_synthetic_ad_case
 from zero_day.contracts import EvidenceState, Identifier, Observation, StrictModel
 from zero_day.evidence import (
+    BoundDomainCaseReceipt,
     BoundObservationReceipt,
     Digest,
     EvidenceAuthority,
     EvidenceRecord,
     SourceSpan,
+    domain_case_digest,
     observation_digest,
 )
 from zero_day.postgres_evidence import PostgresEvidenceLedger
+from zero_day.sports import parse_synthetic_sports_case
 from zero_day.temporal import LosslessAwareDatetime
 
 MAX_SOURCE_BYTES = 65536
@@ -337,4 +341,72 @@ class SourceImporter:
         except Exception as exc:
             raise SourceImportFailed(
                 "bound import failed or uncertain; no receipt; inspect durable binding"
+            ) from exc
+
+    def import_bound_domain_bytes(
+        self,
+        record_id: str,
+        tenant_id: str,
+        domain: Literal["sports", "advertising"],
+        source: bytes,
+        expected_sha256: str,
+        *,
+        authority: EvidenceAuthority,
+    ) -> BoundDomainCaseReceipt:
+        """Atomically bind one exact public synthetic domain case; no forecast grant."""
+        self._ledger.validate_authority(authority)
+        if type(domain) is not str or domain not in ("sports", "advertising"):
+            raise SourceImportDenied("supported synthetic domain required")
+        if type(source) is not bytes or not 1 <= len(source) <= 16_384:
+            raise SourceImportDenied("bounded exact domain source bytes required")
+        digest = hashlib.sha256(source).hexdigest()
+        if type(expected_sha256) is not str or expected_sha256 != digest:
+            raise SourceImportDenied("expected SHA does not identify exact domain source bytes")
+        try:
+            case = (
+                parse_synthetic_sports_case(source)
+                if domain == "sports"
+                else parse_synthetic_ad_case(source)
+            )
+            current = self._clock()
+            if not isinstance(current, datetime) or current.utcoffset() is None:
+                raise ValueError("aware trusted clock required")
+            current = current.astimezone(UTC)
+            if self._last_time is not None and current < self._last_time:
+                raise ValueError("trusted clock moved backwards")
+            span = SourceSpan(
+                source_sha256=digest, start=0, end=len(source), quote=source.decode("utf-8")
+            )
+            expected = BoundDomainCaseReceipt(
+                binding_format=1,
+                domain=domain,
+                tenant_id=tenant_id,
+                record_id=record_id,
+                record_version=3,
+                source_sha256=digest,
+                imported_at=current,
+                case=case,
+                case_sha256=domain_case_digest(domain, case),
+                span=span,
+                qualification="UNQUALIFIED_LABORATORY",
+                certification="HELD",
+            )
+        except Exception:
+            raise SourceImportDenied("invalid domain source or trusted clock") from None
+        self._last_time = current
+        try:
+            result = self._ledger._import_bound_domain_source(
+                record_id, tenant_id, source, span, domain, current, authority=authority
+            )
+            if type(result) is not BoundDomainCaseReceipt:
+                raise SourceImportFailed("domain owner acknowledgment type mismatch")
+            checked = BoundDomainCaseReceipt.model_validate(
+                result.model_dump(mode="python", warnings="error")
+            )
+            if checked.model_dump_json() != expected.model_dump_json():
+                raise SourceImportFailed("domain owner acknowledgment mismatch")
+            return checked
+        except Exception as exc:
+            raise SourceImportFailed(
+                "domain import failed or uncertain; no receipt; inspect durable binding"
             ) from exc

@@ -7,7 +7,12 @@ from zero_day.contracts import EvidenceState
 from zero_day.evidence import EvidenceAuthority, EvidenceDenied, SourceSpan
 from zero_day.ledger import canonical
 from zero_day.postgres import PostgresScopeError
-from zero_day.postgres_evidence import PostgresEvidenceLedger, _Expire, decode_operation
+from zero_day.postgres_evidence import (
+    PostgresEvidenceLedger,
+    _BindDomainCase,
+    _Expire,
+    decode_operation,
+)
 
 
 def test_operation_contract_rejects_unknown_version_fields_and_authority():
@@ -29,6 +34,35 @@ def test_operation_contract_rejects_unknown_version_fields_and_authority():
 def test_operation_json_requires_canonical_single_keys():
     with pytest.raises(EvidenceDenied):
         decode_operation('{"version":1,"version":1}')
+
+
+def test_domain_bind_operation_is_distinct_and_closed():
+    operation = _BindDomainCase(
+        version=4,
+        operation="bind_synthetic_domain_case",
+        record_id="r",
+        tenant_id="t",
+        record_version=3,
+        domain_source_format=1,
+        source_sha256="a" * 64,
+        domain="sports",
+        imported_at=datetime(2026, 12, 1, tzinfo=UTC),
+    )
+    valid = canonical(operation.model_dump(mode="json"))
+    assert decode_operation(valid) == operation
+    for bad in (
+        valid.replace('"version":4', '"version":2'),
+        valid.replace('"version":4', '"version":true'),
+        valid.replace('"record_version":3', '"record_version":3.0'),
+        valid.replace('"domain_source_format":1', '"domain_source_format":true'),
+        valid.replace('"domain":"sports"', '"domain":"unknown"'),
+        valid.replace('"imported_at":"2026-12-01T00:00:00Z"',
+                      '"imported_at":"2026-11-30T16:00:00-08:00"'),
+        valid[:-1] + ',"observation_id":"forbidden"}',
+        valid[:-1] + ',"version":4}',
+    ):
+        with pytest.raises(EvidenceDenied):
+            decode_operation(bad)
 
 
 def test_expiry_operation_requires_exact_version_fields_and_canonical_times():
