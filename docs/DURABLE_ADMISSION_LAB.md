@@ -75,3 +75,38 @@ write or prove that a local issuer, clock or source was independent.
   --packet "$PWD/artifacts/integrated-admission-<run-id>.json" \
   --sha256 '<exact published SHA-256>'
 ```
+
+## Advertising target source binding (version 3)
+
+`--integrated-v3-output` adds a local owner-issued advertising source binding
+to the same two held sports admissions and unchanged synthetic integrated
+plan. The fixed public synthetic target bytes are imported into the same
+PostgreSQL evidence ledger under the `advertising` domain at a controller
+clock before the target forecast. Immediately before assembling the packet,
+the runner reads the historical owner receipt and verifies that binding is
+still current. It requires the exact tenant, `synthetic_ad_0` record, typed
+target case and source hash. A retraction or receipt mismatch denies output.
+
+The bounded version 3 packet adds the full typed target binding receipt,
+source digest and separately domain-tagged receipt digest. It retains
+`NO_DISCOVERY`, `UNQUALIFIED_LABORATORY` and `HELD`. No advertising outcome is
+admitted to PostgreSQL. This is still a public synthetic fixture with local
+clock and issuer assertions; it does not establish real source rights, live
+provider execution, independent review or certification. The current-source
+read is a live-session check at packet assembly, not proof of source state
+after the owned server stops.
+
+```sh
+.venv/bin/python tools/run_durable_admission_lab.py \
+  --integrated-v3-output "$PWD/artifacts/integrated-admission-v3-<run-id>.json"
+
+.venv/bin/python tools/verify_durable_admission_packet_v3.py \
+  --packet "$PWD/artifacts/integrated-admission-v3-<run-id>.json" \
+  --sha256 '<exact published SHA-256>'
+```
+
+The version 3 verifier checks the exact clean source commit and tree, both
+version 2 sports admissions, the typed advertising receipt and fixture case,
+all target hashes, the exact field set and canonical packet bytes. It reports
+same-team structural verification only and cannot replay stopped database
+custody or independently authenticate the synthetic source.

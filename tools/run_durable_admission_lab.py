@@ -17,6 +17,7 @@ from uuid import uuid4
 from postgres_lab import owned_postgres_session, validate_server_binaries
 from run_integrated_lab import (
     DemoDenied,
+    _ad_source,
     _fixture,
     _installed,
     _output,
@@ -30,7 +31,7 @@ from zero_day.contracts import Mission
 from zero_day.domain_manifest import SportsCaseRef
 from zero_day.durable_domain_admission import DurableDomainAdmissionGate
 from zero_day.durable_domain_gate import DurableDomainGate
-from zero_day.evidence import EvidenceAuthority
+from zero_day.evidence import BoundDomainCaseReceipt, EvidenceAuthority
 from zero_day.forecast_book import (
     ResolutionAuthority,
     ScoringAuthority,
@@ -66,6 +67,12 @@ class _AdmittedRound:
     index: int
     round: SyntheticRound
     receipt: HeldDomainAdmissionReceipt
+    digest: str
+
+
+@dataclass(frozen=True)
+class _BoundAdTarget:
+    receipt: BoundDomainCaseReceipt
     digest: str
 
 
@@ -270,6 +277,93 @@ def exercise_integrated_v2(
     return _bind_integrated_v2(config, identity, schema, owners, admitted)
 
 
+def _ad_target_digest(receipt: BoundDomainCaseReceipt) -> str:
+    checked = BoundDomainCaseReceipt.model_validate(receipt.model_dump(warnings="error"))
+    return hashlib.sha256(canonical({
+        "domain": "zero-day.synthetic-ad-target-binding.v1",
+        "receipt": checked.model_dump(mode="json"),
+    }).encode()).hexdigest()
+
+
+def _bind_ad_target(owners: _V2Owners) -> _BoundAdTarget:
+    """Import the fixed target before its forecast, without admitting an outcome."""
+    plan, _ = _fixture()
+    target = plan.transfer.target_sample
+    source = _ad_source()
+    receipt = SourceImporter(
+        owners.evidence, clock=lambda: target.forecast_at - timedelta(minutes=1)
+    ).import_bound_domain_bytes(
+        "synthetic_ad_0", target.tenant_id, "advertising", source,
+        hashlib.sha256(source).hexdigest(), authority=owners.evidence_authority,
+    )
+    return _BoundAdTarget(receipt, _ad_target_digest(receipt))
+
+
+def _bind_integrated_v3(
+    config: PostgresConfig, identity: tuple[str, str], schema: str,
+    owners: _V2Owners, admitted: tuple[_AdmittedRound, ...], target: _BoundAdTarget,
+) -> dict[str, object]:
+    """Require current owner-issued target binding before publishing v3."""
+    if type(target) is not _BoundAdTarget:
+        raise DemoDenied("owner-issued advertising target binding required")
+    payload = _bind_integrated_v2(config, identity, schema, owners, admitted)
+    plan, _ = _fixture()
+    sample = plan.transfer.target_sample
+    source = _ad_source()
+    receipt = target.receipt
+    if type(receipt) is not BoundDomainCaseReceipt:
+        raise DemoDenied("owner-issued advertising target binding required")
+    try:
+        historical = owners.evidence.historical_domain_binding(
+            receipt.record_id, sample.tenant_id, authority=owners.evidence_authority
+        )
+        current = owners.evidence.verify_current_domain_binding(
+            sample.tenant_id, historical, authority=owners.evidence_authority
+        )
+        if (
+            receipt != historical or receipt != current
+            or receipt.domain != "advertising"
+            or receipt.tenant_id != sample.tenant_id
+            or receipt.record_id != "synthetic_ad_0"
+            or receipt.case != sample.cases[0]
+            or receipt.source_sha256 != hashlib.sha256(source).hexdigest()
+            or receipt.imported_at >= sample.forecast_at
+            or target.digest != _ad_target_digest(receipt)
+        ):
+            raise DemoDenied("advertising target binding differs from current owner source")
+    except (ValueError, TypeError, OverflowError, PostgresUnavailable):
+        raise DemoDenied("advertising target binding differs from current owner source") from None
+    payload["format_version"] = 3
+    payload["advertising_target_binding"] = {
+        "source_sha256": receipt.source_sha256,
+        "binding_sha256": target.digest,
+        "receipt": receipt.model_dump(mode="json"),
+    }
+    payload["advertising_current_binding_checked_in_live_session"] = True
+    if len(canonical(payload).encode("utf-8")) > 262_144:
+        raise DemoDenied("integrated admission sidecar exceeds size limit")
+    return payload
+
+
+def exercise_integrated_v3(
+    config: PostgresConfig, identity: tuple[str, str], *, schema: str
+) -> dict[str, object]:
+    """Bind two held sports admissions and one current synthetic target source."""
+    if (
+        type(config) is not PostgresConfig
+        or type(identity) is not tuple
+        or len(identity) != 2
+        or any(type(item) is not str or len(item) != 40
+               or any(c not in "0123456789abcdef" for c in item)
+               for item in identity)
+    ):
+        raise DemoDenied("owned server and exact source identity required")
+    owners = _v2_owners(config, schema)
+    admitted = (_admit_synthetic_round(0, owners), _admit_synthetic_round(1, owners))
+    target = _bind_ad_target(owners)
+    return _bind_integrated_v3(config, identity, schema, owners, admitted, target)
+
+
 def exercise(
     config: PostgresConfig, identity: tuple[str, str], *, schema: str
 ) -> dict[str, object]:
@@ -378,16 +472,19 @@ def main(argv: list[str] | None = None) -> int:
     destination = parser.add_mutually_exclusive_group(required=True)
     destination.add_argument("--output", type=Path)
     destination.add_argument("--integrated-v2-output", type=Path)
+    destination.add_argument("--integrated-v3-output", type=Path)
     args = parser.parse_args(argv)
     try:
-        output = _output(args.output or args.integrated_v2_output)
+        output = _output(args.output or args.integrated_v2_output or args.integrated_v3_output)
         identity = _source_identity()
         _installed()
         binary = validate_server_binaries(PG_BIN)
         server_root = ROOT / "artifacts/durable-admission-lab"
         with owned_postgres_session(binary, artifact_root=server_root) as session:
             schema = "genesis_" + uuid4().hex
-            if args.integrated_v2_output is None:
+            if args.integrated_v3_output is not None:
+                payload = exercise_integrated_v3(session.config, identity, schema=schema)
+            elif args.integrated_v2_output is None:
                 payload = exercise(session.config, identity, schema=schema)
             else:
                 payload = exercise_integrated_v2(session.config, identity, schema=schema)

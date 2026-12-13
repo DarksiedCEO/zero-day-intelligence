@@ -1,5 +1,6 @@
 """Two admitted synthetic rounds must bind the unchanged integration mechanism."""
 
+import hashlib
 import json
 import sys
 from dataclasses import replace
@@ -9,20 +10,27 @@ from uuid import uuid4
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import verify_durable_admission_packet_v3 as verifier_v3  # noqa: E402
 from run_durable_admission_lab import (  # noqa: E402
     DemoDenied,
     _admit_synthetic_round,
+    _bind_ad_target,
     _bind_integrated_v2,
+    _bind_integrated_v3,
     _v2_owners,
     exercise_integrated_v2,
+    exercise_integrated_v3,
 )
 from run_integrated_lab import _round  # noqa: E402
+from verify_integrated_lab_packet import PacketDenied  # noqa: E402
 
+from zero_day.evidence import BoundDomainCaseReceipt  # noqa: E402
 from zero_day.integrated_lab import (  # noqa: E402
     IntegratedLabPlan,
     IntegratedLabReceipt,
     integrated_plan_digest,
 )
+from zero_day.ledger import canonical  # noqa: E402
 from zero_day.postgres_domain_admission import HeldDomainAdmissionReceipt  # noqa: E402
 
 
@@ -112,3 +120,95 @@ def test_v2_refuses_retracted_first_source_after_both_admissions(pg_config):
     )
     with pytest.raises(DemoDenied, match="no longer current"):
         _bind_integrated_v2(pg_config, identity, schema, owners, (first, second))
+
+
+def test_v3_binds_current_owner_advertising_target_without_outcome_admission(pg_config):
+    identity = ("a" * 40, "b" * 40)
+    payload = exercise_integrated_v3(pg_config, identity, schema="genesis_" + uuid4().hex)
+    assert payload["format_version"] == 3
+    assert payload["disposition"] == "NO_DISCOVERY"
+    assert payload["certification"] == "HELD"
+    assert payload["advertising_current_binding_checked_in_live_session"] is True
+    target = payload["advertising_target_binding"]
+    receipt = BoundDomainCaseReceipt.model_validate_json(json.dumps(target["receipt"]))
+    plan = IntegratedLabPlan.model_validate_json(json.dumps(payload["integrated_plan"]))
+    assert receipt.domain == "advertising"
+    assert receipt.case == plan.transfer.target_sample.cases[0]
+    assert target["source_sha256"] == receipt.source_sha256
+    verified = verifier_v3.verify_payload(payload, identity)
+    assert verified["advertising_binding_sha256"] == target["binding_sha256"]
+
+
+def test_v3_verifier_rejects_target_and_canonical_packet_tampering(
+    pg_config, tmp_path, monkeypatch
+):
+    identity = ("a" * 40, "b" * 40)
+    payload = exercise_integrated_v3(pg_config, identity, schema="genesis_" + uuid4().hex)
+    for key, replacement in (
+        ("source_sha256", "0" * 64),
+        ("binding_sha256", "0" * 64),
+    ):
+        altered = json.loads(json.dumps(payload))
+        altered["advertising_target_binding"][key] = replacement
+        with pytest.raises(PacketDenied):
+            verifier_v3.verify_payload(altered, identity)
+    altered = json.loads(json.dumps(payload))
+    altered["advertising_target_binding"]["receipt"]["record_id"] = "other"
+    with pytest.raises(PacketDenied):
+        verifier_v3.verify_payload(altered, identity)
+    altered = json.loads(json.dumps(payload))
+    altered["advertising_target_binding"]["receipt"]["case"]["case_id"] = "other"
+    with pytest.raises(PacketDenied):
+        verifier_v3.verify_payload(altered, identity)
+    altered = json.loads(json.dumps(payload))
+    altered["unexpected"] = True
+    with pytest.raises(PacketDenied):
+        verifier_v3.verify_payload(altered, identity)
+    altered = json.loads(json.dumps(payload))
+    del altered["advertising_target_binding"]
+    del altered["advertising_current_binding_checked_in_live_session"]
+    with pytest.raises(PacketDenied):
+        verifier_v3.verify_payload(altered, identity)
+    altered = json.loads(json.dumps(payload))
+    altered["format_version"] = 2
+    with pytest.raises(PacketDenied):
+        verifier_v3.verify_payload(altered, identity)
+    monkeypatch.setattr(verifier_v3.demo, "_source_identity", lambda: identity)
+    monkeypatch.setattr(verifier_v3.demo, "_installed", lambda: None)
+    monkeypatch.setattr(verifier_v3, "_read_packet", lambda path: path.read_bytes())
+    packet = tmp_path / "packet.json"
+    body = (canonical(payload) + "\n").encode()
+    packet.write_bytes(body)
+    digest = hashlib.sha256(body).hexdigest()
+    assert verifier_v3.verify(packet, digest)["packet_sha256"] == digest
+    packet.write_bytes(json.dumps(payload, indent=2).encode() + b"\n")
+    with pytest.raises(PacketDenied, match="canonical"):
+        verifier_v3.verify(packet, hashlib.sha256(packet.read_bytes()).hexdigest())
+
+
+def test_v3_rejects_retracted_or_altered_target_before_payload(pg_config):
+    identity = ("a" * 40, "b" * 40)
+    schema = "genesis_" + uuid4().hex
+    owners = _v2_owners(pg_config, schema)
+    admitted = (_admit_synthetic_round(0, owners), _admit_synthetic_round(1, owners))
+    target = _bind_ad_target(owners)
+    for altered in (
+        target.__class__(target.receipt.model_copy(update={"tenant_id": "other"}), target.digest),
+        target.__class__(target.receipt.model_copy(update={"record_id": "other"}), target.digest),
+        target.__class__(
+            target.receipt.model_copy(update={"case": admitted[0].round.sample.cases[0]}),
+            target.digest,
+        ),
+        target.__class__(
+            target.receipt.model_copy(update={"source_sha256": "0" * 64}),
+            target.digest,
+        ),
+        target.__class__(target.receipt, "0" * 64),
+    ):
+        with pytest.raises(DemoDenied, match="advertising target binding"):
+            _bind_integrated_v3(pg_config, identity, schema, owners, admitted, altered)
+    owners.evidence.retract(
+        "synthetic_ad_0", target.receipt.tenant_id, authority=owners.evidence_authority
+    )
+    with pytest.raises(DemoDenied, match="advertising target binding"):
+        _bind_integrated_v3(pg_config, identity, schema, owners, admitted, target)
