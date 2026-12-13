@@ -1,7 +1,8 @@
 # Domain source binding prerequisite for the functional MVP
 
 Status: **held owner binding, durable journal replay, locked sports snapshot,
-and read-only forecast eligibility are implemented for public synthetic cases**.
+local mission grants, and read-only forecast eligibility are implemented for
+public synthetic cases**.
 No domain forecast admission or functional MVP claim follows from these slices.
 See [the latest checkpoint](FORTRESS_LAB_STATUS_2026-12-12.md) for exact
 revision-bound builder evidence.
@@ -24,8 +25,10 @@ head. Its mission label is caller-supplied, and it can become stale when the
 lock is released. See [the snapshot contract](DURABLE_DOMAIN_MANIFEST.md).
 
 A controller-scoped [domain eligibility planner](DURABLE_DOMAIN_GATE.md)
-rechecks current owner cases, chronology and unused forecast identity in one
-read transaction. It returns `HELD` and writes no forecast. The fixed
+rechecks the full current [local grant](POSTGRES_MISSION_GRANT.md), owner cases,
+chronology and unused forecast identity in one read transaction. It returns
+`HELD` and writes no forecast. The local grant issuer is not independently
+authenticated. The fixed
 [integrated laboratory demo](INTEGRATED_LAB_DEMO.md) still runs separately
 from these owner checks; its toy scores prove no predictive skill.
 
@@ -38,8 +41,9 @@ these contracts.
 ## Remaining admission sequence
 
 1. Establish a bounded, owner-issued mission grant whose issuer, mission,
-   principal, scope and expiry can be checked under a transaction lock. Until
-   independent issuer identity is proven, this is local controller authority.
+   principal, scope and expiry can be checked under a transaction lock.
+   **Implemented as local controller authority; independent issuer identity
+   remains unproven.**
 2. Define a domain admission receipt retaining both sample and manifest
    digests, exact owner refs, evidence head, mission grant identity, forecast
    digest, laboratory scope and held qualification. Keep it immutable and
