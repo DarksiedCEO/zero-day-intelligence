@@ -1280,3 +1280,18 @@ required before claiming all six new domain authority defects are caught.
 A simultaneous 3.14 unit run failed one deadline-sensitive test while four
 heavy lanes overlapped; that run is not passing evidence and will be repeated
 without competing lanes.
+
+## D117 — Retain a restored, source-bound local checkpoint
+
+At source `dcf49dbc`, the corrected 3.14 unit profile passed without competing
+heavy lanes, and the repaired PostgreSQL mutation campaign killed 86/86
+planted faults. The installed-wheel unit profile passed 1,816 tests and the
+selected PostgreSQL profile passed 555 tests on each Python 3.12 and 3.14.
+The 70/70 general mutation campaign and both 117/117 replay runs also passed.
+Five retained packet verifiers accepted the exact packets and rejected 21
+altered controls. The evidence-only commit `7d60a72` and its complete local
+Git bundle were restored in a separate checkout, where the five packet
+verifiers and their negative controls passed again. These checks establish
+same-team local consistency, not independent execution, source custody,
+specialist qualification or certification. The original AEGIS v4 66/68
+mutation result and its two survivors remain separate outstanding evidence.
