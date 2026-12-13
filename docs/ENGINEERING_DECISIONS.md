@@ -1043,3 +1043,27 @@ the existing five-primitive runtime registry and digest remain unchanged.
 Both version fields reject booleans and floats before Pydantic literal
 coercion. Individual specialist implementation, qualification and hostile
 regression are still required before any activation claim.
+
+## D099 — Keep local claim overlap separate from novelty authority
+
+The first Block 18/22 overlap slice indexes only explicit tenant-scoped
+`SOURCE_REPORTED` spans and rereads matching current records before returning
+an exact NFC-and-whitespace-normalized text overlap. References bind source
+digest, record version and span. Stale, retracted and contested records cannot
+support a match. A missing match returns `UNKNOWN`; all results keep novelty
+`HELD`. This does not establish publication priority, semantic novelty or a
+qualified prior-art search. The caller supplies a trusted reader and must
+revalidate any returned reference in its own consequential transaction or
+lock. The slice does not alter persisted challenge or completion contracts.
+
+## D100 — Validate standalone Arbiter concerns against deterministic Adversary output
+
+The standalone Arbiter previously accepted any nonempty `ChallengeResult`
+with the same candidate count, even when its warnings came from a different
+candidate set. It now accepts only the deterministic Adversary output for its
+validated results with either synthetic setting. This preserves the existing
+persisted challenge shape and valid source-completion replay. It blocks
+arbitrary or contradictory warning text but does not cryptographically bind
+the challenge to candidate identities when different sets produce identical
+warning patterns. A versioned candidate digest and historical replay migration
+would be required for that stronger guarantee.

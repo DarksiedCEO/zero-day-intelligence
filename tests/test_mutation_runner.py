@@ -354,7 +354,7 @@ def test_intrinsic_and_startup_catalog_preserves_prior_and_detects_new_guards(tm
         "intrinsic-guarded-score-clipped-loss-bound-ignored": {"log_loss", "baseline_log_loss"},
         "source-preparation-post-reservation-cutoff-ignored": None,
     }
-    assert len(checker.MUTATIONS) == 57
+    assert len(checker.MUTATIONS) == 60
     assert len({item.name for item in checker.MUTATIONS[:54]}) == 54
     additions = checker.MUTATIONS[28:32]
     assert {m.name for m in additions} == expected.keys()
@@ -403,7 +403,7 @@ def test_process_spawn_mutant_is_appended_and_killed(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("mutation", checker.MUTATIONS[47:49], ids=lambda item: item.name)
 def test_sqlite_schema_mutants_are_detected(tmp_path: Path, mutation) -> None:
-    assert len(checker.MUTATIONS) == 57
+    assert len(checker.MUTATIONS) == 60
     assert len({item.name for item in checker.MUTATIONS[:54]}) == 54
     assert {item.name for item in checker.MUTATIONS[47:49]} == {
         "sqlite-ledger-partial-schema-accepted",
@@ -498,6 +498,33 @@ def test_queue_input_bound_mutants_are_killed_by_named_regressions(
     mutation = next(m for m in checker.MUTATIONS if m.name == name)
     root = Path(__file__).resolve().parents[1]
     snapshot = tmp_path / name
+    checker.copy_snapshot(root, snapshot)
+    baseline = checker.run_tests(
+        Path(sys.executable), snapshot, mutation.test, tmp_path / "baseline", 30,
+    )
+    assert baseline["classification"] == "SURVIVED", baseline
+    target = snapshot / "src/zero_day" / mutation.path
+    checker.apply_patch(target, mutation.old, mutation.new)
+    compile(target.read_text(), str(target), "exec")
+    mutant = checker.run_tests(
+        Path(sys.executable), snapshot, mutation.test, tmp_path / "mutant", 30,
+    )
+    assert mutant["classification"] == "KILLED", mutant
+
+
+@pytest.mark.parametrize("mutation", checker.MUTATIONS[57:60], ids=lambda item: item.name)
+def test_local_claim_overlap_mutants_are_killed_by_behavior(
+    tmp_path: Path, mutation
+) -> None:
+    assert tuple(m.name for m in checker.MUTATIONS[57:60]) == (
+        "claim-overlap-current-validity-bypassed",
+        "claim-overlap-record-version-ignored",
+        "claim-overlap-nonmatching-text-admitted",
+    )
+    assert mutation.path == "local_claim_overlap.py"
+    assert mutation.test.startswith("test_local_claim_overlap.py::")
+    root = Path(__file__).resolve().parents[1]
+    snapshot = tmp_path / mutation.name
     checker.copy_snapshot(root, snapshot)
     baseline = checker.run_tests(
         Path(sys.executable), snapshot, mutation.test, tmp_path / "baseline", 30,

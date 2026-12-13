@@ -156,7 +156,11 @@ def arbitrate(results: Sequence[CandidateResult], challenges: ChallengeResult) -
     if not isinstance(challenges, ChallengeResult):
         raise PrimitiveError("validated challenge required")
     checked = ChallengeResult.model_validate(challenges.model_dump())
-    if checked.candidate_count != len(items) or not checked.concerns:
+    expected = (
+        adversary(items, synthetic=False),
+        adversary(items, synthetic=True),
+    )
+    if checked not in expected:
         raise PrimitiveError("challenge does not cover the evaluated candidate set")
     if not items:
         return Arbitration(

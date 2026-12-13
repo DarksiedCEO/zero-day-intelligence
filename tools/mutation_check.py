@@ -567,6 +567,35 @@ MUTATIONS += (
 )
 
 
+# Local claim overlap must remain a current, exact lexical signal. Each mutant
+# is killed by an existing behavioral assertion, not an exception at import.
+MUTATIONS += (
+    Mutation(
+        "claim-overlap-current-validity-bypassed",
+        "local_claim_overlap.py",
+        "and checked.state is EvidenceState.SOURCE_REPORTED\n"
+        "            and checked.version == reference.record_version",
+        "and True\n"
+        "            and True",
+        "test_local_claim_overlap.py::test_stale_and_retracted_sources_are_excluded_on_current_read",
+    ),
+    Mutation(
+        "claim-overlap-record-version-ignored",
+        "local_claim_overlap.py",
+        "and checked.version == reference.record_version",
+        "and True",
+        "test_local_claim_overlap.py::test_cross_tenant_or_forged_reference_is_denied",
+    ),
+    Mutation(
+        "claim-overlap-nonmatching-text-admitted",
+        "local_claim_overlap.py",
+        "if quote != normalized:",
+        "if False:",
+        "test_local_claim_overlap.py::test_known_duplicate_reports_only_exact_lexical_overlap",
+    ),
+)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

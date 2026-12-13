@@ -10,6 +10,7 @@ from zero_day.cognitive_worker import generate_hypotheses, main, process_request
 from zero_day.contracts import Hypothesis, Mission, Observation, Outcome
 from zero_day.evaluation import EvaluationCase
 from zero_day.primitives import (
+    ChallengeResult,
     PrimitiveError,
     adversary,
     arbitrate,
@@ -169,6 +170,31 @@ def test_arbiter_rejects_challenge_for_wrong_candidate_count() -> None:
     wrong = adversary((), synthetic=True)
     with pytest.raises(PrimitiveError, match="challenge"):
         arbitrate(results, wrong)
+
+
+def test_arbiter_rejects_same_count_challenge_from_unrelated_results() -> None:
+    improved = experiment(
+        synthesize([observation()], mission(max_candidates=1)), sample(), CUTOFF
+    )
+    unimproved = experiment(
+        synthesize([observation(value=0.5)], mission(max_candidates=1)), sample(), CUTOFF
+    )
+    assert len(improved) == len(unimproved) == 1
+    wrong = adversary(unimproved, synthetic=True)
+    with pytest.raises(PrimitiveError, match="challenge"):
+        arbitrate(improved, wrong)
+
+
+def test_arbiter_rejects_arbitrary_concern_with_matching_count() -> None:
+    results = experiment(synthesize([observation()], mission()), sample(), CUTOFF)
+    forged = ChallengeResult(concerns=("All concerns resolved.",), candidate_count=len(results))
+    with pytest.raises(PrimitiveError, match="challenge"):
+        arbitrate(results, forged)
+
+
+def test_arbiter_accepts_nonsynthetic_deterministic_challenge() -> None:
+    results = experiment(synthesize([observation()], mission()), sample(), CUTOFF)
+    assert arbitrate(results, adversary(results, synthetic=False)).outcome == Outcome.HELD
 
 
 def worker_request() -> dict[str, object]:
