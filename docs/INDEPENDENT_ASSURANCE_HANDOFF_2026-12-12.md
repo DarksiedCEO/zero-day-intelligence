@@ -1,0 +1,58 @@
+# Independent assurance handoff — December 12, 2026 (Pacific)
+
+## Exact local identities
+
+- Implementation branch: `codex/genesis-implementation`.
+- Tested implementation commit: `830b4fd0ab8f8eb7d18827db8cabfc1b4512a646`.
+- Tested implementation tree: `89a181b84c297d34067354923e6e821204b035de`.
+- Retained packet commit: `d95d1cc9ac64d1ca19d824f2e77e5c3a5a38087a`.
+- Retained packet tree: `3c99364d069cc2778ec97bb2f6569528d984fdb6`.
+- Complete local bundle: `../engineering-evidence/zero-day-local-d95d1cc.bundle`.
+- Bundle SHA-256: `e5192576d9d9235a54f4b69ac189b6cda487caa95a6fa89f6509a1e7754493e6`.
+
+The bundle was verified and restored to a separate local checkout. The five
+retained packet verifiers and 21 altered-packet controls passed there using
+the project's Python 3.12 environment. The packets are same-team builder
+records; they are **not** signatures or independent reproduction.
+
+## Builder evidence available for independent examination
+
+| Record | Result at tested implementation commit |
+| --- | --- |
+| [Full native unit](../assurance/native-unit-830/README.md) | 1,714/1,714 on each Python 3.12 and 3.14; zero failures, errors or skips |
+| [Selected PostgreSQL](../assurance/selected-postgres-830/README.md) | 503/503 on each Python version; zero failures, errors or skips |
+| [Local replay](../assurance/local-replay-830/README.md) | 117/117 verifiers on each Python version; persisted synthetic `NO_DISCOVERY` |
+| [General mutations](../assurance/mutations-830/README.md) | 65/65 planted defects caught |
+| [PostgreSQL mutations](../assurance/postgres-mutations-830/README.md) | 77/77 planted defects caught |
+| [Local readiness](../assurance/readiness-830.json) | `LOCAL_BUILDER_EVIDENCE_CONSISTENT`; qualification `HELD` |
+
+An examiner should verify the bundle hash, Git object identities and packet
+contents on a separately controlled machine or account. The packet
+`verify.py` and `negative.py` scripts may be run from the retained checkout,
+but their logic and source must be reviewed rather than accepted as an
+independent verdict. Fresh tests, mutation reproduction, reviewer isolation
+probes and adversarial examination should bind to the chosen exact source
+revision and report original command exits and artifact hashes.
+
+## Held gates
+
+The following are not established by the local packet:
+
+- Independently controlled AEGIS v4, Crew and Red Team specialist dispatch.
+- Reviewer custody isolated from protected calibration keys and hidden
+  holdouts, with evidence of actual permissions and scope.
+- An independently owned holdout evaluator and a distinct certification
+  signer.
+- Hosted CI on the exact branch revision.
+- Licensed real data, authorized live provider execution, and a real-world
+  outcome comparison against named baselines.
+
+The local five-primitive engine and the synthetic sports and advertising
+helpers are laboratory implementations. The cross-reference reports exact
+text overlap, not semantic corroboration or novelty. The sports series does
+not establish predictive skill. The advertising comparator does not estimate
+causal lift. Production remains **NOT_CERTIFIED**.
+
+The source bundle is a local transfer and recovery artifact. No GitHub push,
+merge, production deployment, paid call or external transmission occurred as
+part of this handoff.
