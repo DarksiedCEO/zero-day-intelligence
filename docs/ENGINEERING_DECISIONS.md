@@ -1151,3 +1151,17 @@ closed schemas, and their frozen sample/manifest digests differ. The next
 durable domain step needs a versioned owner-issued sports binding with mixed
 format replay and a domain-aware admission contract. Equal-looking caller
 hashes do not establish that join. See `docs/DOMAIN_SOURCE_BINDING_PLAN.md`.
+
+## D107 — Derive local domain checksums from exact bytes and bound replay time
+
+The fixed integration demo previously carried arbitrary synthetic case hash
+literals. It now constructs closed public sports and advertising case bytes,
+parses each domain contract, and carries SHA-256 of the exact bytes. Changing
+JSON whitespace changes the packet. This improves local fixture integrity but
+does not issue an evidence-owner reference or establish source custody. The
+replay runner's fresh negative mission timed out at a 30 second cap on Python
+3.14; a direct isolated run completed in about 29 seconds. A tested 60 second
+cap retains termination while allowing reasonable local startup variation.
+The failed 30 second receipt is not passing evidence. At `9fb1667`, all five
+source-bound local packet verifiers and 21 altered-packet controls passed;
+qualification and certification remain held.

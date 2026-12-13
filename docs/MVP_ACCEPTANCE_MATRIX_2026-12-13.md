@@ -2,8 +2,8 @@
 
 This matrix separates local builder execution from the functional MVP and
 Fortress certification gates. The latest tested source is
-`d360cc69377368806e51d4827d1945bbffb30f09`, tree
-`5a0381f28a383470839d31835180d87e106690ac`. Its source-bound receipts
+`9fb1667137a2ef73ffdf37cd5f80d522c5d82c07`, tree
+`7e43ca0fb30275af96a5a40f62eeda3901274a1d`. Its source-bound receipts
 are indexed in [Fortress laboratory status](FORTRESS_LAB_STATUS_2026-12-12.md).
 No row grants production authority.
 
@@ -12,7 +12,7 @@ No row grants production authority.
 | Five-primitive end-to-end loop | `source_controller.py`, `source_completion.py` and the selected owned PostgreSQL profile execute the local source mission. | **Builder executed** with public synthetic fixtures. A live provider and real source are held. |
 | Authorization, budgets, isolation and recovery | Fixed profiles, negative controls, replay and planted-defect campaigns at the tested source. | **Builder tested** within the local trusted-controller boundary. Independent hostile runtime qualification remains held. |
 | Frozen baseline and explicit negative outcome | The source workflow and the [held domain demo](INTEGRATED_LAB_DEMO.md) freeze inputs before outcomes; the demo returns `NO_DISCOVERY` even with a favorable toy score. | **Builder executed**. Synthetic scores establish no predictive skill or advertising lift. |
-| Reproducible local packet | The [retained packet](../assurance/integrated-demo-d360cc6/README.md) is byte-identical across Python 3.12 and 3.14 and passes an exact-source [local verifier](INTEGRATED_PACKET_VERIFICATION.md). | **Same-team verified**; no independent custody or signature. |
+| Reproducible local packet | The [retained packet](../assurance/integrated-demo-9fb1667/README.md) is byte-identical across Python 3.12 and 3.14 and passes an exact-source [local verifier](INTEGRATED_PACKET_VERIFICATION.md). Both domain case hashes derive from exact public synthetic bytes. | **Same-team verified**; no owner-issued domain binding, independent custody or signature. |
 | Domain data joined to durable evidence | Sports cases hash a different closed source format from the evidence owner's current importer; frozen sports and manifest digests have different meanings. | **Missing.** Implement the [versioned owner binding and domain-aware gate](DOMAIN_SOURCE_BINDING_PLAN.md), then prove mixed-format replay and negative controls. |
 | Proposed 26 MVP specialist definitions | Fifteen templates are data-only; five primitive runtime roles are deterministic. | **Not activated or qualified.** Define concrete singular contracts and prove individual dispatch, scope and qualification where the MVP needs them. Do not create roles to satisfy a count. |
 | Licensed real domain data and live provider | No authorized licensed dataset, provider credentials or spending authority is in this local evidence. | **Held.** Prove source rights, timestamp custody, frozen predictions and named real baselines before a skill claim. |

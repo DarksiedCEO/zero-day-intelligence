@@ -1,5 +1,38 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
+## Latest local source-byte and replay checkpoint — December 13
+
+At clean source commit `9fb1667137a2ef73ffdf37cd5f80d522c5d82c07`,
+tree `7e43ca0fb30275af96a5a40f62eeda3901274a1d`, both synthetic domain
+cases in the [held integration demo](../assurance/integrated-demo-9fb1667/README.md)
+derive their checksums from exact parsed source bytes. The Python 3.12 and
+3.14 packets were byte identical, SHA-256
+`8f931c490ff5b4166b30e2a74a997284dd07c0b9b0b881a75eeff6777c72188f`,
+and each passed the exact-source same-team verifier. The replay runner's fresh
+negative mission has a bounded 60 second cap after a Python 3.14 mission
+completed in about 29 seconds alone and one earlier 30 second replay timed out.
+The timed-out attempt was retained as a failed local artifact, not counted as
+a pass. A separate type-check repair made the readiness tool pass mypy across
+all 63 checked source files.
+
+| Source-bound check at `9fb1667` | Python 3.12 | Python 3.14 | Retained packet |
+| --- | --- | --- | --- |
+| Full unit profile v10 | 1,773 pass; zero fail/error/skip | 1,773 pass; zero fail/error/skip | [Unit](../assurance/native-unit-9fb1667/README.md) |
+| Selected PostgreSQL profile v10 | 503 pass; zero fail/error/skip | 503 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-9fb1667/README.md) |
+| Local workflow replay | 117/117 verifiers; fresh `NO_DISCOVERY` | 117/117 verifiers; fresh `NO_DISCOVERY` | [Replay](../assurance/local-replay-9fb1667/README.md) |
+| General mutations | 69/69 planted defects caught | Not repeated | [General mutations](../assurance/mutations-9fb1667/README.md) |
+| PostgreSQL mutations | 77/77 planted defects caught | Not repeated | [PostgreSQL mutations](../assurance/postgres-mutations-9fb1667/README.md) |
+
+All five local packet verifiers accepted their unaltered packets and rejected
+21/21 altered copies. The [retained readiness report](../assurance/readiness-9fb1667.json)
+returns `LOCAL_BUILDER_EVIDENCE_CONSISTENT`, qualification `HELD`, production
+`NOT_CERTIFIED`. The 3.12 installed wheel briefly contained 17 duplicate
+`* 2.py` files after refresh; their hashes were recorded in an ignored local
+artifact and only those extras were removed before the exact-source checks.
+No GitHub operation or independent reviewer dispatch occurred. Domain source
+custody, durable owner binding, licensed data, specialist qualification,
+protected holdouts and independent signing remain outstanding.
+
 ## Held integrated laboratory follow-up — December 13
 
 At clean source commit `d360cc69377368806e51d4827d1945bbffb30f09`,
