@@ -1359,3 +1359,29 @@ first because the forecast parent was absent. The detector now inserts a
 parent forecast before probing the malformed admission row, so the body
 constraint is the deciding control. The failed campaign remains recorded;
 only a new exact-revision run can establish a caught mutation.
+
+## D124 — Bind both historical sports admissions to one synthetic transfer
+
+The version 1 deterministic integrated packet remains unchanged. A separate
+version 2 local sidecar admits both public-synthetic sports rounds under their
+own missions and pre-cutoff controller clocks, then requires their exact
+ordered samples and frozen forecasts in the existing integrated plan. It
+retains the two full HELD admission receipts and full integrated plan/result
+under a 256 KiB cap. A separate verifier replays the typed bodies, fixed
+fixture, order and digests with altered controls. The first admission is
+historical by the time the second source is imported; neither admission is
+claimed to remain current at advertising transfer time. The local synthetic
+outcomes are not admitted source evidence, and the transfer remains a
+`NO_DISCOVERY` mechanism check.
+
+## D125 — Bind the database identity in the v2 structural verifier
+
+Read-only hostile review found that the version 2 verifier compared each
+admission's lab and schema to the packet but omitted the database name. A
+forged second receipt with a different database and recomputed digest could
+have passed structural replay. The producer now emits the owned database
+identity; the verifier requires both receipts to match it. A negative control
+changes the second receipt's database and recomputes its digest. The same
+review found malformed internal identity arguments could raise raw `TypeError`
+before I/O; both sidecar entry points now deny these with `DemoDenied`, and a
+test proves they do not open a database connection.

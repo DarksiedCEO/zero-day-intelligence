@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import sys
+from dataclasses import dataclass
 from datetime import timedelta
 from pathlib import Path
 from uuid import uuid4
@@ -16,6 +17,7 @@ from uuid import uuid4
 from postgres_lab import owned_postgres_session, validate_server_binaries
 from run_integrated_lab import (
     DemoDenied,
+    _fixture,
     _installed,
     _output,
     _publish,
@@ -34,11 +36,13 @@ from zero_day.forecast_book import (
     SubmissionAuthority,
     forecast_digest,
 )
+from zero_day.integrated_lab import IntegratedLabReceipt, integrated_plan_digest
 from zero_day.ledger import canonical
 from zero_day.policy import Capability, Principal
 from zero_day.postgres import PostgresConfig
 from zero_day.postgres_domain_admission import (
     AdmissionWriteAuthority,
+    HeldDomainAdmissionReceipt,
     PostgresDomainAdmissionLedger,
 )
 from zero_day.postgres_evidence import PostgresEvidenceLedger
@@ -50,9 +54,203 @@ from zero_day.postgres_mission_grant import (
     PostgresMissionGrantLedger,
 )
 from zero_day.source_import import SourceImporter
+from zero_day.sports_series import SyntheticRound
 
 ROOT = Path(__file__).resolve().parents[1]
 PG_BIN = ROOT / "artifacts/postgres-lab/install/bin"
+
+
+@dataclass(frozen=True)
+class _AdmittedRound:
+    index: int
+    round: SyntheticRound
+    receipt: HeldDomainAdmissionReceipt
+    digest: str
+
+
+@dataclass(frozen=True)
+class _V2Owners:
+    evidence: PostgresEvidenceLedger
+    evidence_authority: EvidenceAuthority
+    book: PostgresForecastBook
+    submission_authority: SubmissionAuthority
+    grants: PostgresMissionGrantLedger
+    grant_issue_authority: GrantIssueAuthority
+    admissions: PostgresDomainAdmissionLedger
+    admission_authority: AdmissionWriteAuthority
+
+
+def _v2_owners(config: PostgresConfig, schema: str) -> _V2Owners:
+    evidence_authority = EvidenceAuthority()
+    submission_authority = SubmissionAuthority()
+    grant_issue_authority = GrantIssueAuthority()
+    admission_authority = AdmissionWriteAuthority()
+    evidence = PostgresEvidenceLedger(config, schema=schema, authority=evidence_authority)
+    book = PostgresForecastBook(
+        config, schema=schema,
+        submission_authority=submission_authority,
+        resolution_authority=ResolutionAuthority(),
+        scoring_authority=ScoringAuthority(),
+    )
+    grants = PostgresMissionGrantLedger(
+        config, schema=schema, issue_authority=grant_issue_authority,
+        revoke_authority=GrantRevokeAuthority(),
+    )
+    admissions = PostgresDomainAdmissionLedger(
+        config, schema=schema, write_authority=admission_authority
+    )
+    return _V2Owners(
+        evidence, evidence_authority, book, submission_authority,
+        grants, grant_issue_authority, admissions, admission_authority,
+    )
+
+
+def _admit_synthetic_round(index: int, owners: _V2Owners) -> _AdmittedRound:
+    if index not in (0, 1):
+        raise DemoDenied("only two fixed public synthetic rounds are supported")
+    round_value = _round(index, index)
+    sample, forecast = round_value.sample, round_value.frozen
+    source = _sports_source(index)
+    binding = SourceImporter(
+        owners.evidence, clock=lambda: sample.forecast_at - timedelta(minutes=1)
+    ).import_bound_domain_bytes(
+        f"synthetic_sports_{index}", sample.tenant_id, "sports", source,
+        hashlib.sha256(source).hexdigest(), authority=owners.evidence_authority,
+    )
+    mission = Mission(
+        tenant_id=sample.tenant_id, mission_id=sample.mission_id, cutoff=sample.cutoff
+    )
+    principal = Principal(
+        principal_id=f"local_synthetic_controller_{index}",
+        tenant_id=sample.tenant_id, mission_id=sample.mission_id,
+        capabilities=frozenset({Capability.EXPERIMENT}),
+        expires_at=sample.cutoff + timedelta(days=1),
+    )
+    owners.grants.issue(
+        MissionGrant(
+            mission=mission, principal=principal,
+            issuer_id="local_synthetic_owner",
+            issued_at=sample.forecast_at - timedelta(hours=1),
+        ),
+        authority=owners.grant_issue_authority,
+    )
+    planner = DurableDomainGate(
+        owners.evidence, owners.book, owners.grants,
+        evidence_authority=owners.evidence_authority,
+        submission_authority=owners.submission_authority,
+        mission=mission, principal=principal,
+        clock=lambda: sample.forecast_at + timedelta(minutes=10),
+    )
+    gate = DurableDomainAdmissionGate(
+        planner, owners.admissions, admission_authority=owners.admission_authority
+    )
+    receipt, digest = gate.submit(sample, (binding,), forecast)
+    if gate.current_use(receipt, digest) != (receipt, digest):
+        raise DemoDenied("round admission not current at its pre-cutoff check")
+    return _AdmittedRound(index, round_value, receipt, digest)
+
+
+def _integrated_receipt_digest(receipt: IntegratedLabReceipt) -> str:
+    checked = IntegratedLabReceipt.model_validate(receipt.model_dump(warnings="error"))
+    return hashlib.sha256(canonical({
+        "domain": "zero-day.synthetic-integrated-lab-receipt.v2",
+        "receipt": checked.model_dump(mode="json"),
+    }).encode()).hexdigest()
+
+
+def _bind_integrated_v2(
+    config: PostgresConfig,
+    identity: tuple[str, str],
+    schema: str,
+    owners: _V2Owners,
+    admitted: tuple[_AdmittedRound, ...],
+) -> dict[str, object]:
+    """Refuse partial, stale or misordered admission before any v2 output."""
+    if (
+        type(admitted) is not tuple
+        or len(admitted) != 2
+        or any(type(item) is not _AdmittedRound for item in admitted)
+        or tuple(item.index for item in admitted) != (0, 1)
+    ):
+        raise DemoDenied("two ordered held sports admissions required")
+    plan, result = _fixture()
+    if plan.source_series.round_count != 2 or result.plan != plan:
+        raise DemoDenied("integrated fixture did not bind both rounds")
+    entries: list[dict[str, object]] = []
+    missions: set[tuple[str, str]] = set()
+    for index, item in enumerate(admitted):
+        round_value = plan.source_series.rounds[index]
+        sample = item.receipt.plan.snapshot.manifest.sample
+        mission_key = (sample.tenant_id, sample.mission_id)
+        if (
+            item.round != round_value
+            or sample != round_value.sample
+            or item.receipt.plan.forecast != round_value.frozen
+            or item.receipt.plan.forecast_sha256 != forecast_digest(round_value.frozen)
+            or item.receipt.sha256() != item.digest
+            or item.receipt.disposition != "HELD"
+            or item.receipt.qualification != "UNQUALIFIED_LABORATORY"
+            or mission_key in missions
+            or owners.admissions.historical(*mission_key) != (item.receipt, item.digest)
+            or owners.book.frozen(*mission_key, authority=owners.submission_authority)
+            != round_value.frozen
+        ):
+            raise DemoDenied("admitted round differs from integrated source")
+        missions.add(mission_key)
+        source = _sports_source(index)
+        entries.append({
+            "round_index": index,
+            "tenant_id": sample.tenant_id,
+            "mission_id": sample.mission_id,
+            "source_sha256": hashlib.sha256(source).hexdigest(),
+            "sample_sha256": item.receipt.plan.snapshot.sample_sha256,
+            "manifest_sha256": item.receipt.plan.snapshot.manifest_sha256,
+            "forecast_sha256": item.receipt.plan.forecast_sha256,
+            "admission_sha256": item.digest,
+            "receipt": item.receipt.model_dump(mode="json"),
+        })
+    payload: dict[str, object] = {
+        "format_version": 2,
+        "synthetic": True,
+        "source_commit": identity[0],
+        "source_tree": identity[1],
+        "lab_id": config.lab_id,
+        "database": config.database,
+        "schema": schema,
+        "sports_admissions": entries,
+        "integrated_plan": plan.model_dump(mode="json"),
+        "integrated_plan_sha256": integrated_plan_digest(plan),
+        "integrated_receipt": result.model_dump(mode="json"),
+        "integrated_receipt_sha256": _integrated_receipt_digest(result),
+        "disposition": "NO_DISCOVERY",
+        "qualification": "UNQUALIFIED_LABORATORY",
+        "certification": "HELD",
+        "current_use_checked_in_live_session": True,
+    }
+    if len(canonical(payload).encode("utf-8")) > 262_144:
+        raise DemoDenied("integrated admission sidecar exceeds size limit")
+    return payload
+
+
+def exercise_integrated_v2(
+    config: PostgresConfig, identity: tuple[str, str], *, schema: str
+) -> dict[str, object]:
+    """Admit both rounds, then bind them to the separate synthetic transfer."""
+    if (
+        type(config) is not PostgresConfig
+        or type(identity) is not tuple
+        or len(identity) != 2
+        or any(type(item) is not str or len(item) != 40
+               or any(c not in "0123456789abcdef" for c in item)
+               for item in identity)
+    ):
+        raise DemoDenied("owned server and exact source identity required")
+    owners = _v2_owners(config, schema)
+    admitted = (
+        _admit_synthetic_round(0, owners),
+        _admit_synthetic_round(1, owners),
+    )
+    return _bind_integrated_v2(config, identity, schema, owners, admitted)
 
 
 def exercise(
@@ -61,8 +259,10 @@ def exercise(
     """Return a bounded HELD result after owner readback in the live session."""
     if (
         type(config) is not PostgresConfig
+        or type(identity) is not tuple
         or len(identity) != 2
-        or any(len(item) != 40 or any(c not in "0123456789abcdef" for c in item)
+        or any(type(item) is not str or len(item) != 40
+               or any(c not in "0123456789abcdef" for c in item)
                for item in identity)
     ):
         raise DemoDenied("owned server and exact source identity required")
@@ -158,25 +358,29 @@ def exercise(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", required=True, type=Path)
+    destination = parser.add_mutually_exclusive_group(required=True)
+    destination.add_argument("--output", type=Path)
+    destination.add_argument("--integrated-v2-output", type=Path)
     args = parser.parse_args(argv)
     try:
-        output = _output(args.output)
+        output = _output(args.output or args.integrated_v2_output)
         identity = _source_identity()
         _installed()
         binary = validate_server_binaries(PG_BIN)
         server_root = ROOT / "artifacts/durable-admission-lab"
         with owned_postgres_session(binary, artifact_root=server_root) as session:
-            payload = exercise(
-                session.config, identity, schema="genesis_" + uuid4().hex
-            )
+            schema = "genesis_" + uuid4().hex
+            if args.integrated_v2_output is None:
+                payload = exercise(session.config, identity, schema=schema)
+            else:
+                payload = exercise_integrated_v2(session.config, identity, schema=schema)
             body = (canonical(payload) + "\n").encode("utf-8")
         if _source_identity() != identity:
             raise DemoDenied("source changed during synthetic admission")
         _publish(output, body, identity)
         print(canonical({
             "state": "PASS_BUILDER_ONLY",
-            "disposition": "HELD",
+            "disposition": payload["disposition"],
             "certification": "HELD",
             "source_commit": identity[0],
             "source_tree": identity[1],
