@@ -1,5 +1,31 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
+## Latest local-only provisional cross-domain experiment checkpoint
+
+At clean source commit `448ccbc4d089370398c508e024650bbee618819e`, tree
+`5ff9874106f34739036b57b15c89bee653d34e9b`, a fixed-grid synthetic
+offset experiment freezes a target advertising vector after resolving earlier
+synthetic sports cases, before target labels are accepted. This is a bounded
+two-phase workflow test, not proof of transferable discovery, predictive
+skill, advertising lift, or completion of Block 25. Direct plan and receipt
+parsing revalidate source/target bindings. Same-team read-only review found
+no concrete code defect and corrected one documentation overclaim.
+
+| Source-bound check at `448ccbc` | Python 3.12 | Python 3.14 | Retained packet |
+| --- | --- | --- | --- |
+| Full unit profile v10 | 1,723 pass; zero fail/error/skip | 1,723 pass; zero fail/error/skip | [Unit](../assurance/native-unit-448/README.md) |
+| Selected PostgreSQL profile v10 | 503 pass; zero fail/error/skip | 503 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-448/README.md) |
+| Local workflow replay | 117/117 verifiers and synthetic `NO_DISCOVERY` | 117/117 verifiers and synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-448/README.md) |
+| General mutation campaign | 67/67 planted defects caught | Not repeated | [General mutations](../assurance/mutations-448/README.md) |
+| PostgreSQL mutation campaign | 77/77 planted defects caught | Not repeated | [PostgreSQL mutations](../assurance/postgres-mutations-448/README.md) |
+
+Five same-team packet verifiers passed and 21/21 altered packets were
+rejected. The local readiness checker returned
+`LOCAL_BUILDER_EVIDENCE_CONSISTENT`; qualification remains `HELD`, production
+remains `NOT_CERTIFIED`. Independent AEGIS Crew/Red Team dispatch, protected
+holdout custody, a distinct signer, hosted CI, licensed real data and
+authorized live provider execution remain outstanding. GitHub was not used.
+
 ## Latest local-only discovery-aid checkpoint
 
 At clean source commit `830b4fd0ab8f8eb7d18827db8cabfc1b4512a646`, tree
