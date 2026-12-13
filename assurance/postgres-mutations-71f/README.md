@@ -1,0 +1,3 @@
+# Local PostgreSQL mutation builder packet
+
+Source commit `71ff5b5fcc2c92cd59662f96c3d0d38ee1e6d072`, tree `f0693354909271ac72dd7f1691beef00e6a2df10`. The owned disposable PostgreSQL campaign caught 67/67 planted defects with clean baselines, unchanged source, and normal server shutdown. An earlier run at `4df18a7` was inconclusive for one stale admission-index mutation; its calibration target was corrected before this campaign. Raw process receipts and SHA-256 inventory are retained. Run `verify.py` and `negative.py` locally. Same-team builder calibration only; independent assurance and production certification remain HELD.

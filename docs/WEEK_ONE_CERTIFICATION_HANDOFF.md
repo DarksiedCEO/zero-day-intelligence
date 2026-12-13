@@ -5,7 +5,22 @@ index, not a verdict. Do not promote builder results to independent assurance.
 
 ## Current local-only update
 
-The latest source-bound builder checkpoint is `6a7496d`, with 1,597 full
+The latest source-bound builder checkpoint is `4df18a7`, tree
+`7f879ab4736eebfd968a76d6cf90c4db7b5f8bc3`: 1,598 full unit tests,
+432 selected PostgreSQL tests and 101 local workflow verifiers passed on
+each Python version. Its three retained packets verified and rejected
+11 altered-packet controls. The latest owned PostgreSQL mutation checkpoint
+at `71ff5b5` killed 67/67 planted faults; its packet verified and rejected
+three altered-packet controls. The first mutation attempt was inconclusive
+for one stale calibration target and remains recorded as such. Exact
+receipts and storage-scope limits are indexed at the top of the
+[December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md).
+This does not lift independent assurance, protected holdout, hosted CI or
+certification holds. No GitHub action occurred.
+
+## Earlier checkpoints
+
+The earlier source-bound builder checkpoint is `6a7496d`, with 1,597 full
 unit tests, 356 selected PostgreSQL tests and 101 workflow verifiers passed
 per Python version. The 63/63 owned PostgreSQL mutation packet at `1984a01`
 includes four forecast-table guards. Exact receipts are indexed at the top

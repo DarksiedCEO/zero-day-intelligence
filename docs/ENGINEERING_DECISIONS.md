@@ -834,3 +834,30 @@ the full campaign killed 63/63 faults with unchanged source and normal
 owned-server shutdown. The retained packet verifier passed and rejected
 three altered packets. This calibrates named builder-side detectors only;
 it does not establish independent review or production certification.
+
+## D084 — Validate mission and admission storage on reopen
+
+The mission ledger now compares its three owned persistent relations with
+canonical temporary tables under the schema advisory lock. A partial
+installation, counterfeit relation, changed grant, constraint, index or
+foreign-key target fails closed without repairing existing rows. The
+ledger's selected PostgreSQL tests passed 69/69 per interpreter. The
+durable source-admission table now bounds catalog rows before expression
+rendering, checks defaults, table and column grants and forced RLS, and
+caps foreign-key and trigger reads. Its focused owned PostgreSQL tests
+passed 35/35 per interpreter. Separate same-team read-only reviews found
+no material defect in either patch. Both checks run at initialization;
+a database owner can change a relation afterward.
+
+## D085 — Keep mutation calibration aligned with the hardened template
+
+Four ledger-table mutation cases were added. The first 67-case campaign
+at `4df18a7` killed 66 cases and left the historical admission-index
+case INCONCLUSIVE: its old mutation removed the entire index snapshot,
+which the new canonical-template count rejected before the detector could
+be measured. The calibration target was changed to skip only the index
+comparison while retaining template validation. The clean-pin campaign
+at `71ff5b5` killed 67/67 cases with unchanged source and normal owned
+server shutdown. The retained packet verifier passed and rejected three
+altered packets. This is builder-side detector calibration, not an
+independent security verdict.

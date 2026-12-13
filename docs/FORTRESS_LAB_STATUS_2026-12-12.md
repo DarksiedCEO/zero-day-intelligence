@@ -1,5 +1,37 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
+## Latest local-only mission-ledger and admission-store checkpoint
+
+At runtime source commit `4df18a7747d1474966502eec5daba62ec19d926f`,
+tree `7f879ab4736eebfd968a76d6cf90c4db7b5f8bc3`, the mission ledger's
+three relations reject partial, counterfeit or drifted installations under
+the owned advisory lock. The durable admission store also bounds catalog
+reads and checks grants, defaults and forced RLS before accepting an
+existing relation. Focused owned PostgreSQL suites passed 69/69 for the
+ledger and 35/35 for admission on each Python version. Separate same-team
+read-only reviews found no material issue. These checks occur at startup;
+a database owner can alter objects later.
+
+| Source-bound check at `4df18a7` | Python 3.12 | Python 3.14 | Packet |
+| --- | --- | --- | --- |
+| Full unit profile v8 | 1,598 pass; zero fail/error/skip | 1,598 pass; zero fail/error/skip | [Unit](../assurance/native-unit-4df/README.md) |
+| Selected PostgreSQL profile v8 | 432 pass; zero fail/error/skip | 432 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-4df/README.md) |
+| Local workflow replay | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-4df/README.md) |
+
+All three packet verifiers passed and 11/11 altered-packet controls were
+rejected. A first 67-case mutation run at `4df18a7` killed 66 and left one
+historical admission-index case INCONCLUSIVE because its calibration target
+became stale after template hardening. At corrected clean pin
+`71ff5b5fcc2c92cd59662f96c3d0d38ee1e6d072`, tree
+`f0693354909271ac72dd7f1691beef00e6a2df10`, the owned PostgreSQL
+campaign killed 67/67 planted faults with unchanged source and normal
+server shutdown. Its [mutation packet](../assurance/postgres-mutations-71f/README.md)
+verified and rejected 3/3 altered packets. These are same-team offline
+builder results. Hosted CI, independent AEGIS Crew/Red Team dispatch,
+protected holdout custody, authorized real data/provider execution and a
+distinct signer remain HELD. Production is **NOT_CERTIFIED**. No GitHub
+action occurred.
+
 ## Latest local-only forecast mutation and verification checkpoint
 
 The forecast-table mutation catalog was expanded at `1984a01` to 63
