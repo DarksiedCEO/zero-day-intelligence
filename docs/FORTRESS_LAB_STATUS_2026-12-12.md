@@ -916,3 +916,31 @@ tree `81a6015501ef5724467037adea3605391d670534`, the
 records 288/288 passed on each Python version with the bounded installed
 probe active, zero failures, errors or skips. Its verifier and three
 altered-packet controls passed. This is local builder evidence.
+
+## Block 19–21 local checkpoint at `07dca91`
+
+Source commit `07dca91618b4807d672d86edc1fed36b8f21948f`, tree
+`04dfbc17408d5af57e3c317e09eb3567f10c4153`, adds explicit
+controller-owned evidence expiry and `STALE` propagation, a fail-closed local
+qualification-readiness inventory, and fifteen data-only proposed specialist
+genome templates. The genome proposals are neither active agents nor
+qualifications. This checkpoint was tested locally without GitHub access:
+
+| Check | Python 3.12 | Python 3.14 |
+| --- | --- | --- |
+| [Full source-bound unit profile](../assurance/native-unit-07d/README.md) | 1,671 passed, zero failures/errors/skips | 1,671 passed, zero failures/errors/skips |
+| [Selected source-bound PostgreSQL profile](../assurance/selected-postgres-07d/README.md) | 500 passed, zero failures/errors/skips | 500 passed, zero failures/errors/skips |
+| [Local retained workflow replay](../assurance/local-replay-07d/README.md) | 117/117 verifiers, `HELD` certification | 117/117 verifiers, `HELD` certification |
+| [General planted-defect calibration](../assurance/mutations-07d/README.md) | 57/57 killed, pinned clean source | Not separately run |
+| [PostgreSQL planted-defect calibration](../assurance/postgres-mutations-07d/README.md) | 77/77 killed, pinned clean source | Not separately run |
+
+The [retained local readiness report](../assurance/qualification-readiness-07d/README.md)
+checked the exact Git
+identity and all four native and two mutation receipts. Its result is
+`LOCAL_BUILDER_EVIDENCE_CONSISTENT`; qualification remains `HELD` and
+production remains `NOT_CERTIFIED`. The report is a local consistency check,
+not a separate signer or independent reproduction. Actual AEGIS specialist
+dispatch, protected holdout custody, licensed real data, authorized live
+provider calls, hosted CI and independent signing remain outstanding.
+All five retained packet verifiers passed locally; their altered-packet
+controls rejected 21/21 tampered copies. This remains same-team evidence.

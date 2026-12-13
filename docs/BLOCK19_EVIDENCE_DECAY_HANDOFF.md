@@ -1,6 +1,6 @@
 # Block 19 handoff — evidence decay and STALE propagation
 
-**Status: controller expiry and STALE propagation implemented in the local laboratory; full source-bound evidence and independent assurance remain pending.** Continue on `codex/genesis-implementation` with local-only work until GitHub access is authorized. Production remains `NOT_CERTIFIED`.
+**Status: controller expiry and STALE propagation implemented and source-bound builder checks passed at `07dca91`; independent assurance remains pending.** Continue on `codex/genesis-implementation` with local-only work until GitHub access is authorized. Production remains `NOT_CERTIFIED`.
 
 The implementation adds a strict version-bound `ExpiryDecision`, an injected
 trusted clock, an authorized expiry API in both backends, and a version 3

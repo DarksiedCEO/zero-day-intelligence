@@ -1020,3 +1020,26 @@ clock; historical operations remain readable. This permits deterministic
 controller-directed expiry, not automatic age or licensing policy. Focused
 tests pass locally on Python 3.12 and 3.14; source-bound packet and independent
 assurance results are tracked separately. Production is `NOT_CERTIFIED`.
+
+## D097 — Treat local qualification readiness as receipt consistency only
+
+The Block 20 tool compares four source-bound native profiles and both complete
+mutation catalogs against one clean Git commit and tree. It recomputes child
+JUnit outcomes and receipt hashes, rejects missing controls and skips, and
+records the five runtime primitives as unqualified. A passing result is
+`LOCAL_BUILDER_EVIDENCE_CONSISTENT`; independent reviewer, holdout, signer and
+hosted CI gates remain `HELD`. A producer controlling the local host can forge
+all these inputs, so this result cannot qualify a specialist or certify
+production. The first exact-source run at `07dca91` checked 1,671 unit cases
+and 500 selected PostgreSQL cases on each Python version, plus 57/57 and 77/77
+mutation controls.
+
+## D098 — Keep proposed specialist genomes separate from runtime authority
+
+Block 21 records fifteen versioned behavioral templates and a strict,
+immutable `DRAFT_UNQUALIFIED` specialist proposal contract. These are data,
+not dispatchable agents. The module cannot mint `Principal` authority, and
+the existing five-primitive runtime registry and digest remain unchanged.
+Both version fields reject booleans and floats before Pydantic literal
+coercion. Individual specialist implementation, qualification and hostile
+regression are still required before any activation claim.
