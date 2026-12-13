@@ -14,6 +14,7 @@ from datetime import timedelta
 from pathlib import Path
 from uuid import uuid4
 
+import psycopg
 from postgres_lab import owned_postgres_session, validate_server_binaries
 from run_integrated_lab import (
     DemoDenied,
@@ -27,8 +28,10 @@ from run_integrated_lab import (
     _sports_source,
 )
 
+from zero_day.advertising_lab import AdvertisingLabReceipt, SyntheticAdOutcomes, SyntheticAdResult
 from zero_day.contracts import Mission
 from zero_day.domain_manifest import SportsCaseRef
+from zero_day.durable_advertising_admission import DurableAdvertisingGate, HeldAdvertisingSubmission
 from zero_day.durable_domain_admission import DurableDomainAdmissionGate
 from zero_day.durable_domain_gate import DurableDomainGate
 from zero_day.evidence import BoundDomainCaseReceipt, EvidenceAuthority
@@ -82,6 +85,8 @@ class _V2Owners:
     evidence_authority: EvidenceAuthority
     book: PostgresForecastBook
     submission_authority: SubmissionAuthority
+    resolution_authority: ResolutionAuthority
+    scoring_authority: ScoringAuthority
     grants: PostgresMissionGrantLedger
     grant_issue_authority: GrantIssueAuthority
     admissions: PostgresDomainAdmissionLedger
@@ -91,14 +96,16 @@ class _V2Owners:
 def _v2_owners(config: PostgresConfig, schema: str) -> _V2Owners:
     evidence_authority = EvidenceAuthority()
     submission_authority = SubmissionAuthority()
+    resolution_authority = ResolutionAuthority()
+    scoring_authority = ScoringAuthority()
     grant_issue_authority = GrantIssueAuthority()
     admission_authority = AdmissionWriteAuthority()
     evidence = PostgresEvidenceLedger(config, schema=schema, authority=evidence_authority)
     book = PostgresForecastBook(
         config, schema=schema,
         submission_authority=submission_authority,
-        resolution_authority=ResolutionAuthority(),
-        scoring_authority=ScoringAuthority(),
+        resolution_authority=resolution_authority,
+        scoring_authority=scoring_authority,
     )
     grants = PostgresMissionGrantLedger(
         config, schema=schema, issue_authority=grant_issue_authority,
@@ -109,6 +116,7 @@ def _v2_owners(config: PostgresConfig, schema: str) -> _V2Owners:
     )
     return _V2Owners(
         evidence, evidence_authority, book, submission_authority,
+        resolution_authority, scoring_authority,
         grants, grant_issue_authority, admissions, admission_authority,
     )
 
@@ -364,6 +372,126 @@ def exercise_integrated_v3(
     return _bind_integrated_v3(config, identity, schema, owners, admitted, target)
 
 
+def _ad_resolution_digest(receipt: AdvertisingLabReceipt) -> str:
+    checked = AdvertisingLabReceipt.model_validate(receipt.model_dump(warnings="error"))
+    return hashlib.sha256(canonical({
+        "domain": "zero-day.synthetic-ad-owner-resolution.v1",
+        "receipt": checked.model_dump(mode="json"),
+    }).encode()).hexdigest()
+
+
+def _bind_integrated_v4(
+    config: PostgresConfig, identity: tuple[str, str], schema: str,
+    owners: _V2Owners, admitted: tuple[_AdmittedRound, ...], target: _BoundAdTarget,
+    submitted: HeldAdvertisingSubmission, resolved: AdvertisingLabReceipt,
+) -> dict[str, object]:
+    """Bind owner-read advertising inputs to the unchanged HELD fixture."""
+    if (
+        type(submitted) is not HeldAdvertisingSubmission
+        or type(resolved) is not AdvertisingLabReceipt
+    ):
+        raise DemoDenied("typed held advertising writes required")
+    payload = _bind_integrated_v3(config, identity, schema, owners, admitted, target)
+    plan, result = _fixture()
+    sample = plan.transfer.target_sample
+    if (
+        submitted.scope.lab_id != config.lab_id
+        or submitted.scope.database != config.database
+        or submitted.scope.schema_name != schema
+        or submitted.sample != sample
+        or submitted.bindings != (target.receipt,)
+        or submitted.forecast != plan.transfer.target_forecast
+        or resolved != result.target.target
+        or resolved.forecast != submitted.forecast
+        or resolved.sample != sample
+        or submitted.certification != "HELD"
+        or resolved.certification != "HELD"
+    ):
+        raise DemoDenied("advertising owner writes differ from integrated fixture")
+    try:
+        with config.connect() as db:
+            stored = owners.book._load(db, sample.tenant_id, sample.mission_id)
+            score = owners.book._score(
+                sample.tenant_id, sample.mission_id,
+                authority=owners.scoring_authority, connection=db,
+                expected=(submitted.forecast, resolved.outcomes),
+            )
+    except (psycopg.Error, ValueError, TypeError, OverflowError):
+        raise DemoDenied("advertising owner readback unavailable") from None
+    if (
+        stored is None or stored[0] != submitted.forecast
+        or stored[1] != submitted.forecast_sha256
+        or stored[2] != resolved.outcomes
+        or stored[3] != resolved.outcomes_sha256
+        or score != resolved.score
+    ):
+        raise DemoDenied("advertising owner readback differs")
+    payload["format_version"] = 4
+    payload["advertising_submission"] = {
+        "receipt": submitted.model_dump(mode="json"),
+        "receipt_sha256": submitted.sha256(),
+    }
+    payload["advertising_resolution"] = {
+        "receipt": resolved.model_dump(mode="json"),
+        "receipt_sha256": _ad_resolution_digest(resolved),
+    }
+    payload["advertising_book_inputs_checked_in_live_session"] = True
+    if len(canonical(payload).encode("utf-8")) > 262_144:
+        raise DemoDenied("integrated admission sidecar exceeds size limit")
+    return payload
+
+
+def exercise_integrated_v4(
+    config: PostgresConfig, identity: tuple[str, str], *, schema: str
+) -> dict[str, object]:
+    """Persist public-synthetic target forecast and later outcome with owner checks."""
+    if (
+        type(config) is not PostgresConfig or type(identity) is not tuple
+        or len(identity) != 2
+        or any(type(item) is not str or len(item) != 40
+               or any(c not in "0123456789abcdef" for c in item)
+               for item in identity)
+    ):
+        raise DemoDenied("owned server and exact source identity required")
+    owners = _v2_owners(config, schema)
+    admitted = (_admit_synthetic_round(0, owners), _admit_synthetic_round(1, owners))
+    target = _bind_ad_target(owners)
+    plan, result = _fixture()
+    sample = plan.transfer.target_sample
+    mission = Mission(tenant_id=sample.tenant_id, mission_id=sample.mission_id,
+                      cutoff=sample.cutoff)
+    principal = Principal(
+        principal_id="local_synthetic_ad_controller", tenant_id=sample.tenant_id,
+        mission_id=sample.mission_id, capabilities=frozenset({Capability.EXPERIMENT}),
+        expires_at=sample.cutoff + timedelta(days=1),
+    )
+    owners.grants.issue(MissionGrant(
+        mission=mission, principal=principal, issuer_id="local_synthetic_owner",
+        issued_at=sample.forecast_at - timedelta(hours=1),
+    ), authority=owners.grant_issue_authority)
+    current = [sample.forecast_at + timedelta(minutes=5)]
+    gate = DurableAdvertisingGate(
+        owners.evidence, owners.book, owners.grants,
+        evidence_authority=owners.evidence_authority,
+        submission_authority=owners.submission_authority,
+        resolution_authority=owners.resolution_authority,
+        scoring_authority=owners.scoring_authority,
+        mission=mission, principal=principal, clock=lambda: current[0],
+    )
+    submitted = gate.submit(sample, (target.receipt,), plan.transfer.target_forecast)
+    outcomes = SyntheticAdOutcomes(
+        forecast_sha256=plan.transfer.target_forecast_sha256,
+        outcomes=tuple(SyntheticAdResult(
+            case_id=item.case_id, outcome=item.outcome, resolved_at=item.resolved_at,
+        ) for item in result.target.target.outcomes.outcomes),
+    )
+    current[0] = max(item.resolved_at for item in outcomes.outcomes) + timedelta(hours=1)
+    resolved = gate.resolve(submitted, outcomes)
+    return _bind_integrated_v4(
+        config, identity, schema, owners, admitted, target, submitted, resolved
+    )
+
+
 def exercise(
     config: PostgresConfig, identity: tuple[str, str], *, schema: str
 ) -> dict[str, object]:
@@ -473,16 +601,22 @@ def main(argv: list[str] | None = None) -> int:
     destination.add_argument("--output", type=Path)
     destination.add_argument("--integrated-v2-output", type=Path)
     destination.add_argument("--integrated-v3-output", type=Path)
+    destination.add_argument("--integrated-v4-output", type=Path)
     args = parser.parse_args(argv)
     try:
-        output = _output(args.output or args.integrated_v2_output or args.integrated_v3_output)
+        output = _output(
+            args.output or args.integrated_v2_output or args.integrated_v3_output
+            or args.integrated_v4_output
+        )
         identity = _source_identity()
         _installed()
         binary = validate_server_binaries(PG_BIN)
         server_root = ROOT / "artifacts/durable-admission-lab"
         with owned_postgres_session(binary, artifact_root=server_root) as session:
             schema = "genesis_" + uuid4().hex
-            if args.integrated_v3_output is not None:
+            if args.integrated_v4_output is not None:
+                payload = exercise_integrated_v4(session.config, identity, schema=schema)
+            elif args.integrated_v3_output is not None:
                 payload = exercise_integrated_v3(session.config, identity, schema=schema)
             elif args.integrated_v2_output is None:
                 payload = exercise(session.config, identity, schema=schema)

@@ -132,3 +132,36 @@ unavailable; callers must inspect owner state before retrying. This service
 does not alter the version 3 packet, which still binds only the advertising
 source. No licensed data, provider execution or independent certification is
 implied by this local fixture path.
+
+## Integrated owner-write packet (version 4)
+
+`--integrated-v4-output` exercises the two held sports admissions and the
+advertising controller in one owned PostgreSQL session. It binds the current
+advertising target source, issues a separate scoped target mission grant,
+submits the fixed target forecast before exposure, and later persists the
+fixed synthetic outcome with a separate resolution authority. The runner
+rechecks the stored forecast and outcome and recomputes the HELD score before
+assembling the version 4 packet. A retraction between target submission and
+resolution denies the latter. The earlier version 1–3 paths remain available.
+
+The packet adds the full typed in-memory submission receipt and advertising
+comparison receipt with separately tagged digests. The version 4 verifier
+checks exact typed identities, unchanged fixture, digests, canonical bytes,
+source commit and tree. It can check packet structure but cannot replay the
+stopped PostgreSQL owner or authenticate source custody. Sports and target
+current-source reads occur sequentially, not in one cross-domain snapshot.
+
+```sh
+.venv/bin/python tools/run_durable_admission_lab.py \
+  --integrated-v4-output "$PWD/artifacts/integrated-admission-v4-<run-id>.json"
+
+.venv/bin/python tools/verify_durable_admission_packet_v4.py \
+  --packet "$PWD/artifacts/integrated-admission-v4-<run-id>.json" \
+  --sha256 '<exact published SHA-256>'
+```
+
+Version 4 proves only a same-team synthetic exercise of durable advertising
+forecast and outcome *inputs* with a recomputed score. It has no separate
+durable advertising admission row or score row, licensed data, hidden holdout,
+independent assurance or production certification. Disposition remains
+`NO_DISCOVERY`, qualification `UNQUALIFIED_LABORATORY`, certification `HELD`.

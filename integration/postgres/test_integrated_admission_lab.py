@@ -7,10 +7,12 @@ from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
 
+import psycopg
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import verify_durable_admission_packet_v3 as verifier_v3  # noqa: E402
+import verify_durable_admission_packet_v4 as verifier_v4  # noqa: E402
 from run_durable_admission_lab import (  # noqa: E402
     DemoDenied,
     _admit_synthetic_round,
@@ -20,10 +22,17 @@ from run_durable_admission_lab import (  # noqa: E402
     _v2_owners,
     exercise_integrated_v2,
     exercise_integrated_v3,
+    exercise_integrated_v4,
 )
 from run_integrated_lab import _round  # noqa: E402
 from verify_integrated_lab_packet import PacketDenied  # noqa: E402
 
+from zero_day.advertising_lab import AdvertisingLabReceipt  # noqa: E402
+from zero_day.durable_advertising_admission import (  # noqa: E402
+    AdvertisingAdmissionDenied,
+    DurableAdvertisingGate,
+    HeldAdvertisingSubmission,
+)
 from zero_day.evidence import BoundDomainCaseReceipt  # noqa: E402
 from zero_day.integrated_lab import (  # noqa: E402
     IntegratedLabPlan,
@@ -32,6 +41,7 @@ from zero_day.integrated_lab import (  # noqa: E402
 )
 from zero_day.ledger import canonical  # noqa: E402
 from zero_day.postgres_domain_admission import HeldDomainAdmissionReceipt  # noqa: E402
+from zero_day.postgres_forecast_book import PostgresForecastBook  # noqa: E402
 
 
 def test_v2_binds_two_distinct_held_admissions_to_integrated_result(pg_config):
@@ -212,3 +222,88 @@ def test_v3_rejects_retracted_or_altered_target_before_payload(pg_config):
     )
     with pytest.raises(DemoDenied, match="advertising target binding"):
         _bind_integrated_v3(pg_config, identity, schema, owners, admitted, target)
+
+
+def test_v4_binds_owner_written_advertising_inputs_to_integrated_fixture(pg_config):
+    identity = ("a" * 40, "b" * 40)
+    payload = exercise_integrated_v4(pg_config, identity, schema="genesis_" + uuid4().hex)
+    assert payload["format_version"] == 4
+    assert payload["disposition"] == "NO_DISCOVERY"
+    assert payload["certification"] == "HELD"
+    assert payload["advertising_book_inputs_checked_in_live_session"] is True
+    submitted = HeldAdvertisingSubmission.model_validate_json(
+        json.dumps(payload["advertising_submission"]["receipt"])
+    )
+    resolved = AdvertisingLabReceipt.model_validate_json(
+        json.dumps(payload["advertising_resolution"]["receipt"])
+    )
+    assert submitted.forecast == resolved.forecast
+    assert resolved.score.baseline_name == "synthetic-ad-baseline-v1"
+    verified = verifier_v4.verify_payload(payload, identity)
+    assert verified["advertising_submission_sha256"] == submitted.sha256()
+
+
+def test_v4_verifier_rejects_relabelled_v3_and_owner_receipt_tampering(
+    pg_config, tmp_path, monkeypatch
+):
+    identity = ("a" * 40, "b" * 40)
+    payload = exercise_integrated_v4(pg_config, identity, schema="genesis_" + uuid4().hex)
+    for tamper in (
+        lambda value: value["advertising_submission"].update(receipt_sha256="0" * 64),
+        lambda value: value["advertising_resolution"].update(receipt_sha256="0" * 64),
+        lambda value: value["advertising_submission"]["receipt"].update(forecast_sha256="0" * 64),
+        lambda value: value.update(format_version=3),
+    ):
+        altered = json.loads(json.dumps(payload))
+        tamper(altered)
+        with pytest.raises(PacketDenied):
+            verifier_v4.verify_payload(altered, identity)
+    altered = json.loads(json.dumps(payload))
+    del altered["advertising_resolution"]
+    with pytest.raises(PacketDenied):
+        verifier_v4.verify_payload(altered, identity)
+    monkeypatch.setattr(verifier_v4.demo, "_source_identity", lambda: identity)
+    monkeypatch.setattr(verifier_v4.demo, "_installed", lambda: None)
+    monkeypatch.setattr(verifier_v4, "_read_packet", lambda path: path.read_bytes())
+    packet = tmp_path / "packet.json"
+    body = (canonical(payload) + "\n").encode()
+    packet.write_bytes(body)
+    digest = hashlib.sha256(body).hexdigest()
+    assert verifier_v4.verify(packet, digest)["packet_sha256"] == digest
+    packet.write_bytes(json.dumps(payload, indent=2).encode() + b"\n")
+    with pytest.raises(PacketDenied, match="canonical"):
+        verifier_v4.verify(packet, hashlib.sha256(packet.read_bytes()).hexdigest())
+
+
+def test_v4_retracted_ad_target_after_submission_denies_resolution(pg_config, monkeypatch):
+    identity = ("a" * 40, "b" * 40)
+    original = DurableAdvertisingGate.resolve
+
+    def retract_then_resolve(self, submitted, results):
+        self._evidence.retract(
+            submitted.bindings[0].record_id, submitted.sample.tenant_id,
+            authority=self._evidence_authority,
+        )
+        return original(self, submitted, results)
+
+    monkeypatch.setattr(DurableAdvertisingGate, "resolve", retract_then_resolve)
+    with pytest.raises(AdvertisingAdmissionDenied):
+        exercise_integrated_v4(pg_config, identity, schema="genesis_" + uuid4().hex)
+
+
+def test_v4_owner_readback_database_failure_is_held(pg_config, monkeypatch):
+    identity = ("a" * 40, "b" * 40)
+    original = PostgresForecastBook._score
+    calls = 0
+
+    def fail_second_score(self, *args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise psycopg.OperationalError("injected final readback failure")
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(PostgresForecastBook, "_score", fail_second_score)
+    with pytest.raises(DemoDenied, match="advertising owner readback unavailable"):
+        exercise_integrated_v4(pg_config, identity, schema="genesis_" + uuid4().hex)
+    assert calls == 2
