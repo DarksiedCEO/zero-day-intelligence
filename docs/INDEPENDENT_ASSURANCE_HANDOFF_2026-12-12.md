@@ -3,10 +3,10 @@
 ## December 13 local-only update
 
 The latest source-bound builder checkpoint is
-`d360cc69377368806e51d4827d1945bbffb30f09`, tree
-`5a0381f28a383470839d31835180d87e106690ac`. It has 1,746/1,746
-unit and 503/503 selected PostgreSQL tests on each of Python 3.12 and 3.14,
-117/117 replay verifiers per version, 69/69 general and 77/77 PostgreSQL
+`dcf49dbc46994607d46d35c2f2cc07cae62cc0a3`, tree
+`bdc584a8c07ec38f60f161a47512ddfd76dbb14b`. It has 1,816/1,816
+unit and 555/555 selected PostgreSQL tests on each of Python 3.12 and 3.14,
+117/117 replay verifiers per version, 70/70 general and 86/86 PostgreSQL
 planted defects caught, and a held synthetic integration packet. The local
 readiness result is `LOCAL_BUILDER_EVIDENCE_CONSISTENT`, qualification `HELD`,
 production `NOT_CERTIFIED`. Five retained packet verifiers and 21 altered
@@ -18,8 +18,9 @@ The full original pinned AEGIS v4 mutation campaign was repeated locally:
 66/68 caught, exit 1, with the two documented survivors. Local AEGIS self-
 tests passed 91 with one platform skip. Neither run establishes independent
 Crew/Red Team activation, reviewer isolation or certification. The held
-domain packet is separate from durable mission admission until a versioned
-owner binding exists. GitHub hosted CI, real licensed data, authorized live
+domain packet remains separate from durable mission admission even though
+versioned owner binding and a local mission-grant preflight now exist; no
+same-transaction forecast/admission write exists. GitHub hosted CI, real licensed data, authorized live
 provider use and a distinct signer remain held. No GitHub action occurred.
 
 ## Earlier exact local identities
