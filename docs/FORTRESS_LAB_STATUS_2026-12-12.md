@@ -1,6 +1,32 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
-## Latest local-only marker and queue checkpoint
+## Latest local-only SQLite ledger checkpoint
+
+At source commit `a82cc608aff16da57d837875bf07c889e261d38f`, tree
+`13208afeabcf1bb51d1a9a1fef054196c9419ed3`, the offline SQLite
+mission ledger rejects partial or counterfeit preexisting tables and
+relevant schema drift inside one transaction without repairing stored
+rows. Focused unit tests passed 64/64 on each Python version. A valid
+prior DDL indentation remains accepted, with its own regression. Two
+same-team read-only reviews found no material issue; schema parsing
+precedes bounded checks and a same-user owner can alter the file later.
+
+| Source-bound check at `a82cc60` | Python 3.12 | Python 3.14 | Packet |
+| --- | --- | --- | --- |
+| Full unit profile | 1,609 pass; zero fail/error/skip | 1,609 pass; zero fail/error/skip | [Unit](../assurance/native-unit-a82/README.md) |
+| Selected PostgreSQL profile v9 | 485 pass; zero fail/error/skip | 485 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-a82/README.md) |
+| Local workflow replay | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-a82/README.md) |
+
+All three packet verifiers passed and 11/11 altered-packet controls were
+rejected. These are same-team offline builder observations. The latest local
+PostgreSQL mutation campaign remains the 74/74 packet at `d409806`;
+it predates this SQLite-only source change and does not calibrate the
+new SQLite guard. Hosted CI, independent AEGIS Crew/Red Team dispatch,
+protected holdout custody, authorized real data/provider execution and a
+distinct signer remain HELD. Production is **NOT_CERTIFIED**. No GitHub
+action occurred.
+
+## Earlier local-only marker and queue checkpoint
 
 At source commit `616b763d9eb33fc025e90aa73debd0e3dc54d762`, tree
 `5bd4d548acc002e90f8f6994b7453b107b2e4e53`, the shared schema

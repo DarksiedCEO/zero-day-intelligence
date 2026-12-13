@@ -909,3 +909,20 @@ lanes passed 101/101 verifiers with persisted synthetic `NO_DISCOVERY`.
 At corrected mutation pin `d409806`, the full owned PostgreSQL campaign
 killed 74/74 planted faults with normal server shutdown. These are
 same-team builder checks, not independent assurance or certification.
+
+## D089 — Reject counterfeit SQLite mission storage without repair
+
+The offline mission ledger previously used `CREATE TABLE IF NOT EXISTS`
+and then trusted any three preexisting same-name SQLite relations. At
+`a82cc60`, initialization compares a bounded manifest of relevant
+`sqlite_schema` objects, columns, indexes and foreign keys with a canonical
+in-memory ledger within the same immediate transaction. It rejects partial
+installation, counterfeit views, missing keys, added triggers/indexes or
+changed columns without replacing stored rows. A brownfield regression
+confirmed that prior valid DDL indentation remains accepted through
+whitespace normalization; the canonical relation and PRAGMA checks still
+apply. The focused ledger suite passed 64/64 on Python 3.12 and 3.14.
+Separate same-team read-only reviews found no material issue. SQLite
+parses schema before our bounded reads, and a same-user database owner can
+change the file after startup; this is local startup validation, not
+continuous attestation.
