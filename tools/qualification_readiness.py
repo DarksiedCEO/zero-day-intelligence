@@ -18,6 +18,7 @@ from typing import Any
 
 from audit_laboratory_evidence import AuditError, junit, parse_json
 from mutation_check import MUTATIONS as CORE_MUTATIONS
+from mutation_check import current_mutation
 from postgres_mutation_check import MUTATIONS as PG_MUTATIONS
 from verify_laboratory import PROFILE_VERSION, PROFILES
 
@@ -189,8 +190,14 @@ def check_mutations(
     require(type(results) is list and len(results) == total)
     catalogue = PG_MUTATIONS if postgres else CORE_MUTATIONS
     require(total == len(catalogue))
-    require([result.get("mutation") if type(result) is dict else None for result in results]
-            == [asdict(mutation) for mutation in catalogue])
+    for result, catalog_entry in zip(results, catalogue, strict=True):
+        require(type(result) is dict)
+        resolved = catalog_entry if postgres else current_mutation(catalog_entry)
+        require(result.get("mutation") == asdict(resolved))
+        if resolved is catalog_entry:
+            require("catalog_mutation" not in result)
+        else:
+            require(result.get("catalog_mutation") == asdict(catalog_entry))
     seen: set[str] = set()
     for result in results:
         require(type(result) is dict and result.get("state") == "KILLED")

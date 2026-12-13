@@ -134,6 +134,23 @@ def test_consistent_builder_records_still_hold_qualification(tmp_path, monkeypat
     assert report["checks"]["postgres_mutations"]["killed"] == 1
 
 
+def test_resolved_mutation_anchor_retains_catalog_binding(tmp_path, monkeypatch):
+    module, root, paths = fixture(tmp_path, monkeypatch)
+    catalog_entry = module.CORE_MUTATIONS[0]
+    resolved = replace(catalog_entry, old="resolved source anchor")
+    monkeypatch.setattr(module, "current_mutation", lambda item: resolved)
+    report_path = paths[4] / "report.json"
+    report = json.loads(report_path.read_text())
+    report["results"][0]["mutation"] = asdict(resolved)
+    report["results"][0]["catalog_mutation"] = asdict(catalog_entry)
+    write_json(report_path, report)
+    assert module.readiness(root, *paths)["checks"]["core_mutations"]["killed"] == 1
+    del report["results"][0]["catalog_mutation"]
+    write_json(report_path, report)
+    with pytest.raises(module.ReadinessDenied):
+        module.readiness(root, *paths)
+
+
 def test_counterfeit_junit_rehashed_outer_receipt_is_denied(tmp_path, monkeypatch):
     module, root, paths = fixture(tmp_path, monkeypatch)
     summary_path = paths[0] / "summary.json"
