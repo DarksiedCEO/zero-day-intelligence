@@ -503,12 +503,18 @@ class PostgresEvidenceLedger:
             operation = decode_operation(encoded)
             if operation.tenant_id != tenant:
                 raise EvidenceDenied("evidence journal tenant mismatch")
-            if isinstance(operation, (_BindObservation, _BindDomainCase)) and tuple(recent) != (
+            if isinstance(operation, _BindObservation) and tuple(recent) != (
                 (operation.record_id, "add_raw"),
                 (operation.record_id, EvidenceState.PROVENANCE_RESOLVED.value),
                 (operation.record_id, EvidenceState.SOURCE_REPORTED.value),
             ):
                 raise EvidenceDenied("binding requires three adjacent fresh source events")
+            if isinstance(operation, _BindDomainCase) and tuple(recent) != (
+                (operation.record_id, "add_raw"),
+                (operation.record_id, EvidenceState.PROVENANCE_RESOLVED.value),
+                (operation.record_id, EvidenceState.SOURCE_REPORTED.value),
+            ):
+                raise EvidenceDenied("domain binding requires three adjacent fresh source events")
             step = (
                 operation.target.value
                 if isinstance(operation, _Transition)

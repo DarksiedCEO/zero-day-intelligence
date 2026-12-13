@@ -354,13 +354,14 @@ class SourceImporter:
         authority: EvidenceAuthority,
     ) -> BoundDomainCaseReceipt:
         """Atomically bind one exact public synthetic domain case; no forecast grant."""
-        self._ledger.validate_authority(authority)
+        owner = self._ledger
+        owner.validate_authority(authority)
         if type(domain) is not str or domain not in ("sports", "advertising"):
             raise SourceImportDenied("supported synthetic domain required")
         if type(source) is not bytes or not 1 <= len(source) <= 16_384:
             raise SourceImportDenied("bounded exact domain source bytes required")
         digest = hashlib.sha256(source).hexdigest()
-        if type(expected_sha256) is not str or expected_sha256 != digest:
+        if type(expected_sha256) is not str or digest != expected_sha256:
             raise SourceImportDenied("expected SHA does not identify exact domain source bytes")
         try:
             case = (
@@ -395,7 +396,7 @@ class SourceImporter:
             raise SourceImportDenied("invalid domain source or trusted clock") from None
         self._last_time = current
         try:
-            result = self._ledger._import_bound_domain_source(
+            result = owner._import_bound_domain_source(
                 record_id, tenant_id, source, span, domain, current, authority=authority
             )
             if type(result) is not BoundDomainCaseReceipt:

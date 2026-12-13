@@ -1165,3 +1165,29 @@ cap retains termination while allowing reasonable local startup variation.
 The failed 30 second receipt is not passing evidence. At `9fb1667`, all five
 source-bound local packet verifiers and 21 altered-packet controls passed;
 qualification and certification remain held.
+
+## D108 — Keep domain receipts separate from forecast authority
+
+The in-memory evidence owner now issues held sports and advertising case
+bindings only after reparsing its retained exact bytes under authority and
+checking the complete source span. A sports domain manifest maps ordered
+cases to current owner-issued bindings and keeps case, sample and manifest
+digests distinct. Its checks are sequential and its mission label is still
+caller supplied, so the manifest grants no forecast admission. The separate
+PostgreSQL version 4 domain binding operation atomically journals raw source,
+provenance, full-span reporting and binding, with mixed old/new replay and
+exact owner receipt confirmation. Neither path changes the v1 Observation
+format. A durable domain gate must bind mission authority and recheck all
+sources during the eventual freeze transaction before Block 26 can advance.
+
+## D109 — Preserve old mutation lineage while covering domain guards
+
+The new domain importer and owner repeated three source snippets that older
+mutation campaigns targeted by exact occurrence count. Those campaigns
+reported inconclusive or failed before planting those defects; they did not
+prove a survivor. The domain paths now express the equivalent checks with
+distinct source anchors, preserving the original mutation catalog and its
+lineage. Three appended detectors target domain duplicate issuance, importer
+authority admission and committed receipt comparison. Catalog tests pass with
+70 core and 79 PostgreSQL entries; full exact-revision mutation results must
+be collected separately before readiness is claimed at the new head.

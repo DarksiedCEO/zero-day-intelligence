@@ -675,6 +675,17 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "domain-owner-duplicate-binding-accepted",
+        "evidence.py",
+        "                key in self.__domain_bindings\n",
+        "                False\n",
+        "test_domain_case_binding.py::test_owner_reparses_exact_bytes_and_checks_current",
+    ),
+)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

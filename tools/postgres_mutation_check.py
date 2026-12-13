@@ -722,6 +722,27 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "domain-import-authority-admission-omitted",
+        "source_import.py",
+        "        owner.validate_authority(authority)\n",
+        "",
+        "../integration/postgres/test_domain_case_binding.py::"
+        "test_wrong_authority_and_invalid_clock_stop_before_storage",
+    ),
+    Mutation(
+        "domain-binding-durable-result-confirmation-omitted",
+        "postgres_evidence.py",
+        "                    if bound_domain.model_dump_json() != "
+        "original_domain.model_dump_json():\n",
+        "                    if False:\n",
+        "../integration/postgres/test_domain_case_binding.py::"
+        "test_corrupted_persisted_binding_rolls_back_and_holds",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):

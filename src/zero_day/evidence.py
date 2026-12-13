@@ -527,7 +527,7 @@ class EvidenceLedger:
             ):
                 raise EvidenceDenied("fresh reported domain source version required")
             raw = self._registered_source(record)
-            if len(raw) > self.__max_span_quote_bytes - self.__span_quote_bytes:
+            if self.__span_quote_bytes > self.__max_span_quote_bytes - len(raw):
                 raise EvidenceDenied("retained span quote byte limit exhausted")
             try:
                 span = SourceSpan(
