@@ -1067,3 +1067,25 @@ arbitrary or contradictory warning text but does not cryptographically bind
 the challenge to candidate identities when different sets produce identical
 warning patterns. A versioned candidate digest and historical replay migration
 would be required for that stronger guarantee.
+
+## D101 — Cross-reference observations against current source digests
+
+Block 22's bounded local cross-reference validates every supplied observation
+against a source manifest and the current owner record, then compares its
+statement with explicit same-tenant `SOURCE_REPORTED` spans. A match with the
+observation's source digest is `SELF_ONLY`; an exact text match from a distinct
+source digest is `OTHER_SOURCE_EXACT_TEXT_OVERLAP`; otherwise it is `UNKNOWN`.
+The source refs are reread at evaluation time. Every receipt holds novelty.
+The manifest's origin still requires gate authentication, and exact text
+overlap is neither semantic corroboration nor a novelty finding.
+
+## D102 — Bind synthetic sports history into the series receipt
+
+Block 23's local synthetic comparator uses a fixed Laplace climatology made
+only from rounds resolved before each later forecast. The first round builds
+history and produces no score. Distinct cases, ordered cutoffs, complete prior
+resolution and case-ID alignment are enforced. The receipt carries ordered
+forecast and outcome hashes for every round, including history-only input;
+this closes a same-team review gap where altered history identity could leave
+the same baseline and scored-round receipt. All results remain unqualified
+and held, with no predictive skill claim or live-data custody.
