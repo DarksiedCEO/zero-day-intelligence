@@ -5,7 +5,21 @@ index, not a verdict. Do not promote builder results to independent assurance.
 
 ## Current local-only update
 
-The latest source-bound builder checkpoint is `f4efc73`, tree
+The latest source-bound builder checkpoint is `919ec39`, tree
+`156ec9403fdf920b6e8bc7dbb2681d0fa0c430ca`: 1,634 full unit tests,
+497 selected PostgreSQL tests and 101 local workflow verifiers passed on
+each Python version. The PostgreSQL mutation campaign caught 74/74 planted
+faults and the general campaign caught 53/53 with native permissions. The
+transient evidence ledger now bounds retained records, distinct source
+bytes and span quote bytes, including binding receipts; a same-team review
+found no material bypass. Exact receipts and limits are indexed at the top
+of the [December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md).
+These builder results do not lift independent assurance, protected holdout,
+hosted CI or certification holds. No GitHub action occurred.
+
+## Earlier local-only update
+
+The earlier source-bound builder checkpoint is `f4efc73`, tree
 `c229de007f5350c8528e38bb53d10f570b55362e`: 1,611 full unit tests,
 497 selected PostgreSQL tests and 101 local workflow verifiers passed on
 each Python version. The PostgreSQL mutation campaign caught 74/74 planted

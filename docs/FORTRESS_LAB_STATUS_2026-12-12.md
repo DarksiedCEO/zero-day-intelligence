@@ -1,6 +1,33 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
-## Latest local-only evidence and forecast expression checkpoint
+## Latest local-only retained-evidence budget checkpoint
+
+At source commit `919ec39cdec914e72782f76aca3e1f310e925827`, tree
+`156ec9403fdf920b6e8bc7dbb2681d0fa0c430ca`, the transient evidence
+ledger limits retained records, distinct tenant/source bytes and span quote
+bytes, including quotes in observation binding receipts. Rejected operations
+leave existing records and bindings intact. Focused and adjacent tests passed
+129/129 on each Python version. A same-team read-only review found no
+material bypass or partial update. These limits do not bound exact Python
+process memory, temporary parser allocations or CPU.
+
+| Source-bound check at `919ec39` | Python 3.12 | Python 3.14 | Packet |
+| --- | --- | --- | --- |
+| Full unit profile | 1,634 pass; zero fail/error/skip | 1,634 pass; zero fail/error/skip | [Unit](../assurance/native-unit-919/README.md) |
+| Selected PostgreSQL profile v9 | 497 pass; zero fail/error/skip | 497 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-919/README.md) |
+| Local workflow replay | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-919/README.md) |
+
+The [PostgreSQL mutation packet](../assurance/postgres-mutations-919/README.md)
+at the same source pin caught 74/74 planted faults. The
+[general mutation packet](../assurance/mutations-919/README.md) caught 53/53
+with native permissions, including four new evidence budget guards. All five
+packet verifiers passed and 17/17 altered-packet controls were rejected.
+These are offline builder results. Hosted CI, independent AEGIS Crew/Red Team
+dispatch, protected holdout custody, authorized real data/provider execution
+and a distinct signer remain HELD. Production is **NOT_CERTIFIED**. No GitHub
+action occurred.
+
+## Earlier local-only evidence and forecast expression checkpoint
 
 At source commit `f4efc733bd4891580c579eabc617704616c98d6e`, tree
 `c229de007f5350c8528e38bb53d10f570b55362e`, the PostgreSQL evidence
