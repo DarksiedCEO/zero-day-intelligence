@@ -43,7 +43,7 @@ from soak_laboratory import (  # noqa: E402
     unchanged,
 )
 
-PROFILE_VERSION = 7
+PROFILE_VERSION = 8
 PROFILES = {
     "unit": ("tests",),
     "selected-postgres": tuple(
@@ -64,6 +64,7 @@ PROFILES = {
             "completion_dispatch",
             "dispatch_workflow",
             "dispatch_reconciliation",
+            "ledger",
             "ledger_read_limits",
             "source_completion",
         )

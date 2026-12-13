@@ -20,6 +20,176 @@ def start(ledger: PostgresLedger, tenant: str = "t", steps: int = 4) -> None:
     ledger.append(tenant, "m", "start", Stage.STARTED, {})
 
 
+@pytest.mark.parametrize("name", ["missions", "events", "pending"])
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "column", "many_columns", "check", "many_constraints", "index",
+        "column_grant", "table_grant", "rls", "trigger", "rule", "owner", "view",
+    ],
+)
+def test_reopen_rejects_ledger_relation_drift_without_repair(ledger, name, fault):
+    table = sql.Identifier(ledger.schema, name)
+    with ledger.config.connect() as db:
+        if fault == "column":
+            db.execute(sql.SQL("ALTER TABLE {} ADD COLUMN injected TEXT").format(table))
+        elif fault == "many_columns":
+            for number in range(16):
+                db.execute(
+                    sql.SQL("ALTER TABLE {} ADD COLUMN {} TEXT").format(
+                        table, sql.Identifier("injected_" + str(number))
+                    )
+                )
+        elif fault == "check":
+            db.execute(
+                sql.SQL("ALTER TABLE {} ADD CONSTRAINT injected CHECK(length(tenant)>0)")
+                .format(table)
+            )
+        elif fault == "many_constraints":
+            for number in range(16):
+                db.execute(
+                    sql.SQL("ALTER TABLE {} ADD CONSTRAINT {} CHECK(length(tenant)>0)")
+                    .format(table, sql.Identifier("injected_" + str(number)))
+                )
+        elif fault == "index":
+            db.execute(
+                sql.SQL("CREATE INDEX {} ON {} (tenant)").format(
+                    sql.Identifier("injected_" + name), table
+                )
+            )
+        elif fault == "column_grant":
+            db.execute(sql.SQL("GRANT SELECT (tenant) ON {} TO PUBLIC").format(table))
+        elif fault == "table_grant":
+            db.execute(sql.SQL("GRANT SELECT ON {} TO PUBLIC").format(table))
+        elif fault == "rls":
+            db.execute(sql.SQL("ALTER TABLE {} ENABLE ROW LEVEL SECURITY").format(table))
+        elif fault == "trigger":
+            function = sql.Identifier(ledger.schema, "injected_trigger")
+            db.execute(
+                sql.SQL(
+                    "CREATE FUNCTION {}() RETURNS trigger LANGUAGE plpgsql "
+                    "AS $$BEGIN RETURN NEW; END;$$"
+                ).format(function)
+            )
+            db.execute(
+                sql.SQL("CREATE TRIGGER injected BEFORE INSERT ON {} FOR EACH ROW "
+                        "EXECUTE FUNCTION {}()").format(table, function)
+            )
+        elif fault == "rule":
+            db.execute(
+                sql.SQL("CREATE RULE injected AS ON INSERT TO {} DO INSTEAD NOTHING")
+                .format(table)
+            )
+        elif fault == "owner":
+            role = sql.Identifier("injected_" + uuid4().hex)
+            db.execute(sql.SQL("CREATE ROLE {}").format(role))
+            db.execute(sql.SQL("ALTER TABLE {} OWNER TO {}").format(table, role))
+        else:
+            original = sql.Identifier(ledger.schema, "original_" + name)
+            db.execute(
+                sql.SQL("ALTER TABLE {} RENAME TO {}").format(
+                    table, sql.Identifier("original_" + name)
+                )
+            )
+            db.execute(sql.SQL("CREATE VIEW {} AS SELECT * FROM {}").format(table, original))
+    with pytest.raises(LedgerCorruption, match="ledger"):
+        PostgresLedger(ledger.config, schema=ledger.schema)
+    with ledger.config.connect() as db:
+        row = db.execute(
+            "SELECT c.relkind FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "
+            "WHERE n.nspname=%s AND c.relname=%s", (ledger.schema, name)
+        ).fetchone()
+        assert row is not None and row[0] == ("v" if fault == "view" else "r")
+
+
+@pytest.mark.parametrize("name", ["events", "pending"])
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "wrong_target", "wrong_keys", "cascade", "match_full", "deferred",
+        "not_valid", "disabled_trigger",
+    ],
+)
+def test_reopen_rejects_foreign_key_drift(ledger, name, fault):
+    table = sql.Identifier(ledger.schema, name)
+    with ledger.config.connect() as db:
+        if fault == "disabled_trigger":
+            db.execute(sql.SQL("ALTER TABLE {} DISABLE TRIGGER ALL").format(table))
+        else:
+            row = db.execute(
+                "SELECT conname FROM pg_constraint WHERE conrelid=%s::regclass "
+                "AND contype='f'",
+                (ledger.schema + "." + name,),
+            ).fetchone()
+            assert row is not None
+            db.execute(
+                sql.SQL("ALTER TABLE {} DROP CONSTRAINT {}").format(
+                    table, sql.Identifier(row[0])
+                )
+            )
+            if fault == "wrong_target":
+                target = sql.Identifier(ledger.schema, "other_missions")
+                db.execute(
+                    sql.SQL("CREATE TABLE {} (tenant TEXT, mission TEXT, "
+                            "PRIMARY KEY(tenant,mission))").format(target)
+                )
+            else:
+                target = sql.Identifier(ledger.schema, "missions")
+            keys = sql.SQL("mission,tenant") if fault == "wrong_keys" else sql.SQL("tenant,mission")
+            option = {
+                "cascade": "ON DELETE CASCADE",
+                "match_full": "MATCH FULL",
+                "deferred": "DEFERRABLE INITIALLY DEFERRED",
+                "not_valid": "NOT VALID",
+            }.get(fault, "")
+            db.execute(
+                sql.SQL("ALTER TABLE {} ADD CONSTRAINT injected_fk "
+                        "FOREIGN KEY({}) REFERENCES {}(tenant,mission) {}")
+                .format(table, keys, target, sql.SQL(option))
+            )
+    with pytest.raises(LedgerCorruption, match="ledger"):
+        PostgresLedger(ledger.config, schema=ledger.schema)
+
+
+@pytest.mark.parametrize(
+    "name,kind",
+    [
+        ("missions", "p"), ("events", "p"), ("events", "u"), ("events", "f"),
+        ("pending", "p"), ("pending", "u"), ("pending", "f"),
+    ],
+)
+def test_reopen_rejects_missing_ledger_constraint(ledger, name, kind):
+    with ledger.config.connect() as db:
+        row = db.execute(
+            "SELECT conname FROM pg_constraint WHERE conrelid=%s::regclass "
+            "AND contype=%s", (ledger.schema + "." + name, kind)
+        ).fetchone()
+        assert row is not None
+        db.execute(
+            sql.SQL("ALTER TABLE {} DROP CONSTRAINT {} {}").format(
+                sql.Identifier(ledger.schema, name),
+                sql.Identifier(row[0]),
+                sql.SQL("CASCADE") if name == "missions" else sql.SQL(""),
+            )
+        )
+    with pytest.raises(LedgerCorruption, match="ledger"):
+        PostgresLedger(ledger.config, schema=ledger.schema)
+
+
+def test_ledger_schema_drift_preserves_existing_rows(ledger):
+    start(ledger)
+    before = ledger.history("t", "m")
+    with ledger.config.connect() as db:
+        db.execute(
+            sql.SQL("ALTER TABLE {} ADD COLUMN injected TEXT").format(
+                sql.Identifier(ledger.schema, "events")
+            )
+        )
+    with pytest.raises(LedgerCorruption, match="unexpected ledger table shape"):
+        PostgresLedger(ledger.config, schema=ledger.schema)
+    assert ledger.history("t", "m") == before
+
+
 def test_roundtrip_idempotency_and_tenant(ledger: PostgresLedger) -> None:
     start(ledger)
     start(ledger, "other")
