@@ -418,3 +418,50 @@ def test_cutoff_crossed_during_reservation_keeps_charge_without_startup(lab, mon
         Stage.SCOUTED,
         Stage.FAILED,
     ]
+
+
+def test_source_preflight_denial_is_charged_and_never_redispatched(lab, monkeypatch):
+    import zero_day.isolated_synthesis as boundary
+
+    worker_launches = []
+    original_run = lab.sandbox.run
+
+    def observe_run(command, *args, **kwargs):
+        if any(str(part).endswith("worker.py") for part in command):
+            worker_launches.append(command)
+            pytest.fail("denied source synthesis launched worker")
+        return original_run(command, *args, **kwargs)
+
+    monkeypatch.setattr(lab.sandbox, "run", observe_run)
+    original_registry = boundary.primitive_registry
+
+    def changed_registry():
+        return tuple(
+            definition.model_copy(update={"artifact_sha256": "0" * 64})
+            if definition.name == "Synthesizer" else definition
+            for definition in original_registry()
+        )
+
+    with monkeypatch.context() as patch:
+        patch.setattr(boundary, "primitive_registry", changed_registry)
+        with pytest.raises(ValueError, match="preflight denied"):
+            prepare(lab)
+
+    assert worker_launches == []
+    assert lab.ledger.has_pending("t", "mission")
+    assert [event.stage for event in lab.ledger.history("t", "mission")] == [
+        Stage.STARTED,
+        Stage.SCOUTED,
+    ]
+    no_pair(lab)
+
+    with pytest.raises(PhaseDenied, match="abandoned source synthesis"):
+        prepare(lab)
+    assert worker_launches == []
+    assert not lab.ledger.has_pending("t", "mission")
+    assert [event.stage for event in lab.ledger.history("t", "mission")] == [
+        Stage.STARTED,
+        Stage.SCOUTED,
+        Stage.FAILED,
+    ]
+    no_pair(lab)

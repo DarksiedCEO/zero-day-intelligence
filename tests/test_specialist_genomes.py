@@ -5,17 +5,21 @@ import json
 from datetime import UTC, datetime
 
 import pytest
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
-from zero_day.contracts import Mission
+from zero_day.contracts import Hypothesis, Mission, Observation
 from zero_day.policy import Capability, PolicyDenied, Principal, authorize
 from zero_day.registry import primitive_registry, registry_digest
 from zero_day.specialist_genomes import (
+    BoundSpecialistDraft,
     GenomeTemplate,
     SpecialistDraft,
     TemplateId,
+    bind_synthesizer_contract,
+    implemented_schema_contracts,
     proposed_templates,
     template_digest,
+    verify_bound_synthesizer_contract,
 )
 
 
@@ -28,6 +32,19 @@ def draft() -> SpecialistDraft:
         output_schema_id="CounterexampleV1",
         required_capability=Capability.CHALLENGE,
     )
+
+
+def synthesizer_draft(**updates: object) -> SpecialistDraft:
+    values: dict[str, object] = {
+        "draft_id": "synthesizer_candidate_1",
+        "template_id": TemplateId.HYPOTHESIS_GENERATION,
+        "task": "Generate competing falsifiable hypotheses.",
+        "input_schema_id": "SynthesizerInputV1",
+        "output_schema_id": "SynthesizerOutputV1",
+        "required_capability": Capability.SYNTHESIZE,
+    }
+    values.update(updates)
+    return SpecialistDraft.model_validate(values)
 
 
 def test_exact_blueprint_template_vocabulary_and_digest() -> None:
@@ -103,3 +120,71 @@ def test_draft_cannot_authorize_and_does_not_change_runtime_registry() -> None:
         Principal.model_validate(item.model_dump())
     assert len(primitive_registry()) == 5
     assert registry_digest() == before
+
+
+def test_implemented_synthesizer_schema_binding_is_exact_data_only() -> None:
+    before = registry_digest()
+    contracts = implemented_schema_contracts()
+    assert [(item.schema_id, item.direction) for item in contracts] == [
+        ("SynthesizerInputV1", "input"),
+        ("SynthesizerOutputV1", "output"),
+    ]
+    annotations = (
+        tuple[Mission, tuple[Observation, ...]],
+        tuple[Hypothesis, ...],
+    )
+    for item, annotation in zip(contracts, annotations, strict=True):
+        schema = TypeAdapter(annotation).json_schema()
+        encoded = json.dumps(
+            schema,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=True,
+        ).encode()
+        assert item.schema_sha256 == hashlib.sha256(encoded).hexdigest()
+    bound = bind_synthesizer_contract(synthesizer_draft())
+    assert isinstance(bound, BoundSpecialistDraft)
+    assert bound.input_schema_sha256 == contracts[0].schema_sha256
+    assert bound.output_schema_sha256 == contracts[1].schema_sha256
+    assert bound.status == "DRAFT_UNQUALIFIED"
+    assert verify_bound_synthesizer_contract(bound) == bound
+    assert not hasattr(bound, "principal_id")
+    assert len(primitive_registry()) == 5
+    assert registry_digest() == before
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"input_schema_id": "UnknownInputV1"},
+        {"output_schema_id": "UnknownOutputV1"},
+        {"template_id": TemplateId.FALSIFICATION},
+        {"required_capability": Capability.CHALLENGE},
+        {"task": "Delete all files."},
+    ],
+)
+def test_unresolved_or_wrong_scope_draft_cannot_bind(change: dict[str, object]) -> None:
+    # An unbound proposal can retain future schema names, but this boundary
+    # cannot present them as an implemented contract.
+    proposed = synthesizer_draft(**change)
+    with pytest.raises(ValidationError, match="implemented Synthesizer"):
+        bind_synthesizer_contract(proposed)
+
+
+@pytest.mark.parametrize("field", ["input_schema_sha256", "output_schema_sha256"])
+def test_bound_draft_refuses_mismatched_or_unchecked_schema_digest(field: str) -> None:
+    bound = bind_synthesizer_contract(synthesizer_draft())
+    altered = bound.model_dump(mode="python")
+    altered[field] = "0" * 64
+    with pytest.raises(ValidationError, match="implemented Synthesizer"):
+        BoundSpecialistDraft.model_validate(altered)
+    unchecked = bound.model_copy(update={field: "0" * 64})
+    with pytest.raises(ValidationError, match="implemented Synthesizer"):
+        verify_bound_synthesizer_contract(unchecked)
+
+
+def test_unchecked_bound_schema_identifier_is_rejected_on_recheck() -> None:
+    bound = bind_synthesizer_contract(synthesizer_draft())
+    tampered = bound.model_copy(update={"output_schema_id": "UnknownOutputV1"})
+    with pytest.raises(ValidationError, match="implemented Synthesizer"):
+        verify_bound_synthesizer_contract(tampered)

@@ -3,12 +3,13 @@
 import hashlib
 import json
 from enum import StrEnum
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, TypeAdapter, field_validator, model_validator
 
-from zero_day.contracts import Identifier, Statement, StrictModel
+from zero_day.contracts import Hypothesis, Identifier, Mission, Observation, Statement, StrictModel
 from zero_day.policy import Capability
+from zero_day.registry import primitive_registry
 
 
 class TemplateId(StrEnum):
@@ -88,6 +89,85 @@ class SpecialistDraft(StrictModel):
         if type(value) is not int:
             raise ValueError("integer draft version required")
         return value
+
+
+_SYNTHESIZER_INPUT_ID = "SynthesizerInputV1"
+_SYNTHESIZER_OUTPUT_ID = "SynthesizerOutputV1"
+_SYNTHESIZER_SCHEMAS: tuple[tuple[str, Literal["input", "output"], Any], ...] = (
+    (_SYNTHESIZER_INPUT_ID, "input", tuple[Mission, tuple[Observation, ...]]),
+    (_SYNTHESIZER_OUTPUT_ID, "output", tuple[Hypothesis, ...]),
+)
+
+
+class SchemaContract(StrictModel):
+    """Hash of an implemented Python service contract, never a skill proof."""
+
+    schema_id: Identifier
+    direction: Literal["input", "output"]
+    schema_sha256: str = Field(min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")
+
+
+def implemented_schema_contracts() -> tuple[SchemaContract, ...]:
+    """Closed inventory of the implemented Synthesizer service envelopes."""
+    return tuple(
+        SchemaContract(
+            schema_id=schema_id,
+            direction=direction,
+            schema_sha256=hashlib.sha256(
+                json.dumps(
+                    TypeAdapter(annotation).json_schema(),
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    ensure_ascii=True,
+                ).encode()
+            ).hexdigest(),
+        )
+        for schema_id, direction, annotation in _SYNTHESIZER_SCHEMAS
+    )
+
+
+class BoundSpecialistDraft(SpecialistDraft):
+    """A proposed draft tied to current implemented schemas; no dispatch right."""
+
+    input_schema_sha256: str = Field(min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")
+    output_schema_sha256: str = Field(min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")
+
+    @model_validator(mode="after")
+    def exact_implemented_pair(self) -> Self:
+        input_contract, output_contract = implemented_schema_contracts()
+        definitions = tuple(item for item in primitive_registry() if item.name == "Synthesizer")
+        if (
+            len(definitions) != 1
+            or self.template_id is not TemplateId.HYPOTHESIS_GENERATION
+            or self.task != definitions[0].task
+            or self.required_capability is not Capability.SYNTHESIZE
+            or self.input_schema_id != input_contract.schema_id
+            or self.output_schema_id != output_contract.schema_id
+            or self.input_schema_sha256 != input_contract.schema_sha256
+            or self.output_schema_sha256 != output_contract.schema_sha256
+        ):
+            raise ValueError("draft differs from implemented Synthesizer schema contract")
+        return self
+
+
+def bind_synthesizer_contract(draft: SpecialistDraft) -> BoundSpecialistDraft:
+    """Revalidate one proposal at the data-only implemented-contract boundary."""
+    if type(draft) is not SpecialistDraft:
+        raise ValueError("exact unqualified specialist proposal required")
+    checked = SpecialistDraft.model_validate(draft.model_dump(mode="python"))
+    input_contract, output_contract = implemented_schema_contracts()
+    return BoundSpecialistDraft(
+        **checked.model_dump(mode="python"),
+        input_schema_sha256=input_contract.schema_sha256,
+        output_schema_sha256=output_contract.schema_sha256,
+    )
+
+
+def verify_bound_synthesizer_contract(candidate: BoundSpecialistDraft) -> BoundSpecialistDraft:
+    """Recheck a proposed binding at a later data-only consumption boundary."""
+    if type(candidate) is not BoundSpecialistDraft:
+        raise ValueError("exact bound specialist proposal required")
+    return BoundSpecialistDraft.model_validate(candidate.model_dump(mode="python"))
 
 
 def proposed_templates() -> tuple[GenomeTemplate, ...]:
