@@ -11,7 +11,7 @@ from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import psycopg
 from psycopg import sql
@@ -493,27 +493,103 @@ def validate_lab_schema(schema: str) -> str:
     return schema
 
 
+def _marker_columns(db: Any, relation: int) -> list[Any]:
+    """Read at most one more column than the canonical two-column marker."""
+    return cast("list[Any]", db.execute(
+        """
+        WITH bounded AS MATERIALIZED (
+            SELECT attnum,attname,atttypid,atttypmod,attnotnull,attcollation,
+                   atthasdef,attidentity,attgenerated,attisdropped,attacl
+            FROM pg_attribute WHERE attrelid=%s AND attnum>0 LIMIT 3
+        )
+        SELECT attnum,attname,atttypid,atttypmod,attnotnull,attcollation,
+               atthasdef,attidentity,attgenerated,attisdropped,attacl IS NULL
+        FROM bounded ORDER BY attnum
+        """,
+        (relation,),
+    ).fetchall())
+
+
+def _marker_constraints(db: Any, relation: int) -> list[Any]:
+    return cast("list[Any]", db.execute(
+        """
+        WITH bounded AS MATERIALIZED (
+            SELECT contype,conkey,conbin,convalidated,conenforced,conislocal,
+                   coninhcount,connoinherit,condeferrable,condeferred
+            FROM pg_constraint WHERE conrelid=%s LIMIT 3
+        )
+        SELECT contype,conkey,conbin IS NULL,convalidated,conenforced,conislocal,
+               coninhcount,connoinherit,condeferrable,condeferred
+        FROM bounded ORDER BY contype,conkey
+        """,
+        (relation,),
+    ).fetchall())
+
+
+def _validate_lab_marker(db: Any, schema: str) -> None:
+    namespace = db.execute(
+        "SELECT oid FROM pg_namespace WHERE nspname=%s "
+        "AND nspowner=current_user::regrole AND nspacl IS NULL",
+        (schema,),
+    ).fetchone()
+    if namespace is None:
+        raise PostgresScopeError("unowned laboratory schema")
+    marker = db.execute(
+        """
+        SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+        WHERE n.oid=%s AND c.relname='_genesis_owner' AND c.relkind='r'
+          AND c.relpersistence='p' AND c.relowner=current_user::regrole
+          AND c.relacl IS NULL AND NOT c.relrowsecurity AND NOT c.relforcerowsecurity
+          AND NOT c.relhasrules
+          AND NOT EXISTS(SELECT 1 FROM pg_inherits
+                         WHERE c.oid IN (inhrelid,inhparent))
+          AND NOT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=c.oid)
+        """,
+        (namespace[0],),
+    ).fetchone()
+    if marker is None:
+        raise PostgresScopeError("unowned laboratory marker")
+    db.execute(
+        "CREATE TEMP TABLE genesis_marker_shape "
+        "(owner TEXT NOT NULL, version INTEGER NOT NULL) ON COMMIT DROP"
+    )
+    template = db.execute("SELECT 'pg_temp.genesis_marker_shape'::regclass::oid").fetchone()
+    if template is None or type(template[0]) is not int:
+        raise PostgresScopeError("laboratory marker shape unavailable")
+    template_columns = _marker_columns(db, template[0])
+    template_constraints = _marker_constraints(db, template[0])
+    if (
+        len(template_columns) != 2
+        or len(template_constraints) > 2
+        or _marker_columns(db, marker[0]) != template_columns
+        or _marker_constraints(db, marker[0]) != template_constraints
+    ):
+        raise PostgresScopeError("unexpected laboratory marker shape")
+    row = db.execute("SELECT 1 FROM pg_index WHERE indrelid=%s LIMIT 1", (marker[0],)).fetchone()
+    if row is not None:
+        raise PostgresScopeError("unexpected laboratory marker index")
+    rows = db.execute(
+        sql.SQL("SELECT owner,version FROM {} LIMIT 2").format(
+            sql.Identifier(schema, "_genesis_owner")
+        )
+    ).fetchall()
+    if rows != [("zero-day-lab", 1)]:
+        raise PostgresScopeError("unowned laboratory schema")
+
+
 def ensure_lab_schema(config: PostgresConfig, schema: str) -> None:
     """Create or verify the shared laboratory schema ownership marker."""
     validate_lab_schema(schema)
     try:
         with config.connect() as db:
+            db.execute("SET LOCAL search_path TO pg_catalog")
             db.execute(
                 "SELECT pg_advisory_xact_lock(%s)",
                 (int.from_bytes(hashlib.sha256(schema.encode()).digest()[:8], "big", signed=True),),
             )
             exists = db.execute("SELECT 1 FROM pg_namespace WHERE nspname=%s", (schema,)).fetchone()
             if exists:
-                try:
-                    row = db.execute(
-                        sql.SQL("SELECT owner,version FROM {}").format(
-                            sql.Identifier(schema, "_genesis_owner")
-                        )
-                    ).fetchall()
-                except psycopg.Error:
-                    raise PostgresScopeError("unowned laboratory schema") from None
-                if row != [("zero-day-lab", 1)]:
-                    raise PostgresScopeError("unowned laboratory schema")
+                _validate_lab_marker(db, schema)
                 return
             db.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
             db.execute(
@@ -527,5 +603,6 @@ def ensure_lab_schema(config: PostgresConfig, schema: str) -> None:
                 ),
                 ("zero-day-lab", 1),
             )
+            _validate_lab_marker(db, schema)
     except psycopg.Error:
         raise PostgresUnavailable("PostgreSQL laboratory schema unavailable") from None

@@ -20,6 +20,95 @@ def start(ledger: PostgresLedger, tenant: str = "t", steps: int = 4) -> None:
     ledger.append(tenant, "m", "start", Stage.STARTED, {})
 
 
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "view", "table_grant", "column_grant", "extra_column", "many_columns",
+        "default", "extra_check", "many_checks", "extra_index", "force_rls",
+        "trigger", "marker_owner", "schema_owner", "schema_grant", "duplicate_row",
+    ],
+)
+def test_reopen_rejects_counterfeit_shared_marker_without_repair(ledger, fault):
+    marker = sql.Identifier(ledger.schema, "_genesis_owner")
+    with ledger.config.connect() as db:
+        if fault == "view":
+            original = sql.Identifier(ledger.schema, "original_genesis_owner")
+            db.execute(sql.SQL("ALTER TABLE {} RENAME TO original_genesis_owner").format(marker))
+            db.execute(sql.SQL("CREATE VIEW {} AS SELECT owner,version FROM {}").format(
+                marker, original
+            ))
+        elif fault == "table_grant":
+            db.execute(sql.SQL("GRANT SELECT ON {} TO PUBLIC").format(marker))
+        elif fault == "column_grant":
+            db.execute(sql.SQL("GRANT SELECT (owner) ON {} TO PUBLIC").format(marker))
+        elif fault == "extra_column":
+            db.execute(sql.SQL("ALTER TABLE {} ADD COLUMN injected TEXT").format(marker))
+        elif fault == "many_columns":
+            for number in range(16):
+                db.execute(sql.SQL("ALTER TABLE {} ADD COLUMN {} TEXT").format(
+                    marker, sql.Identifier("injected_" + str(number))
+                ))
+        elif fault == "default":
+            db.execute(sql.SQL("ALTER TABLE {} ALTER COLUMN owner SET DEFAULT 'x'")
+                       .format(marker))
+        elif fault == "extra_check":
+            db.execute(sql.SQL("ALTER TABLE {} ADD CONSTRAINT injected CHECK(length(owner)>0)")
+                       .format(marker))
+        elif fault == "many_checks":
+            for number in range(16):
+                db.execute(sql.SQL("ALTER TABLE {} ADD CONSTRAINT {} "
+                                   "CHECK(length(owner)>0)").format(
+                    marker, sql.Identifier("injected_" + str(number))
+                ))
+        elif fault == "extra_index":
+            db.execute(sql.SQL("CREATE INDEX injected_marker ON {} (owner)").format(marker))
+        elif fault == "force_rls":
+            db.execute(sql.SQL("ALTER TABLE {} FORCE ROW LEVEL SECURITY").format(marker))
+        elif fault == "trigger":
+            function = sql.Identifier(ledger.schema, "injected_marker_trigger")
+            db.execute(sql.SQL("CREATE FUNCTION {}() RETURNS trigger LANGUAGE plpgsql "
+                               "AS $$BEGIN RETURN NEW; END;$$").format(function))
+            db.execute(sql.SQL("CREATE TRIGGER injected BEFORE INSERT ON {} FOR EACH ROW "
+                               "EXECUTE FUNCTION {}()").format(marker, function))
+        elif fault in ("marker_owner", "schema_owner"):
+            role = sql.Identifier("injected_" + uuid4().hex)
+            db.execute(sql.SQL("CREATE ROLE {}").format(role))
+            if fault == "marker_owner":
+                db.execute(sql.SQL("ALTER TABLE {} OWNER TO {}").format(marker, role))
+            else:
+                db.execute(sql.SQL("ALTER SCHEMA {} OWNER TO {}").format(
+                    sql.Identifier(ledger.schema), role
+                ))
+        elif fault == "schema_grant":
+            db.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO PUBLIC").format(
+                sql.Identifier(ledger.schema)
+            ))
+        else:
+            db.execute(sql.SQL("INSERT INTO {} VALUES ('zero-day-lab',1)").format(marker))
+    with pytest.raises(PostgresScopeError, match="laboratory"):
+        PostgresLedger(ledger.config, schema=ledger.schema)
+    with ledger.config.connect() as db:
+        original = (
+            sql.Identifier(ledger.schema, "original_genesis_owner")
+            if fault == "view" else marker
+        )
+        assert db.execute(sql.SQL("SELECT owner,version FROM {} LIMIT 2").format(
+            original
+        )).fetchone() == ("zero-day-lab", 1)
+
+
+def test_counterfeit_marker_rejection_preserves_mission_rows(ledger):
+    start(ledger)
+    before = ledger.history("t", "m")
+    with ledger.config.connect() as db:
+        db.execute(sql.SQL("GRANT SELECT ON {} TO PUBLIC").format(
+            sql.Identifier(ledger.schema, "_genesis_owner")
+        ))
+    with pytest.raises(PostgresScopeError, match="laboratory"):
+        PostgresLedger(ledger.config, schema=ledger.schema)
+    assert ledger.history("t", "m") == before
+
+
 @pytest.mark.parametrize("name", ["missions", "events", "pending"])
 @pytest.mark.parametrize(
     "fault",
