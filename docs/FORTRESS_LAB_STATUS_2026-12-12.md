@@ -1,6 +1,32 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
-## Latest local-only retained-evidence budget checkpoint
+## Latest local-only concurrent evidence budget checkpoint
+
+At source commit `c1757dd3b6ce1282da949278f496656f421556e2`, tree
+`a868e04d7f9aaee8493c7150a1fd56a6c006af7c`, the transient evidence
+ledger serializes raw and derived insertion, observation binding, and
+transition or invalidation writes. A same-team adversarial review found a
+budget race for concurrent callers at the prior revision. The new two-thread
+regression and its lock-bypass mutation detector passed on both Python
+versions. The lock is process-local and does not provide distributed
+coordination.
+
+| Source-bound check at `c1757dd` | Python 3.12 | Python 3.14 | Packet |
+| --- | --- | --- | --- |
+| Full unit profile | 1,635 pass; zero fail/error/skip | 1,635 pass; zero fail/error/skip | [Unit](../assurance/native-unit-c17/README.md) |
+| Selected PostgreSQL profile v9 | 497 pass; zero fail/error/skip | 497 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-c17/README.md) |
+| Local workflow replay | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-c17/README.md) |
+
+The [PostgreSQL mutation packet](../assurance/postgres-mutations-c17/README.md)
+at the same source pin caught 74/74 planted faults. The
+[general mutation packet](../assurance/mutations-c17/README.md) caught 54/54,
+including the raw-write lock bypass. All five packet verifiers passed and
+21/21 altered-packet controls were rejected. These are offline builder results.
+Hosted CI, independent AEGIS Crew/Red Team dispatch, protected holdout
+custody, authorized real data/provider execution and a distinct signer remain
+HELD. Production is **NOT_CERTIFIED**. No GitHub action occurred.
+
+## Earlier local-only retained-evidence budget checkpoint
 
 At source commit `919ec39cdec914e72782f76aca3e1f310e925827`, tree
 `156ec9403fdf920b6e8bc7dbb2681d0fa0c430ca`, the transient evidence
