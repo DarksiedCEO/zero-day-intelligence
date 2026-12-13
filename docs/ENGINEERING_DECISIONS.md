@@ -1191,3 +1191,24 @@ lineage. Three appended detectors target domain duplicate issuance, importer
 authority admission and committed receipt comparison. Catalog tests pass with
 70 core and 79 PostgreSQL entries; full exact-revision mutation results must
 be collected separately before readiness is claimed at the new head.
+
+## D110 — Snapshot current domain cases under one owner transaction
+
+The in-memory sports manifest checks each case separately, so a concurrent
+retraction can invalidate its view between checks. A new PostgreSQL snapshot
+uses one owner connection and `_load` replay under the tenant transaction lock,
+then compares all ordered receipts against that replayed owner. It records the
+evidence head, laboratory scope, and distinct sample and manifest digests.
+The snapshot remains `HELD`: it is serializable, may become stale after the
+transaction, and carries a caller-supplied mission label. The importer clock
+is operator supplied. A later admission gate must repeat the owner check in
+the same transaction as an independently authorized forecast freeze.
+
+## D111 — Add a domain replay adjacency mutation detector
+
+The version 4 domain binding replay enforces the same three-event adjacent
+source prefix as the older Observation binding. An interleaved, self-consistent
+journal negative test now exercises that rule, and an appended PostgreSQL
+mutation removes only the domain adjacency check. It leaves the previous
+mutation index lineage intact. A full 80-mutation campaign is required before
+claiming this new detector is killed at an exact source revision.

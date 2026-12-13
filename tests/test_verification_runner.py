@@ -194,7 +194,7 @@ def test_selected_profile_closed_and_environment_excludes_secrets(tmp_path, monk
     assert "integration/postgres/test_queue.py" in argv
     assert "integration/postgres/test_local_claim_overlap.py" in argv
     assert "integration/postgres/test_domain_case_binding.py" in argv
-    assert t.PROFILE_VERSION == 11
+    assert t.PROFILE_VERSION == 12
     assert "SUPER_SECRET" not in env and "PYTEST_ADDOPTS" not in env
     assert env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] == "1"
 
