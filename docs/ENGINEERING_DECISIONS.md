@@ -1119,3 +1119,16 @@ and all source/target identities. Completion scores only the frozen target
 and remains held. This tests the two-phase workflow and chronology; the toy
 offset is not a claimed transferable mechanism or completion of Block 25.
 Two planted-defect controls target chronology and offset relabeling.
+
+## D105 — Recompute synthetic sports series scores on receipt parse
+
+The Block 23 receipt previously validated round identities and score counts,
+but a directly constructed receipt could change a reported climatology or
+score while retaining those identities. At `d0cd403`, the bounded source
+rounds are carried in the receipt and replayed on parse; both input identities
+and calculated scores must match. A planted-defect check that omits score
+replay is caught by the new regression. The change does not authenticate who
+supplied the synthetic labels. Full unit profiles passed 1,725/1,725 on each
+Python version, 68/68 general mutations were caught, 117/117 local workflow
+verifiers passed, and selected PostgreSQL profile v10 passed 503/503 on each
+Python version at this exact source pin. These remain builder results.

@@ -1,5 +1,26 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
+## Follow-up local-only sports receipt and PostgreSQL checkpoint — December 13
+
+At clean source commit `d0cd4036e74d44d61338658f84c26f8d2bc99ded`, tree
+`bf258bab735564932345852a132c107d64d845f1`, synthetic sports series
+receipts include their bounded input rounds and recalculate declared scores
+when parsed. This closes a same-team receipt integrity gap; the caller's
+synthetic labels remain unauthenticated. Source-bound unit profile v10 passed
+1,725/1,725 on both Python 3.12 and 3.14, with zero failures, errors or
+skips. The general planted-defect campaign caught 68/68, including the
+new score-replay detector. Local workflow replay passed 117/117 verifiers
+at this source pin and returned `PASS_BUILDER_ONLY`.
+
+After duplicate-named files were removed from the disposable installed
+packages, selected PostgreSQL profile v10 passed 503/503 on each Python
+version at the same clean source pin. The retained
+[PostgreSQL packet](../assurance/selected-postgres-d0c/README.md) verifies
+both receipts and rejects 4/4 altered packets. Two earlier setup attempts
+timed out before the PostgreSQL tests and are not counted as test results.
+All of these checks are same-team builder evidence. GitHub hosted CI and
+independent assurance remain held; production is `NOT_CERTIFIED`.
+
 ## Latest local-only provisional cross-domain experiment checkpoint
 
 At clean source commit `448ccbc4d089370398c508e024650bbee618819e`, tree
