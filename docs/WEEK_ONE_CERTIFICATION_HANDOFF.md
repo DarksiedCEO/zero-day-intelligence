@@ -23,6 +23,10 @@ smoke packet. Its YAML passes local `actionlint`, and the source smoke
 commands passed with `uv run --offline`. This is workflow preparation only;
 no hosted runner executed these new steps.
 
+The next substantial local build is [Block 19 evidence decay](BLOCK19_EVIDENCE_DECAY_HANDOFF.md),
+which remains a proposed implementation sequence. Direct unqualified
+`STALE` promotion is still denied.
+
 ## Earlier local-only update
 
 The earlier source-bound builder checkpoint is `919ec39`, tree
