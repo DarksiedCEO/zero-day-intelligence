@@ -249,6 +249,8 @@ def test_bound_observation_pg_catalog_preserves_prior_and_collects_detectors(tmp
     "domain-binding-adjacent-fresh-prefix-omitted",
     "domain-plan-controller-permission-omitted",
     "durable-domain-snapshot-authority-omitted",
+    "grant-current-principal-comparison-omitted",
+    "grant-revocation-digest-check-omitted",
 ])
 def test_domain_guard_mutations_have_collectable_detectors(tmp_path, name):
     module = load()
@@ -336,7 +338,7 @@ def test_preparation_dispatch_pg_catalog_preserves_prior_and_collects_detectors(
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 82
+    assert len(module.MUTATIONS) == 84
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:44]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -369,7 +371,7 @@ def test_completion_dispatch_catalog_preserves_prior_and_collects_detectors(tmp_
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 82
+    assert len(module.MUTATIONS) == 84
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:47]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -403,7 +405,7 @@ def test_queue_inspection_catalog_preserves_prior_and_collects_detectors(tmp_pat
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 82
+    assert len(module.MUTATIONS) == 84
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:51]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -439,7 +441,7 @@ def test_reconciliation_catalog_preserves_prior_and_collects_detectors(tmp_path)
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 82
+    assert len(module.MUTATIONS) == 84
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:53]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -471,7 +473,7 @@ def test_evidence_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 82
+    assert len(module.MUTATIONS) == 84
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:55]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -509,7 +511,7 @@ def test_forecast_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 82
+    assert len(module.MUTATIONS) == 84
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:59]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -543,7 +545,7 @@ def test_ledger_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 82
+    assert len(module.MUTATIONS) == 84
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:63]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -601,7 +603,7 @@ def test_marker_and_queue_catalog_detectors(tmp_path, prefix, prior_count, prior
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 82
+    assert len(module.MUTATIONS) == 84
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:prior_count]],
         sort_keys=True, separators=(",", ":"),
