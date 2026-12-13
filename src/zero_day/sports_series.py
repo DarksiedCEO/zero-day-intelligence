@@ -8,9 +8,9 @@ Nothing here establishes data custody, predictive skill, or certification.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import ConfigDict, Field
+from pydantic import ConfigDict, Field, model_validator
 
 from zero_day.contracts import Identifier, StrictModel
 from zero_day.evaluation import EvaluationCase, evaluate
@@ -68,6 +68,23 @@ class SportsSeriesReceipt(_Contract):
     evaluated: tuple[SeriesRoundScore, ...]
     qualification: Literal["UNQUALIFIED_LABORATORY"] = "UNQUALIFIED_LABORATORY"
     certification: Literal["HELD"] = "HELD"
+
+    @model_validator(mode="after")
+    def consistent_rounds(self) -> Self:
+        if (
+            len(self.inputs) != self.round_count
+            or len(self.evaluated) != self.round_count - 1
+            or len({item.mission_id for item in self.inputs}) != self.round_count
+        ):
+            raise ValueError("series receipt round inventory differs")
+        for source, scored in zip(self.inputs[1:], self.evaluated, strict=True):
+            if (
+                source.mission_id != scored.mission_id
+                or source.forecast_sha256 != scored.forecast_sha256
+                or source.outcomes_sha256 != scored.outcomes_sha256
+            ):
+                raise ValueError("series receipt scored identity differs")
+        return self
 
 
 def compare_synthetic_rounds(rounds: tuple[SyntheticRound, ...]) -> SportsSeriesReceipt:

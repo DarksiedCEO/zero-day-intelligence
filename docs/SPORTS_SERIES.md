@@ -25,6 +25,9 @@ not a passing score.
 The receipt also records ordered forecast and outcome digests for **every**
 input round, including the history-only round, so an altered historical case
 identity changes the receipt even when the baseline probability stays equal.
+Serialized receipts validate that the declared round count, input inventory,
+and scored-round identities agree; a caller cannot relabel or omit a scored
+round while retaining a valid receipt.
 
 This comparator stays separate from the persisted forecast book. It is a
 pure local laboratory calculation. Directly supplied timestamps, source

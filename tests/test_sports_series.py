@@ -1,5 +1,6 @@
 """The synthetic series comparator must not learn from the evaluated round."""
 
+import json
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -14,6 +15,7 @@ from zero_day.sports import (
 )
 from zero_day.sports_series import (
     SportsSeriesDenied,
+    SportsSeriesReceipt,
     SyntheticRound,
     compare_synthetic_rounds,
 )
@@ -68,6 +70,19 @@ def test_history_identity_is_bound_even_when_baseline_is_unchanged():
         original.evaluated[0].climatology_probability
         == changed.evaluated[0].climatology_probability
     )
+
+
+def test_serialized_receipt_rejects_round_count_and_score_identity_mismatch():
+    receipt = compare_synthetic_rounds((round_at(0, outcome=1), round_at(1, outcome=0)))
+    wire = receipt.model_dump(mode="json")
+    with pytest.raises(ValueError, match="round inventory"):
+        SportsSeriesReceipt.model_validate_json(json.dumps({**wire, "round_count": 1}))
+    with pytest.raises(ValueError, match="round inventory"):
+        SportsSeriesReceipt.model_validate_json(json.dumps({**wire, "evaluated": []}))
+    altered = list(wire["evaluated"])
+    altered[0] = {**altered[0], "mission_id": "unrelated"}
+    with pytest.raises(ValueError, match="scored identity"):
+        SportsSeriesReceipt.model_validate_json(json.dumps({**wire, "evaluated": altered}))
 
 
 def test_prior_only_climatology_and_replay():

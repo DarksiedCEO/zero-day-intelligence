@@ -1089,3 +1089,6 @@ forecast and outcome hashes for every round, including history-only input;
 this closes a same-team review gap where altered history identity could leave
 the same baseline and scored-round receipt. All results remain unqualified
 and held, with no predictive skill claim or live-data custody.
+Receipt parsing also enforces round-count, score-count and input/score digest
+consistency after a second read-only review found those fields could otherwise
+be relabeled on a directly constructed receipt.
