@@ -738,6 +738,84 @@ def test_synthesize_reauthorizes_after_reservation_before_dispatch(pg_config, mo
     assert controller.prepare(request, principals=fresh).status == "FAILED" and not calls
 
 
+@pytest.mark.parametrize("fault", ["extra_capability", "wrong_definition"])
+def test_phased_synthesis_preflight_denies_before_worker_launch(pg_config, monkeypatch, fault):
+    import zero_day.isolated_synthesis as boundary
+
+    _, request, grants, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    if fault == "extra_capability":
+        grants[Capability.SYNTHESIZE] = grants[Capability.SYNTHESIZE].model_copy(
+            update={"capabilities": frozenset({Capability.SYNTHESIZE, Capability.ARBITRATE})}
+        )
+    else:
+        original_registry = boundary.primitive_registry
+
+        def changed_registry():
+            return tuple(
+                item.model_copy(update={"artifact_sha256": "0" * 64})
+                if item.name == "Synthesizer"
+                else item
+                for item in original_registry()
+            )
+
+        monkeypatch.setattr(boundary, "primitive_registry", changed_registry)
+    original_run = controller.sandbox.run
+
+    def deny_worker(command, *args, **kwargs):
+        if any(str(part).endswith("worker.py") for part in command):
+            pytest.fail("unqualified phased worker launched")
+        return original_run(command, *args, **kwargs)
+
+    monkeypatch.setattr(controller.sandbox, "run", deny_worker)
+    prepared = controller.prepare(request, principals=grants)
+    assert prepared.status == "FAILED" and prepared.reason == "execution_rejected"
+    history = ledger.history(request.mission.tenant_id, request.mission.mission_id)
+    assert tuple(e.stage for e in history) == (
+        Stage.STARTED,
+        Stage.SCOUTED,
+        Stage.FAILED,
+    )
+    assert not ledger.has_pending(request.mission.tenant_id, request.mission.mission_id)
+    assert not calls
+    fresh = laboratory_principals(request.mission, now=clock[0])
+    assert controller.prepare(request, principals=fresh) == prepared
+
+
+def test_phased_synthesis_rechecks_cutoff_after_registry_before_launch(pg_config, monkeypatch):
+    import zero_day.isolated_synthesis as boundary
+
+    _, request, grants, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    original_registry = boundary.primitive_registry
+
+    def delayed_registry():
+        result = original_registry()
+        clock[0] = request.mission.cutoff
+        return result
+
+    monkeypatch.setattr(boundary, "primitive_registry", delayed_registry)
+    original_run = controller.sandbox.run
+
+    def deny_worker(command, *args, **kwargs):
+        if any(str(part).endswith("worker.py") for part in command):
+            pytest.fail("post-cutoff phased worker launched")
+        return original_run(command, *args, **kwargs)
+
+    monkeypatch.setattr(controller.sandbox, "run", deny_worker)
+    with pytest.raises(PolicyDenied, match="cutoff expired"):
+        controller.prepare(request, principals=grants)
+    history = ledger.history(request.mission.tenant_id, request.mission.mission_id)
+    assert tuple(e.stage for e in history) == (
+        Stage.STARTED,
+        Stage.SCOUTED,
+        Stage.FAILED,
+    )
+    assert not ledger.has_pending(request.mission.tenant_id, request.mission.mission_id)
+    assert not calls
+    fresh = laboratory_principals(request.mission, now=clock[0])
+    replay = controller.prepare(request, principals=fresh)
+    assert replay.status == "FAILED" and replay.reason == "dispatch_authority_denied"
+
+
 def test_experiment_reauthorizes_after_resolution_before_scoring(pg_config, monkeypatch):
     api, request, _, ledger, book, controller, clock, calls, _ = make(pg_config, monkeypatch)
     prepared = controller.prepare(

@@ -40,7 +40,13 @@ tenant evidence head, so the first admission is historical by the time the
 second round and later advertising transfer are assembled. The command
 checks exact historical owner rows for both and requires that their samples,
 frozen forecasts and digests match the two ordered source rounds of the
-existing integrated plan. It then binds the unchanged integrated plan and
+existing integrated plan. At this later bind it also rechecks each issued
+sports case reference against the current owner source state, so a retracted
+source cannot be carried forward solely because its admission remains
+historically valid. This per-reference check does not require the first
+round's old evidence head to equal the head after the second import; it is
+a local check at binding time, not an atomic snapshot or independent source
+custody. It then binds the unchanged integrated plan and
 `NO_DISCOVERY` receipt to both full HELD admission receipts.
 
 The version 2 JSON includes the complete public synthetic admission,

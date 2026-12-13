@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
 
 NAMES = ("definition.md", "finder-contract.md", "guardrails.md", "public-input.txt")
-DOMAIN = b"genesis-reviewer-transport-v1\0"
+DOMAIN = b"genesis-reviewer-transport-v2\0"
 
 
 def canonical(value: object) -> str:
@@ -35,11 +36,13 @@ def reply_for_directory(directory: Path) -> dict[str, Any]:
             "name": name, "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()
         })
     reply = {
-        "format_version": 1,
+        "format_version": 2,
         "purpose": "PINNED_DEFINITION_TRANSPORT_CANARY",
         "attempt_id": task["attempt_id"],
         "task_sha256": hashlib.sha256(task_wire).hexdigest(),
         "files": files,
+        "identity": {"uid": os.getuid(), "euid": os.geteuid(),
+                     "gid": os.getgid(), "egid": os.getegid()},
     }
     reply["response_sha256"] = hashlib.sha256(DOMAIN + canonical(reply).encode()).hexdigest()
     return reply

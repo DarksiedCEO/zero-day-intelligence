@@ -1,5 +1,6 @@
 """The real offline capsule exposes only a fixed public read set to one command."""
 
+import hashlib
 import importlib
 import json
 import os
@@ -105,6 +106,7 @@ def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
                          "gid": os.getgid(), "egid": os.getegid()}
     assert result["scope_control"]["identity"] == expected_identity
     assert result["owner"]["identity"] == expected_identity
+    assert result["task_response"]["identity"] == expected_identity
     assert result["policy"]["write_open_host_baselines"] == [
         str(ROOT / "docs/GENESIS_MISSION.md"), str(ROOT / "docs/REVIEWER_CAPSULE.md"),
     ]
@@ -221,6 +223,36 @@ def test_one_true_startup_check_is_not_complete_isolation(owned_parent, monkeypa
     failure = json.loads((output / "failure.json").read_bytes())
     assert failure["task_run_calls"] == 0
     assert failure["qualification"] == "HELD"
+
+
+def test_task_reader_identity_mismatch_cannot_publish_transport_success(
+    owned_parent, monkeypatch
+):
+    m = use_public_reference(monkeypatch)
+    transport = importlib.import_module("reviewer_transport")
+    original = SandboxRunner.run
+
+    def changed_task_identity(self, argv, **kwargs):
+        response = original(self, argv, **kwargs)
+        if Path(argv[3]).name != "reader.py":
+            return response
+        body = json.loads(response.stdout)
+        body["identity"]["euid"] += 1
+        body.pop("response_sha256")
+        body["response_sha256"] = hashlib.sha256(
+            transport.DOMAIN + transport.canonical(body).encode()
+        ).hexdigest()
+        return SandboxResult(response.returncode, transport.canonical(body) + "\n", response.stderr)
+
+    monkeypatch.setattr(SandboxRunner, "run", changed_task_identity)
+    output = owned_parent / "foreign-task-identity"
+    with pytest.raises(SandboxViolation, match="task process identity differs"):
+        m.run_capsule(ROOT, "public-a", output)
+    failure = json.loads((output / "failure.json").read_bytes())
+    assert failure["failed_stage"] == "task"
+    assert failure["task_run_calls"] == 1
+    assert "task_response" not in failure
+    assert not (output / "receipt.json").exists()
 
 
 def test_post_return_input_change_cannot_publish_transport_success(owned_parent, monkeypatch):

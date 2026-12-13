@@ -465,6 +465,11 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
         record["task_command"] = command
         _require(result.returncode == 0 and result.stderr == "", "transport command failed")
         reply = verify_reply(task, result.stdout)
+        _require(
+            reply.identity.model_dump() == record["owner"]["identity"]
+            and reply.identity.model_dump() == record["scope_control"]["identity"],
+            "task process identity differs from scope probe or trusted parent",
+        )
         record["task_response"] = reply.model_dump(mode="json")
         record["task_run_calls"] = task_run_calls
         record["input_integrity_confirmed"] = True

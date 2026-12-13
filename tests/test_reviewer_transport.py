@@ -3,6 +3,7 @@
 import hashlib
 import importlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -41,7 +42,7 @@ def wire(value):
 
 def independent_reply(request, bound):
     value = {
-        "format_version": 1,
+        "format_version": 2,
         "purpose": "PINNED_DEFINITION_TRANSPORT_CANARY",
         "attempt_id": request.attempt_id,
         "task_sha256": hashlib.sha256(wire(request.model_dump(mode="json")).encode()).hexdigest(),
@@ -49,9 +50,11 @@ def independent_reply(request, bound):
             {"name": name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
             for name, data in bound.files
         ],
+        "identity": {"uid": os.getuid(), "euid": os.geteuid(),
+                     "gid": os.getgid(), "egid": os.getegid()},
     }
     value["response_sha256"] = hashlib.sha256(
-        b"genesis-reviewer-transport-v1\0" + wire(value).rstrip("\n").encode()
+        b"genesis-reviewer-transport-v2\0" + wire(value).rstrip("\n").encode()
     ).hexdigest()
     return value
 
@@ -67,6 +70,11 @@ def test_exact_public_binding_and_task_are_data_without_activation_authority():
     assert request.definition_id == "completeness"
     response = module().verify_reply(request, wire(independent_reply(request, bound)))
     assert len(response.files) == 4
+    assert response.format_version == 2
+    assert response.identity.model_dump() == {
+        "uid": os.getuid(), "euid": os.geteuid(),
+        "gid": os.getgid(), "egid": os.getegid(),
+    }
     assert response.files[0].sha256 == (
         "4da83747194c48aeb7a197c564ff5a25c665e3cd66ba600400d0cdfc7dc016d6"
     )
@@ -129,7 +137,9 @@ def test_same_length_public_fixtures_and_fresh_attempts_change_observation_bindi
 
 @pytest.mark.parametrize("fault", ["digest", "length", "order", "extra-record", "extra-authority",
                                   "bool-version", "bool-bytes", "float-bytes", "fresh-attempt",
-                                  "task-digest", "response-digest", "missing-file"])
+                                  "task-digest", "response-digest", "missing-file",
+                                  "missing-identity", "bool-identity", "extra-identity",
+                                  "old-version"])
 def test_reply_contradictions_never_become_transport_success(fault):
     bound = inputs()
     request = task(bound)
@@ -158,11 +168,19 @@ def test_reply_contradictions_never_become_transport_success(fault):
         value["response_sha256"] = "0" * 64
     elif fault == "missing-file":
         value["files"].pop()
+    elif fault == "missing-identity":
+        value.pop("identity")
+    elif fault == "bool-identity":
+        value["identity"]["uid"] = True
+    elif fault == "extra-identity":
+        value["identity"]["role"] = "reviewer"
+    elif fault == "old-version":
+        value["format_version"] = 1
     # Re-hash ordinary field forgeries so the specific identity/shape checks matter.
     if fault != "response-digest":
         value.pop("response_sha256")
         value["response_sha256"] = hashlib.sha256(
-            b"genesis-reviewer-transport-v1\0" + wire(value).rstrip("\n").encode()
+            b"genesis-reviewer-transport-v2\0" + wire(value).rstrip("\n").encode()
         ).hexdigest()
     with pytest.raises(ValueError):
         module().verify_reply(request, wire(value))

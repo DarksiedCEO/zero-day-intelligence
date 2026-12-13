@@ -18,7 +18,7 @@ AEGIS_TREE = "9c34548e3c5e2c9e4c7c0d8f1b4518f28f4ef784"
 ROSTER_TREE = "1773c10d7eaefc6355237c3dd926885e2ea9bad7"
 ROSTER_SHA256 = "338a2d45c10c48c30a7b50b48335334948fd4b0595d71c6020221de84a1fb195"
 PURPOSE: Literal["PINNED_DEFINITION_TRANSPORT_CANARY"] = "PINNED_DEFINITION_TRANSPORT_CANARY"
-DOMAIN = b"genesis-reviewer-transport-v1\0"
+DOMAIN = b"genesis-reviewer-transport-v2\0"
 MAX_REPLY_BYTES = 4096
 MAX_INPUT_BYTES = 32768
 
@@ -51,6 +51,7 @@ Sha256 = Annotated[str, Field(min_length=64, max_length=64, pattern=r"^[0-9a-f]{
 GitId = Annotated[str, Field(min_length=40, max_length=40, pattern=r"^[0-9a-f]{40}$")]
 AttemptId = Annotated[str, Field(min_length=32, max_length=32, pattern=r"^[0-9a-f]{32}$")]
 Version = Annotated[int, Field(ge=1, le=1)]
+ReplyVersion = Annotated[int, Field(ge=2, le=2)]
 
 
 def digest(data: bytes) -> str:
@@ -152,12 +153,20 @@ def task_bytes(task: Task) -> bytes:
     return (canonical(checked.model_dump(mode="json")) + "\n").encode("ascii")
 
 
+class ProcessIdentity(StrictModel):
+    uid: Annotated[int, Field(ge=0)]
+    euid: Annotated[int, Field(ge=0)]
+    gid: Annotated[int, Field(ge=0)]
+    egid: Annotated[int, Field(ge=0)]
+
+
 class Reply(StrictModel):
-    format_version: Version
+    format_version: ReplyVersion
     purpose: Literal["PINNED_DEFINITION_TRANSPORT_CANARY"]
     attempt_id: AttemptId
     task_sha256: Sha256
     files: Annotated[tuple[FileDigest, ...], Field(min_length=4, max_length=4)]
+    identity: ProcessIdentity
     response_sha256: Sha256
 
 

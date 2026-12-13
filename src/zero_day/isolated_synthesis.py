@@ -35,14 +35,20 @@ class IsolatedSynthesizer:
     byte/provenance validation remain enforced independently of that caller.
     """
 
-    def __init__(self, sandbox: SandboxRunner):
+    def __init__(
+        self,
+        sandbox: SandboxRunner,
+        *,
+        dispatch: tuple[Principal, Callable[[], datetime]] | None = None,
+    ):
         self.sandbox = sandbox
+        self._dispatch = dispatch
         self.last_input = ""
 
     def synthesize(
         self, mission: Mission, selected: Sequence[Observation]
     ) -> tuple[Hypothesis, ...]:
-        return self._synthesize(mission, selected, dispatch=None)
+        return self._synthesize(mission, selected, dispatch=self._dispatch)
 
     def _synthesize(
         self,

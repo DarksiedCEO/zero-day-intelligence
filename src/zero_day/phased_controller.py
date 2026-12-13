@@ -650,9 +650,15 @@ class PhasedController:
                         return self._preparation_receipt(
                             request, definition, "HELD", "freeze_deadline_missed"
                         )
-                    service = IsolatedSynthesizer(self.sandbox)
+                    service = IsolatedSynthesizer(
+                        self.sandbox,
+                        dispatch=(grants[Capability.SYNTHESIZE], clock.now),
+                    )
                     try:
                         hypotheses = service.synthesize(request.mission, request.observations)
+                    except PolicyDenied:
+                        self._failure(request, "dispatch_authority_denied", Outcome.FAILED)
+                        raise
                     except (ValueError, TypeError):
                         self._failure(request, "execution_rejected", Outcome.FAILED)
                         return self._preparation_receipt(

@@ -26,7 +26,14 @@ inputs, including scratch symlink aliases. The probe now records UID, effective
 UID, GID and effective GID; the parent rejects any mismatch in the scope
 response or outer transport receipt. The actual task scope also denies a
 fixed harmless interpreter process-spawn attempt and fails the gate if that
-result is missing or false. No model or AEGIS specialist was
+result is missing or false. The fixed reader's version 2 task reply now
+records UID, effective UID, GID and effective GID under a distinct version 2
+response-digest domain. The local capsule requires exact agreement with its
+scope probe and trusted parent before publishing success; a digest-consistent
+foreign-identity negative control is rejected. Existing retained version 1
+packets remain bound to their pinned version 1 tools and verifiers; the
+current version 2 producer rejects a missing identity or version 1 reply.
+No model or AEGIS specialist was
 dispatched. No protected answer was opened. These are builder controls, not
 independent reviewer isolation.
 

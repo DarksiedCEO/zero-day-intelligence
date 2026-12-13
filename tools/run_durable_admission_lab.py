@@ -27,6 +27,7 @@ from run_integrated_lab import (
 )
 
 from zero_day.contracts import Mission
+from zero_day.domain_manifest import SportsCaseRef
 from zero_day.durable_domain_admission import DurableDomainAdmissionGate
 from zero_day.durable_domain_gate import DurableDomainGate
 from zero_day.evidence import EvidenceAuthority
@@ -39,7 +40,7 @@ from zero_day.forecast_book import (
 from zero_day.integrated_lab import IntegratedLabReceipt, integrated_plan_digest
 from zero_day.ledger import canonical
 from zero_day.policy import Capability, Principal
-from zero_day.postgres import PostgresConfig
+from zero_day.postgres import PostgresConfig, PostgresUnavailable
 from zero_day.postgres_domain_admission import (
     AdmissionWriteAuthority,
     HeldDomainAdmissionReceipt,
@@ -196,6 +197,22 @@ def _bind_integrated_v2(
             != round_value.frozen
         ):
             raise DemoDenied("admitted round differs from integrated source")
+        # Historical admission is immutable, but a source can be retracted
+        # after its pre-cutoff current-use check. Recheck each issued mapping
+        # without requiring the old tenant head to equal the later head.
+        manifest = item.receipt.plan.snapshot.manifest
+        try:
+            for ref, case in zip(manifest.refs, manifest.sample.cases, strict=True):
+                historical = owners.evidence.historical_domain_binding(
+                    ref.record_id, sample.tenant_id, authority=owners.evidence_authority
+                )
+                current = owners.evidence.verify_current_domain_binding(
+                    sample.tenant_id, historical, authority=owners.evidence_authority
+                )
+                if SportsCaseRef.from_receipt(current) != ref or current.case != case:
+                    raise DemoDenied("admitted sports source is no longer current")
+        except (ValueError, TypeError, OverflowError, PostgresUnavailable):
+            raise DemoDenied("admitted sports source is no longer current") from None
         missions.add(mission_key)
         source = _sports_source(index)
         entries.append({

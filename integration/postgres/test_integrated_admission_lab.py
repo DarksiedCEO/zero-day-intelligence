@@ -95,3 +95,20 @@ def test_v2_refuses_missing_swapped_duplicate_or_stale_second_admission(pg_confi
             _bind_integrated_v2(pg_config, identity, schema, owners, altered)
     valid = _bind_integrated_v2(pg_config, identity, schema, owners, (first, second))
     assert valid["sports_admissions"][1]["admission_sha256"] == second.digest
+
+
+def test_v2_refuses_retracted_first_source_after_both_admissions(pg_config):
+    identity = ("a" * 40, "b" * 40)
+    schema = "genesis_" + uuid4().hex
+    owners = _v2_owners(pg_config, schema)
+    first = _admit_synthetic_round(0, owners)
+    second = _admit_synthetic_round(1, owners)
+    assert owners.admissions.historical(
+        first.round.sample.tenant_id, first.round.sample.mission_id
+    ) == (first.receipt, first.digest)
+    owners.evidence.retract(
+        "synthetic_sports_0", first.round.sample.tenant_id,
+        authority=owners.evidence_authority,
+    )
+    with pytest.raises(DemoDenied, match="no longer current"):
+        _bind_integrated_v2(pg_config, identity, schema, owners, (first, second))
