@@ -639,6 +639,24 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "cross-domain-late-source-admitted",
+        "cross_domain_lab.py",
+        "or latest_source >= target_forecast_at",
+        "or False",
+        "test_cross_domain_lab.py::test_source_label_at_target_forecast_is_denied",
+    ),
+    Mutation(
+        "cross-domain-selected-offset-relabelled",
+        "cross_domain_lab.py",
+        "or self.selected_offset != offset",
+        "or False",
+        "test_cross_domain_lab.py::test_mutated_source_target_or_plan_is_rejected",
+    ),
+)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

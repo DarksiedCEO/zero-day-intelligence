@@ -1107,3 +1107,15 @@ An equal-baseline negative control reports zero improvement. This is
 descriptive laboratory scoring, not an estimate of causal advertising lift.
 No platform data, randomized exposure, source custody or qualified specialist
 is established. Results remain `UNQUALIFIED_LABORATORY` and `HELD`.
+
+## D104 — Freeze a toy cross-domain offset before target labels
+
+A provisional Block 25 laboratory experiment fits one offset from a fixed
+three-value grid against resolved synthetic sports baseline cases, then
+freezes adjusted synthetic advertising probabilities before target outcomes
+are accepted. Source outcomes must precede the target forecast; case IDs are
+disjoint, tenant scope matches, and plan parsing rederives the selected offset
+and all source/target identities. Completion scores only the frozen target
+and remains held. This tests the two-phase workflow and chronology; the toy
+offset is not a claimed transferable mechanism or completion of Block 25.
+Two planted-defect controls target chronology and offset relabeling.
