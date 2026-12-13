@@ -62,6 +62,9 @@ class SportsSeriesReceipt(_Contract):
         "synthetic-prior-laplace-climatology-v1"
     )
     round_count: int = Field(ge=1, le=MAX_SERIES_ROUNDS)
+    rounds: Annotated[
+        tuple[SyntheticRound, ...], Field(min_length=1, max_length=MAX_SERIES_ROUNDS)
+    ]
     inputs: Annotated[
         tuple[SeriesRoundInput, ...], Field(min_length=1, max_length=MAX_SERIES_ROUNDS)
     ]
@@ -73,6 +76,7 @@ class SportsSeriesReceipt(_Contract):
     def consistent_rounds(self) -> Self:
         if (
             len(self.inputs) != self.round_count
+            or len(self.rounds) != self.round_count
             or len(self.evaluated) != self.round_count - 1
             or len({item.mission_id for item in self.inputs}) != self.round_count
         ):
@@ -84,11 +88,16 @@ class SportsSeriesReceipt(_Contract):
                 or source.outcomes_sha256 != scored.outcomes_sha256
             ):
                 raise ValueError("series receipt scored identity differs")
+        expected_inputs, expected_scores = _calculate(self.rounds)
+        if self.inputs != expected_inputs or self.evaluated != expected_scores:
+            raise ValueError("series receipt scores differ from supplied rounds")
         return self
 
 
-def compare_synthetic_rounds(rounds: tuple[SyntheticRound, ...]) -> SportsSeriesReceipt:
-    """Score later rounds using only labels resolved before their forecasts.
+def _calculate(
+    rounds: tuple[SyntheticRound, ...],
+) -> tuple[tuple[SeriesRoundInput, ...], tuple[SeriesRoundScore, ...]]:
+    """Calculate identities and scores without constructing a receipt.
 
     The fixed baseline is (prior positive outcomes + 1) / (prior case count + 2).
     All rounds must already be resolved, even the first history-only round.
@@ -175,6 +184,12 @@ def compare_synthetic_rounds(rounds: tuple[SyntheticRound, ...]) -> SportsSeries
             raise
         except (ValueError, TypeError, OverflowError, RecursionError) as exc:
             raise SportsSeriesDenied("invalid synthetic series round") from exc
+    return tuple(inputs), tuple(evaluated)
+
+
+def compare_synthetic_rounds(rounds: tuple[SyntheticRound, ...]) -> SportsSeriesReceipt:
+    """Score later rounds using only labels resolved before their forecasts."""
+    inputs, evaluated = _calculate(rounds)
     return SportsSeriesReceipt(
-        round_count=len(rounds), inputs=tuple(inputs), evaluated=tuple(evaluated)
+        round_count=len(rounds), rounds=rounds, inputs=inputs, evaluated=evaluated
     )

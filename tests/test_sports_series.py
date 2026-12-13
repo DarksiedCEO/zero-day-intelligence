@@ -85,6 +85,20 @@ def test_serialized_receipt_rejects_round_count_and_score_identity_mismatch():
         SportsSeriesReceipt.model_validate_json(json.dumps({**wire, "evaluated": altered}))
 
 
+def test_serialized_receipt_recomputes_score_and_history_from_rounds():
+    receipt = compare_synthetic_rounds((round_at(0, outcome=1), round_at(1, outcome=0)))
+    wire = receipt.model_dump(mode="json")
+    assert SportsSeriesReceipt.model_validate_json(json.dumps(wire)) == receipt
+    changed_score = json.loads(json.dumps(wire))
+    changed_score["evaluated"][0]["climatology_probability"] = 0.5
+    with pytest.raises(ValueError, match="scores differ"):
+        SportsSeriesReceipt.model_validate_json(json.dumps(changed_score))
+    changed_history = json.loads(json.dumps(wire))
+    changed_history["rounds"][0]["results"]["outcomes"][0]["outcome"] = 0
+    with pytest.raises(ValueError):
+        SportsSeriesReceipt.model_validate_json(json.dumps(changed_history))
+
+
 def test_prior_only_climatology_and_replay():
     rounds = (round_at(0, outcome=1), round_at(1, outcome=0, prediction=0.25),
               round_at(2, outcome=1, prediction=0.75))

@@ -618,6 +618,13 @@ MUTATIONS += (
         "False",
         "test_sports_series.py::test_serialized_receipt_rejects_round_count_and_score_identity_mismatch",
     ),
+    Mutation(
+        "sports-series-receipt-score-replay-omitted",
+        "sports_series.py",
+        "self.evaluated != expected_scores",
+        "False",
+        "test_sports_series.py::test_serialized_receipt_recomputes_score_and_history_from_rounds",
+    ),
 )
 
 
