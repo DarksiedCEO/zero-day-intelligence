@@ -23,11 +23,12 @@ MUTATIONS: tuple[Mutation, ...] = (
         "../integration/postgres/test_ledger.py::test_wrong_lab_identity_rejected",
     ),
     Mutation(
-        "pg-schema-owner-ignored",
+        "pg-marker-row-check-omitted",
         "postgres.py",
         'if rows != [("zero-day-lab", 1)]:',
         "if False:",
-        "../integration/postgres/test_ledger.py::test_wrong_existing_schema_owner_rejected",
+        "../integration/postgres/test_ledger.py::"
+        "test_reopen_rejects_counterfeit_shared_marker_without_repair[duplicate_row]",
     ),
     Mutation(
         "queue-current-token-ignored",

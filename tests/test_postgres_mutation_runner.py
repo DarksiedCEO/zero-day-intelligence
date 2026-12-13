@@ -186,7 +186,7 @@ def test_source_import_pg_catalog_preserves_original_and_collects_exact_detector
         [asdict(m) for m in module.MUTATIONS[:33]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(original).hexdigest() == (
-        "b0b913aa72bae6cc31b2800a092b57c6bbb97d910592d870b964ff79d9dd195d"
+        "340086c756d4e8709140c7aa29fe644a77bcd758be43cb5d2c1d83aff7dcb619"
     )
     additions = [m for m in module.MUTATIONS if m.name.startswith("source-import-")]
     assert {m.name for m in additions} == {
@@ -222,7 +222,7 @@ def test_bound_observation_pg_catalog_preserves_prior_and_collects_detectors(tmp
     prior = json.dumps([asdict(m) for m in module.MUTATIONS[:37]],
                        sort_keys=True, separators=(",", ":")).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "a610296b9686609208a4f8424724d621238989b26af8489915fb8d3d6235b56e"
+        "98a522f8b088a0c0ef960a2a998d563f19a13aea09a25989cff52a5d8f79e437"
     )
     additions = [m for m in module.MUTATIONS if m.name.startswith("observation-binding-")]
     assert {m.name for m in additions} == {
@@ -252,7 +252,7 @@ def test_source_gate_pg_catalog_preserves_prior_and_collects_native_detectors(tm
     prior = json.dumps([asdict(m) for m in module.MUTATIONS[:39]],
                        sort_keys=True, separators=(",", ":")).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "fc77e01e995cd11508e6b963c5b8acf85558855d04c8299f607d130948eba585"
+        "8305d9241e5001748b04f0c01169d183c78ec179f69f698ca6f8d60e9cf9df2d"
     )
     additions = [m for m in module.MUTATIONS if m.name.startswith("source-gate-")]
     assert {m.name for m in additions} == {
@@ -283,7 +283,7 @@ def test_durable_admission_pg_catalog_preserves_prior_and_collects_exact_cases(t
         [asdict(m) for m in module.MUTATIONS[:41]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "44d342e437cb8f0e662113e0630e2959dfa9fcee36752132816aea900b7b4abe"
+        "7aa98f7e9029d91047da5e35f4c69970fade58eb3c12f6885397fd9f5ab6fa71"
     )
     additions = [m for m in module.MUTATIONS if m.name.startswith("durable-admission-")]
     assert {m.name for m in additions} == {
@@ -316,7 +316,7 @@ def test_preparation_dispatch_pg_catalog_preserves_prior_and_collects_detectors(
         [asdict(m) for m in module.MUTATIONS[:44]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "721c857d392c1f2480d54d05ca3bd8cae28582ab2c8ae5bbd1eab78eed448115"
+        "a2678def9e0c8e8908b92dfcb573477211ab739b42764c2df532afe2ee230b01"
     )
     additions = [m for m in module.MUTATIONS if m.name.startswith("preparation-dispatch-")]
     assert {m.name for m in additions} == {
@@ -349,7 +349,7 @@ def test_completion_dispatch_catalog_preserves_prior_and_collects_detectors(tmp_
         [asdict(m) for m in module.MUTATIONS[:47]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "9432fd31194aeb979589a933e19c2cf5122e7aa9ff0b1d20211a9f67552db0c4"
+        "bb2683b648dad3c0610d9d5b69dbd46e2fd908f535280c573e1f9aa45a2b21ba"
     )
     additions = module.MUTATIONS[47:51]
     assert {m.name for m in additions} == {
@@ -383,7 +383,7 @@ def test_queue_inspection_catalog_preserves_prior_and_collects_detectors(tmp_pat
         [asdict(m) for m in module.MUTATIONS[:51]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "1ede6f0005e8b30d892cc5ce74269fde8eb875e34b1b8ca5b7b1fd5a7d6d164b"
+        "924ea06685af45961ceafc8b8a237e574456ac50458b321e0da8b7cad5c500a4"
     )
     additions = module.MUTATIONS[51:53]
     assert {m.name for m in additions} == {
@@ -419,7 +419,7 @@ def test_reconciliation_catalog_preserves_prior_and_collects_detectors(tmp_path)
         [asdict(m) for m in module.MUTATIONS[:53]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "dadd3daa2fdcbf9d095cf740bb5aeeeae208f42cb29fde904b0618ff72cc5182"
+        "e890f03eb1e7513acaf4f934979f72e8dc83ba30614e9e0fb53d35a8a05aa18f"
     )
     additions = module.MUTATIONS[53:55]
     assert {m.name for m in additions} == {
@@ -451,7 +451,7 @@ def test_evidence_catalog_preserves_prior_and_collects_detectors(tmp_path):
         [asdict(m) for m in module.MUTATIONS[:55]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "dbb549b4ffaf733812627c472f5fa22e7cfe2cb3d2f3eb76a82ec09b0764ba11"
+        "579962554bfb505c1764bb62e50cdb11a340c57d485d5578abafcba725247f45"
     )
     additions = module.MUTATIONS[55:59]
     assert {m.name for m in additions} == {
@@ -489,7 +489,7 @@ def test_forecast_catalog_preserves_prior_and_collects_detectors(tmp_path):
         [asdict(m) for m in module.MUTATIONS[:59]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "67d8a51200bbcec965b8d61390f2de0c7635c5b7bbb35cbd269352668af54e29"
+        "f2072dffceceb15b950ef3e364b9c433ca7983b7b12042767e72089c7f2d3497"
     )
     additions = module.MUTATIONS[59:63]
     assert {m.name for m in additions} == {
@@ -523,7 +523,7 @@ def test_ledger_catalog_preserves_prior_and_collects_detectors(tmp_path):
         [asdict(m) for m in module.MUTATIONS[:63]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "7862c500fb74fed85e5ca662163daaa3b12d3da3c9136a564234bc29b0c2ea72"
+        "54cd69572a82840829e95fa989a4c2c815522db00c5da26ccc263d2a489bf64f"
     )
     additions = module.MUTATIONS[63:67]
     assert {m.name for m in additions} == {
@@ -553,7 +553,7 @@ def test_ledger_catalog_preserves_prior_and_collects_detectors(tmp_path):
     [
         (
             "marker-", 67,
-            "313ba653e25912ef62461f79052bc79a6e6e6a85de86834343cadc5bb44b3e3c",
+            "a895420c4812979901721bb3695a5510f52801bc082d62168dff66febda50e7d",
             {
                 "marker-schema-owner-check-omitted",
                 "marker-table-grant-check-omitted",
@@ -563,7 +563,7 @@ def test_ledger_catalog_preserves_prior_and_collects_detectors(tmp_path):
         ),
         (
             "queue-", 71,
-            "3348f6169033f8d99abfa29c2fac6ee807756f554780b46ac9f838a87e2ffa21",
+            "36a6cfae9e3b2e15b419579bf1c16aa43cbe49fc4e377a0feb9dcac772117908",
             {
                 "queue-table-grant-check-omitted",
                 "queue-column-grant-check-omitted",
