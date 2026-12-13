@@ -847,6 +847,46 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "advertising-current-source-recheck-omitted",
+        "durable_advertising_admission.py",
+        "            current = owner.verify_current_domain_binding(\n"
+        "                sample.tenant_id, binding, authority=self._evidence_authority\n"
+        "            )\n",
+        "            current = owner.historical_domain_binding(\n"
+        "                binding.record_id, sample.tenant_id,\n"
+        "                authority=self._evidence_authority,\n"
+        "            )\n",
+        "../integration/postgres/test_durable_advertising_admission.py::"
+        "test_advertising_submission_rejects_retraction_and_swapped_source",
+    ),
+    Mutation(
+        "advertising-duplicate-resolution-admitted",
+        "durable_advertising_admission.py",
+        "                digest = self._book._resolve(\n"
+        "                    outcomes, authority=self._resolution_authority, now=now,\n"
+        "                    connection=db, require_fresh=True,\n"
+        "                )\n",
+        "                digest = self._book._resolve(\n"
+        "                    outcomes, authority=self._resolution_authority, now=now,\n"
+        "                    connection=db, require_fresh=False,\n"
+        "                )\n",
+        "../integration/postgres/test_durable_advertising_admission.py::"
+        "test_advertising_forecast_and_outcome_are_owner_guarded_and_held",
+    ),
+    Mutation(
+        "advertising-final-forecast-confirmation-omitted",
+        "durable_advertising_admission.py",
+        "                self._book._confirm_fresh(db, frozen, "
+        "self._book._encoded(frozen), digest)\n",
+        "                pass\n",
+        "../integration/postgres/test_durable_advertising_admission.py::"
+        "test_advertising_final_readback_failure_rolls_back_forecast",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):
