@@ -686,6 +686,38 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "synth-copied-worker-hash-ignored",
+        "isolated_synthesis.py",
+        "!= checked.definition.artifact_sha256",
+        "!= hashlib.sha256(isolated_worker.read_bytes()).hexdigest()",
+        "test_isolated_synthesis.py::test_source_dispatch_preflight_denies_before_worker_launch",
+    ),
+    Mutation(
+        "synth-final-cutoff-recheck-ignored",
+        "isolated_synthesis.py",
+        "if instant_microseconds(now) >= instant_microseconds(mission.cutoff):",
+        "if False:",
+        "test_isolated_synthesis.py::test_source_dispatch_rechecks_clock_after_registry_and_hash",
+    ),
+    Mutation(
+        "evaluator-invalid-field-detail-exposed",
+        "evaluation.py",
+        'raise EvaluationError("invalid evaluation case") from None',
+        'raise EvaluationError("invalid evaluation case: " + str(record.probability)) from None',
+        "test_evaluation.py::test_unchecked_invalid_field_does_not_disclose_value",
+    ),
+    Mutation(
+        "evaluator-hostile-forecast-timezone-unfrozen",
+        "evaluation.py",
+        "forecast_at = _freeze_case_instant(record.forecast_at)",
+        "forecast_at = record.forecast_at",
+        "test_evaluation.py::test_unchecked_case_timezone_fault_does_not_disclose_detail_or_score",
+    ),
+)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
