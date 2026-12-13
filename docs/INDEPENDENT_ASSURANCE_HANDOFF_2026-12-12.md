@@ -2,6 +2,18 @@
 
 ## December 13 local-only update
 
+The current source-bound builder checkpoint is `807ee151ea8b0c389b272718830a1215d0dc1de2`,
+tree `d33893898af3e3272ec65e83d09c0fc5af554c21`. Python 3.12 and
+3.14 each passed 1,834 unit and 587 selected PostgreSQL tests without
+failures or skips. General mutations caught 70/70 and PostgreSQL mutations
+caught 90/90. The two-round held synthetic admission packet and its verifier
+are recorded in [the exact evidence index](../assurance/integrated-admission-807ee15/README.md).
+Local readiness is `LOCAL_BUILDER_EVIDENCE_CONSISTENT`; qualification remains
+`HELD` and production `NOT_CERTIFIED`. The historical note below describes an
+earlier checkpoint and is superseded for current implementation status.
+
+### Earlier December 13 checkpoint
+
 The latest source-bound builder checkpoint is
 `39f96b40719de8ba1d75bf3e4104043c9260404e`, tree
 `d6745afa521d5d969ff2b8bc5508423bed9068aa`. It has 1,824/1,824
