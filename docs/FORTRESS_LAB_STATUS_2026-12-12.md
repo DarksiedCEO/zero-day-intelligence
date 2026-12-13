@@ -32,7 +32,7 @@ protected holdout custody, authorized real data/provider execution and a
 distinct signer remain HELD. Production is **NOT_CERTIFIED**. No GitHub
 action occurred.
 
-## Latest local-only forecast mutation and verification checkpoint
+## Earlier local-only forecast mutation and verification checkpoint
 
 The forecast-table mutation catalog was expanded at `1984a01` to 63
 planted defects. The full owned PostgreSQL campaign killed 63/63 at that
@@ -52,7 +52,7 @@ AEGIS assurance. Hosted CI, qualified Crew/Red Team dispatch, protected
 holdout custody, authorized real data/provider work and a distinct signer
 remain HELD. Production is **NOT_CERTIFIED**. No GitHub access occurred.
 
-## Latest local-only forecast-storage schema checkpoint
+## Earlier local-only forecast-storage schema checkpoint
 
 Runtime source commit `cbf0b44` makes the owned PostgreSQL `forecast_books`
 relation fail closed on preexisting counterfeit or drifted schema. Under
@@ -94,7 +94,7 @@ independent AEGIS Crew/Red Team dispatch, protected holdout custody,
 authorized real data/provider work and a distinct signer remain HELD.
 Production is **NOT_CERTIFIED**. No GitHub action occurred.
 
-## Latest local-only evidence-storage schema checkpoint
+## Earlier local-only evidence-storage schema checkpoint
 
 Runtime source commit `1f99cb83ccdeac150a2b430e6a9dae0ea0d5cc28`, tree
 `9c126bf7e566c1f49f012a799c8cd0b62f3a5a55`, makes the owned
@@ -136,7 +136,7 @@ same-team builder records. Independent AEGIS Crew/Red Team dispatch,
 protected holdout custody, authorized real data/provider work, hosted CI
 and an independent signer remain HELD. Production is **NOT_CERTIFIED**.
 
-## Latest local-only queued command checkpoint
+## Earlier local-only queued command checkpoint
 
 Source commit `105f29a7d6dbce29517a82cc35056afb75e84229`, tree
 `b723f1575946ac81fe530f6c457634e7980430c7`, adds an explicit
@@ -180,7 +180,7 @@ dispatch, protected holdouts, authorized real data/provider work, and an
 independent certification signer remain HELD. Production is
 **NOT_CERTIFIED**.
 
-## Latest local-only queue schema integrity checkpoint
+## Earlier local-only queue schema integrity checkpoint
 
 Runtime source commit `e4dc3eba4bfe61e52b935a90ea78fc7cd9298514`,
 tree `9049f3c9d90d1286ff77a123164bd68f71cc775a`, makes `JobQueue`
@@ -657,7 +657,7 @@ and its three altered-packet controls verified locally. Both attempts ran
 one fixed synthetic task and zero model calls. Specialist activation remains
 UNVERIFIED, reviewer qualification HELD and production NOT_CERTIFIED.
 
-## Latest local integration and calibration receipts
+## Earlier local integration and calibration receipts
 
 After the reviewer process control and public canaries, clean local commits
 completed these builder checks. Each packet verifier and its altered-packet

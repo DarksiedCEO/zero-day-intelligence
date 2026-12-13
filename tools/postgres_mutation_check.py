@@ -25,7 +25,7 @@ MUTATIONS: tuple[Mutation, ...] = (
     Mutation(
         "pg-schema-owner-ignored",
         "postgres.py",
-        'if row != [("zero-day-lab", 1)]:',
+        'if rows != [("zero-day-lab", 1)]:',
         "if False:",
         "../integration/postgres/test_ledger.py::test_wrong_existing_schema_owner_rejected",
     ),
@@ -609,8 +609,10 @@ MUTATIONS += (
     Mutation(
         "ledger-column-grant-check-omitted",
         "postgres.py",
-        "attidentity,attgenerated,attisdropped,attacl IS NULL",
-        "attidentity,attgenerated,attisdropped,TRUE",
+        "atthasdef,left(pg_get_expr(adbin,adrelid),8193),\n"
+        "               attidentity,attgenerated,attisdropped,attacl IS NULL",
+        "atthasdef,left(pg_get_expr(adbin,adrelid),8193),\n"
+        "               attidentity,attgenerated,attisdropped,TRUE",
         "../integration/postgres/test_ledger.py::"
         "test_reopen_rejects_ledger_relation_drift_without_repair[column_grant-missions]",
     ),
@@ -629,6 +631,66 @@ MUTATIONS += (
         "AND FALSE",
         "../integration/postgres/test_ledger.py::"
         "test_reopen_rejects_ledger_relation_drift_without_repair[trigger-missions]",
+    ),
+)
+
+
+MUTATIONS += (
+    Mutation(
+        "marker-schema-owner-check-omitted",
+        "postgres.py",
+        "AND nspowner=current_user::regrole AND nspacl IS NULL",
+        "AND nspacl IS NULL",
+        "../integration/postgres/test_ledger.py::"
+        "test_reopen_rejects_counterfeit_shared_marker_without_repair[schema_owner]",
+    ),
+    Mutation(
+        "marker-table-grant-check-omitted",
+        "postgres.py",
+        "AND c.relacl IS NULL AND NOT c.relrowsecurity",
+        "AND NOT c.relrowsecurity",
+        "../integration/postgres/test_ledger.py::"
+        "test_reopen_rejects_counterfeit_shared_marker_without_repair[table_grant]",
+    ),
+    Mutation(
+        "marker-column-grant-check-omitted",
+        "postgres.py",
+        "atthasdef,attidentity,attgenerated,attisdropped,attacl IS NULL",
+        "atthasdef,attidentity,attgenerated,attisdropped,TRUE",
+        "../integration/postgres/test_ledger.py::"
+        "test_reopen_rejects_counterfeit_shared_marker_without_repair[column_grant]",
+    ),
+    Mutation(
+        "marker-shape-comparison-omitted",
+        "postgres.py",
+        "or _marker_columns(db, marker[0]) != template_columns",
+        "or False",
+        "../integration/postgres/test_ledger.py::"
+        "test_reopen_rejects_counterfeit_shared_marker_without_repair[extra_column]",
+    ),
+    Mutation(
+        "queue-table-grant-check-omitted",
+        "job_queue.py",
+        "AND NOT c.relhasrules AND c.relacl IS NULL",
+        "AND NOT c.relhasrules",
+        "../integration/postgres/test_queue.py::"
+        "test_reopen_rejects_counterfeit_queue_table_without_repair[acl]",
+    ),
+    Mutation(
+        "queue-column-grant-check-omitted",
+        "job_queue.py",
+        "a.attidentity,a.attgenerated,a.attisdropped,a.attacl IS NULL",
+        "a.attidentity,a.attgenerated,a.attisdropped,TRUE",
+        "../integration/postgres/test_queue.py::"
+        "test_reopen_rejects_counterfeit_queue_table_without_repair[column_acl]",
+    ),
+    Mutation(
+        "queue-shape-comparison-omitted",
+        "job_queue.py",
+        "if _queue_shape(db, row[0]) != template_shape:",
+        "if False:",
+        "../integration/postgres/test_queue.py::"
+        "test_reopen_rejects_counterfeit_queue_table_without_repair[extra_check]",
     ),
 )
 

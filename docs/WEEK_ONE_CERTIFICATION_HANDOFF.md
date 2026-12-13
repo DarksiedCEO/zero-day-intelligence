@@ -27,7 +27,7 @@ includes four forecast-table guards. Exact receipts are indexed at the top
 of the [December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md).
 This does not lift the independent assurance or certification hold.
 
-The latest runtime source is `cbf0b44` with fail-closed forecast-book table
+An earlier runtime source is `cbf0b44` with fail-closed forecast-book table
 validation. The corrected source-bound checks at `1dcf11c` are indexed
 at the top of the [December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md).
 An earlier unit run found four stale mutation-catalog assertions; the
@@ -58,7 +58,7 @@ founder, and certification remains HELD.
 An earlier runtime source is `e4dc3eba4bfe61e52b935a90ea78fc7cd9298514`
 with fail-closed queue schema validation. Its local mutation and
 source-bound verification packets are indexed at the top of the
-[December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md). The latest
+[December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md). That
 same-team PostgreSQL campaign caught 55/55 planted defects. These results
 do not lift independent assurance or certification gates. GitHub remains
 paused by the founder.

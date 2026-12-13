@@ -1,5 +1,6 @@
 """Real PostgreSQL tests: missing pg_config is a hard fixture error, never a skip."""
 
+import hashlib
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
@@ -39,7 +40,7 @@ def test_enqueue_idempotency_and_scope(queue):
 @pytest.mark.parametrize(
     "drift",
     [
-        "column", "many_columns", "type", "check", "many_checks", "primary",
+        "column", "many_columns", "type", "check", "extra_check", "many_checks", "primary",
         "default", "index", "trigger", "rls", "acl", "column_acl",
     ],
 )
@@ -80,6 +81,11 @@ def test_reopen_rejects_counterfeit_queue_table_without_repair(queue, drift):
                         queue.table, sql.Identifier(f"extra_check_{i}")
                     )
                 )
+        elif drift == "extra_check":
+            db.execute(
+                sql.SQL("ALTER TABLE {} ADD CONSTRAINT extra_check CHECK (length(tenant)>0)")
+                .format(queue.table)
+            )
         elif drift == "primary":
             name = db.execute(
                 "SELECT conname FROM pg_constraint WHERE conrelid=to_regclass(%s) "
@@ -125,6 +131,37 @@ def test_reopen_rejects_counterfeit_queue_table_without_repair(queue, drift):
             ("sentinel",),
         ).fetchone()
     assert stored == (original.tenant, original.mission, original.job_id, original.payload_json)
+
+
+def test_reopen_rejects_large_replacement_check_without_rendering_all_metadata(queue):
+    original = queue.enqueue("tenant", "mission", "sentinel", {"value": 1})
+    text = "".join(hashlib.sha256(str(i).encode()).hexdigest() for i in range(400))
+    with queue._db() as db:
+        name = db.execute(
+            "SELECT conname FROM pg_constraint WHERE conrelid=to_regclass(%s) "
+            "AND contype='c' AND conkey=%s::smallint[]",
+            (queue.schema + ".jobs", [5]),
+        ).fetchone()
+        assert name is not None
+        db.execute(
+            sql.SQL("ALTER TABLE {} DROP CONSTRAINT {}").format(
+                queue.table, sql.Identifier(name[0])
+            )
+        )
+        db.execute(
+            sql.SQL("ALTER TABLE {} ADD CONSTRAINT large_check "
+                    "CHECK(max_attempts BETWEEN 1 AND 3 AND length({})>0)")
+            .format(queue.table, sql.Literal(text))
+        )
+        size = db.execute(
+            "SELECT pg_column_size(conbin) FROM pg_constraint "
+            "WHERE conrelid=to_regclass(%s) AND conname='large_check'",
+            (queue.schema + ".jobs",),
+        ).fetchone()
+        assert size is not None and size[0] > 8192
+    with pytest.raises(QueueConflict, match="unexpected queue table shape"):
+        JobQueue(queue.config, schema=queue.schema)
+    assert queue.inspect("tenant", "mission", "sentinel") == original
 
 
 def test_reopen_rejects_preexisting_view_without_modifying_it(pg_config):

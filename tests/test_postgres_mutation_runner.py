@@ -186,7 +186,7 @@ def test_source_import_pg_catalog_preserves_original_and_collects_exact_detector
         [asdict(m) for m in module.MUTATIONS[:33]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(original).hexdigest() == (
-        "91e632ccc7705286b4eca21a3bf4e42ca11cb6b73a5b1f066e35c5d1faed0cbd"
+        "b0b913aa72bae6cc31b2800a092b57c6bbb97d910592d870b964ff79d9dd195d"
     )
     additions = [m for m in module.MUTATIONS if m.name.startswith("source-import-")]
     assert {m.name for m in additions} == {
@@ -222,7 +222,7 @@ def test_bound_observation_pg_catalog_preserves_prior_and_collects_detectors(tmp
     prior = json.dumps([asdict(m) for m in module.MUTATIONS[:37]],
                        sort_keys=True, separators=(",", ":")).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "8611baca597bdcbd5619312550ee8f5da51ee4bbf39e576685e66fd66eb1d2a0"
+        "a610296b9686609208a4f8424724d621238989b26af8489915fb8d3d6235b56e"
     )
     additions = [m for m in module.MUTATIONS if m.name.startswith("observation-binding-")]
     assert {m.name for m in additions} == {
@@ -252,7 +252,7 @@ def test_source_gate_pg_catalog_preserves_prior_and_collects_native_detectors(tm
     prior = json.dumps([asdict(m) for m in module.MUTATIONS[:39]],
                        sort_keys=True, separators=(",", ":")).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "4ef32baf3e5603cc892389973d4fc7737344a3c4dfe36669b44ef5533ce35064"
+        "fc77e01e995cd11508e6b963c5b8acf85558855d04c8299f607d130948eba585"
     )
     additions = [m for m in module.MUTATIONS if m.name.startswith("source-gate-")]
     assert {m.name for m in additions} == {
@@ -283,7 +283,7 @@ def test_durable_admission_pg_catalog_preserves_prior_and_collects_exact_cases(t
         [asdict(m) for m in module.MUTATIONS[:41]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "76044c3f0194bf7b5bcd56861365dc2c6f2b187a1cce272e933ff8903f42df8e"
+        "44d342e437cb8f0e662113e0630e2959dfa9fcee36752132816aea900b7b4abe"
     )
     additions = [m for m in module.MUTATIONS if m.name.startswith("durable-admission-")]
     assert {m.name for m in additions} == {
@@ -311,12 +311,12 @@ def test_preparation_dispatch_pg_catalog_preserves_prior_and_collects_detectors(
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 67
+    assert len(module.MUTATIONS) == 74
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:44]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "8b1ca6e4d68db133e338fa5b6fe951dffbc47736d22dfae4fe11649ece77019e"
+        "721c857d392c1f2480d54d05ca3bd8cae28582ab2c8ae5bbd1eab78eed448115"
     )
     additions = [m for m in module.MUTATIONS if m.name.startswith("preparation-dispatch-")]
     assert {m.name for m in additions} == {
@@ -344,12 +344,12 @@ def test_completion_dispatch_catalog_preserves_prior_and_collects_detectors(tmp_
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 67
+    assert len(module.MUTATIONS) == 74
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:47]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "597a29d44bb6967fd9a928087092e969fcccd110b319de16b17e35007c8e14b7"
+        "9432fd31194aeb979589a933e19c2cf5122e7aa9ff0b1d20211a9f67552db0c4"
     )
     additions = module.MUTATIONS[47:51]
     assert {m.name for m in additions} == {
@@ -378,12 +378,12 @@ def test_queue_inspection_catalog_preserves_prior_and_collects_detectors(tmp_pat
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 67
+    assert len(module.MUTATIONS) == 74
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:51]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "c489f727d1bb7922ace1b8698765b880613d325772f884208a5a26664132e491"
+        "1ede6f0005e8b30d892cc5ce74269fde8eb875e34b1b8ca5b7b1fd5a7d6d164b"
     )
     additions = module.MUTATIONS[51:53]
     assert {m.name for m in additions} == {
@@ -414,12 +414,12 @@ def test_reconciliation_catalog_preserves_prior_and_collects_detectors(tmp_path)
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 67
+    assert len(module.MUTATIONS) == 74
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:53]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "db7c74e2bbaf04a39f4f139f0d11262c2505585dfba12219ecf5dc81fc877c12"
+        "dadd3daa2fdcbf9d095cf740bb5aeeeae208f42cb29fde904b0618ff72cc5182"
     )
     additions = module.MUTATIONS[53:55]
     assert {m.name for m in additions} == {
@@ -446,12 +446,12 @@ def test_evidence_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 67
+    assert len(module.MUTATIONS) == 74
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:55]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "621cf9531f6ca37f01733d4b7012e185f8ca30f6c1483d5a799fe778bd4f0910"
+        "dbb549b4ffaf733812627c472f5fa22e7cfe2cb3d2f3eb76a82ec09b0764ba11"
     )
     additions = module.MUTATIONS[55:59]
     assert {m.name for m in additions} == {
@@ -484,12 +484,12 @@ def test_forecast_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 67
+    assert len(module.MUTATIONS) == 74
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:59]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "1002a0885f5a3e746cb582a113eb8846df2e991e457da38d131c587d3f2276d6"
+        "67d8a51200bbcec965b8d61390f2de0c7635c5b7bbb35cbd269352668af54e29"
     )
     additions = module.MUTATIONS[59:63]
     assert {m.name for m in additions} == {
@@ -518,14 +518,14 @@ def test_ledger_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 67
+    assert len(module.MUTATIONS) == 74
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:63]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "a00a8dbce7697a0607c8b2ea2d756b907327b30b7bcf63938e998023f2c20e6a"
+        "7862c500fb74fed85e5ca662163daaa3b12d3da3c9136a564234bc29b0c2ea72"
     )
-    additions = module.MUTATIONS[63:]
+    additions = module.MUTATIONS[63:67]
     assert {m.name for m in additions} == {
         "ledger-table-grant-check-omitted",
         "ledger-column-grant-check-omitted",
@@ -544,5 +544,56 @@ def test_ledger_catalog_preserves_prior_and_collects_detectors(tmp_path):
             cwd=root, capture_output=True, text=True, timeout=30,
         )
         (tmp_path / (mutation.name + ".collect.txt")).write_text(result.stdout + result.stderr)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert mutation.test.removeprefix("../") in result.stdout.splitlines()
+
+
+@pytest.mark.parametrize(
+    "prefix,prior_count,prior_hash,expected",
+    [
+        (
+            "marker-", 67,
+            "313ba653e25912ef62461f79052bc79a6e6e6a85de86834343cadc5bb44b3e3c",
+            {
+                "marker-schema-owner-check-omitted",
+                "marker-table-grant-check-omitted",
+                "marker-column-grant-check-omitted",
+                "marker-shape-comparison-omitted",
+            },
+        ),
+        (
+            "queue-", 71,
+            "3348f6169033f8d99abfa29c2fac6ee807756f554780b46ac9f838a87e2ffa21",
+            {
+                "queue-table-grant-check-omitted",
+                "queue-column-grant-check-omitted",
+                "queue-shape-comparison-omitted",
+            },
+        ),
+    ],
+)
+def test_marker_and_queue_catalog_detectors(tmp_path, prefix, prior_count, prior_hash, expected):
+    from dataclasses import asdict
+
+    module = load()
+    assert len(module.MUTATIONS) == 74
+    prior = json.dumps(
+        [asdict(m) for m in module.MUTATIONS[:prior_count]],
+        sort_keys=True, separators=(",", ":"),
+    ).encode()
+    assert hashlib.sha256(prior).hexdigest() == prior_hash
+    additions = [m for m in module.MUTATIONS[prior_count:] if m.name.startswith(prefix)]
+    assert {m.name for m in additions} == expected
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        target = tmp_path / mutation.name
+        target.write_text((root / "src/zero_day" / mutation.path).read_text())
+        module.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        detector = root / "tests" / mutation.test
+        result = subprocess.run(  # noqa: S603 -- fixed pytest collection only
+            [sys.executable, "-I", "-B", "-m", "pytest", "--collect-only", "-q", str(detector)],
+            cwd=root, capture_output=True, text=True, timeout=30,
+        )
         assert result.returncode == 0, result.stdout + result.stderr
         assert mutation.test.removeprefix("../") in result.stdout.splitlines()

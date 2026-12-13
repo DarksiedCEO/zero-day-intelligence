@@ -861,3 +861,34 @@ at `71ff5b5` killed 67/67 cases with unchanged source and normal owned
 server shutdown. The retained packet verifier passed and rejected three
 altered packets. This is builder-side detector calibration, not an
 independent security verdict.
+
+## D086 — Validate the shared schema marker before trusting storage owners
+
+The shared laboratory schema previously accepted a `_genesis_owner` relation
+that returned the expected row without checking actual schema ownership or
+the marker's type and catalog shape. At `08343c2`, initialization now
+checks schema owner and ACL, a persistent plain marker owned by the current
+role, no RLS/rules/triggers/inheritance/indexes, bounded canonical column
+and constraint shape, and exactly one expected row. The canonical temporary
+marker comparison accounts for PostgreSQL's NOT NULL constraint entries.
+The focused owned PostgreSQL ledger suite passed 85/85 on each Python
+version, including counterfeit views, grants, owner changes, extra metadata
+and row preservation after rejection. A separate same-team read-only review
+found no material issue. This checks startup state; it does not prevent the
+database owner from modifying objects afterward.
+
+## D087 — Bound queue catalog work before comparing dispatch storage
+
+The queue's prior catalog query rendered and sorted expressions before its
+row limits, and the five-row constraint cap could hide relevant PostgreSQL
+18 NOT NULL constraint entries. The queue now limits catalog rows in
+materialized subqueries before expression rendering and sorting, bounds
+returned expression text, asserts the owned server's canonical template
+shape of 12 columns, 11 constraints and one index, then compares the full
+observed shape. The focused owned PostgreSQL queue suite passed 37/37 on
+both Python versions, including one extra CHECK, a large replacement CHECK
+and preserved stored jobs after rejection. A same-team read-only review
+found no material issue. This is startup validation and is bound to the
+tested PostgreSQL catalog version; other major versions require compatibility
+verification. The mutation catalog adds four marker and three queue
+guards, pending a clean-pin full mutation campaign.

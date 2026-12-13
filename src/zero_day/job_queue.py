@@ -209,33 +209,54 @@ _QUEUE_DEFINITION = sql.SQL(
 def _queue_shape(db: Any, relation: int) -> tuple[Any, Any, Any]:
     columns = db.execute(
         """
+        WITH bounded AS MATERIALIZED (
+            SELECT a.attnum,a.attname,a.atttypid,a.atttypmod,a.attnotnull,
+                   a.attcollation,a.atthasdef,a.attidentity,a.attgenerated,
+                   a.attisdropped,a.attacl,d.adbin,d.adrelid
+            FROM pg_attribute a LEFT JOIN pg_attrdef d
+              ON d.adrelid=a.attrelid AND d.adnum=a.attnum
+            WHERE a.attrelid=%s AND a.attnum>0 LIMIT 13
+        )
         SELECT a.attnum,a.attname,a.atttypid,a.atttypmod,a.attnotnull,a.attcollation,
-               a.atthasdef,pg_get_expr(d.adbin,d.adrelid),a.attidentity,a.attgenerated,
-               a.attisdropped,a.attacl
-        FROM pg_attribute a LEFT JOIN pg_attrdef d
-          ON d.adrelid=a.attrelid AND d.adnum=a.attnum
-        WHERE a.attrelid=%s AND a.attnum>0 ORDER BY a.attnum LIMIT 13
+               a.atthasdef,
+               CASE WHEN pg_column_size(a.adbin)<=8192
+                    THEN left(pg_get_expr(a.adbin,a.adrelid),8193) END,
+               a.attidentity,a.attgenerated,a.attisdropped,a.attacl IS NULL
+        FROM bounded a ORDER BY a.attnum
         """,
         (relation,),
     ).fetchall()
     constraints = db.execute(
         """
-        SELECT contype,conkey,pg_get_expr(conbin,conrelid),condeferrable,condeferred,
-               convalidated,connoinherit,conenforced
-        FROM pg_constraint WHERE conrelid=%s
-        ORDER BY contype,conkey,pg_get_expr(conbin,conrelid) LIMIT 5
+        WITH bounded AS MATERIALIZED (
+            SELECT contype,conkey,conbin,conrelid,condeferrable,condeferred,
+                   convalidated,connoinherit,conenforced,conislocal,coninhcount
+            FROM pg_constraint WHERE conrelid=%s LIMIT 12
+        )
+        SELECT contype,conkey,
+               CASE WHEN pg_column_size(conbin)<=8192
+                    THEN left(pg_get_expr(conbin,conrelid),8193) END,
+               condeferrable,condeferred,convalidated,connoinherit,conenforced,
+               conislocal,coninhcount
+        FROM bounded ORDER BY contype,conkey,3
         """,
         (relation,),
     ).fetchall()
     indexes = db.execute(
         """
+        WITH bounded AS MATERIALIZED (
+            SELECT i.*,c.relam FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
+            WHERE i.indrelid=%s LIMIT 2
+        )
         SELECT i.indnatts,i.indnkeyatts,i.indisunique,i.indnullsnotdistinct,i.indisprimary,
                i.indisexclusion,i.indimmediate,i.indisvalid,i.indisready,i.indislive,
                i.indkey::smallint[],i.indclass::oid[],i.indcollation::oid[],
-               i.indoption::smallint[],pg_get_expr(i.indexprs,i.indrelid),
-               pg_get_expr(i.indpred,i.indrelid),c.relam
-        FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
-        WHERE i.indrelid=%s ORDER BY i.indisprimary DESC,i.indexrelid LIMIT 2
+               i.indoption::smallint[],
+               CASE WHEN pg_column_size(i.indexprs)<=8192
+                    THEN left(pg_get_expr(i.indexprs,i.indrelid),8193) END,
+               CASE WHEN pg_column_size(i.indpred)<=8192
+                    THEN left(pg_get_expr(i.indpred,i.indrelid),8193) END,i.relam
+        FROM bounded i ORDER BY i.indisprimary DESC,i.indexrelid
         """,
         (relation,),
     ).fetchall()
@@ -294,7 +315,10 @@ class JobQueue:
         if template_row is None or template_row[0] is None:
             raise QueueConflict("queue shape template unavailable")
         template = template_row[0]
-        if _queue_shape(db, row[0]) != _queue_shape(db, template):
+        template_shape = _queue_shape(db, template)
+        if tuple(len(part) for part in template_shape) != (12, 11, 1):
+            raise QueueConflict("unsupported queue shape template")
+        if _queue_shape(db, row[0]) != template_shape:
             raise QueueConflict("unexpected queue table shape")
 
     def _sql(self, text: str) -> sql.Composed:
