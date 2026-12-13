@@ -1,5 +1,42 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
+## Latest local held domain eligibility checkpoint — December 13
+
+At clean source commit `6303d36d634b9731f152d94c66664ebf7806a428`,
+tree `246ffd435a54b3d3f1841689f66e34d697e38157`, the durable evidence
+owner can snapshot all ordered synthetic sports bindings under one tenant
+transaction lock. A controller-scoped domain planner can also check current
+bindings, chronology and an unused forecast identity in one read transaction.
+Both outputs remain `HELD`; neither writes or admits a forecast. The existing
+mission/principal and import clock are controller assertions, not independent
+durable authority or source custody.
+
+| Source-bound check at `6303d36` | Python 3.12 | Python 3.14 | Retained packet |
+| --- | --- | --- | --- |
+| Full unit profile v13 | 1,809 pass; zero fail/error/skip | 1,809 pass; zero fail/error/skip | [Unit](../assurance/native-unit-6303d36/README.md) |
+| Selected PostgreSQL profile v13 | 538 pass; zero fail/error/skip | 538 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-6303d36/README.md) |
+| Local workflow replay | 117/117 verifiers and fresh `NO_DISCOVERY` | 117/117 verifiers and fresh `NO_DISCOVERY` | [Replay](../assurance/local-replay-6303d36/README.md) |
+| General mutations | 70/70 planted defects caught | Not repeated | [General mutations](../assurance/mutations-6303d36/README.md) |
+| PostgreSQL mutations | 80/80 planted defects caught | Not repeated | [PostgreSQL mutations](../assurance/postgres-mutations-6303d36/README.md) |
+
+Five same-team packet verifiers and 21/21 altered controls passed. The
+[readiness report](../assurance/readiness-6303d36.json) returned
+`LOCAL_BUILDER_EVIDENCE_CONSISTENT`, qualification `HELD`, production
+`NOT_CERTIFIED`. The [fixed synthetic demo](../assurance/integrated-demo-6303d36/README.md)
+was byte identical across Python versions, SHA-256
+`6a93c426847e91e957a30cbdeb5868555d551a812245f1cb521ca2e551271190`,
+with `NO_DISCOVERY`/`HELD`. It does not exercise the new domain planner.
+
+An initial direct unit run without the explicit SDK had 31 native C test
+failures; the fixed source-bound runner with the SDK passed on both versions.
+An initial 3.14 receipt was made by the 3.12 controller and failed readiness;
+both 3.14 profiles were rerun with the correct controller. An 80/80 mutation
+attempt at `e1c7c72` was inconclusive because new untracked inputs appeared
+during the run; the final `6303d36` campaign has a clean source pin.
+Independent AEGIS dispatch, reviewer isolation, protected holdouts, real
+licensed data, provider authority, distinct signer, and a mission-bound
+atomic forecast admission remain held. GitHub was not contacted.
+
 ## Latest local durable domain import checkpoint — December 13
 
 At clean source commit `748c120d1ede8c659e778d55da3f3f8c9cc6ebef`,
