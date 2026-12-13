@@ -553,7 +553,7 @@ def test_ledger_catalog_preserves_prior_and_collects_detectors(tmp_path):
     [
         (
             "marker-", 67,
-            "a895420c4812979901721bb3695a5510f52801bc082d62168dff66febda50e7d",
+            "b668acd4558506acf0aea324f4123f8b4ea08b31789965d9ffcbf1e7eb171390",
             {
                 "marker-schema-owner-check-omitted",
                 "marker-table-grant-check-omitted",
@@ -563,7 +563,7 @@ def test_ledger_catalog_preserves_prior_and_collects_detectors(tmp_path):
         ),
         (
             "queue-", 71,
-            "36a6cfae9e3b2e15b419579bf1c16aa43cbe49fc4e377a0feb9dcac772117908",
+            "b3f70f7bd61c878981f01798fa10588dec8f6f4e94a31eedd772b85710adeb88",
             {
                 "queue-table-grant-check-omitted",
                 "queue-column-grant-check-omitted",

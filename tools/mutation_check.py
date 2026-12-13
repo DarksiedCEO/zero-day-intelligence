@@ -481,6 +481,24 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "sqlite-ledger-partial-schema-accepted",
+        "ledger.py",
+        "if present and len(present) != 3:",
+        "if False:",
+        "test_ledger.py::test_counterfeit_sqlite_ledger_fails_closed[partial]",
+    ),
+    Mutation(
+        "sqlite-ledger-shape-comparison-omitted",
+        "ledger.py",
+        "if _sqlite_shape(db, len(expected[0]) + 1) != expected:",
+        "if False:",
+        "test_ledger.py::test_reopen_rejects_changed_sqlite_schema_without_repair[column]",
+    ),
+)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

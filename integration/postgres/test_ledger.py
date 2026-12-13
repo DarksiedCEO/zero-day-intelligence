@@ -1,5 +1,6 @@
 """Explicit real-server profile: pg_config fixture must fail when unavailable."""
 
+import hashlib
 from concurrent.futures import ThreadPoolExecutor
 from uuid import uuid4
 
@@ -7,7 +8,7 @@ import pytest
 from psycopg import sql
 
 from zero_day.ledger import BudgetExhausted, LedgerConflict, LedgerCorruption, MissionBusy, Stage
-from zero_day.postgres import PostgresConfig, PostgresLedger, PostgresScopeError
+from zero_day.postgres import PostgresConfig, PostgresLedger, PostgresScopeError, _ledger_shape
 
 
 @pytest.fixture
@@ -275,6 +276,86 @@ def test_ledger_schema_drift_preserves_existing_rows(ledger):
             )
         )
     with pytest.raises(LedgerCorruption, match="unexpected ledger table shape"):
+        PostgresLedger(ledger.config, schema=ledger.schema)
+    assert ledger.history("t", "m") == before
+
+
+@pytest.mark.parametrize("fault", ["default", "check", "index_expression", "index_predicate"])
+def test_oversized_ledger_expression_rejected_without_rendering_or_repair(ledger, fault):
+    start(ledger)
+    before = ledger.history("t", "m")
+    value = "".join(hashlib.sha256(str(i).encode()).hexdigest() for i in range(400))
+    missions = sql.Identifier(ledger.schema, "missions")
+    events = sql.Identifier(ledger.schema, "events")
+    with ledger.config.connect() as db:
+        if fault == "default":
+            db.execute(
+                sql.SQL("ALTER TABLE {} ALTER COLUMN last_seq SET DEFAULT length({})")
+                .format(missions, sql.Literal(value))
+            )
+            relation = ledger.schema + ".missions"
+            size = db.execute(
+                "SELECT pg_column_size(d.adbin) FROM pg_attrdef d "
+                "JOIN pg_attribute a ON (a.attrelid,a.attnum)=(d.adrelid,d.adnum) "
+                "WHERE d.adrelid=to_regclass(%s) AND a.attname='last_seq'",
+                (relation,),
+            ).fetchone()
+            assert size is not None and size[0] > 8192
+            oid = db.execute("SELECT to_regclass(%s)::oid", (relation,)).fetchone()[0]
+            shape = _ledger_shape(db, oid, oid)
+            assert next(row for row in shape[0] if row[1] == "last_seq")[7] is None
+        else:
+            relation = ledger.schema + ".events"
+            if fault == "check":
+                db.execute(
+                    sql.SQL("ALTER TABLE {} ADD CONSTRAINT oversized "
+                            "CHECK(length(tenant || {})>0)")
+                    .format(events, sql.Literal(value))
+                )
+                catalog = "pg_constraint"
+                column = "conbin"
+                predicate = "conname='oversized'"
+            elif fault == "index_expression":
+                db.execute(
+                    sql.SQL("CREATE INDEX oversized ON {} ((length(stage || {})))")
+                    .format(events, sql.Literal(value))
+                )
+                catalog = "pg_index"
+                column = "indexprs"
+                predicate = "indexrelid=to_regclass(%s)"
+            else:
+                db.execute(
+                    sql.SQL("CREATE INDEX oversized ON {} (stage) "
+                            "WHERE length(stage || {})>0")
+                    .format(events, sql.Literal(value))
+                )
+                catalog = "pg_index"
+                column = "indpred"
+                predicate = "indexrelid=to_regclass(%s)"
+            if fault == "check":
+                size = db.execute(
+                    "SELECT pg_column_size(conbin) FROM pg_constraint "
+                    "WHERE conrelid=to_regclass(%s) AND conname='oversized'",
+                    (relation,),
+                ).fetchone()
+            else:
+                size = db.execute(
+                    sql.SQL("SELECT pg_column_size({}) FROM {} WHERE {}")
+                    .format(sql.Identifier(column), sql.Identifier(catalog), sql.SQL(predicate)),
+                    (ledger.schema + ".oversized",),
+                ).fetchone()
+            assert size is not None and size[0] > 8192
+            oid = db.execute("SELECT to_regclass(%s)::oid", (relation,)).fetchone()[0]
+            mission_oid = db.execute(
+                "SELECT to_regclass(%s)::oid", (ledger.schema + ".missions",)
+            ).fetchone()[0]
+            shape = _ledger_shape(db, oid, mission_oid)
+            if fault == "check":
+                assert next(row for row in shape[1] if row[0] == "c")[2] is None
+            else:
+                field = 14 if fault == "index_expression" else 15
+                assert next(row for row in shape[2] if row[2] is False)[field] is None
+    with pytest.raises(LedgerCorruption, match="ledger"):
         PostgresLedger(ledger.config, schema=ledger.schema)
     assert ledger.history("t", "m") == before
 

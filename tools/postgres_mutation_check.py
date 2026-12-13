@@ -610,9 +610,9 @@ MUTATIONS += (
     Mutation(
         "ledger-column-grant-check-omitted",
         "postgres.py",
-        "atthasdef,left(pg_get_expr(adbin,adrelid),8193),\n"
+        "THEN left(pg_get_expr(adbin,adrelid),8193) END,\n"
         "               attidentity,attgenerated,attisdropped,attacl IS NULL",
-        "atthasdef,left(pg_get_expr(adbin,adrelid),8193),\n"
+        "THEN left(pg_get_expr(adbin,adrelid),8193) END,\n"
         "               attidentity,attgenerated,attisdropped,TRUE",
         "../integration/postgres/test_ledger.py::"
         "test_reopen_rejects_ledger_relation_drift_without_repair[column_grant-missions]",
