@@ -5,7 +5,22 @@ index, not a verdict. Do not promote builder results to independent assurance.
 
 ## Current local-only update
 
-The latest source-bound builder checkpoint is `a82cc60`, tree
+The latest source-bound builder checkpoint is `ab79762`, tree
+`36df518fe0b9deefcee9481a83905ef214f7df04`: 1,611 full unit tests,
+489 selected PostgreSQL tests and 101 local workflow verifiers passed on
+each Python version. The PostgreSQL mutation packet caught 74/74 planted
+faults and the general mutation packet caught 49/49 with native process
+permissions. The first general mutation attempt left two process controls
+inconclusive under the default sandbox; its report is retained. All five
+packets verified and 17 altered-packet controls were rejected. Exact
+receipts and limits are indexed at the top of the
+[December 12 Fortress status](FORTRESS_LAB_STATUS_2026-12-12.md).
+Same-team evidence does not lift independent assurance, protected holdout,
+hosted CI or certification holds. No GitHub action occurred.
+
+## Previous SQLite ledger checkpoint
+
+The previous source-bound builder checkpoint is `a82cc60`, tree
 `13208afeabcf1bb51d1a9a1fef054196c9419ed3`: 1,609 full unit tests,
 485 selected PostgreSQL tests and 101 local workflow verifiers passed
 on each Python version. The offline SQLite mission ledger now validates

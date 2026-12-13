@@ -1,6 +1,34 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
-## Latest local-only SQLite ledger checkpoint
+## Latest local-only ledger expression and mutation checkpoint
+
+At source commit `ab797623d680d1134d07f8ba3b710a6691002c89`, tree
+`36df518fe0b9deefcee9481a83905ef214f7df04`, the PostgreSQL mission
+ledger checks stored expression size before rendering defaults, CHECKs,
+index expressions and predicates on reopen. Four oversized-expression
+regressions passed in the focused 89/89 ledger suite on both Python
+versions and preserved stored rows after rejection. A same-team read-only
+review found no material issue. Stored size does not strictly bound
+deparse CPU time or expansion.
+
+| Source-bound check at `ab79762` | Python 3.12 | Python 3.14 | Packet |
+| --- | --- | --- | --- |
+| Full unit profile | 1,611 pass; zero fail/error/skip | 1,611 pass; zero fail/error/skip | [Unit](../assurance/native-unit-ab7/README.md) |
+| Selected PostgreSQL profile v9 | 489 pass; zero fail/error/skip | 489 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-ab7/README.md) |
+| Local workflow replay | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-ab7/README.md) |
+
+The [PostgreSQL mutation packet](../assurance/postgres-mutations-ab7/README.md)
+at the same pin caught 74/74 planted faults. The [general mutation packet](../assurance/mutations-ab7/README.md)
+caught 49/49 with native permissions, including two new SQLite schema
+guards. Its first default-sandbox attempt killed 47 and left two native
+process controls INCONCLUSIVE; that report is retained. All five packet
+verifiers passed and 17/17 altered-packet controls were rejected. These
+are same-team offline builder results. Hosted CI, independent AEGIS
+Crew/Red Team dispatch, protected holdout custody, authorized real
+data/provider execution and a distinct signer remain HELD. Production
+is **NOT_CERTIFIED**. No GitHub action occurred.
+
+## Earlier local-only SQLite ledger checkpoint
 
 At source commit `a82cc608aff16da57d837875bf07c889e261d38f`, tree
 `13208afeabcf1bb51d1a9a1fef054196c9419ed3`, the offline SQLite

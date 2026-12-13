@@ -926,3 +926,22 @@ Separate same-team read-only reviews found no material issue. SQLite
 parses schema before our bounded reads, and a same-user database owner can
 change the file after startup; this is local startup validation, not
 continuous attestation.
+
+## D090 — Bound ledger catalog expression inputs before rendering
+
+The PostgreSQL mission ledger already capped catalog row counts but could
+call `pg_get_expr` on an oversized stored default, CHECK, index expression
+or partial-index predicate before rejecting schema drift. At `ab79762`,
+each path checks stored expression size before rendering and caps returned
+text; CHECK ordering reuses the bounded selected expression. Four focused
+owned PostgreSQL regressions demonstrate rejection and row preservation;
+the ledger suite passed 89/89 per interpreter. A same-team read-only
+review found no material correctness issue. `pg_column_size` bounds stored
+bytes, not deparse CPU or expansion, so this is not a strict work bound.
+
+Two planted SQLite ledger schema defects were added to the general mutation
+catalog. The first default-sandbox campaign killed 47/49 and left two
+native process controls INCONCLUSIVE. With native permissions, a clean-pin
+run killed 49/49. The PostgreSQL catalog was retargeted for the ledger
+column grant query and its clean-pin campaign killed 74/74. Both campaigns
+are same-team calibration, not independent assurance.

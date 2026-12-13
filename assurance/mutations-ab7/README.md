@@ -1,0 +1,3 @@
+# Local core mutation builder packet
+
+Source commit `ab797623d680d1134d07f8ba3b710a6691002c89`, tree `36df518fe0b9deefcee9481a83905ef214f7df04`. The native-permission campaign killed 49/49 planted defects with clean baselines and unchanged source, including two new SQLite ledger startup guards. The first attempt under the default sandbox killed 47 and left two native process controls INCONCLUSIVE; its report is retained separately in this packet. Raw process receipts for the successful campaign and SHA-256 inventory are retained. Run `verify.py` and `negative.py` locally. Same-team builder calibration only; independent assurance and production certification remain HELD.
