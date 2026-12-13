@@ -68,6 +68,7 @@ def test_memory_evidence_cap_mutants_detect_missing_guards(tmp_path: Path) -> No
         "memory-evidence-source-byte-cap-omitted",
         "memory-evidence-span-quote-cap-omitted",
         "memory-evidence-binding-quote-cap-omitted",
+        "memory-evidence-raw-lock-omitted",
     )
     for name in names:
         mutation = next(item for item in checker.MUTATIONS if item.name == name)
@@ -329,7 +330,7 @@ def test_intrinsic_and_startup_catalog_preserves_prior_and_detects_new_guards(tm
         "intrinsic-guarded-score-clipped-loss-bound-ignored": {"log_loss", "baseline_log_loss"},
         "source-preparation-post-reservation-cutoff-ignored": None,
     }
-    assert len(checker.MUTATIONS) == 53
+    assert len(checker.MUTATIONS) == 54
     additions = checker.MUTATIONS[28:32]
     assert {m.name for m in additions} == expected.keys()
     root = Path(__file__).resolve().parents[1]
@@ -377,7 +378,7 @@ def test_process_spawn_mutant_is_appended_and_killed(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("mutation", checker.MUTATIONS[47:49], ids=lambda item: item.name)
 def test_sqlite_schema_mutants_are_detected(tmp_path: Path, mutation) -> None:
-    assert len(checker.MUTATIONS) == 53
+    assert len(checker.MUTATIONS) == 54
     assert {item.name for item in checker.MUTATIONS[47:49]} == {
         "sqlite-ledger-partial-schema-accepted",
         "sqlite-ledger-shape-comparison-omitted",

@@ -2,6 +2,7 @@
 
 import hashlib
 from datetime import UTC, datetime
+from threading import RLock
 from typing import Annotated, Literal
 
 from pydantic import Field, ValidationError, field_validator, model_validator
@@ -112,6 +113,8 @@ class EvidenceLedger:
 
     There is deliberately no API accepting caller-built EvidenceRecords. Each
     registered source enters through add_raw, which hashes the actual bytes.
+    Mutating operations share one process-local lock so budget admission and
+    storage changes remain atomic when a controller uses multiple threads.
     """
 
     def __init__(
@@ -134,6 +137,7 @@ class EvidenceLedger:
         ):
             raise EvidenceDenied("invalid retained span quote byte limit")
         self.__authority = authority
+        self.__lock = RLock()
         self.__max_records = max_records
         self.__max_source_bytes = max_source_bytes
         self.__source_bytes = 0
@@ -171,6 +175,17 @@ class EvidenceLedger:
         *,
         authority: EvidenceAuthority,
     ) -> EvidenceRecord:
+        with self.__lock:
+            return self._add_raw_locked(record_id, tenant_id, source, authority=authority)
+
+    def _add_raw_locked(
+        self,
+        record_id: str,
+        tenant_id: str,
+        source: bytes,
+        *,
+        authority: EvidenceAuthority,
+    ) -> EvidenceRecord:
         self._authorize(authority)
         self._new_id(record_id)
         if not isinstance(source, bytes) or not 1 <= len(source) <= 1024 * 1024:
@@ -196,6 +211,17 @@ class EvidenceLedger:
         return record
 
     def _derive(
+        self,
+        record_id: str,
+        tenant_id: str,
+        parents: tuple[str, ...],
+        state: EvidenceState,
+        authority: EvidenceAuthority,
+    ) -> EvidenceRecord:
+        with self.__lock:
+            return self._derive_locked(record_id, tenant_id, parents, state, authority)
+
+    def _derive_locked(
         self,
         record_id: str,
         tenant_id: str,
@@ -286,6 +312,21 @@ class EvidenceLedger:
         return quote_bytes
 
     def _bind_synthetic_observation(
+        self,
+        record_id: str,
+        tenant_id: str,
+        digest: str,
+        observation_id: str,
+        imported_at: datetime,
+        *,
+        authority: EvidenceAuthority,
+    ) -> ObservationBinding:
+        with self.__lock:
+            return self._bind_synthetic_observation_locked(
+                record_id, tenant_id, digest, observation_id, imported_at, authority=authority
+            )
+
+    def _bind_synthetic_observation_locked(
         self,
         record_id: str,
         tenant_id: str,
@@ -415,6 +456,21 @@ class EvidenceLedger:
         return self.__records[record.record_id]
 
     def transition(
+        self,
+        record_id: str,
+        tenant_id: str,
+        target: EvidenceState,
+        *,
+        authority: EvidenceAuthority,
+        supporting_spans: tuple[SourceSpan, ...] = (),
+    ) -> EvidenceRecord:
+        with self.__lock:
+            return self._transition_locked(
+                record_id, tenant_id, target,
+                authority=authority, supporting_spans=supporting_spans,
+            )
+
+    def _transition_locked(
         self,
         record_id: str,
         tenant_id: str,

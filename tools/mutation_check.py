@@ -528,6 +528,15 @@ MUTATIONS += (
         "if False:",
         "test_evidence.py::test_binding_quote_budget_counts_receipt_without_partial_insert",
     ),
+    Mutation(
+        "memory-evidence-raw-lock-omitted",
+        "evidence.py",
+        "with self.__lock:\n"
+        "            return self._add_raw_locked("
+        "record_id, tenant_id, source, authority=authority)",
+        "return self._add_raw_locked(record_id, tenant_id, source, authority=authority)",
+        "test_evidence.py::test_concurrent_raw_writes_cannot_both_pass_one_record_budget",
+    ),
 )
 
 

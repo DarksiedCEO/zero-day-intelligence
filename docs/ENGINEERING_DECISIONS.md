@@ -994,3 +994,16 @@ hashes around a contradictory JUnit file; the altered copy is rejected.
 The earlier packets remain historical builder records with this known
 self-check limitation. The corrected packet scripts do not add an
 independent signer or lift the certification hold.
+
+## D095 — Serialize in-memory evidence budget writes
+
+The per-ledger retained-data caps require serialized writes. A same-team
+adversarial review found that two concurrent callers could both pass the
+pre-insert count or byte check before either updated it. A reentrant lock
+now covers raw and derived insertion, observation binding, and transition
+or invalidation writes. A two-thread regression holds a caller after its
+pre-insert check and asserts only one write fits a one-record budget;
+its scheduling deadline was widened after review to avoid a false green on
+a busy host. Focused adjacent tests passed 130/130 on each Python version,
+and owned PostgreSQL evidence integration passed 49/49 on each. This lock
+protects one process-local ledger instance; it is not a distributed lock.

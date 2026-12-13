@@ -1,5 +1,7 @@
 import hashlib
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from threading import Barrier, BrokenBarrierError
 
 import pytest
 from pydantic import ValidationError
@@ -87,6 +89,40 @@ def test_record_budget_includes_derived_records_and_preserves_existing_rows() ->
     assert ledger.get("creative", "tenant") == derived
     assert len(ledger._EvidenceLedger__sources) == 1
     assert ledger._EvidenceLedger__source_bytes == 3
+
+
+def test_concurrent_raw_writes_cannot_both_pass_one_record_budget(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    authority = EvidenceAuthority()
+    ledger = EvidenceLedger(authority, max_records=1)
+    entered = Barrier(2)
+    start = Barrier(3)
+    original_new_id = ledger._new_id
+
+    def pause_after_budget_check(record_id: str) -> None:
+        original_new_id(record_id)
+        try:
+            entered.wait(timeout=5)
+        except BrokenBarrierError:
+            pass
+
+    monkeypatch.setattr(ledger, "_new_id", pause_after_budget_check)
+
+    def write(record_id: str) -> EvidenceRecord:
+        start.wait(timeout=5)
+        return ledger.add_raw(record_id, "tenant", record_id.encode(), authority=authority)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(write, record_id) for record_id in ("first", "second")]
+        start.wait(timeout=5)
+        failures = [future.exception(timeout=10) for future in futures]
+    assert sum(failure is None for failure in failures) == 1
+    assert sum(isinstance(failure, EvidenceDenied) for failure in failures) == 1
+    records = ledger._EvidenceLedger__records
+    sources = ledger._EvidenceLedger__sources
+    assert len(records) == len(sources) == 1
+    assert ledger._EvidenceLedger__source_bytes == len(next(iter(sources.values())))
 
 
 def test_span_quote_budget_rejects_transition_without_partial_update() -> None:
