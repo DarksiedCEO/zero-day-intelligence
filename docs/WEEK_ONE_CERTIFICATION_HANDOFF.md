@@ -3,6 +3,21 @@
 **Status: HELD. Production: NOT_CERTIFIED.** This is an assignment and evidence
 index, not a verdict. Do not promote builder results to independent assurance.
 
+## Current December 13 local-only update
+
+The current tested source is `d360cc69377368806e51d4827d1945bbffb30f09`,
+tree `5a0381f28a383470839d31835180d87e106690ac`. Its retained builder
+evidence records 1,746 unit and 503 selected PostgreSQL tests on each of
+Python 3.12 and 3.14, 117 local replay verifiers per version, 69/69 general
+and 77/77 PostgreSQL mutations caught. The held synthetic integration
+packet is byte-identical across both Python versions. The latest local
+readiness result remains `HELD`/`NOT_CERTIFIED`. See the
+[acceptance matrix](MVP_ACCEPTANCE_MATRIX_2026-12-13.md) and
+[source-bound status](FORTRESS_LAB_STATUS_2026-12-12.md). AEGIS's full
+original local mutation campaign caught 66/68, with two survivors. Qualified
+independent dispatch, protected holdout custody, a distinct signer, hosted
+CI and real licensed/provider-backed execution are still open.
+
 ## Current local-only update
 
 The latest source-bound builder checkpoint is `c1757dd`, tree

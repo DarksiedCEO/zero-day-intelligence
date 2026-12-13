@@ -1,6 +1,28 @@
 # Independent assurance handoff — December 12, 2026 (Pacific)
 
-## Exact local identities
+## December 13 local-only update
+
+The latest source-bound builder checkpoint is
+`d360cc69377368806e51d4827d1945bbffb30f09`, tree
+`5a0381f28a383470839d31835180d87e106690ac`. It has 1,746/1,746
+unit and 503/503 selected PostgreSQL tests on each of Python 3.12 and 3.14,
+117/117 replay verifiers per version, 69/69 general and 77/77 PostgreSQL
+planted defects caught, and a held synthetic integration packet. The local
+readiness result is `LOCAL_BUILDER_EVIDENCE_CONSISTENT`, qualification `HELD`,
+production `NOT_CERTIFIED`. Five retained packet verifiers and 21 altered
+packet controls passed after a complete local bundle was restored in a
+separate checkout. See [the current acceptance matrix](MVP_ACCEPTANCE_MATRIX_2026-12-13.md)
+and [status evidence](FORTRESS_LAB_STATUS_2026-12-12.md).
+
+The full original pinned AEGIS v4 mutation campaign was repeated locally:
+66/68 caught, exit 1, with the two documented survivors. Local AEGIS self-
+tests passed 91 with one platform skip. Neither run establishes independent
+Crew/Red Team activation, reviewer isolation or certification. The held
+domain packet is separate from durable mission admission until a versioned
+owner binding exists. GitHub hosted CI, real licensed data, authorized live
+provider use and a distinct signer remain held. No GitHub action occurred.
+
+## Earlier exact local identities
 
 - Implementation branch: `codex/genesis-implementation`.
 - Tested implementation commit: `830b4fd0ab8f8eb7d18827db8cabfc1b4512a646`.
