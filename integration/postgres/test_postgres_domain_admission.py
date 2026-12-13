@@ -137,6 +137,14 @@ def test_owned_table_reopens_and_rejects_malformed_sql_rows(owner):
     )
     assert owner.historical("tenant", "mission") is None
     with owner.config.connect() as db:
+        # Give the body-bound probe a valid parent so the FK cannot mask it.
+        db.execute(
+            sql.SQL(
+                "INSERT INTO {} (tenant,mission,forecast,forecast_sha256) "
+                "VALUES (%s,%s,%s,%s)"
+            ).format(sql.Identifier(owner.schema, "forecast_books")),
+            ("tenant", "mission", "{}", "a" * 64),
+        )
         for tenant, mission, body, digest in (
             ("invalid scope", "mission", "{}", "a" * 64),
             ("tenant", "invalid scope", "{}", "a" * 64),

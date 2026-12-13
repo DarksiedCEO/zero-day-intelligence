@@ -1349,3 +1349,13 @@ evidence, forecast, admission order. Native tests cover revocation, source
 retraction and the competing retraction lock sequence. The returned HELD
 receipt is a point-in-time local observation, never a transferable capability
 or qualification. Historical reads alone cannot authorize current use.
+
+## D123 — Repair the empty-body mutation detector's parent fixture
+
+The first 90-defect PostgreSQL campaign at source `2118714` caught 89 and
+classified the empty-body mutation as inconclusive. Its test expected a body
+constraint failure, but the new admission foreign key rejected the same row
+first because the forecast parent was absent. The detector now inserts a
+parent forecast before probing the malformed admission row, so the body
+constraint is the deciding control. The failed campaign remains recorded;
+only a new exact-revision run can establish a caught mutation.
