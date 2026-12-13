@@ -19,6 +19,7 @@ from zero_day.sports import (
     SportsOutcomeSample,
     SportsResolvedCase,
     freeze_sports,
+    parse_synthetic_sports_case,
     resolve_sports,
     sports_sample_from_sources,
 )
@@ -195,6 +196,37 @@ def test_source_byte_parser_binds_exact_public_synthetic_bytes():
     )
     assert changed.sha256() != sample.sha256()
     assert changed.cases[0].baseline_probability == 0.5
+
+
+def test_single_case_parser_matches_aggregate_intake_and_exact_byte_identity():
+    raw = source_bytes("a", quote_at=START - timedelta(minutes=30),
+                       event_start=START + timedelta(hours=2))
+    case = parse_synthetic_sports_case(raw)
+    aggregate = sports_sample_from_sources(
+        (raw,), tenant_id="lab", mission_id="sports-public",
+        forecast_at=START, cutoff=START + timedelta(hours=1),
+    )
+    assert case == aggregate.cases[0]
+    assert case.source_sha256 == hashlib.sha256(raw).hexdigest()
+    assert parse_synthetic_sports_case(raw + b" ").source_sha256 != case.source_sha256
+
+
+@pytest.mark.parametrize("raw", [
+    b'{"format_version":true,"synthetic":true,"case_id":"a",'
+    b'"quote_at":"2026-12-06T11:00:00Z","event_start":"2026-12-06T14:00:00Z",'
+    b'"baseline_probability":0.4}',
+    b'{"format_version":1,"synthetic":true,"case_id":"a",'
+    b'"quote_at":"2026-12-06T11:00:00Z","event_start":"2026-12-06T14:00:00Z",'
+    b'"baseline_probability":0.4,"outcome":1}',
+    b'{"format_version":1,"synthetic":true,"case_id":"a",'
+    b'"quote_at":"2026-12-06T11:00:00Z","event_start":"2026-12-06T14:00:00Z",'
+    b'"baseline_probability":NaN}',
+    b'not-json',
+    b'x' * 16_385,
+])
+def test_single_case_parser_denies_untrusted_or_oversized_source(raw):
+    with pytest.raises(SportsIntakeDenied):
+        parse_synthetic_sports_case(raw)
 
 
 @pytest.mark.parametrize("raw", [

@@ -129,6 +129,33 @@ class SportsForecastSample(_Contract):
         return hashlib.sha256(canonical(content).encode()).hexdigest()
 
 
+def parse_synthetic_sports_case(raw: bytes) -> SportsForecastCase:
+    """Parse one closed synthetic case and bind its exact source bytes.
+
+    This is a local byte parser, not an owner-issued evidence reference.
+    """
+    if type(raw) is not bytes or not 1 <= len(raw) <= MAX_SPORTS_SOURCE_BYTES:
+        raise SportsIntakeDenied("bounded exact sports source bytes required")
+    fields = {"format_version", "synthetic", "case_id", "event_start", "quote_at",
+              "baseline_probability"}
+    try:
+        parsed = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_pairs,
+                            parse_constant=_reject_constant)
+        if (type(parsed) is not dict or set(parsed) != fields
+                or type(parsed["format_version"]) is not int
+                or parsed["format_version"] != 1 or parsed["synthetic"] is not True):
+            raise SportsIntakeDenied("closed public synthetic sports source required")
+        return SportsForecastCase.model_validate_json(json.dumps({
+            "case_id": parsed["case_id"], "event_start": parsed["event_start"],
+            "quote_at": parsed["quote_at"],
+            "baseline_probability": parsed["baseline_probability"],
+            "source_sha256": hashlib.sha256(raw).hexdigest(),
+        }, allow_nan=False))
+    except (UnicodeError, ValueError, TypeError, RecursionError, OverflowError,
+            ValidationError) as exc:
+        raise SportsIntakeDenied("invalid public synthetic sports source") from exc
+
+
 def sports_sample_from_sources(
     sources: tuple[bytes, ...], *, tenant_id: str, mission_id: str,
     cutoff: datetime, forecast_at: datetime,
@@ -142,31 +169,13 @@ def sports_sample_from_sources(
         raise SportsIntakeDenied("one to 64 exact synthetic sources required")
     total = 0
     cases = []
-    fields = {"format_version", "synthetic", "case_id", "event_start", "quote_at",
-              "baseline_probability"}
     for raw in sources:
-        if type(raw) is not bytes or not 1 <= len(raw) <= MAX_SPORTS_SOURCE_BYTES:
+        if type(raw) is not bytes:
             raise SportsIntakeDenied("bounded exact sports source bytes required")
         total += len(raw)
         if total > MAX_SPORTS_SOURCE_TOTAL_BYTES:
             raise SportsIntakeDenied("synthetic sports source total exceeds capacity")
-        try:
-            parsed = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_pairs,
-                                parse_constant=_reject_constant)
-            if (type(parsed) is not dict or set(parsed) != fields
-                    or type(parsed["format_version"]) is not int
-                    or parsed["format_version"] != 1 or parsed["synthetic"] is not True):
-                raise SportsIntakeDenied("closed public synthetic sports source required")
-            case = SportsForecastCase.model_validate_json(json.dumps({
-                "case_id": parsed["case_id"], "event_start": parsed["event_start"],
-                "quote_at": parsed["quote_at"],
-                "baseline_probability": parsed["baseline_probability"],
-                "source_sha256": hashlib.sha256(raw).hexdigest(),
-            }, allow_nan=False))
-        except (UnicodeError, ValueError, TypeError, RecursionError, OverflowError,
-                ValidationError) as exc:
-            raise SportsIntakeDenied("invalid public synthetic sports source") from exc
-        cases.append(case)
+        cases.append(parse_synthetic_sports_case(raw))
     try:
         return SportsForecastSample(
             tenant_id=tenant_id, mission_id=mission_id, cutoff=cutoff,
