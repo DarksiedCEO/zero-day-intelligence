@@ -316,7 +316,7 @@ def test_preparation_dispatch_pg_catalog_preserves_prior_and_collects_detectors(
         [asdict(m) for m in module.MUTATIONS[:44]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "90f41b7e322981dc6f52062d244cb7e61028c5672cd7420b6c1eaeb9d687d25b"
+        "8b1ca6e4d68db133e338fa5b6fe951dffbc47736d22dfae4fe11649ece77019e"
     )
     additions = [m for m in module.MUTATIONS if m.name.startswith("preparation-dispatch-")]
     assert {m.name for m in additions} == {
@@ -349,7 +349,7 @@ def test_completion_dispatch_catalog_preserves_prior_and_collects_detectors(tmp_
         [asdict(m) for m in module.MUTATIONS[:47]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "bb24350fb43177115ff63e6cb480d49a17ce54abb7c02a001011206bd8859bfe"
+        "597a29d44bb6967fd9a928087092e969fcccd110b319de16b17e35007c8e14b7"
     )
     additions = module.MUTATIONS[47:51]
     assert {m.name for m in additions} == {
@@ -383,7 +383,7 @@ def test_queue_inspection_catalog_preserves_prior_and_collects_detectors(tmp_pat
         [asdict(m) for m in module.MUTATIONS[:51]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "0547085d93d36dd290f60e82b9791ec6196a5f0cc99299e4026c00869363a4f3"
+        "c489f727d1bb7922ace1b8698765b880613d325772f884208a5a26664132e491"
     )
     additions = module.MUTATIONS[51:53]
     assert {m.name for m in additions} == {
@@ -419,7 +419,7 @@ def test_reconciliation_catalog_preserves_prior_and_collects_detectors(tmp_path)
         [asdict(m) for m in module.MUTATIONS[:53]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "be7ac1f31cc86207bd54e8c90c45bdf410966229daac37bf6cdb4abadf16e893"
+        "db7c74e2bbaf04a39f4f139f0d11262c2505585dfba12219ecf5dc81fc877c12"
     )
     additions = module.MUTATIONS[53:55]
     assert {m.name for m in additions} == {
@@ -451,7 +451,7 @@ def test_evidence_catalog_preserves_prior_and_collects_detectors(tmp_path):
         [asdict(m) for m in module.MUTATIONS[:55]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "80be15d747489c68b44d37578daf630308e1de12da5379891f899042c3d17064"
+        "621cf9531f6ca37f01733d4b7012e185f8ca30f6c1483d5a799fe778bd4f0910"
     )
     additions = module.MUTATIONS[55:59]
     assert {m.name for m in additions} == {
@@ -489,7 +489,7 @@ def test_forecast_catalog_preserves_prior_and_collects_detectors(tmp_path):
         [asdict(m) for m in module.MUTATIONS[:59]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "7bcc2fce0e157c5466d822a3e2c90ac4784dd603490e5050e5fc450d93eae961"
+        "1002a0885f5a3e746cb582a113eb8846df2e991e457da38d131c587d3f2276d6"
     )
     additions = module.MUTATIONS[59:63]
     assert {m.name for m in additions} == {
@@ -523,7 +523,7 @@ def test_ledger_catalog_preserves_prior_and_collects_detectors(tmp_path):
         [asdict(m) for m in module.MUTATIONS[:63]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "9217565ed4a393aba66c33247d394d9b2c722f0ae379d9a58ab49f3eddf18d6d"
+        "a00a8dbce7697a0607c8b2ea2d756b907327b30b7bcf63938e998023f2c20e6a"
     )
     additions = module.MUTATIONS[63:]
     assert {m.name for m in additions} == {

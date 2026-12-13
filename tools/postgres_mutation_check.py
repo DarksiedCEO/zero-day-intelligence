@@ -398,8 +398,8 @@ MUTATIONS += (
     Mutation(
         "durable-admission-index-shape-ignored",
         "durable_source_gate.py",
-        "return columns, rules, indexes",
-        "return columns, rules, []",
+        "if template_shape != _shape(db, relation):",
+        "if template_shape[:2] != _shape(db, relation)[:2]:",
         "../integration/postgres/test_durable_source_gate.py::"
         "test_reopen_checks_guard_coverage_and_exact_primary_index[extra_unique_index]",
     ),
