@@ -1,5 +1,6 @@
 """Forecast freezing uses only public synthetic cases and fresh owned PostgreSQL."""
 
+import hashlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta, timezone
 from uuid import uuid4
@@ -22,7 +23,7 @@ from zero_day.forecast_book import (
     forecast_digest,
 )
 from zero_day.postgres import PostgresScopeError, PostgresUnavailable
-from zero_day.postgres_forecast_book import PostgresForecastBook
+from zero_day.postgres_forecast_book import PostgresForecastBook, _forecast_shape
 
 CUTOFF = datetime(2026, 11, 28, 12, tzinfo=UTC)
 FROZEN_AT = CUTOFF - timedelta(minutes=5)
@@ -196,6 +197,78 @@ def test_forecast_schema_drift_rejection_preserves_existing_rows(book):
                 sql.Identifier(store.schema, "forecast_books")
             )
         )
+    with pytest.raises(ForecastBookDenied, match="unexpected forecast table shape"):
+        PostgresForecastBook(
+            store.config, schema=store.schema,
+            submission_authority=SubmissionAuthority(),
+            resolution_authority=ResolutionAuthority(),
+            scoring_authority=ScoringAuthority(),
+        )
+    assert rows(store) == before
+
+
+@pytest.mark.parametrize("fault", ["default", "check", "index_expression", "index_predicate"])
+def test_oversized_forecast_expression_rejected_without_rendering_or_repair(book, fault):
+    store, submit, _, _ = book
+    store.submit(forecast(), authority=submit, now=CUTOFF)
+    before = rows(store)
+    value = "".join(hashlib.sha256(str(i).encode()).hexdigest() for i in range(400))
+    table = sql.Identifier(store.schema, "forecast_books")
+    relation = store.schema + ".forecast_books"
+    with store.config.connect() as db:
+        if fault == "default":
+            db.execute(
+                sql.SQL("ALTER TABLE {} ALTER COLUMN forecast_sha256 SET DEFAULT md5({})")
+                .format(table, sql.Literal(value))
+            )
+            size = db.execute(
+                "SELECT pg_column_size(d.adbin) FROM pg_attrdef d "
+                "JOIN pg_attribute a ON (a.attrelid,a.attnum)=(d.adrelid,d.adnum) "
+                "WHERE d.adrelid=to_regclass(%s) AND a.attname='forecast_sha256'",
+                (relation,),
+            ).fetchone()
+        elif fault == "check":
+            db.execute(
+                sql.SQL("ALTER TABLE {} ADD CONSTRAINT oversized "
+                        "CHECK(length(tenant || {})>0)")
+                .format(table, sql.Literal(value))
+            )
+            size = db.execute(
+                "SELECT pg_column_size(conbin) FROM pg_constraint "
+                "WHERE conrelid=to_regclass(%s) AND conname='oversized'",
+                (relation,),
+            ).fetchone()
+        elif fault == "index_expression":
+            db.execute(
+                sql.SQL("CREATE INDEX oversized ON {} ((length(tenant || {})))")
+                .format(table, sql.Literal(value))
+            )
+            size = db.execute(
+                "SELECT pg_column_size(indexprs) FROM pg_index "
+                "WHERE indexrelid=to_regclass(%s)",
+                (store.schema + ".oversized",),
+            ).fetchone()
+        else:
+            db.execute(
+                sql.SQL("CREATE INDEX oversized ON {} (tenant) "
+                        "WHERE length(tenant || {})>0")
+                .format(table, sql.Literal(value))
+            )
+            size = db.execute(
+                "SELECT pg_column_size(indpred) FROM pg_index "
+                "WHERE indexrelid=to_regclass(%s)",
+                (store.schema + ".oversized",),
+            ).fetchone()
+        assert size is not None and size[0] > 8192
+        oid = db.execute("SELECT to_regclass(%s)::oid", (relation,)).fetchone()[0]
+        shape = _forecast_shape(db, oid)
+        if fault == "default":
+            assert next(row for row in shape[0] if row[1] == "forecast_sha256")[7] is None
+        elif fault == "check":
+            assert next(row for row in shape[1] if row[0] == "c" and row[2] is None)[2] is None
+        else:
+            field = 14 if fault == "index_expression" else 15
+            assert next(row for row in shape[2] if row[4] is False)[field] is None
     with pytest.raises(ForecastBookDenied, match="unexpected forecast table shape"):
         PostgresForecastBook(
             store.config, schema=store.schema,

@@ -945,3 +945,25 @@ native process controls INCONCLUSIVE. With native permissions, a clean-pin
 run killed 49/49. The PostgreSQL catalog was retargeted for the ledger
 column grant query and its clean-pin campaign killed 74/74. Both campaigns
 are same-team calibration, not independent assurance.
+
+## D091 — Bound evidence catalog expression inputs before rendering
+
+At `ae899d0`, the PostgreSQL evidence journal and heads startup comparison
+checks stored expression size before rendering defaults, CHECKs, index
+expressions and predicates, and reuses the selected CHECK expression for
+sorting. Four oversized-expression regressions assert guarded null output,
+fail-closed reopen and preserved journal rows. The focused owned
+PostgreSQL evidence suite passed 49/49 on each Python version. A same-team
+read-only review found no material issue. Stored expression size does not
+strictly bound deparse CPU or expansion; the database statement timeout
+and returned-text cap remain relevant.
+
+## D092 — Bound forecast catalog expression inputs before rendering
+
+The PostgreSQL forecast book startup comparison checks stored expression
+size before rendering defaults, CHECKs, index expressions and predicates.
+Four oversized-expression regressions assert guarded null output,
+fail-closed reopen and preservation of existing rows. Its focused
+PostgreSQL suite passed 55/55 on Python 3.12 and 3.14. A same-team read-only
+review found no material issue. This guard limits stored expression size,
+not deparse CPU or output expansion for compact expressions.

@@ -59,7 +59,8 @@ def _forecast_shape(db: Any, relation: int) -> tuple[Any, Any, Any]:
             WHERE a.attrelid=%s AND a.attnum>0 LIMIT 7
         )
         SELECT attnum,attname,atttypid,atttypmod,attnotnull,attcollation,
-               atthasdef,left(pg_get_expr(adbin,adrelid),8193),
+               atthasdef,CASE WHEN pg_column_size(adbin)<=8192
+                   THEN left(pg_get_expr(adbin,adrelid),8193) END,
                attidentity,attgenerated,attisdropped,attacl IS NULL
         FROM bounded ORDER BY attnum
         """,
@@ -72,9 +73,10 @@ def _forecast_shape(db: Any, relation: int) -> tuple[Any, Any, Any]:
                    convalidated,connoinherit,conenforced
             FROM pg_constraint WHERE conrelid=%s LIMIT 9
         )
-        SELECT contype,conkey,left(pg_get_expr(conbin,conrelid),8193),
+        SELECT contype,conkey,CASE WHEN pg_column_size(conbin)<=8192
+                   THEN left(pg_get_expr(conbin,conrelid),8193) END,
                condeferrable,condeferred,convalidated,connoinherit,conenforced
-        FROM bounded ORDER BY contype,conkey,left(pg_get_expr(conbin,conrelid),8193)
+        FROM bounded ORDER BY 1,2,3
         """,
         (relation,),
     ).fetchall()
@@ -87,8 +89,11 @@ def _forecast_shape(db: Any, relation: int) -> tuple[Any, Any, Any]:
         SELECT indnatts,indnkeyatts,indisunique,indnullsnotdistinct,indisprimary,
                indisexclusion,indimmediate,indisvalid,indisready,indislive,
                indkey::smallint[],indclass::oid[],indcollation::oid[],
-               indoption::smallint[],left(pg_get_expr(indexprs,indrelid),8193),
-               left(pg_get_expr(indpred,indrelid),8193),relam
+               indoption::smallint[],
+               CASE WHEN pg_column_size(indexprs)<=8192
+                   THEN left(pg_get_expr(indexprs,indrelid),8193) END,
+               CASE WHEN pg_column_size(indpred)<=8192
+                   THEN left(pg_get_expr(indpred,indrelid),8193) END,relam
         FROM bounded ORDER BY indisprimary DESC,indexrelid
         """,
         (relation,),
