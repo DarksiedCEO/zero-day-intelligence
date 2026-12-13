@@ -815,10 +815,10 @@ MUTATIONS += (
         "test_extra_column_rejected_on_reopen",
     ),
     Mutation(
-        "domain-admission-body-bound-omitted",
+        "domain-admission-empty-body-admitted",
         "postgres_domain_admission.py",
         '    "CHECK(octet_length(body) BETWEEN 1 AND 131072), "\n',
-        "",
+        '    "CHECK(octet_length(body) BETWEEN 0 AND 131072), "\n',
         "../integration/postgres/test_postgres_domain_admission.py::"
         "test_owned_table_reopens_and_rejects_malformed_sql_rows",
     ),

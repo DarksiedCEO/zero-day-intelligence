@@ -672,7 +672,7 @@ def test_domain_admission_catalog_preserves_prior_and_collects_detectors(tmp_pat
     additions = module.MUTATIONS[86:]
     assert {m.name for m in additions} == {
         "domain-admission-table-shape-comparison-omitted",
-        "domain-admission-body-bound-omitted",
+        "domain-admission-empty-body-admitted",
     }
     root = Path(__file__).resolve().parents[1]
     for mutation in additions:
