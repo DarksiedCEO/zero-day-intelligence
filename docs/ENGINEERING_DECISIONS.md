@@ -967,3 +967,17 @@ fail-closed reopen and preservation of existing rows. Its focused
 PostgreSQL suite passed 55/55 on Python 3.12 and 3.14. A same-team read-only
 review found no material issue. This guard limits stored expression size,
 not deparse CPU or output expansion for compact expressions.
+
+## D093 — Bound retained payloads in the transient evidence ledger
+
+The controller-owned in-memory evidence ledger now defaults to at most
+4,096 records, 64 MiB of distinct tenant/source bytes and 64 MiB of retained
+span quote bytes, including observation binding receipts. Callers can lower
+these limits but cannot raise them beyond the hard ceilings. New records,
+source bytes, transitions and bindings check their relevant budget before
+storage changes. Repeated registrations of the same source within one tenant
+reuse the stored bytes. Focused evidence and adjacent import/binding tests
+passed 129/129 on each Python version; same-team read-only review found no
+material bypass or partial insertion. Four new mutation controls target the
+record, source and two quote guards. These limits bound retained payloads,
+not exact Python process memory, temporary allocations or CPU time.

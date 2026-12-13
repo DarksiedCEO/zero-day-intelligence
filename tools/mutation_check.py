@@ -499,6 +499,38 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "memory-evidence-record-cap-omitted",
+        "evidence.py",
+        "if len(self.__records) >= self.__max_records:",
+        "if False:",
+        "test_evidence.py::test_record_budget_includes_derived_records_and_preserves_existing_rows",
+    ),
+    Mutation(
+        "memory-evidence-source-byte-cap-omitted",
+        "evidence.py",
+        "if new_source and len(source) > self.__max_source_bytes - self.__source_bytes:",
+        "if False:",
+        "test_evidence.py::test_raw_source_budget_counts_distinct_tenant_sources_without_partial_insert",
+    ),
+    Mutation(
+        "memory-evidence-span-quote-cap-omitted",
+        "evidence.py",
+        "if quote_bytes > self.__max_span_quote_bytes - self.__span_quote_bytes:",
+        "if False:",
+        "test_evidence.py::test_span_quote_budget_rejects_transition_without_partial_update",
+    ),
+    Mutation(
+        "memory-evidence-binding-quote-cap-omitted",
+        "evidence.py",
+        "if len(raw) > self.__max_span_quote_bytes - self.__span_quote_bytes:",
+        "if False:",
+        "test_evidence.py::test_binding_quote_budget_counts_receipt_without_partial_insert",
+    ),
+)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

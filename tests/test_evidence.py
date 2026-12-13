@@ -1,4 +1,5 @@
 import hashlib
+from datetime import UTC, datetime
 
 import pytest
 from pydantic import ValidationError
@@ -35,6 +36,122 @@ def test_raw_rejects_empty_oversized_or_coerced_source(source: object) -> None:
     ledger, authority = setup_ledger()
     with pytest.raises(EvidenceDenied):
         ledger.add_raw("r", "t", source, authority=authority)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("limit", [0, -1, True, 1.0, "2", 4097])
+def test_record_limit_configuration_is_strict_and_bounded(limit: object) -> None:
+    with pytest.raises(EvidenceDenied, match="record limit"):
+        EvidenceLedger(EvidenceAuthority(), max_records=limit)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("limit", [0, -1, True, 1.0, "2", 64 * 1024 * 1024 + 1])
+def test_source_byte_limit_configuration_is_strict_and_bounded(limit: object) -> None:
+    with pytest.raises(EvidenceDenied, match="source byte limit"):
+        EvidenceLedger(EvidenceAuthority(), max_source_bytes=limit)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("limit", [0, -1, True, 1.0, "2", 64 * 1024 * 1024 + 1])
+def test_span_quote_limit_configuration_is_strict_and_bounded(limit: object) -> None:
+    with pytest.raises(EvidenceDenied, match="span quote byte limit"):
+        EvidenceLedger(EvidenceAuthority(), max_span_quote_bytes=limit)  # type: ignore[arg-type]
+
+
+def test_raw_source_budget_counts_distinct_tenant_sources_without_partial_insert() -> None:
+    authority = EvidenceAuthority()
+    ledger = EvidenceLedger(authority, max_records=5, max_source_bytes=6)
+    first = ledger.add_raw("first", "tenant-a", b"abc", authority=authority)
+    ledger.add_raw("duplicate", "tenant-a", b"abc", authority=authority)
+    second = ledger.add_raw("second", "tenant-a", b"def", authority=authority)
+    assert first.source_sha256 != second.source_sha256
+    with pytest.raises(EvidenceDenied, match="source byte limit"):
+        ledger.add_raw("blocked", "tenant-b", b"abc", authority=authority)
+    with pytest.raises(EvidenceDenied, match="record unavailable"):
+        ledger.get("blocked", "tenant-b")
+    assert len(ledger._EvidenceLedger__records) == 3
+    assert len(ledger._EvidenceLedger__sources) == 2
+    assert ledger._EvidenceLedger__source_bytes == 6
+    # A rejected cross-tenant copy cannot consume the remaining record slot.
+    ledger.add_hypothesis("derived", "tenant-a", ("first",), authority=authority)
+
+
+def test_record_budget_includes_derived_records_and_preserves_existing_rows() -> None:
+    authority = EvidenceAuthority()
+    ledger = EvidenceLedger(authority, max_records=2, max_source_bytes=10)
+    original = ledger.add_raw("raw", "tenant", b"abc", authority=authority)
+    derived = ledger.add_creative("creative", "tenant", ("raw",), authority=authority)
+    with pytest.raises(EvidenceDenied, match="record limit"):
+        ledger.add_raw("blocked", "tenant", b"def", authority=authority)
+    with pytest.raises(EvidenceDenied, match="record limit"):
+        ledger.add_hypothesis("blocked-h", "tenant", ("raw",), authority=authority)
+    assert ledger.get("raw", "tenant") == original
+    assert ledger.get("creative", "tenant") == derived
+    assert len(ledger._EvidenceLedger__sources) == 1
+    assert ledger._EvidenceLedger__source_bytes == 3
+
+
+def test_span_quote_budget_rejects_transition_without_partial_update() -> None:
+    authority = EvidenceAuthority()
+    ledger = EvidenceLedger(authority, max_span_quote_bytes=6)
+    for record_id, source in (("first", b"abc"), ("second", b"def"), ("third", b"ghi")):
+        raw = ledger.add_raw(record_id, "tenant", source, authority=authority)
+        ledger.transition(
+            record_id, "tenant", EvidenceState.PROVENANCE_RESOLVED, authority=authority
+        )
+        span = SourceSpan(source_sha256=raw.source_sha256, start=0, end=3, quote=source.decode())
+        if record_id == "third":
+            before = ledger.get(record_id, "tenant")
+            with pytest.raises(EvidenceDenied, match="span quote byte limit"):
+                ledger.transition(
+                    record_id, "tenant", EvidenceState.SOURCE_REPORTED,
+                    supporting_spans=(span,), authority=authority,
+                )
+            assert ledger.get(record_id, "tenant") == before
+        else:
+            ledger.transition(
+                record_id, "tenant", EvidenceState.SOURCE_REPORTED,
+                supporting_spans=(span,), authority=authority,
+            )
+    assert ledger._EvidenceLedger__span_quote_bytes == 6
+
+
+def test_binding_quote_budget_counts_receipt_without_partial_insert() -> None:
+    source = (
+        b'{"format_version":1,"synthetic":true,"statement":"hello",'
+        b'"value":0.5,"baseline_probability":1}'
+    )
+    authority = EvidenceAuthority()
+    ledger = EvidenceLedger(authority, max_span_quote_bytes=2 * len(source) - 1)
+    raw = ledger.add_raw("raw", "tenant", source, authority=authority)
+    ledger.transition("raw", "tenant", EvidenceState.PROVENANCE_RESOLVED, authority=authority)
+    span = SourceSpan(
+        source_sha256=raw.source_sha256, start=0, end=len(source), quote=source.decode()
+    )
+    reported = ledger.transition(
+        "raw", "tenant", EvidenceState.SOURCE_REPORTED,
+        supporting_spans=(span,), authority=authority,
+    )
+    with pytest.raises(EvidenceDenied, match="span quote byte limit"):
+        ledger._bind_synthetic_observation(
+            "raw", "tenant", raw.source_sha256, "observation",
+            datetime(2026, 11, 29, tzinfo=UTC), authority=authority,
+        )
+    assert ledger.get("raw", "tenant") == reported
+    assert ledger._EvidenceLedger__span_quote_bytes == len(source)
+    with pytest.raises(EvidenceDenied, match="binding unavailable"):
+        ledger.historical_binding("raw", "tenant", authority=authority)
+
+    allowed = EvidenceLedger(authority, max_span_quote_bytes=2 * len(source))
+    allowed.add_raw("raw", "tenant", source, authority=authority)
+    allowed.transition("raw", "tenant", EvidenceState.PROVENANCE_RESOLVED, authority=authority)
+    allowed.transition(
+        "raw", "tenant", EvidenceState.SOURCE_REPORTED,
+        supporting_spans=(span,), authority=authority,
+    )
+    allowed._bind_synthetic_observation(
+        "raw", "tenant", raw.source_sha256, "observation",
+        datetime(2026, 11, 29, tzinfo=UTC), authority=authority,
+    )
+    assert allowed._EvidenceLedger__span_quote_bytes == 2 * len(source)
 
 
 def test_factual_progression_checks_exact_utf8_byte_span() -> None:

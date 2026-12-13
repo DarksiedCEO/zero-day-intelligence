@@ -11,6 +11,9 @@ from zero_day.ledger import canonical
 from zero_day.temporal import LosslessAwareDatetime
 
 Digest = Annotated[str, Field(min_length=64, max_length=64, pattern=r"^[a-f0-9]+$")]
+_MAX_RECORDS = 4096
+_MAX_SOURCE_BYTES = 64 * 1024 * 1024
+_MAX_SPAN_QUOTE_BYTES = 64 * 1024 * 1024
 
 
 class EvidenceDenied(ValueError):
@@ -111,10 +114,31 @@ class EvidenceLedger:
     registered source enters through add_raw, which hashes the actual bytes.
     """
 
-    def __init__(self, authority: EvidenceAuthority) -> None:
+    def __init__(
+        self,
+        authority: EvidenceAuthority,
+        *,
+        max_records: int = _MAX_RECORDS,
+        max_source_bytes: int = _MAX_SOURCE_BYTES,
+        max_span_quote_bytes: int = _MAX_SPAN_QUOTE_BYTES,
+    ) -> None:
         if type(authority) is not EvidenceAuthority:
             raise EvidenceDenied("explicit controller authority required")
+        if type(max_records) is not int or not 1 <= max_records <= _MAX_RECORDS:
+            raise EvidenceDenied("invalid evidence record limit")
+        if type(max_source_bytes) is not int or not 1 <= max_source_bytes <= _MAX_SOURCE_BYTES:
+            raise EvidenceDenied("invalid registered source byte limit")
+        if (
+            type(max_span_quote_bytes) is not int
+            or not 1 <= max_span_quote_bytes <= _MAX_SPAN_QUOTE_BYTES
+        ):
+            raise EvidenceDenied("invalid retained span quote byte limit")
         self.__authority = authority
+        self.__max_records = max_records
+        self.__max_source_bytes = max_source_bytes
+        self.__source_bytes = 0
+        self.__max_span_quote_bytes = max_span_quote_bytes
+        self.__span_quote_bytes = 0
         self.__bindings: dict[tuple[str, str], BoundObservationReceipt] = {}
         self.__records: dict[str, EvidenceRecord] = {}
         self.__sources: dict[tuple[str, str], bytes] = {}
@@ -136,6 +160,8 @@ class EvidenceLedger:
     def _new_id(self, record_id: str) -> None:
         if record_id in self.__records:
             raise EvidenceDenied("record id already exists")
+        if len(self.__records) >= self.__max_records:
+            raise EvidenceDenied("evidence record limit exhausted")
 
     def add_raw(
         self,
@@ -159,7 +185,13 @@ class EvidenceLedger:
             supporting_spans=(),
             version=1,
         )
-        self.__sources[(tenant_id, digest)] = source
+        source_key = (record.tenant_id, digest)
+        new_source = source_key not in self.__sources
+        if new_source and len(source) > self.__max_source_bytes - self.__source_bytes:
+            raise EvidenceDenied("registered source byte limit exhausted")
+        if new_source:
+            self.__sources[source_key] = source
+            self.__source_bytes += len(source)
         self.__records[record_id] = record
         return record
 
@@ -232,10 +264,11 @@ class EvidenceLedger:
             raise EvidenceDenied("registered source provenance is unavailable")
         return source
 
-    def _validate_spans(self, record: EvidenceRecord, spans: tuple[SourceSpan, ...]) -> None:
+    def _validate_spans(self, record: EvidenceRecord, spans: tuple[SourceSpan, ...]) -> int:
         source = self._registered_source(record)
         if not isinstance(spans, tuple) or not 1 <= len(spans) <= 64:
             raise EvidenceDenied("one or more exact source spans required")
+        quote_bytes = 0
         for span in spans:
             if not isinstance(span, SourceSpan) or span.source_sha256 != record.source_sha256:
                 raise EvidenceDenied("span must identify this registered source")
@@ -249,6 +282,8 @@ class EvidenceLedger:
                 raise EvidenceDenied("source quote must be UTF-8") from exc
             if span.end > len(source) or source[span.start : span.end] != quoted:
                 raise EvidenceDenied("quote does not match exact source bytes")
+            quote_bytes += len(quoted)
+        return quote_bytes
 
     def _bind_synthetic_observation(
         self,
@@ -284,6 +319,8 @@ class EvidenceLedger:
             imported_at=imported_at,
         )
         raw = self._registered_source(record)
+        if len(raw) > self.__max_span_quote_bytes - self.__span_quote_bytes:
+            raise EvidenceDenied("retained span quote byte limit exhausted")
         parsed = parse_source(raw, digest)
         span = SourceSpan(source_sha256=digest, start=0, end=len(raw), quote=raw.decode("utf-8"))
         if record.supporting_spans != (span,):
@@ -294,13 +331,15 @@ class EvidenceLedger:
             binding_format=1,
             observation_sha256=observation_digest(observation),
         )
-        self.__bindings[key] = BoundObservationReceipt(
+        receipt = BoundObservationReceipt(
             **binding.model_dump(),
             importer_format=2,
             qualification="UNQUALIFIED_LABORATORY",
             observation=observation,
             span=span,
         )
+        self.__bindings[key] = receipt
+        self.__span_quote_bytes += len(raw)
         return binding
 
     def historical_binding(
@@ -397,6 +436,7 @@ class EvidenceLedger:
         if record.state in {EvidenceState.CONTESTED, EvidenceState.UNKNOWN}:
             if target is not EvidenceState.REJECTED:
                 raise EvidenceDenied("disputed evidence requires fresh external support")
+        quote_bytes = 0
         if target is EvidenceState.PROVENANCE_RESOLVED and record.state is EvidenceState.RAW:
             self._registered_source(record)
             if supporting_spans:
@@ -405,7 +445,9 @@ class EvidenceLedger:
             target is EvidenceState.SOURCE_REPORTED
             and record.state is EvidenceState.PROVENANCE_RESOLVED
         ):
-            self._validate_spans(record, supporting_spans)
+            quote_bytes = self._validate_spans(record, supporting_spans)
+            if quote_bytes > self.__max_span_quote_bytes - self.__span_quote_bytes:
+                raise EvidenceDenied("retained span quote byte limit exhausted")
         elif target in {EvidenceState.UNKNOWN, EvidenceState.REJECTED}:
             if supporting_spans:
                 raise EvidenceDenied("nonfactual transition does not accept source spans")
@@ -420,6 +462,8 @@ class EvidenceLedger:
             }
         )
         self.__records[record_id] = updated
+        if target is EvidenceState.SOURCE_REPORTED:
+            self.__span_quote_bytes += quote_bytes
         return updated
 
     def retract(
