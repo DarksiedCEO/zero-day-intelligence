@@ -597,6 +597,42 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "ledger-table-grant-check-omitted",
+        "postgres.py",
+        "AND NOT c.relhasrules AND c.relacl IS NULL",
+        "AND NOT c.relhasrules",
+        "../integration/postgres/test_ledger.py::"
+        "test_reopen_rejects_ledger_relation_drift_without_repair[table_grant-missions]",
+    ),
+    Mutation(
+        "ledger-column-grant-check-omitted",
+        "postgres.py",
+        "attidentity,attgenerated,attisdropped,attacl IS NULL",
+        "attidentity,attgenerated,attisdropped,TRUE",
+        "../integration/postgres/test_ledger.py::"
+        "test_reopen_rejects_ledger_relation_drift_without_repair[column_grant-missions]",
+    ),
+    Mutation(
+        "ledger-table-shape-comparison-omitted",
+        "postgres.py",
+        "if actual_shape != template_shape:",
+        "if False:",
+        "../integration/postgres/test_ledger.py::"
+        "test_reopen_rejects_ledger_relation_drift_without_repair[column-missions]",
+    ),
+    Mutation(
+        "ledger-trigger-check-omitted",
+        "postgres.py",
+        "AND (NOT t.tgisinternal OR t.tgenabled!='O')",
+        "AND FALSE",
+        "../integration/postgres/test_ledger.py::"
+        "test_reopen_rejects_ledger_relation_drift_without_repair[trigger-missions]",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):
