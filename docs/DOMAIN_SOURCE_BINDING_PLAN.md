@@ -1,6 +1,23 @@
 # Domain source binding prerequisite for the functional MVP
 
-Status: **design only**. No durable sports-to-discovery admission is claimed.
+Status: **in-memory owner binding implemented for public synthetic sports and
+advertising cases**. Durable owner journaling and sports-to-discovery admission
+remain unimplemented; no functional MVP claim follows from this slice.
+
+## In-memory owner slice
+
+`EvidenceLedger._bind_synthetic_domain_case` now reparses an owner's retained
+exact raw bytes under its lock after checking controller authority, tenant,
+`SOURCE_REPORTED` version 3, matching source digest and an exact full-byte
+supporting span. It issues a frozen `BoundDomainCaseReceipt` with a separate
+case digest, exact byte hash, domain, record identity and held qualification.
+Only the owner can verify a claimed receipt against its stored issue and
+current record state; historical receipts remain available after retraction
+or expiry, while current verification rejects them. This is process-local
+memory and is not a durable PostgreSQL event or `SourceGate` capability.
+
+The domain case hash and aggregate sports sample hash retain different
+meanings. No caller-supplied equality of these values grants admission.
 
 ## Current contracts
 
@@ -21,10 +38,11 @@ hash strings supplied by a caller cannot establish a verified join.
 
 ## Minimum safe implementation sequence
 
-1. Define a versioned sports source importer that validates the exact sports
-   source bytes, records them through an evidence owner, and returns an
-   owner-issued binding for each unique case ID. Do not accept caller-created
-   `ObservationRef` values as proof of ingestion.
+1. Extend the in-memory domain contract to an atomic, versioned PostgreSQL
+   source importer that records exact bytes and issues an owner binding for
+   each unique case ID. Preserve the v1 synthetic Observation operation and
+   mixed-format replay. Do not accept caller-created `ObservationRef` values
+   as proof of ingestion.
 2. Define a typed mapping that binds ordered case IDs, exact source hashes,
    current owner-issued references, tenant, mission, evidence scope,
    `SourceManifest.sha256()` and `SportsForecastSample.sha256()`. Every mapping
@@ -41,7 +59,7 @@ hash strings supplied by a caller cannot establish a verified join.
    commit acknowledgment, and zero evaluated cases. Add planted-defect
    controls for the cross-digest and owner-recheck guards.
 
-The first implementation can use public synthetic fixtures and remain `HELD`.
+The current in-memory implementation uses public synthetic fixtures and remains `HELD`.
 External source authenticity, licensed data, protected labels, a qualified
 reviewer and production certification require separate evidence. The current
 held integration demo exercises chronology and typed replay, but it does not

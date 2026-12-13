@@ -4,12 +4,14 @@ import hashlib
 from collections.abc import Callable
 from datetime import UTC, datetime
 from threading import RLock
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
 from pydantic import Field, ValidationError, field_validator, model_validator
 
+from zero_day.advertising_lab import SyntheticAdCase, parse_synthetic_ad_case
 from zero_day.contracts import EvidenceState, Identifier, Observation, StrictModel
 from zero_day.ledger import canonical
+from zero_day.sports import SportsForecastCase, parse_synthetic_sports_case
 from zero_day.temporal import LosslessAwareDatetime, instant_microseconds
 
 Digest = Annotated[str, Field(min_length=64, max_length=64, pattern=r"^[a-f0-9]+$")]
@@ -92,6 +94,60 @@ class BoundObservationReceipt(ObservationBinding):
     span: SourceSpan
 
 
+def domain_case_digest(
+    domain: Literal["sports", "advertising"], case: SportsForecastCase | SyntheticAdCase
+) -> str:
+    """Separate exact typed-case identity from its raw source-byte digest."""
+    return hashlib.sha256(canonical({
+        "domain": f"zero-day.synthetic-{domain}-owned-case.v1",
+        "case": case.model_dump(mode="json"),
+    }).encode()).hexdigest()
+
+
+class BoundDomainCaseReceipt(StrictModel):
+    """In-memory owner result; it has no durable journal or forecast authority."""
+
+    binding_format: Literal[1]
+    domain: Literal["sports", "advertising"]
+    tenant_id: Identifier
+    record_id: Identifier
+    record_version: Literal[3]
+    source_sha256: Digest
+    imported_at: LosslessAwareDatetime
+    case: SportsForecastCase | SyntheticAdCase
+    case_sha256: Digest
+    span: SourceSpan
+    qualification: Literal["UNQUALIFIED_LABORATORY"]
+    certification: Literal["HELD"]
+
+    @field_validator("binding_format", "record_version", mode="before")
+    @classmethod
+    def exact_version(cls, value: object) -> object:
+        if type(value) is not int:
+            raise ValueError("integer domain binding version required")
+        return value
+
+    @field_validator("imported_at")
+    @classmethod
+    def utc_imported_at(cls, value: datetime) -> datetime:
+        try:
+            return value.astimezone(UTC)
+        except Exception:
+            raise ValueError("domain import time cannot be represented in UTC") from None
+
+    @model_validator(mode="after")
+    def binds_case(self) -> Self:
+        expected_type = SportsForecastCase if self.domain == "sports" else SyntheticAdCase
+        if (
+            type(self.case) is not expected_type
+            or self.case.source_sha256 != self.source_sha256
+            or self.span.source_sha256 != self.source_sha256
+            or self.case_sha256 != domain_case_digest(self.domain, self.case)
+        ):
+            raise ValueError("domain case or exact source identity differs")
+        return self
+
+
 class EvidenceRecord(StrictModel):
     record_id: Identifier
     tenant_id: Identifier
@@ -167,6 +223,7 @@ class EvidenceLedger:
         self.__max_span_quote_bytes = max_span_quote_bytes
         self.__span_quote_bytes = 0
         self.__bindings: dict[tuple[str, str], BoundObservationReceipt] = {}
+        self.__domain_bindings: dict[tuple[str, str], BoundDomainCaseReceipt] = {}
         self.__records: dict[str, EvidenceRecord] = {}
         self.__sources: dict[tuple[str, str], bytes] = {}
 
@@ -444,6 +501,111 @@ class EvidenceLedger:
         except (ValueError, TypeError, OverflowError) as exc:
             raise EvidenceDenied("current binding verification denied") from exc
         return expected
+
+    def _bind_synthetic_domain_case(
+        self,
+        record_id: str,
+        tenant_id: str,
+        digest: str,
+        domain: Literal["sports", "advertising"],
+        imported_at: datetime,
+        *,
+        authority: EvidenceAuthority,
+    ) -> BoundDomainCaseReceipt:
+        """Issue one local binding by reparsing retained raw bytes under the owner lock."""
+        with self.__lock:
+            self._authorize(authority)
+            if type(domain) is not str or domain not in ("sports", "advertising"):
+                raise EvidenceDenied("supported synthetic domain required")
+            record = self.get(record_id, tenant_id)
+            key = (tenant_id, record_id)
+            if (
+                key in self.__domain_bindings
+                or record.version != 3
+                or record.state is not EvidenceState.SOURCE_REPORTED
+                or record.source_sha256 != digest
+            ):
+                raise EvidenceDenied("fresh reported domain source version required")
+            raw = self._registered_source(record)
+            if len(raw) > self.__max_span_quote_bytes - self.__span_quote_bytes:
+                raise EvidenceDenied("retained span quote byte limit exhausted")
+            try:
+                span = SourceSpan(
+                    source_sha256=digest, start=0, end=len(raw), quote=raw.decode("utf-8")
+                )
+                if record.supporting_spans != (span,):
+                    raise EvidenceDenied("exact complete domain source span required")
+                case = (
+                    parse_synthetic_sports_case(raw)
+                    if domain == "sports" else parse_synthetic_ad_case(raw)
+                )
+                receipt = BoundDomainCaseReceipt(
+                    binding_format=1,
+                    domain=domain,
+                    tenant_id=tenant_id,
+                    record_id=record_id,
+                    record_version=3,
+                    source_sha256=digest,
+                    imported_at=imported_at,
+                    case=case,
+                    case_sha256=domain_case_digest(domain, case),
+                    span=span,
+                    qualification="UNQUALIFIED_LABORATORY",
+                    certification="HELD",
+                )
+            except (UnicodeError, ValueError, TypeError, OverflowError) as exc:
+                raise EvidenceDenied("invalid exact synthetic domain source") from exc
+            self.__domain_bindings[key] = receipt
+            self.__span_quote_bytes += len(raw)
+            return receipt
+
+    def historical_domain_binding(
+        self, record_id: str, tenant_id: str, *, authority: EvidenceAuthority
+    ) -> BoundDomainCaseReceipt:
+        """Return a historical local receipt even if the source was later retracted."""
+        with self.__lock:
+            self._authorize(authority)
+            receipt = self.__domain_bindings.get((tenant_id, record_id))
+            if receipt is None:
+                raise EvidenceDenied("domain binding unavailable in tenant scope")
+            return receipt
+
+    def verify_current_domain_binding(
+        self, tenant_id: str, candidate: BoundDomainCaseReceipt, *, authority: EvidenceAuthority
+    ) -> BoundDomainCaseReceipt:
+        """Recheck owner-issued identity and current retained source state."""
+        with self.__lock:
+            self._authorize(authority)
+            if type(candidate) is not BoundDomainCaseReceipt:
+                raise EvidenceDenied("bound domain receipt required")
+            try:
+                checked = BoundDomainCaseReceipt.model_validate(
+                    candidate.model_dump(warnings="error")
+                )
+                expected = self.historical_domain_binding(
+                    checked.record_id, tenant_id, authority=authority
+                )
+                record = self.get(checked.record_id, tenant_id)
+                if (
+                    record.state is not EvidenceState.SOURCE_REPORTED
+                    or record.version != expected.record_version
+                    or record.source_sha256 != expected.source_sha256
+                    or record.supporting_spans != (expected.span,)
+                ):
+                    raise EvidenceDenied("stale or mismatched domain binding")
+                raw = self._registered_source(record)
+                case = (
+                    parse_synthetic_sports_case(raw)
+                    if expected.domain == "sports" else parse_synthetic_ad_case(raw)
+                )
+                if (
+                    case != expected.case
+                    or checked.model_dump_json() != expected.model_dump_json()
+                ):
+                    raise EvidenceDenied("stale or mismatched domain binding")
+            except (ValueError, TypeError, OverflowError) as exc:
+                raise EvidenceDenied("current domain binding verification denied") from exc
+            return expected
 
     def _invalidate(self, record: EvidenceRecord, state: EvidenceState) -> EvidenceRecord:
         # Validate the complete stored lineage before changing any record. A
