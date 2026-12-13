@@ -1,5 +1,40 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
+## Latest local durable domain import checkpoint — December 13
+
+At clean source commit `748c120d1ede8c659e778d55da3f3f8c9cc6ebef`,
+tree `c055d5741c66eaf62637cb47e85710ae59e282a2`, public synthetic
+sports and advertising cases can be bound by the evidence owner from exact
+retained bytes. A distinct version 4 PostgreSQL event supports mixed old
+Observation and new domain replay, with atomic source import and owner result
+confirmation. A held sports manifest can map current owner-issued cases in
+memory, but its checks are sequential and its mission label is caller
+supplied. No domain forecast gate or Block 26 completion is claimed.
+
+| Source-bound check at `748c120` | Python 3.12 | Python 3.14 | Retained packet |
+| --- | --- | --- | --- |
+| Full unit profile v11 | 1,803 pass; zero fail/error/skip | 1,803 pass; zero fail/error/skip | [Unit](../assurance/native-unit-748c120/README.md) |
+| Selected PostgreSQL profile v11 | 516 pass; zero fail/error/skip | 516 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-748c120/README.md) |
+| Local workflow replay | 117/117 verifiers and fresh `NO_DISCOVERY` | 117/117 verifiers and fresh `NO_DISCOVERY` | [Replay](../assurance/local-replay-748c120/README.md) |
+| General mutations | 70/70 planted defects caught | Not repeated | [General mutations](../assurance/mutations-748c120/README.md) |
+| PostgreSQL mutations | 79/79 planted defects caught | Not repeated | [PostgreSQL mutations](../assurance/postgres-mutations-748c120/README.md) |
+
+Five same-team packet verifiers passed and 21/21 altered packets were
+rejected. The [readiness report](../assurance/readiness-748c120.json) returned
+`LOCAL_BUILDER_EVIDENCE_CONSISTENT`, qualification `HELD`, production
+`NOT_CERTIFIED`. The [held synthetic demo](../assurance/integrated-demo-748c120/README.md)
+was byte identical across Python versions with SHA-256
+`e0a0e2c46d8162ad378089399274761433690b441e073232514a3b2490f24fbf`.
+Earlier `52f4e25` mutation and unit attempts failed because old exact
+mutation anchors became ambiguous after adding domain code; those attempts
+are not counted as passing evidence. The repaired mutation lineage and new
+detectors were retested at this commit. GitHub was not contacted.
+
+Independent AEGIS Crew/Red Team dispatch, reviewer isolation, protected
+holdouts, licensed data, live provider authorization and a distinct signer
+remain held. Source custody and domain mission admission still require the
+future atomic forecast gate. This evidence is builder-side only.
+
 ## Latest local source-byte and replay checkpoint — December 13
 
 At clean source commit `9fb1667137a2ef73ffdf37cd5f80d522c5d82c07`,
