@@ -3,10 +3,10 @@
 ## December 13 local-only update
 
 The latest source-bound builder checkpoint is
-`dcf49dbc46994607d46d35c2f2cc07cae62cc0a3`, tree
-`bdc584a8c07ec38f60f161a47512ddfd76dbb14b`. It has 1,816/1,816
-unit and 555/555 selected PostgreSQL tests on each of Python 3.12 and 3.14,
-117/117 replay verifiers per version, 70/70 general and 86/86 PostgreSQL
+`39f96b40719de8ba1d75bf3e4104043c9260404e`, tree
+`d6745afa521d5d969ff2b8bc5508423bed9068aa`. It has 1,824/1,824
+unit and 558/558 selected PostgreSQL tests on each of Python 3.12 and 3.14,
+117/117 replay verifiers per version, 70/70 general and 88/88 PostgreSQL
 planted defects caught, and a held synthetic integration packet. The local
 readiness result is `LOCAL_BUILDER_EVIDENCE_CONSISTENT`, qualification `HELD`,
 production `NOT_CERTIFIED`. Five retained packet verifiers and 21 altered
@@ -20,7 +20,9 @@ tests passed 91 with one platform skip. Neither run establishes independent
 Crew/Red Team activation, reviewer isolation or certification. The held
 domain packet remains separate from durable mission admission even though
 versioned owner binding and a local mission-grant preflight now exist; no
-same-transaction forecast/admission write exists. GitHub hosted CI, real licensed data, authorized live
+same-transaction forecast/admission write exists. The new admission table is
+preparatory and has no guarded insert or immutability boundary. GitHub hosted
+CI, real licensed data, authorized live
 provider use and a distinct signer remain held. No GitHub action occurred.
 
 ## Earlier exact local identities

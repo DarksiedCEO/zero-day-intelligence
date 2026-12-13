@@ -1,5 +1,38 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
+## Latest held domain admission scaffold checkpoint — December 13
+
+At clean source `39f96b40719de8ba1d75bf3e4104043c9260404e`, tree
+`d6745afa521d5d969ff2b8bc5508423bed9068aa`, a closed held record and
+owned PostgreSQL table support bounded historical reads for a future atomic
+sports forecast admission. The table has no public insert API or database
+immutability guard. No forecast or admission is written by this slice.
+
+| Source-bound check | Python 3.12 | Python 3.14 | Retained packet |
+| --- | --- | --- | --- |
+| Full installed-wheel unit profile v15 | 1,824 pass; zero fail/error/skip | 1,824 pass; zero fail/error/skip | [Unit](../assurance/native-unit-39f96b4/README.md) |
+| Selected PostgreSQL profile v15 | 558 pass; zero fail/error/skip | 558 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-39f96b4/README.md) |
+| Local workflow replay | 117/117 verifiers and fresh `NO_DISCOVERY` | 117/117 verifiers and fresh `NO_DISCOVERY` | [Replay](../assurance/local-replay-39f96b4/README.md) |
+| General mutations | 70/70 planted defects caught | Not repeated | [General mutations](../assurance/mutations-39f96b4/README.md) |
+| PostgreSQL mutations | 88/88 planted defects caught | Not repeated | [PostgreSQL mutations](../assurance/postgres-mutations-39f96b4/README.md) |
+
+Five same-team packet verifiers accepted the untampered records and rejected
+21/21 altered controls. The [readiness report](../assurance/readiness-39f96b4.json)
+returned `LOCAL_BUILDER_EVIDENCE_CONSISTENT`, qualification `HELD`, production
+`NOT_CERTIFIED`. The [fixed synthetic demo](../assurance/integrated-demo-39f96b4/README.md)
+was byte identical across Python versions, SHA-256
+`f5dc50a41944a885c575dafbdb0bdbca3883297c75ccba77897d9a5c0cdb9e3b`,
+with `NO_DISCOVERY`/`HELD`. It does not exercise the new admission table.
+
+Initial attempts are excluded from passing evidence: a native unit run under
+the default host sandbox failed 74 isolation/shared-memory tests; the
+permitted native run passed. A first 88-case PostgreSQL mutation campaign
+had one inconclusive case because its patch changed schema shape during
+setup; the corrected mutation was tested at `39f96b4` and all 88 were
+killed. GitHub was not contacted. Independent AEGIS dispatch, reviewer
+isolation, protected holdouts, real licensed data, provider authority,
+distinct signer, and atomic forecast admission remain held.
+
 ## Latest local mission-grant and held domain gate checkpoint — December 13
 
 At clean source commit `dcf49dbc46994607d46d35c2f2cc07cae62cc0a3`,
