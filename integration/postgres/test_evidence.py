@@ -130,7 +130,11 @@ def test_trusted_expiry_persists_and_replays_without_replay_clock(pg_config):
         pg_config, schema=schema, authority=fresh_authority,
         clock=lambda: datetime(2000, 1, 1, tzinfo=UTC),
     )
-    assert reopened.get("source", "tenant") == expired
+    try:
+        replayed = reopened.get("source", "tenant")
+    except EvidenceDenied as exc:
+        pytest.fail(f"replay must use the recorded expiry decision: {exc}")
+    assert replayed == expired
     assert reopened.get("child", "tenant").state is EvidenceState.CONTESTED
 
 
