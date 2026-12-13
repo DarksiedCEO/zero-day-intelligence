@@ -621,6 +621,24 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "advertising-equal-exposure-resolution-admitted",
+        "advertising_lab.py",
+        "<= instant_microseconds(case.exposure_at)",
+        "< instant_microseconds(case.exposure_at)",
+        "test_advertising_lab.py::test_resolution_rejects_early_or_future_response",
+    ),
+    Mutation(
+        "advertising-receipt-score-recomputation-omitted",
+        "advertising_lab.py",
+        "score_frozen(self.forecast, self.outcomes) != self.score",
+        "False",
+        "test_advertising_lab.py::test_receipt_relabeling_is_rejected",
+    ),
+)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

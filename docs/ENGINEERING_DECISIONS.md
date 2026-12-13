@@ -1095,3 +1095,15 @@ be relabeled on a directly constructed receipt.
 Three builder-side mutation controls exercise own-source revalidation, prior
 resolution chronology and scored receipt inventory; they do not replace
 independent examination.
+
+## D103 — Score synthetic advertising responses without a lift claim
+
+Block 24 adds a bounded, fully caller-supplied advertising calibration
+fixture. Candidate response probabilities are frozen before claimed exposure
+and compared with a named baseline only after later binary outcomes are
+provided. A receipt carries the declared synthetic sample, frozen forecast
+and outcomes, and rechecks their digests, chronology and score when parsed.
+An equal-baseline negative control reports zero improvement. This is
+descriptive laboratory scoring, not an estimate of causal advertising lift.
+No platform data, randomized exposure, source custody or qualified specialist
+is established. Results remain `UNQUALIFIED_LABORATORY` and `HELD`.
