@@ -1212,3 +1212,15 @@ journal negative test now exercises that rule, and an appended PostgreSQL
 mutation removes only the domain adjacency check. It leaves the previous
 mutation index lineage intact. A full 80-mutation campaign is required before
 claiming this new detector is killed at an exact source revision.
+
+## D112 — Keep domain forecast eligibility read-only until authority is durable
+
+A controller-scoped sports planner can validate the current owner mapping,
+chronology, unused forecast identity and frozen bundle under one PostgreSQL
+transaction. Its typed output stays `HELD` and writes nothing. The current
+mission and principal are controller-held assertions rather than independent
+durable authorization, and the import clock is operator supplied. A future
+admission gate must establish that authority, repeat all evidence checks and
+freeze the forecast in one transaction, retain a bounded immutable admission
+record, and confirm both records before returning success. A pre-admission
+plan must never be reused as a capability or freshness grant.
