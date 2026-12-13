@@ -2,10 +2,12 @@
 
 import hashlib
 import sys
+from contextlib import contextmanager
 from datetime import timedelta
 from pathlib import Path
 from uuid import uuid4
 
+import psycopg
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
@@ -26,6 +28,7 @@ from zero_day.forecast_book import (  # noqa: E402
     forecast_digest,
 )
 from zero_day.policy import Capability, Principal  # noqa: E402
+from zero_day.postgres import PostgresUnavailable  # noqa: E402
 from zero_day.postgres_evidence import PostgresEvidenceLedger  # noqa: E402
 from zero_day.postgres_forecast_book import PostgresForecastBook  # noqa: E402
 from zero_day.postgres_mission_grant import (  # noqa: E402
@@ -176,3 +179,50 @@ def test_advertising_final_readback_failure_rolls_back_forecast(pg_config, monke
     assert count == 2
     with pytest.raises(ValueError):
         book.frozen(sample.tenant_id, sample.mission_id, authority=submit_auth)
+
+
+def test_advertising_lost_submission_ack_is_uncertain_and_not_retried(
+    pg_config, monkeypatch
+):
+    gate, _, _, book, submit_auth, _, sample, frozen, binding, _ = _owners(pg_config)
+    connect = type(book.config).connect
+
+    @contextmanager
+    def lost(config):
+        with connect(config) as db:
+            yield db
+        raise psycopg.OperationalError("connection lost after commit")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(type(book.config), "connect", lost)
+        with pytest.raises(PostgresUnavailable):
+            gate.submit(sample, (binding,), frozen)
+    assert book.frozen(sample.tenant_id, sample.mission_id, authority=submit_auth) == frozen
+    with pytest.raises(AdvertisingAdmissionDenied):
+        gate.submit(sample, (binding,), frozen)
+
+
+def test_advertising_lost_resolution_ack_is_uncertain_and_not_retried(
+    pg_config, monkeypatch
+):
+    gate, _, _, book, _, now, sample, frozen, binding, results = _owners(pg_config)
+    submitted = gate.submit(sample, (binding,), frozen)
+    now[0] = results.outcomes[0].resolved_at + timedelta(minutes=1)
+    connect = type(book.config).connect
+
+    @contextmanager
+    def lost(config):
+        with connect(config) as db:
+            yield db
+        raise psycopg.OperationalError("connection lost after commit")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(type(book.config), "connect", lost)
+        with pytest.raises(PostgresUnavailable):
+            gate.resolve(submitted, results)
+    assert book.score(
+        sample.tenant_id, sample.mission_id,
+        authority=gate._scoring_authority,
+    ).certification == "HELD"
+    with pytest.raises(AdvertisingAdmissionDenied):
+        gate.resolve(submitted, results)
