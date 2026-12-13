@@ -768,6 +768,23 @@ MUTATIONS += (
         "../integration/postgres/test_durable_domain_manifest.py::"
         "test_wrong_authority_denied_before_connection",
     ),
+    Mutation(
+        "grant-current-principal-comparison-omitted",
+        "postgres_mission_grant.py",
+        'canonical(checked_principal.model_dump(mode="json"))\n'
+        '                != canonical(grant.principal.model_dump(mode="json"))',
+        "False",
+        "../integration/postgres/test_postgres_mission_grant.py::"
+        "test_wrong_roles_scope_and_capability_fail_closed",
+    ),
+    Mutation(
+        "grant-revocation-digest-check-omitted",
+        "postgres_mission_grant.py",
+        "            if _revocation_digest(row[1], revoked) != row[3]:\n",
+        "            if False:\n",
+        "../integration/postgres/test_postgres_mission_grant.py::"
+        "test_revocation_single_field_tampering_cannot_reactivate",
+    ),
 )
 
 

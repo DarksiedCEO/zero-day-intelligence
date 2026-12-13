@@ -1224,3 +1224,30 @@ admission gate must establish that authority, repeat all evidence checks and
 freeze the forecast in one transaction, retain a bounded immutable admission
 record, and confirm both records before returning success. A pre-admission
 plan must never be reused as a capability or freshness grant.
+
+## D113 — Issue held local mission grants in a separate owner ledger
+
+The existing mission row stores a caller-supplied definition digest and cannot
+prove issuer authorization. A separate owned PostgreSQL ledger now records a
+bounded, immutable, typed mission/principal grant, with distinct retained
+issue and revoke authorities. It checks table shape, owner, ACL and triggers
+on construction/reopen; issue and revoke confirm exact results. Tenant and
+mission transaction locks bound concurrent issuance and current use. A paired
+revocation digest catches single-field corruption. Exact caller principal
+validation blocks custom-equality impersonation before database use.
+
+The issuer label, principal and clock are still local controller assertions.
+The database owner could replace matching digests or clear both revocation
+fields. A future domain forecast gate must require the exact same owned config
+for grant, evidence and forecast, check the current grant under the same
+transaction as source replay and freeze, and keep a fixed lock order. This
+module alone grants no forecast admission or independent identity proof.
+
+## D114 — Plant explicit domain authority defects
+
+Four appended PostgreSQL mutations remove the held planner's `EXPERIMENT`
+authorization, the durable snapshot's owner-authority precheck, the grant's
+principal comparison, and its revocation digest check. Their negative tests
+and mutation catalog collection pass locally. The full
+84-mutation campaign must be run at a clean final source pin before claiming
+these defects were caught in an executed campaign.
