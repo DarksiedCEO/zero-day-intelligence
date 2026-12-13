@@ -2,7 +2,18 @@
 
 ## December 13 local-only update
 
-The current source-bound builder checkpoint is `807ee151ea8b0c389b272718830a1215d0dc1de2`,
+The latest clean source-bound builder checkpoint is `9bcc27ac2931d49264eb854974f4734494d637cc`,
+tree `11a3b2fa87cb43d2b11294a06235f2b573388075`. Each of Python 3.12
+and 3.14 passed 1,850 unit and 587 selected PostgreSQL tests without
+failures or skips; 74/74 general and 90/90 PostgreSQL planted defects were
+caught. The [exact evidence index](../assurance/synthesis-evaluator-9bcc27a/README.md)
+records the held synthetic replay, earlier failed runs and complete local
+recovery bundle. Readiness is `LOCAL_BUILDER_EVIDENCE_CONSISTENT`,
+qualification `HELD`, production `NOT_CERTIFIED`.
+
+### Earlier local checkpoint
+
+An earlier source-bound builder checkpoint is `807ee151ea8b0c389b272718830a1215d0dc1de2`,
 tree `d33893898af3e3272ec65e83d09c0fc5af554c21`. Python 3.12 and
 3.14 each passed 1,834 unit and 587 selected PostgreSQL tests without
 failures or skips. General mutations caught 70/70 and PostgreSQL mutations
@@ -14,7 +25,7 @@ earlier checkpoint and is superseded for current implementation status.
 
 ### Earlier December 13 checkpoint
 
-The latest source-bound builder checkpoint is
+The preceding source-bound builder checkpoint was
 `39f96b40719de8ba1d75bf3e4104043c9260404e`, tree
 `d6745afa521d5d969ff2b8bc5508423bed9068aa`. It has 1,824/1,824
 unit and 558/558 selected PostgreSQL tests on each of Python 3.12 and 3.14,

@@ -2,9 +2,9 @@
 
 This matrix separates local builder execution from the functional MVP and
 Fortress certification gates. The current source-bound builder checkpoint is
-`fcc0bdee3e073f36f3b5695a83888a1dfbdb0cf6`: 1,850 unit and 587 selected
-PostgreSQL tests passed on each of Python 3.12 and 3.14; 70/70 general and
-90/90 PostgreSQL mutations were caught. See [the exact evidence index](../assurance/synthesis-evaluator-fcc0bde/README.md).
+`9bcc27ac2931d49264eb854974f4734494d637cc`: 1,850 unit and 587 selected
+PostgreSQL tests passed on each of Python 3.12 and 3.14; 74/74 general and
+90/90 PostgreSQL mutations were caught. See [the exact evidence index](../assurance/synthesis-evaluator-9bcc27a/README.md).
 No row grants production authority.
 
 | Requirement | Current evidence | Status and next proof |
@@ -18,6 +18,11 @@ No row grants production authority.
 | Licensed real domain data and live provider | No authorized licensed dataset, provider credentials or spending authority is in this local evidence. | **Held.** Prove source rights, timestamp custody, frozen predictions and named real baselines before a skill claim. |
 | Independent assurance and certification | AEGIS v4 local preflight found 91 self-tests with one platform skip and 66/68 original mutations caught. Reviewer isolation, dispatch, holdouts and distinct signer remain unverified. | **Held / NOT_CERTIFIED.** Independent AEGIS Crew and Red Team reproduction, protected evaluation and a separate verdict authority are required. |
 | Hosted CI and release | Local packet verifiers and tests ran; GitHub was not contacted. | **Held** pending the founder's GitHub go-ahead and hosted runner availability. No merge or deployment is authorized. |
+
+Measured by these nine stated requirements: four have local builder
+demonstrations, two are partly implemented and three remain unmet. This is a
+count of evidence states, not a percentage of engineering effort or a
+certification score.
 
 The new admission gate reports a lost commit acknowledgment as unknown and
 requires exact historical reconciliation; it never retries automatically.
