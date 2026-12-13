@@ -110,3 +110,25 @@ version 2 sports admissions, the typed advertising receipt and fixture case,
 all target hashes, the exact field set and canonical packet bytes. It reports
 same-team structural verification only and cannot replay stopped database
 custody or independently authenticate the synthetic source.
+
+## Internal advertising forecast and outcome owner
+
+`DurableAdvertisingGate` provides a separate, internal controller path for
+the synthetic advertising sample. During forecast submission it checks the
+current mission grant and owner-issued advertising source in the same
+PostgreSQL transaction that inserts the immutable forecast. The source
+replay holds the tenant lock while the book confirms the insert. A later
+call, using a separate resolution authority after exposure, rechecks the
+source and exact frozen forecast, persists one resolution and recomputes a
+HELD score from the stored inputs. A duplicate or conflicting resolution is
+denied. The score is recomputed rather than stored as a score row.
+
+The returned `HeldAdvertisingSubmission` is an in-memory controller receipt.
+It is not a separately persisted admission record, independently
+authenticated custody proof or authorization token for an external caller.
+The gate and its authorities must stay in the trusted controller. A lost
+database commit acknowledgment has an uncertain outcome and is reported as
+unavailable; callers must inspect owner state before retrying. This service
+does not alter the version 3 packet, which still binds only the advertising
+source. No licensed data, provider execution or independent certification is
+implied by this local fixture path.
