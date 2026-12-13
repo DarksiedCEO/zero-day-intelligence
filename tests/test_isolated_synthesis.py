@@ -1,11 +1,156 @@
 import json
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 
 from zero_day.fixtures import synthetic_fixture
 from zero_day.isolated_synthesis import IsolatedSynthesizer, StartupProofFailed
 from zero_day.isolation import IsolationReport, SandboxResult, SandboxRunner, SandboxViolation
+from zero_day.policy import Capability, Principal
 from zero_day.primitives import scout
+from zero_day.registry import primitive_registry
+from zero_day.specialist_qualification import SpecialistPreflightDenied
+
+
+def _runtime_scope():
+    from zero_day.contracts import Mission, Observation
+
+    now = datetime(2026, 12, 13, 12, tzinfo=UTC)
+    mission = Mission(tenant_id="tenant", mission_id="mission", cutoff=now + timedelta(hours=1))
+    principal = Principal(
+        principal_id="synthesizer",
+        tenant_id="tenant",
+        mission_id="mission",
+        capabilities=frozenset({Capability.SYNTHESIZE}),
+        expires_at=now + timedelta(minutes=30),
+    )
+    observation = Observation(
+        observation_id="o",
+        source_sha256="a" * 64,
+        observed_at=now,
+        statement="public synthetic observation",
+        value=0.8,
+        baseline_probability=0.5,
+    )
+    return mission, principal, observation, now
+
+
+class _RuntimeSandbox:
+    def __init__(self):
+        self.launched = False
+
+    def self_test(self, protected):
+        from zero_day.isolation import IsolationCheck
+
+        return IsolationReport("test", (IsolationCheck("positive", True, "test"),))
+
+    def run(self, *args, **kwargs):
+        self.launched = True
+        return SandboxResult(
+            0,
+            json.dumps(
+                {
+                    "hypotheses": [
+                        {
+                            "hypothesis_id": "h",
+                            "observation_ids": ["o"],
+                            "statement": "candidate",
+                            "probability": 0.8,
+                        }
+                    ]
+                }
+            ),
+            "",
+        )
+
+
+def test_source_dispatch_runs_only_after_exact_synthesizer_preflight():
+    mission, principal, observation, now = _runtime_scope()
+    sandbox = _RuntimeSandbox()
+    hypotheses = IsolatedSynthesizer(sandbox)._synthesize(
+        mission, (observation,), dispatch=(principal, lambda: now)
+    )
+    assert sandbox.launched
+    assert hypotheses[0].observation_ids == ("o",)
+
+
+@pytest.mark.parametrize("fault", ["extra_capability", "wrong_definition", "copied_worker"])
+def test_source_dispatch_preflight_denies_before_worker_launch(monkeypatch, fault):
+    import zero_day.isolated_synthesis as boundary
+
+    mission, principal, observation, now = _runtime_scope()
+    if fault == "extra_capability":
+        principal = principal.model_copy(
+            update={
+                "capabilities": frozenset(
+                    {
+                        Capability.SYNTHESIZE,
+                        Capability.ARBITRATE,
+                    }
+                )
+            }
+        )
+    elif fault == "wrong_definition":
+        real_registry = primitive_registry()
+        monkeypatch.setattr(
+            boundary,
+            "primitive_registry",
+            lambda: tuple(
+                item.model_copy(update={"artifact_sha256": "0" * 64})
+                if item.name == "Synthesizer"
+                else item
+                for item in real_registry
+            ),
+        )
+    else:
+        original_write = Path.write_bytes
+
+        def alter_copy(path, data):
+            if path.name == "worker.py":
+                data += b"\n# corrupted copy\n"
+            return original_write(path, data)
+
+        monkeypatch.setattr(Path, "write_bytes", alter_copy)
+    sandbox = _RuntimeSandbox()
+    with pytest.raises(SpecialistPreflightDenied):
+        IsolatedSynthesizer(sandbox)._synthesize(
+            mission, (observation,), dispatch=(principal, lambda: now)
+        )
+    assert not sandbox.launched
+
+
+@pytest.mark.parametrize("expiry", ["cutoff", "session"])
+def test_source_dispatch_rechecks_clock_after_registry_and_hash(monkeypatch, expiry):
+    import zero_day.isolated_synthesis as boundary
+    from zero_day.policy import PolicyDenied
+
+    mission, principal, observation, now = _runtime_scope()
+    if expiry == "cutoff":
+        principal = principal.model_copy(
+            update={"expires_at": mission.cutoff + timedelta(minutes=1)}
+        )
+        late = mission.cutoff + timedelta(microseconds=1)
+    else:
+        late = principal.expires_at
+    readings = [now, late]
+    original_registry = boundary.primitive_registry
+    registry_seen = False
+
+    def registry_after_stall():
+        nonlocal registry_seen
+        registry_seen = True
+        return original_registry()
+
+    monkeypatch.setattr(boundary, "primitive_registry", registry_after_stall)
+    sandbox = _RuntimeSandbox()
+    with pytest.raises(PolicyDenied, match="cutoff expired|session expired"):
+        IsolatedSynthesizer(sandbox)._synthesize(
+            mission, (observation,), dispatch=(principal, lambda: readings.pop(0))
+        )
+    assert registry_seen
+    assert not readings
+    assert not sandbox.launched
 
 
 def test_real_isolated_synthesis_receives_no_labels():

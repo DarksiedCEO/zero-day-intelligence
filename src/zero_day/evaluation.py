@@ -6,7 +6,7 @@ are suitable for engineering checks only; they are not independent benchmarks.
 
 import math
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -78,6 +78,35 @@ def _log_loss(probability: float, outcome: int) -> float:
     return -math.log(clipped) if outcome else -math.log1p(-clipped)
 
 
+def _freeze_case_instant(value: object) -> datetime:
+    """Remove caller-controlled timezone code before model revalidation.
+
+    An unchecked model copy may carry a tzinfo whose methods raise or change
+    between calls. Rebuild an exact datetime with a fixed offset so neither
+    validation nor scoring invokes that object's methods again.
+    """
+    try:
+        if type(value) is not datetime:
+            raise ValueError
+        offset = value.utcoffset()
+        if not isinstance(offset, timedelta) or offset % timedelta(minutes=1):
+            raise ValueError
+        fixed = datetime(
+            value.year,
+            value.month,
+            value.day,
+            value.hour,
+            value.minute,
+            value.second,
+            value.microsecond,
+            tzinfo=timezone(offset),
+        )
+        instant_microseconds(fixed)
+        return fixed
+    except Exception:  # Untrusted tzinfo can raise arbitrary ordinary exceptions.
+        raise EvaluationError("invalid evaluation case timestamp") from None
+
+
 def evaluate(cases: Sequence[EvaluationCase], *, cutoff: datetime) -> EvaluationSummary:
     """Score a nonempty holdout with predictions frozen at or before ``cutoff``.
 
@@ -107,9 +136,23 @@ def evaluate(cases: Sequence[EvaluationCase], *, cutoff: datetime) -> Evaluation
             raise EvaluationError("each sample entry must be an EvaluationCase")
         # Revalidation also rejects instances changed with Pydantic's unchecked
         # model_copy/model_construct APIs before crossing this authority boundary.
-        item = EvaluationCase.model_validate(record)
+        forecast_at = _freeze_case_instant(record.forecast_at)
+        resolved_at = _freeze_case_instant(record.resolved_at)
+        try:
+            item = EvaluationCase.model_validate(
+                {
+                    "case_id": record.case_id,
+                    "forecast_at": forecast_at,
+                    "resolved_at": resolved_at,
+                    "probability": record.probability,
+                    "baseline_probability": record.baseline_probability,
+                    "outcome": record.outcome,
+                }
+            )
+        except Exception:  # Validation details can contain untrusted field values.
+            raise EvaluationError("invalid evaluation case") from None
         if item.case_id in identifiers:
-            raise EvaluationError(f"duplicate evaluation case: {item.case_id}")
+            raise EvaluationError("duplicate evaluation case")
         identifiers.add(item.case_id)
         if instant_microseconds(item.forecast_at) > cutoff_instant:
             raise EvaluationError("forecast timestamp is after the frozen cutoff")

@@ -15,6 +15,19 @@ call. A serialized preflight is not a capability and must not be used as
 continuing authority; the controller must recheck current permissions and
 definition identity at the actual dispatch boundary.
 
+The `SourceController` isolated Synthesizer path now performs that preflight
+after its durable execution reservation and final authorization, immediately
+before `sandbox.run`. It compares the bytes copied to the temporary worker
+against the preflight definition's primary artifact digest. A mismatch,
+altered definition, or principal with an extra capability prevents worker
+launch. It samples the controller clock and reauthorizes again after the
+registry and byte checks, immediately before launch, so a delayed check cannot
+cross the mission cutoff or session expiry. This applies only to the
+`SourceController` path that supplies a
+dispatch principal and clock; direct laboratory calls and the older
+controllers do not supply that tuple. The retained preflight still reads
+`NOT_DISPATCHED`: it is a prerequisite check, not an execution receipt.
+
 The registry's primary-source hash and this module's full-definition digest
 bind local bytes and declarations only. They are not a transitive software
 bill of materials, signed artifact, model identity, specialist activation,

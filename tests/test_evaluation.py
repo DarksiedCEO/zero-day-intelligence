@@ -194,14 +194,87 @@ def test_raw_mapping_is_not_an_evaluation_case() -> None:
 
 def test_unchecked_model_copy_is_revalidated_at_authority_boundary() -> None:
     tampered = case().model_copy(update={"outcome": True})
-    with pytest.raises(ValidationError):
+    with pytest.raises(EvaluationError, match="invalid evaluation case"):
         evaluate([tampered], cutoff=CUTOFF)
 
 
 def test_unchecked_probability_copy_cannot_contaminate_scores() -> None:
     tampered = case().model_copy(update={"probability": float("nan")})
-    with pytest.raises(ValidationError):
+    with pytest.raises(EvaluationError, match="invalid evaluation case"):
         evaluate([tampered], cutoff=CUTOFF)
+
+
+@pytest.mark.parametrize("field", ["probability", "baseline_probability", "case_id"])
+def test_unchecked_invalid_field_does_not_disclose_value(field: str) -> None:
+    private_value = "PRIVATE EVIL VALUE" + ("x" * 129 if field == "case_id" else "")
+    tampered = case().model_copy(update={field: private_value})
+    with pytest.raises(EvaluationError, match="invalid evaluation case") as exc:
+        evaluate([tampered], cutoff=CUTOFF)
+    assert "PRIVATE EVIL VALUE" not in str(exc.value)
+
+
+def test_duplicate_case_does_not_disclose_identifier() -> None:
+    confidential = case(case_id="PRIVATE EVIL VALUE")
+    with pytest.raises(EvaluationError, match="duplicate evaluation case") as exc:
+        evaluate([confidential, confidential], cutoff=CUTOFF)
+    assert "PRIVATE EVIL VALUE" not in str(exc.value)
+
+
+@pytest.mark.parametrize("field", ["forecast_at", "resolved_at"])
+@pytest.mark.parametrize("fault", [RuntimeError, TypeError])
+def test_unchecked_case_timezone_fault_does_not_disclose_detail_or_score(
+    field: str, fault: type[Exception]
+) -> None:
+    class HostileTimezone(tzinfo):
+        def utcoffset(self, dt: datetime | None) -> timedelta | None:
+            raise fault("PRIVATE EVIL VALUE")
+
+        def dst(self, dt: datetime | None) -> timedelta | None:
+            return timedelta(0)
+
+    hostile = datetime(2026, 1, 3, tzinfo=HostileTimezone())
+    tampered = case().model_copy(update={field: hostile})
+    with pytest.raises(EvaluationError, match="invalid evaluation case timestamp") as exc:
+        evaluate([tampered], cutoff=CUTOFF)
+    assert "PRIVATE EVIL VALUE" not in str(exc.value)
+
+
+def test_valid_custom_case_timezone_is_frozen_before_scoring() -> None:
+    calls = 0
+
+    class OneCallTimezone(tzinfo):
+        def utcoffset(self, dt: datetime | None) -> timedelta | None:
+            nonlocal calls
+            calls += 1
+            if calls > 1:
+                raise RuntimeError("PRIVATE EVIL VALUE")
+            return timedelta(hours=-8)
+
+        def dst(self, dt: datetime | None) -> timedelta | None:
+            return timedelta(0)
+
+    custom = datetime(2026, 1, 1, tzinfo=OneCallTimezone())
+    tampered = case().model_copy(update={"forecast_at": custom})
+    result = evaluate([tampered], cutoff=CUTOFF)
+    assert result.count == 1
+    assert calls == 1
+
+
+def test_constructed_case_with_hostile_timezone_is_denied_without_detail() -> None:
+    class HostileTimezone(tzinfo):
+        def utcoffset(self, dt: datetime | None) -> timedelta | None:
+            raise RuntimeError("PRIVATE EVIL VALUE")
+
+        def dst(self, dt: datetime | None) -> timedelta | None:
+            return timedelta(0)
+
+    original = case()
+    constructed = EvaluationCase.model_construct(
+        **{**original.__dict__, "resolved_at": datetime(2026, 1, 3, tzinfo=HostileTimezone())}
+    )
+    with pytest.raises(EvaluationError, match="invalid evaluation case timestamp") as exc:
+        evaluate([constructed], cutoff=CUTOFF)
+    assert "PRIVATE EVIL VALUE" not in str(exc.value)
 
 
 @given(

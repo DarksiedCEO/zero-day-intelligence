@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import tempfile
@@ -14,6 +15,11 @@ from zero_day.isolation import SandboxRunner, SandboxViolation
 from zero_day.ledger import canonical
 from zero_day.policy import Capability, PolicyDenied, Principal, authorize
 from zero_day.primitives import scout
+from zero_day.registry import primitive_registry
+from zero_day.specialist_qualification import (
+    SpecialistPreflightDenied,
+    preflight_primitive_dispatch,
+)
 from zero_day.temporal import instant_microseconds
 
 
@@ -73,6 +79,25 @@ class IsolatedSynthesizer:
                 now = clock()
                 authorize(principal, mission, Capability.SYNTHESIZE, now)
                 if instant_microseconds(now) > instant_microseconds(mission.cutoff):
+                    raise PolicyDenied("source synthesis cutoff expired before dispatch")
+                definitions = [item for item in primitive_registry() if item.name == "Synthesizer"]
+                if len(definitions) != 1:
+                    raise SpecialistPreflightDenied("exact Synthesizer definition required")
+                checked = preflight_primitive_dispatch(
+                    "Synthesizer", definitions[0], mission, principal, now=now
+                )
+                if (
+                    hashlib.sha256(isolated_worker.read_bytes()).hexdigest()
+                    != checked.definition.artifact_sha256
+                ):
+                    raise SpecialistPreflightDenied(
+                        "copied cognitive worker differs from definition"
+                    )
+                # Registry reads and hashing may stall past either session expiry
+                # or mission cutoff. Recheck at the last controller boundary.
+                now = clock()
+                authorize(principal, mission, Capability.SYNTHESIZE, now)
+                if instant_microseconds(now) >= instant_microseconds(mission.cutoff):
                     raise PolicyDenied("source synthesis cutoff expired before dispatch")
             response = self.sandbox.run(
                 [str(Path(sys.executable).absolute()), "-I", str(isolated_worker), str(input_path)],
