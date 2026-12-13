@@ -190,6 +190,26 @@ def test_controller_clock_and_authority_fail_before_database(setup_gate, monkeyp
             gate.plan(sample, bindings, frozen)
 
 
+def test_missing_controller_experiment_permission_denies_plan(setup_gate):
+    (
+        _, owner, book, evidence_auth, submission_auth, mission, principal,
+        sample, bindings, frozen,
+    ) = setup_gate
+    denied = DurableDomainGate(
+        owner,
+        book,
+        evidence_authority=evidence_auth,
+        submission_authority=submission_auth,
+        mission=mission,
+        principal=principal.model_copy(update={"capabilities": frozenset()}),
+        clock=lambda: NOW,
+    )
+    with pytest.raises(DomainGateDenied):
+        denied.plan(sample, bindings, frozen)
+    with book.config.connect() as db:
+        assert book._load(db, "tenant", "mission", include_outcomes=False) is None
+
+
 def test_retraction_waits_for_locked_plan_then_invalidates_later_plan(setup_gate, monkeypatch):
     gate, owner, _, authority, _, _, _, sample, bindings, frozen = setup_gate
     loaded = threading.Event()

@@ -752,6 +752,14 @@ MUTATIONS += (
         "../integration/postgres/test_domain_case_binding.py::"
         "test_self_consistent_interleaved_prefix_denies_domain_binding",
     ),
+    Mutation(
+        "domain-plan-controller-permission-omitted",
+        "durable_domain_gate.py",
+        "            authorize(self._principal, self._mission, Capability.EXPERIMENT, now)\n",
+        "",
+        "../integration/postgres/test_durable_domain_gate.py::"
+        "test_missing_controller_experiment_permission_denies_plan",
+    ),
 )
 
 
