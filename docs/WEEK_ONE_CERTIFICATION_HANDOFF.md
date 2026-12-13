@@ -22,6 +22,10 @@ checks for the latest five source-bound packets and the post-lock source
 smoke packet. Its YAML passes local `actionlint`, and the source smoke
 commands passed with `uv run --offline`. This is workflow preparation only;
 no hosted runner executed these new steps.
+The additional [20-cycle source endurance packet](../assurance/source-soak-820-endurance/README.md)
+records 480 public synthetic cases on Python 3.12 and passed the offline
+consistency audit and three altered-packet controls. It is now named in
+the local workflow; that step has not run on GitHub.
 
 The next substantial local build is [Block 19 evidence decay](BLOCK19_EVIDENCE_DECAY_HANDOFF.md),
 which remains a proposed implementation sequence. Direct unqualified

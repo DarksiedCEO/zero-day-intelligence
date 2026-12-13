@@ -141,6 +141,8 @@ jobs:
       - run: uv run --frozen --no-editable python assurance/mutations-c17/negative.py
       - run: uv run --frozen --no-editable python assurance/source-soak-c3d-smoke/verify.py
       - run: uv run --frozen --no-editable python assurance/source-soak-c3d-smoke/negative.py
+      - run: uv run --frozen --no-editable python assurance/source-soak-820-endurance/verify.py
+      - run: uv run --frozen --no-editable python assurance/source-soak-820-endurance/negative.py
       - run: uv run --frozen --no-editable pytest --junitxml=artifacts/tests.xml
       - run: uv run --frozen --no-editable zero-day-lab --fixture negative --output artifacts/negative.json
       - run: uv run --frozen --no-editable python tools/mutation_check.py --output artifacts/mutations

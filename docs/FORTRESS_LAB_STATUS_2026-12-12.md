@@ -35,6 +35,15 @@ unsigned run. The packet verifier passed and 2/2 altered packets were
 rejected. This is local workflow evidence, not independent assurance or
 predictive skill.
 
+At local commit `82087c5b4a5e098c65fb7f868196edc25916c095`, tree
+`c656dc837a9461f2262fcf7feae2f487dc4c2a3a`, a bounded
+[Python 3.12 source endurance packet](../assurance/source-soak-820-endurance/README.md)
+retains 20 alternating public synthetic cycles and 480 resolved cases on
+one owned PostgreSQL server. The run completed with `cycle_limit`, normal
+server stop and unchanged source. The offline auditor reported `CONSISTENT`;
+the packet verifier passed and 3/3 altered packets were rejected. This
+does not exercise licensed data, a live provider or independent holdouts.
+
 ## Earlier local-only retained-evidence budget checkpoint
 
 At source commit `919ec39cdec914e72782f76aca3e1f310e925827`, tree
