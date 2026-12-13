@@ -39,6 +39,17 @@ run at the preceding source checkpoint. A read-only review found no proven
 cause. It remains an unexplained intermittent observation; the four fixed
 profiles at this commit had zero failures or skips.
 
+The complete local Git bundle at
+`../engineering-evidence/zero-day-local-eeb6ab2.bundle` was checked with
+`git bundle verify` and has SHA-256
+`29c76205bd970282abeb1fc3b66d9faff0756617750d6381d248a7be8c003425`.
+The compact local receipt archive
+`../engineering-evidence/builder-receipts-4c4a3f5.tar.gz` contains the
+four fixed-profile receipts, mutation reports, readiness result and packet;
+its SHA-256 is
+`a8520a780c991ca80579c5c8cabe307d79014db28e3e5f0d0809de5764c97fcc`.
+These are same-host copies, not independent assurance.
+
 No GitHub contact, paid provider, deployment or canonical AEGIS modification
 occurred. Real licensed data, independent holdout custody, actual AEGIS
 Crew/Red Team dispatch, separate signer and hosted CI remain outstanding.
