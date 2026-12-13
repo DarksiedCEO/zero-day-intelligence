@@ -1092,3 +1092,6 @@ and held, with no predictive skill claim or live-data custody.
 Receipt parsing also enforces round-count, score-count and input/score digest
 consistency after a second read-only review found those fields could otherwise
 be relabeled on a directly constructed receipt.
+Three builder-side mutation controls exercise own-source revalidation, prior
+resolution chronology and scored receipt inventory; they do not replace
+independent examination.

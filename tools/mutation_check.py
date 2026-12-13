@@ -596,6 +596,31 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "crossref-own-source-recheck-omitted",
+        "observation_crossref.py",
+        "self._check_ref(self._reader, self._tenant, manifest_ref)",
+        "None",
+        "test_observation_crossref.py::test_stale_source_and_cross_tenant_corpus_denied_or_excluded",
+    ),
+    Mutation(
+        "sports-series-prior-resolution-ignored",
+        "sports_series.py",
+        "and prior_latest_resolution >= forecast_at",
+        "and False",
+        "test_sports_series.py::test_leakage_reused_case_and_out_of_order_rounds_denied",
+    ),
+    Mutation(
+        "sports-series-receipt-score-count-ignored",
+        "sports_series.py",
+        "len(self.evaluated) != self.round_count - 1",
+        "False",
+        "test_sports_series.py::test_serialized_receipt_rejects_round_count_and_score_identity_mismatch",
+    ),
+)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
