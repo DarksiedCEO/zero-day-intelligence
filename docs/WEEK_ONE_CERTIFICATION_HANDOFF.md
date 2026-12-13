@@ -26,6 +26,9 @@ The additional [20-cycle source endurance packet](../assurance/source-soak-820-e
 records 480 public synthetic cases on Python 3.12 and passed the offline
 consistency audit and three altered-packet controls. It is now named in
 the local workflow; that step has not run on GitHub.
+The [matching Python 3.14 endurance packet](../assurance/source-soak-42d-endurance-314/README.md)
+also records 20 cycles and 480 synthetic cases with a consistent offline
+audit and 3/3 altered-packet rejections; its workflow step is likewise unrun.
 
 The next substantial local build is [Block 19 evidence decay](BLOCK19_EVIDENCE_DECAY_HANDOFF.md),
 which remains a proposed implementation sequence. Direct unqualified

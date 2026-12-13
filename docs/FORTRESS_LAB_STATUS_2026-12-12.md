@@ -44,6 +44,15 @@ server stop and unchanged source. The offline auditor reported `CONSISTENT`;
 the packet verifier passed and 3/3 altered packets were rejected. This
 does not exercise licensed data, a live provider or independent holdouts.
 
+At local commit `42d6a0025faf21541c67eef5bf21efff1a8bfdd3`, tree
+`625202004a2393443a8e0dc5c84bb013857bc8a6`, the matching
+[Python 3.14 source endurance packet](../assurance/source-soak-42d-endurance-314/README.md)
+retains 20 alternating public synthetic cycles and 480 resolved cases.
+It completed with normal server stop and unchanged source; the offline
+auditor reported `CONSISTENT`, and 3/3 altered packets were rejected.
+These two endurance packets have different documentation producer pins;
+neither is independent assurance or proof of real-world discovery.
+
 ## Earlier local-only retained-evidence budget checkpoint
 
 At source commit `919ec39cdec914e72782f76aca3e1f310e925827`, tree
