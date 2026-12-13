@@ -77,6 +77,7 @@ def test_negative_mission_uses_fresh_ledger_inside_reserved_output(
         calls.append(argv)
         assert argv[0] == str(ROOT / ".venv/bin/python")
         if "--database" in argv:
+            assert timeout == tool.NEGATIVE_MISSION_TIMEOUT_SECONDS == 60
             database = Path(argv[argv.index("--database") + 1])
             output = Path(argv[argv.index("--output") + 1])
             assert database == owned_output / "negative.sqlite"

@@ -19,10 +19,10 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from zero_day.advertising_lab import (
-    SyntheticAdCase,
     SyntheticAdOutcomes,
     SyntheticAdResult,
     SyntheticAdSample,
+    parse_synthetic_ad_case,
 )
 from zero_day.forecast_book import CandidateForecast, CaseProbability, forecast_digest
 from zero_day.integrated_lab import (
@@ -33,11 +33,10 @@ from zero_day.integrated_lab import (
 )
 from zero_day.ledger import canonical
 from zero_day.sports import (
-    SportsForecastCase,
-    SportsForecastSample,
     SportsOutcomeSample,
     SportsResolvedCase,
     freeze_sports,
+    sports_sample_from_sources,
 )
 from zero_day.sports_series import SyntheticRound
 
@@ -84,17 +83,27 @@ def _installed() -> None:
     )
 
 
+def _sports_source(index: int) -> bytes:
+    """Produce the exact closed bytes of one public synthetic sports case."""
+    forecast_at = START + timedelta(hours=10 * index)
+    case_id = f"synthetic_sports_{index}"
+    return canonical({
+        "format_version": 1,
+        "synthetic": True,
+        "case_id": case_id,
+        "quote_at": (forecast_at - timedelta(hours=1)).isoformat(),
+        "event_start": (forecast_at + timedelta(hours=2)).isoformat(),
+        "baseline_probability": 0.4,
+    }).encode("utf-8")
+
+
 def _round(index: int, label: int) -> SyntheticRound:
     forecast_at = START + timedelta(hours=10 * index)
     case_id = f"synthetic_sports_{index}"
-    sample = SportsForecastSample(
+    sample = sports_sample_from_sources(
+        (_sports_source(index),),
         tenant_id="synthetic_demo", mission_id=f"sports_round_{index}",
         forecast_at=forecast_at, cutoff=forecast_at + timedelta(hours=1),
-        cases=(SportsForecastCase(
-            case_id=case_id, quote_at=forecast_at - timedelta(hours=1),
-            event_start=forecast_at + timedelta(hours=2),
-            baseline_probability=0.4, source_sha256=f"{index + 1:064x}",
-        ),),
     )
     frozen = freeze_sports(sample, (CandidateForecast(
         candidate_id="fixed_synthetic_candidate",
@@ -110,16 +119,24 @@ def _round(index: int, label: int) -> SyntheticRound:
     return SyntheticRound(sample=sample, frozen=frozen, results=results)
 
 
+def _ad_source() -> bytes:
+    """Produce the exact closed bytes of the public synthetic target case."""
+    return canonical({
+        "format_version": 1,
+        "synthetic": True,
+        "case_id": "synthetic_ad_0",
+        "exposure_at": (START + timedelta(hours=17)).isoformat(),
+        "baseline_probability": 0.4,
+    }).encode("utf-8")
+
+
 def _fixture() -> tuple[IntegratedLabPlan, IntegratedLabReceipt]:
     """Two resolved source rounds, then one frozen and resolved target."""
     target = SyntheticAdSample(
         tenant_id="synthetic_demo", mission_id="ad_target",
         forecast_at=START + timedelta(hours=15),
         cutoff=START + timedelta(hours=16),
-        cases=(SyntheticAdCase(
-            case_id="synthetic_ad_0", exposure_at=START + timedelta(hours=17),
-            baseline_probability=0.4, source_sha256="f" * 64,
-        ),),
+        cases=(parse_synthetic_ad_case(_ad_source()),),
     )
     plan = freeze_integrated((_round(0, 0), _round(1, 1)), target)
     results = SyntheticAdOutcomes(

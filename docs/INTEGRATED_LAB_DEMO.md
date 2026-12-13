@@ -23,11 +23,15 @@ and tree, and the packet's SHA-256. The digest is outside the packet so the
 packet has no self-referential hash. Running against the same source revision
 at a second fresh path produces identical packet bytes and hash.
 
-The two resolved sports rounds, advertising target and outcome are hard-coded
-synthetic fixtures. Earlier sports history contributes only to the series
-comparison; the toy cross-domain offset fits the final source round. The
-receipt is a mechanism and replay demonstration, **not** a discovery, a
-multi-round transfer result, an activated specialist, Block 26 completion,
+The two resolved sports rounds, advertising target and outcome are fixed
+synthetic fixtures. Each sports round and the advertising target are parsed
+from exact closed synthetic source bytes. Each case's `source_sha256` is the
+SHA-256 of its bytes. Changing even JSON whitespace changes that digest and
+the resulting packet. This local byte binding is not an owner-issued evidence
+reference or proof of source authenticity. Earlier sports history contributes
+only to the series comparison; the toy cross-domain offset fits the final
+source round. The receipt is a mechanism and replay demonstration, **not** a
+discovery, a multi-round transfer result, an activated specialist, Block 26 completion,
 independent assurance, or production certification. Its timestamps, source
 hashes and labels have no independent custody. Even if toy scores improve,
 the disposition remains `NO_DISCOVERY`, qualification

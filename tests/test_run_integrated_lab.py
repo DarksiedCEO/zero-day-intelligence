@@ -9,7 +9,9 @@ from pathlib import Path
 
 import pytest
 
+from zero_day.advertising_lab import parse_synthetic_ad_case
 from zero_day.integrated_lab import IntegratedLabPlan, IntegratedLabReceipt
+from zero_day.sports import parse_synthetic_sports_case
 
 TOOL = Path(__file__).resolve().parents[1] / "tools/run_integrated_lab.py"
 spec = importlib.util.spec_from_file_location("run_integrated_lab", TOOL)
@@ -35,6 +37,46 @@ def test_packet_is_deterministic_and_replays_as_no_discovery():
     receipt = IntegratedLabReceipt.model_validate_json(json.dumps(packet["receipt"]))
     assert receipt.plan == plan
     assert receipt.target.target.causal_lift == "NOT_ESTIMATED"
+
+
+def test_sports_rounds_bind_exact_closed_source_bytes(monkeypatch: pytest.MonkeyPatch):
+    for index, label in ((0, 0), (1, 1)):
+        raw = demo._sports_source(index)
+        case = demo._round(index, label).sample.cases[0]
+        assert case == parse_synthetic_sports_case(raw)
+        assert case.source_sha256 == hashlib.sha256(raw).hexdigest()
+
+    original = demo.packet_bytes(COMMIT, TREE)
+    source = demo._sports_source
+    monkeypatch.setattr(demo, "_sports_source", lambda index: source(index) + b" "
+                      if index == 0 else source(index))
+    changed = demo.packet_bytes(COMMIT, TREE)
+    assert changed != original
+    original_plan = IntegratedLabPlan.model_validate_json(
+        json.dumps(json.loads(original)["plan"]))
+    changed_plan = IntegratedLabPlan.model_validate_json(
+        json.dumps(json.loads(changed)["plan"]))
+    assert (changed_plan.source_series.rounds[0].sample.cases[0].source_sha256
+            != original_plan.source_series.rounds[0].sample.cases[0].source_sha256)
+    assert changed_plan.source_series.rounds[1] == original_plan.source_series.rounds[1]
+
+
+def test_target_case_binds_exact_closed_source_bytes(monkeypatch: pytest.MonkeyPatch):
+    raw = demo._ad_source()
+    original = demo.packet_bytes(COMMIT, TREE)
+    plan = IntegratedLabPlan.model_validate_json(json.dumps(json.loads(original)["plan"]))
+    case = plan.transfer.target_sample.cases[0]
+    assert case == parse_synthetic_ad_case(raw)
+    assert case.source_sha256 == hashlib.sha256(raw).hexdigest()
+
+    monkeypatch.setattr(demo, "_ad_source", lambda: raw + b" ")
+    changed = demo.packet_bytes(COMMIT, TREE)
+    assert changed != original
+    changed_plan = IntegratedLabPlan.model_validate_json(
+        json.dumps(json.loads(changed)["plan"]))
+    assert (changed_plan.transfer.target_sample.cases[0].source_sha256
+            != case.source_sha256)
+    assert changed_plan.source_series == plan.source_series
 
 
 def test_main_publishes_only_fresh_local_packet_with_external_digest(

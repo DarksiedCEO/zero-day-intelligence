@@ -1,10 +1,13 @@
 """The advertising aid scores only later synthetic binary responses."""
 
+import hashlib
+import json
 from datetime import UTC, datetime, timedelta
 
 import pytest
 
 from zero_day.advertising_lab import (
+    MAX_AD_SOURCE_BYTES,
     AdvertisingLabDenied,
     AdvertisingLabReceipt,
     SyntheticAdCase,
@@ -13,11 +16,69 @@ from zero_day.advertising_lab import (
     SyntheticAdSample,
     compare_advertising,
     freeze_advertising,
+    parse_synthetic_ad_case,
     resolve_advertising,
 )
 from zero_day.forecast_book import CandidateForecast, CaseProbability, forecast_digest
 
 START = datetime(2026, 12, 1, tzinfo=UTC)
+
+
+def ad_source(**changes: object) -> bytes:
+    fields: dict[str, object] = {
+        "format_version": 1,
+        "synthetic": True,
+        "case_id": "fixture_a",
+        "exposure_at": (START + timedelta(hours=1)).isoformat(),
+        "baseline_probability": 0.5,
+    }
+    fields.update(changes)
+    return json.dumps(fields, sort_keys=True, separators=(",", ":")).encode()
+
+
+def test_public_synthetic_ad_source_binds_exact_bytes_and_typed_case():
+    raw = ad_source()
+    case = parse_synthetic_ad_case(raw)
+    assert case.case_id == "fixture_a"
+    assert case.exposure_at == START + timedelta(hours=1)
+    assert case.baseline_probability == 0.5
+    assert case.source_sha256 == hashlib.sha256(raw).hexdigest()
+    assert parse_synthetic_ad_case(raw + b" ").source_sha256 != case.source_sha256
+
+
+@pytest.mark.parametrize("raw", [
+    b"", b"[]", b"{}", b"{", b"\xff", b" " * (MAX_AD_SOURCE_BYTES + 1),
+    b'{"format_version":1,"synthetic":true,"case_id":"a",'
+    b'"case_id":"b","exposure_at":"2026-12-01T01:00:00Z",'
+    b'"baseline_probability":0.5}',
+    b'{"format_version":1,"synthetic":true,"case_id":"a",'
+    b'"exposure_at":"2026-12-01T01:00:00Z",'
+    b'"baseline_probability":NaN}',
+])
+def test_public_synthetic_ad_source_rejects_bad_bytes(raw: bytes):
+    with pytest.raises(AdvertisingLabDenied):
+        parse_synthetic_ad_case(raw)
+
+
+def test_public_synthetic_ad_source_rejects_non_bytes_and_float_overflow():
+    with pytest.raises(AdvertisingLabDenied):
+        parse_synthetic_ad_case(bytearray(ad_source()))  # type: ignore[arg-type]
+    overflow = ad_source().replace(b'"baseline_probability":0.5',
+                                   b'"baseline_probability":1e10000')
+    assert overflow != ad_source()
+    with pytest.raises(AdvertisingLabDenied):
+        parse_synthetic_ad_case(overflow)
+
+
+@pytest.mark.parametrize("changes", [
+    {"format_version": 2}, {"format_version": True}, {"synthetic": False},
+    {"synthetic": 1}, {"outcome": 1}, {"case_id": ""},
+    {"baseline_probability": -0.1}, {"baseline_probability": 1.1},
+    {"exposure_at": "2026-12-01T01:00:00"},
+])
+def test_public_synthetic_ad_source_rejects_wrong_contract(changes: dict[str, object]):
+    with pytest.raises(AdvertisingLabDenied):
+        parse_synthetic_ad_case(ad_source(**changes))
 
 
 def sample() -> SyntheticAdSample:

@@ -14,7 +14,7 @@ import subprocess
 import sys
 from dataclasses import asdict
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, cast
 
 from audit_laboratory_evidence import AuditError, junit, parse_json
 from mutation_check import MUTATIONS as CORE_MUTATIONS
@@ -60,11 +60,12 @@ def read_json(path: Path) -> dict[str, Any]:
     except (AuditError, OSError, UnicodeError):
         raise ReadinessDenied("invalid local receipt") from None
     require(type(value) is dict)
-    return value
+    return cast(dict[str, Any], value)
 
 
 def hex_digest(value: object, *, length: int = 64) -> str:
     require(type(value) is str)
+    value = cast(str, value)
     pattern = HEX40 if length == 40 else HEX64
     require(pattern.fullmatch(value) is not None)
     return value
@@ -72,7 +73,7 @@ def hex_digest(value: object, *, length: int = 64) -> str:
 
 def exact_int(value: object, *, minimum: int = 0) -> int:
     require(type(value) is int and value >= minimum)
-    return value
+    return cast(int, value)
 
 
 def artifact_path(root: Path, supplied: Path, name: str) -> Path:
@@ -102,8 +103,10 @@ def git_identity(root: Path) -> tuple[str, str]:
 
 def check_sources(root: Path, hashes: object) -> None:
     require(type(hashes) is dict and 1 <= len(hashes) <= 512)
+    hashes = cast(dict[object, object], hashes)
     for name, expected in hashes.items():
         require(type(name) is str)
+        name = cast(str, name)
         require("\\" not in name and "\x00" not in name)
         parts = PurePosixPath(name)
         require(not parts.is_absolute() and str(parts) == name)
@@ -128,6 +131,7 @@ def check_native(
     require(summary.get("selectors") == selectors)
     source = summary.get("source")
     require(type(source) is dict)
+    source = cast(dict[str, Any], source)
     require((source.get("commit"), source.get("tree")) == identity)
     require(type(source.get("python")) is str)
     require(source["python"].startswith(python_minor + "."))
@@ -136,9 +140,11 @@ def check_native(
     require(summary.get("source_unchanged") is True)
     child = summary.get("child")
     require(type(child) is dict and type(child.get("returncode")) is int)
+    child = cast(dict[str, Any], child)
     require(child["returncode"] == 0 and child.get("timed_out") is False)
     argv = summary.get("pytest_argv")
     require(type(argv) is list and len(argv) == len(selectors) + 11)
+    argv = cast(list[Any], argv)
     require(argv[1:4] == ["-I", "-m", "pytest"])
     require(argv[4:4 + len(selectors)] == selectors)
     require(argv[4 + len(selectors):] == [
@@ -147,6 +153,7 @@ def check_native(
     ])
     hashes = summary.get("artifact_hashes")
     require(type(hashes) is dict and set(hashes) == {"stdout.log", "stderr.log", "junit.xml"})
+    hashes = cast(dict[str, Any], hashes)
     for name, expected in hashes.items():
         require(sha256(read_file(path / name)) == hex_digest(expected))
     try:
@@ -155,6 +162,7 @@ def check_native(
         raise ReadinessDenied("invalid native JUnit results") from None
     declared = summary.get("junit")
     require(type(declared) is dict)
+    declared = cast(dict[str, Any], declared)
     require(counts == {
         "total": exact_int(declared.get("tests"), minimum=1),
         "failures": exact_int(declared.get("failures")),
@@ -188,6 +196,7 @@ def check_mutations(
     require(total <= MAX_MUTANTS and exact_int(report.get("killed")) == total)
     results = report.get("results")
     require(type(results) is list and len(results) == total)
+    results = cast(list[Any], results)
     catalogue = PG_MUTATIONS if postgres else CORE_MUTATIONS
     require(total == len(catalogue))
     for result, catalog_entry in zip(results, catalogue, strict=True):

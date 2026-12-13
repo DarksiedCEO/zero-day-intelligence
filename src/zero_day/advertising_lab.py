@@ -7,10 +7,11 @@ typed contracts; they do not authenticate data custody or randomized exposure.
 from __future__ import annotations
 
 import hashlib
+import json
 from datetime import UTC, datetime
 from typing import Annotated, Literal, Self
 
-from pydantic import ConfigDict, Field, field_validator, model_validator
+from pydantic import ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from zero_day.contracts import Identifier, Probability, StrictModel
 from zero_day.forecast_book import (
@@ -30,10 +31,24 @@ from zero_day.temporal import LosslessAwareDatetime, instant_microseconds
 
 MAX_AD_CASES = 64
 MAX_AD_CANDIDATES = 8
+MAX_AD_SOURCE_BYTES = 16_384
 
 
 class AdvertisingLabDenied(ValueError):
     """The synthetic advertising input is inconsistent or out of order."""
+
+
+def _unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    value: dict[str, object] = {}
+    for key, item in pairs:
+        if key in value:
+            raise AdvertisingLabDenied("duplicate advertising source JSON key")
+        value[key] = item
+    return value
+
+
+def _reject_constant(_: str) -> object:
+    raise AdvertisingLabDenied("nonfinite advertising source value")
 
 
 class _Contract(StrictModel):
@@ -59,6 +74,33 @@ class SyntheticAdCase(_Contract):
     @classmethod
     def canonical_exposure(cls, value: datetime) -> datetime:
         return _utc(value)
+
+
+def parse_synthetic_ad_case(raw: bytes) -> SyntheticAdCase:
+    """Parse one closed public synthetic case and bind its exact bytes.
+
+    The resulting digest is a local byte checksum, not source custody or
+    permission to use a real advertising dataset.
+    """
+    if type(raw) is not bytes or not 1 <= len(raw) <= MAX_AD_SOURCE_BYTES:
+        raise AdvertisingLabDenied("bounded exact advertising source bytes required")
+    fields = {"format_version", "synthetic", "case_id", "exposure_at",
+              "baseline_probability"}
+    try:
+        parsed = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_pairs,
+                            parse_constant=_reject_constant)
+        if (type(parsed) is not dict or set(parsed) != fields
+                or type(parsed["format_version"]) is not int
+                or parsed["format_version"] != 1 or parsed["synthetic"] is not True):
+            raise AdvertisingLabDenied("closed public synthetic advertising source required")
+        return SyntheticAdCase.model_validate_json(json.dumps({
+            "case_id": parsed["case_id"], "exposure_at": parsed["exposure_at"],
+            "baseline_probability": parsed["baseline_probability"],
+            "source_sha256": hashlib.sha256(raw).hexdigest(),
+        }, allow_nan=False))
+    except (UnicodeError, ValueError, TypeError, RecursionError, OverflowError,
+            ValidationError) as exc:
+        raise AdvertisingLabDenied("invalid public synthetic advertising source") from exc
 
 
 class SyntheticAdSample(_Contract):

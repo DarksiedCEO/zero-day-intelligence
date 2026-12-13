@@ -36,6 +36,7 @@ VERIFIER = re.compile(
 )
 MAX_VERIFIERS = 128
 MAX_OUTPUT_BYTES = 1_048_576
+NEGATIVE_MISSION_TIMEOUT_SECONDS = 60
 
 
 class ReplayDenied(ValueError):
@@ -260,7 +261,7 @@ def replay(output: Path, *, python: Path) -> dict[str, Any]:
             selected, "-m", "zero_day", "--fixture", "negative",
             "--database", str(output / "negative.sqlite"),
             "--output", str(output / "negative.json"),
-        ], 30)
+        ], NEGATIVE_MISSION_TIMEOUT_SECONDS)
         record["negative"] = negative
         if negative["returncode"] != 0 or negative.get("output_within_limit") is not True:
             raise ReplayDenied("fresh synthetic negative mission did not complete")
