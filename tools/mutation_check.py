@@ -618,13 +618,6 @@ MUTATIONS += (
         "False",
         "test_sports_series.py::test_serialized_receipt_rejects_round_count_and_score_identity_mismatch",
     ),
-    Mutation(
-        "sports-series-receipt-score-replay-omitted",
-        "sports_series.py",
-        "self.evaluated != expected_scores",
-        "False",
-        "test_sports_series.py::test_serialized_receipt_recomputes_score_and_history_from_rounds",
-    ),
 )
 
 
@@ -660,6 +653,17 @@ MUTATIONS += (
         "or self.selected_offset != offset",
         "or False",
         "test_cross_domain_lab.py::test_mutated_source_target_or_plan_is_rejected",
+    ),
+)
+
+
+MUTATIONS += (
+    Mutation(
+        "sports-series-receipt-score-replay-omitted",
+        "sports_series.py",
+        "self.evaluated != expected_scores",
+        "False",
+        "test_sports_series.py::test_serialized_receipt_recomputes_score_and_history_from_rounds",
     ),
 )
 
