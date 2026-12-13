@@ -2,7 +2,19 @@
 
 ## December 13 local-only update
 
-The latest clean source-bound builder checkpoint is `9bcc27ac2931d49264eb854974f4734494d637cc`,
+The current clean source-bound builder checkpoint is `c5f0f3d197e54ca3477debfc563c50eb85b9d0b6`,
+tree `1d2fe5581a28a3c76be8832a14b715208dfa5012`.
+[Its evidence index](../assurance/fortress-slices-c5f0f3d/README.md) records
+1,855 unit and 588 selected PostgreSQL tests per Python version, 74/74
+general and 90/90 PostgreSQL planted defects caught, the held synthetic
+admission packet, four version 2 reviewer transport canaries and a verified
+local recovery bundle. Local readiness is consistent; qualification remains
+`HELD` and production `NOT_CERTIFIED`. Actual AEGIS Crew/Red Team dispatch,
+protected evaluation custody and independent signing remain outstanding.
+
+### Earlier clean checkpoint
+
+An earlier clean source-bound builder checkpoint is `9bcc27ac2931d49264eb854974f4734494d637cc`,
 tree `11a3b2fa87cb43d2b11294a06235f2b573388075`. Each of Python 3.12
 and 3.14 passed 1,850 unit and 587 selected PostgreSQL tests without
 failures or skips; 74/74 general and 90/90 PostgreSQL planted defects were
