@@ -245,6 +245,26 @@ def test_bound_observation_pg_catalog_preserves_prior_and_collects_detectors(tmp
         assert "test_observation_binding.py::" in result.stdout
 
 
+def test_domain_adjacency_mutation_has_collectable_detector(tmp_path):
+    module = load()
+    mutation, = (
+        item for item in module.MUTATIONS
+        if item.name == "domain-binding-adjacent-fresh-prefix-omitted"
+    )
+    root = Path(__file__).resolve().parents[1]
+    target = tmp_path / mutation.name
+    target.write_text((root / "src/zero_day" / mutation.path).read_text())
+    module.apply_patch(target, mutation.old, mutation.new)
+    compile(target.read_text(), str(target), "exec")
+    detector = root / "tests" / mutation.test
+    result = subprocess.run(  # noqa: S603 -- collection only
+        [sys.executable, "-I", "-B", "-m", "pytest", "--collect-only", "-q", str(detector)],
+        cwd=root, capture_output=True, text=True, timeout=30,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert mutation.test.removeprefix("../") in result.stdout.splitlines()
+
+
 def test_source_gate_pg_catalog_preserves_prior_and_collects_native_detectors(tmp_path):
     from dataclasses import asdict
 
@@ -311,7 +331,7 @@ def test_preparation_dispatch_pg_catalog_preserves_prior_and_collects_detectors(
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 79
+    assert len(module.MUTATIONS) == 80
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:44]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -344,7 +364,7 @@ def test_completion_dispatch_catalog_preserves_prior_and_collects_detectors(tmp_
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 79
+    assert len(module.MUTATIONS) == 80
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:47]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -378,7 +398,7 @@ def test_queue_inspection_catalog_preserves_prior_and_collects_detectors(tmp_pat
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 79
+    assert len(module.MUTATIONS) == 80
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:51]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -414,7 +434,7 @@ def test_reconciliation_catalog_preserves_prior_and_collects_detectors(tmp_path)
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 79
+    assert len(module.MUTATIONS) == 80
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:53]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -446,7 +466,7 @@ def test_evidence_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 79
+    assert len(module.MUTATIONS) == 80
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:55]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -484,7 +504,7 @@ def test_forecast_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 79
+    assert len(module.MUTATIONS) == 80
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:59]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -518,7 +538,7 @@ def test_ledger_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 79
+    assert len(module.MUTATIONS) == 80
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:63]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -576,7 +596,7 @@ def test_marker_and_queue_catalog_detectors(tmp_path, prefix, prior_count, prior
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 79
+    assert len(module.MUTATIONS) == 80
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:prior_count]],
         sort_keys=True, separators=(",", ":"),

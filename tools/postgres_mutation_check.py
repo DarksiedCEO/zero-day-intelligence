@@ -743,6 +743,18 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "domain-binding-adjacent-fresh-prefix-omitted",
+        "postgres_evidence.py",
+        "            if isinstance(operation, _BindDomainCase) and tuple(recent) != (\n",
+        "            if False and tuple(recent) != (\n",
+        "../integration/postgres/test_domain_case_binding.py::"
+        "test_self_consistent_interleaved_prefix_denies_domain_binding",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):

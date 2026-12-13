@@ -231,3 +231,33 @@ def test_damaged_domain_result_refuses_historical_and_current_reads(owner):
         ledger.historical_domain_binding("r", "t", authority=authority)
     with pytest.raises(EvidenceDenied):
         ledger.verify_current_domain_binding("t", receipt, authority=authority)
+
+
+def test_self_consistent_interleaved_prefix_denies_domain_binding(owner):
+    ledger, authority = owner
+    bound(owner)
+    ledger.add_raw("other", "t", b"other public source", authority=authority)
+    initial = rows(ledger)
+    assert len(initial) == 5
+    interleaved = [initial[0], initial[1], initial[4], initial[2], initial[3]]
+    previous, total = pg.GENESIS_HASH, 0
+    with ledger.config.connect() as db:
+        for seq, original in enumerate(interleaved, 1):
+            encoded, result = original[1:3]
+            digest = pg._event_digest("t", seq, encoded, result, previous)
+            db.execute(
+                sql.SQL(
+                    "UPDATE {} SET operation=%s,result=%s,previous_hash=%s,hash=%s "
+                    "WHERE tenant=%s AND seq=%s"
+                ).format(ledger.table),
+                (encoded, result, previous, digest, "t", seq),
+            )
+            total += len(encoded.encode()) + len(result.encode()) + pg.EVENT_DIGEST_BYTES
+            previous = digest
+        db.execute(
+            sql.SQL(
+                "UPDATE {} SET last_seq=%s,last_hash=%s,total_bytes=%s WHERE tenant=%s"
+            ).format(ledger.head_table), (5, previous, total, "t"),
+        )
+    with pytest.raises(EvidenceDenied, match="domain binding requires three adjacent"):
+        ledger.historical_domain_binding("r", "t", authority=authority)

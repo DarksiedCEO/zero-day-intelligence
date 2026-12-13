@@ -105,7 +105,7 @@ def domain_case_digest(
 
 
 class BoundDomainCaseReceipt(StrictModel):
-    """In-memory owner result; it has no durable journal or forecast authority."""
+    """Owner result; PostgreSQL issuance can be durable, but grants no forecast authority."""
 
     binding_format: Literal[1]
     domain: Literal["sports", "advertising"]
