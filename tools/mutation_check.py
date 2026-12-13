@@ -665,6 +665,13 @@ MUTATIONS += (
         "False",
         "test_sports_series.py::test_serialized_receipt_recomputes_score_and_history_from_rounds",
     ),
+    Mutation(
+        "integrated-transfer-digest-unchecked",
+        "integrated_lab.py",
+        "or self.transfer_sha256 != plan_digest(self.transfer)",
+        "or False",
+        "test_integrated_lab.py::test_serialized_plan_rejects_relabelled_transfer_digest",
+    ),
 )
 
 

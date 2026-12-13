@@ -169,6 +169,14 @@ def test_plan_cannot_be_reused_with_different_source_series():
         )
 
 
+def test_serialized_plan_rejects_relabelled_transfer_digest():
+    plan = freeze_fixture()
+    wire = json.loads(plan.model_dump_json())
+    wire["transfer_sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="integrated source and frozen target differ"):
+        IntegratedLabPlan.model_validate_json(json.dumps(wire))
+
+
 def test_target_results_from_another_frozen_plan_are_denied():
     plan = freeze_fixture()
     other_target = target_sample().model_copy(update={"mission_id": "other_target"})
