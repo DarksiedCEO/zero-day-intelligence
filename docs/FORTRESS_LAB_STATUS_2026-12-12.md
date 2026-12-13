@@ -1,5 +1,40 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
+## Latest local mission-grant and held domain gate checkpoint — December 13
+
+At clean source commit `dcf49dbc46994607d46d35c2f2cc07cae62cc0a3`,
+tree `bdc584a8c07ec38f60f161a47512ddfd76dbb14b`, the owned laboratory
+mission-grant ledger can issue and revoke bounded local grants. The held
+domain planner checks an exact current grant, all ordered evidence bindings,
+and an unused forecast identity in one read transaction. It retains the
+grant body and digest in the plan. It writes no forecast or admission row,
+and does not authenticate an external issuer or source producer.
+
+| Source-bound check at `dcf49db` | Python 3.12 | Python 3.14 | Retained packet |
+| --- | --- | --- | --- |
+| Full installed-wheel unit profile v14 | 1,816 pass; zero fail/error/skip | 1,816 pass; zero fail/error/skip | [Unit](../assurance/native-unit-dcf49db/README.md) |
+| Selected PostgreSQL profile v14 | 555 pass; zero fail/error/skip | 555 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-dcf49db/README.md) |
+| Local workflow replay | 117/117 verifiers and fresh `NO_DISCOVERY` | 117/117 verifiers and fresh `NO_DISCOVERY` | [Replay](../assurance/local-replay-dcf49db/README.md) |
+| General mutations | 70/70 planted defects caught | Not repeated | [General mutations](../assurance/mutations-dcf49db/README.md) |
+| PostgreSQL mutations | 86/86 planted defects caught | Not repeated | [PostgreSQL mutations](../assurance/postgres-mutations-dcf49db/README.md) |
+
+All five same-team packet verifiers accepted their untampered packets and
+rejected 21/21 altered controls. The [readiness report](../assurance/readiness-dcf49db.json)
+returned `LOCAL_BUILDER_EVIDENCE_CONSISTENT`, qualification `HELD`, production
+`NOT_CERTIFIED`. The [fixed synthetic demo](../assurance/integrated-demo-dcf49db/README.md)
+was byte identical across Python versions, SHA-256
+`74472fd73697ce498fe7338185cb91a101977ed8f6297591d69c002a7de93e3d`,
+with `NO_DISCOVERY`/`HELD`. It does not exercise the new mission-grant gate.
+
+An earlier source-bound campaign at `16ecd222` had a deadline-sensitive
+Python 3.14 unit failure under concurrent heavy test lanes and three
+surviving negative-control mutations. The corrected 3.14 unit run was
+isolated, and all three controls were repaired and killed at `dcf49db`.
+Only the final clean-source results above are counted as passing evidence.
+Independent AEGIS dispatch, reviewer isolation, protected holdouts, real
+licensed data, provider authority, distinct signer, and atomic forecast
+admission remain held. GitHub was not contacted.
+
 ## Latest local held domain eligibility checkpoint — December 13
 
 At clean source commit `6303d36d634b9731f152d94c66664ebf7806a428`,
