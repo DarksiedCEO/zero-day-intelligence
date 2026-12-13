@@ -2,7 +2,17 @@
 
 ## December 13 local-only update
 
-The current clean source-bound builder checkpoint is `c5f0f3d197e54ca3477debfc563c50eb85b9d0b6`,
+The latest clean source-bound builder checkpoint is `9baa917e4c49f3276ab39e11abd12d9f5042a593`,
+tree `d0c31ef719589fbf64e56f9192675d017fed0acc`. Its
+[evidence index](../assurance/specialist-bound-9baa917/README.md) records
+1,864 unit and 589 selected PostgreSQL tests per Python version, 74/74
+general and 90/90 PostgreSQL planted defects caught, a held synthetic packet,
+charged recovery negative control and local backup. Readiness is locally
+consistent; qualification remains `HELD`, production `NOT_CERTIFIED`.
+
+### Earlier clean checkpoint
+
+An earlier clean source-bound builder checkpoint is `c5f0f3d197e54ca3477debfc563c50eb85b9d0b6`,
 tree `1d2fe5581a28a3c76be8832a14b715208dfa5012`.
 [Its evidence index](../assurance/fortress-slices-c5f0f3d/README.md) records
 1,855 unit and 588 selected PostgreSQL tests per Python version, 74/74
