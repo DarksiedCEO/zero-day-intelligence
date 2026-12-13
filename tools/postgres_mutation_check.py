@@ -590,10 +590,10 @@ MUTATIONS += (
     Mutation(
         "forecast-trigger-check-omitted",
         "postgres_forecast_book.py",
-        "AND NOT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=c.oid)",
-        "AND TRUE",
+        "if triggers and (len(triggers) != 2 or set(triggers) != expected):",
+        "if False:",
         "../integration/postgres/test_forecast_book.py::"
-        "test_reopen_rejects_counterfeit_forecast_relation_without_repair[trigger]",
+        "test_reopen_after_admission_fk_still_rejects_extra_forecast_trigger",
     ),
 )
 
@@ -809,7 +809,7 @@ MUTATIONS += (
     Mutation(
         "domain-admission-table-shape-comparison-omitted",
         "postgres_domain_admission.py",
-        "            or _forecast_shape(db, row[0]) != shape\n",
+        "            or _owned_shape(db, row[0]) != shape\n",
         "            or False\n",
         "../integration/postgres/test_postgres_domain_admission.py::"
         "test_extra_column_rejected_on_reopen",
@@ -821,6 +821,28 @@ MUTATIONS += (
         '    "CHECK(octet_length(body) BETWEEN 0 AND 131072), "\n',
         "../integration/postgres/test_postgres_domain_admission.py::"
         "test_owned_table_reopens_and_rejects_malformed_sql_rows",
+    ),
+)
+
+
+MUTATIONS += (
+    Mutation(
+        "domain-admission-write-identity-ignored",
+        "postgres_domain_admission.py",
+        "or authority is not self.__write_authority",
+        "or False",
+        "../integration/postgres/test_durable_domain_admission.py::"
+        "test_wrong_admission_authority_denied_before_forecast_write",
+    ),
+    Mutation(
+        "domain-admission-final-cutoff-ignored",
+        "durable_domain_admission.py",
+        "validate_freeze(plan.forecast, now=final_now)\n"
+        "            return receipt, admission_digest",
+        "validate_freeze(plan.forecast, now=write_now)\n"
+        "            return receipt, admission_digest",
+        "../integration/postgres/test_durable_domain_admission.py::"
+        "test_cutoff_passed_before_commit_rolls_back_both_rows",
     ),
 )
 

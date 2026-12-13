@@ -161,12 +161,25 @@ class PostgresForecastBook:
               AND NOT c.relhasrules AND c.relacl IS NULL
               AND NOT EXISTS(SELECT 1 FROM pg_inherits
                              WHERE c.oid IN (inhrelid,inhparent))
-              AND NOT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=c.oid)
             """,
             (self.schema,),
         ).fetchone()
         if row is None:
             raise ForecastBookDenied("unexpected forecast relation")
+        triggers = db.execute(
+            """SELECT t.tgtype,t.tgenabled::text,t.tgisinternal,
+                      c.contype,c.conrelid=to_regclass(%s),c.confrelid=%s,
+                      c.convalidated,c.condeferrable,c.condeferred
+               FROM pg_trigger t LEFT JOIN pg_constraint c ON c.oid=t.tgconstraint
+               WHERE t.tgrelid=%s LIMIT 3""",
+            (self.schema + ".domain_admissions_v2", row[0], row[0]),
+        ).fetchall()
+        expected = {
+            (9, "O", True, "f", True, True, True, False, False),
+            (17, "O", True, "f", True, True, True, False, False),
+        }
+        if triggers and (len(triggers) != 2 or set(triggers) != expected):
+            raise ForecastBookDenied("unexpected forecast relation triggers")
         db.execute(
             sql.SQL("CREATE TEMP TABLE forecast_shape ({}) ON COMMIT DROP").format(
                 _FORECAST_DEFINITION

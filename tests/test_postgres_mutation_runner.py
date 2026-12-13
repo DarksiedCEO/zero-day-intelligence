@@ -344,7 +344,7 @@ def test_preparation_dispatch_pg_catalog_preserves_prior_and_collects_detectors(
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 88
+    assert len(module.MUTATIONS) == 90
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:44]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -377,7 +377,7 @@ def test_completion_dispatch_catalog_preserves_prior_and_collects_detectors(tmp_
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 88
+    assert len(module.MUTATIONS) == 90
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:47]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -411,7 +411,7 @@ def test_queue_inspection_catalog_preserves_prior_and_collects_detectors(tmp_pat
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 88
+    assert len(module.MUTATIONS) == 90
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:51]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -447,7 +447,7 @@ def test_reconciliation_catalog_preserves_prior_and_collects_detectors(tmp_path)
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 88
+    assert len(module.MUTATIONS) == 90
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:53]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -479,7 +479,7 @@ def test_evidence_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 88
+    assert len(module.MUTATIONS) == 90
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:55]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -517,7 +517,7 @@ def test_forecast_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 88
+    assert len(module.MUTATIONS) == 90
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:59]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -551,12 +551,12 @@ def test_ledger_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 88
+    assert len(module.MUTATIONS) == 90
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:63]], sort_keys=True, separators=(",", ":")
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "54cd69572a82840829e95fa989a4c2c815522db00c5da26ccc263d2a489bf64f"
+        "b21d86eda34fb6d8f947b43b8ec5494ca6382390bd178d6098715ca011733b3a"
     )
     additions = module.MUTATIONS[63:67]
     assert {m.name for m in additions} == {
@@ -586,7 +586,7 @@ def test_ledger_catalog_preserves_prior_and_collects_detectors(tmp_path):
     [
         (
             "marker-", 67,
-            "b668acd4558506acf0aea324f4123f8b4ea08b31789965d9ffcbf1e7eb171390",
+            "be0dd51b014fa2e36e8eca6773a8f65406e8e8032d4f814471392e6618c672d7",
             {
                 "marker-schema-owner-check-omitted",
                 "marker-table-grant-check-omitted",
@@ -596,7 +596,7 @@ def test_ledger_catalog_preserves_prior_and_collects_detectors(tmp_path):
         ),
         (
             "queue-", 71,
-            "b3f70f7bd61c878981f01798fa10588dec8f6f4e94a31eedd772b85710adeb88",
+            "ada6e03e9ed77d66b74777004aba1855472d011c682059041f50fe3c5abf822d",
             {
                 "queue-table-grant-check-omitted",
                 "queue-column-grant-check-omitted",
@@ -609,7 +609,7 @@ def test_marker_and_queue_catalog_detectors(tmp_path, prefix, prior_count, prior
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 88
+    assert len(module.MUTATIONS) == 90
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:prior_count]],
         sort_keys=True, separators=(",", ":"),
@@ -657,19 +657,41 @@ def test_expiry_catalog_has_exact_patch_sites_and_collects_detectors(tmp_path):
         assert detector in result.stdout.splitlines()
 
 
+def test_atomic_admission_mutations_are_appended_and_collect(tmp_path):
+    module = load()
+    additions = module.MUTATIONS[88:]
+    assert {mutation.name for mutation in additions} == {
+        "domain-admission-write-identity-ignored",
+        "domain-admission-final-cutoff-ignored",
+    }
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        target = tmp_path / mutation.name
+        target.write_text((root / "src/zero_day" / mutation.path).read_text())
+        module.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        detector = mutation.test.removeprefix("../")
+        result = subprocess.run(  # noqa: S603 -- fixed collection-only invocation
+            [sys.executable, "-I", "-B", "-m", "pytest", "--collect-only", "-q", detector],
+            cwd=root, capture_output=True, text=True, timeout=30,
+        )
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert detector in result.stdout.splitlines()
+
+
 def test_domain_admission_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 88
+    assert len(module.MUTATIONS) == 90
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:86]],
         sort_keys=True, separators=(",", ":"),
     ).encode()
     assert hashlib.sha256(prior).hexdigest() == (
-        "ec8fa65fd265fbdf29cbcc44197b7333a753507dacb0edefc1cda11a2a957418"
+        "ca313391c6fb10c85072631d41a6fd77b56b4976b71322c482aee58bd0dd2a8a"
     )
-    additions = module.MUTATIONS[86:]
+    additions = module.MUTATIONS[86:88]
     assert {m.name for m in additions} == {
         "domain-admission-table-shape-comparison-omitted",
         "domain-admission-empty-body-admitted",

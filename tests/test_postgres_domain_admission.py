@@ -19,6 +19,7 @@ from zero_day.ledger import canonical
 from zero_day.policy import Capability, Principal
 from zero_day.postgres_domain_admission import (
     MAX_ADMISSION_BYTES,
+    AdmissionWriteAuthority,
     DomainAdmissionDenied,
     HeldDomainAdmissionReceipt,
     PostgresDomainAdmissionLedger,
@@ -122,7 +123,27 @@ def test_held_record_is_closed_and_digest_bound() -> None:
 
 def test_constructor_rejects_unowned_config_before_io() -> None:
     with pytest.raises(DomainAdmissionDenied):
-        PostgresDomainAdmissionLedger(object(), schema="genesis_test")  # type: ignore[arg-type]
+        PostgresDomainAdmissionLedger(
+            object(), schema="genesis_test", write_authority=AdmissionWriteAuthority()
+        )  # type: ignore[arg-type]
+
+
+def test_retained_write_authority_is_exact_and_checked_before_io() -> None:
+    ledger = object.__new__(PostgresDomainAdmissionLedger)
+    retained = AdmissionWriteAuthority()
+    ledger._PostgresDomainAdmissionLedger__write_authority = retained
+    ledger._validate_write_authority(retained)
+    with pytest.raises(DomainAdmissionDenied):
+        ledger._validate_write_authority(AdmissionWriteAuthority())
+    with pytest.raises(DomainAdmissionDenied):
+        ledger._validate_write_authority(object())  # type: ignore[arg-type]
+
+    class NoDatabase:
+        def execute(self, *args: object, **kwargs: object) -> None:
+            pytest.fail("wrong authority reached database")
+
+    with pytest.raises(DomainAdmissionDenied):
+        ledger._insert_locked(NoDatabase(), _receipt(), authority=AdmissionWriteAuthority())
 
 
 class _FakeDatabase:
@@ -143,7 +164,7 @@ class _FakeDatabase:
 def _ledger() -> PostgresDomainAdmissionLedger:
     ledger = object.__new__(PostgresDomainAdmissionLedger)
     ledger.schema = "genesis_test"
-    ledger.table = sql.Identifier("genesis_test", "domain_admissions_v1")
+    ledger.table = sql.Identifier("genesis_test", "domain_admissions_v2")
 
     class Config:
         lab_id = "lab"

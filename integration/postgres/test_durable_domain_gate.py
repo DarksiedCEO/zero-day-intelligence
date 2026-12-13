@@ -171,6 +171,22 @@ def test_held_plan_binds_owner_head_without_writing_forecast(setup_gate):
     )
 
 
+def test_locked_plan_uses_supplied_transaction_without_opening_another(
+    setup_gate, monkeypatch
+):
+    gate, owner, book, _, _, _, _, sample, bindings, frozen, _, _ = setup_gate
+    with owner.config.connect() as db:
+        with monkeypatch.context() as patch:
+            patch.setattr(
+                type(owner.config),
+                "connect",
+                lambda *_: pytest.fail("locked gate opened a second connection"),
+            )
+            plan = gate._plan(sample, bindings, frozen, connection=db)
+        assert plan.disposition == "HELD"
+        assert book._load(db, "tenant", "mission", include_outcomes=False) is None
+
+
 @pytest.mark.parametrize(
     "fault", ["mission", "tenant", "cutoff", "baseline", "dataset", "reorder", "forgery"]
 )

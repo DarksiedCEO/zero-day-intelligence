@@ -23,6 +23,10 @@ from zero_day.forecast_book import (
     forecast_digest,
 )
 from zero_day.postgres import PostgresScopeError, PostgresUnavailable
+from zero_day.postgres_domain_admission import (
+    AdmissionWriteAuthority,
+    PostgresDomainAdmissionLedger,
+)
 from zero_day.postgres_forecast_book import PostgresForecastBook, _forecast_shape
 
 CUTOFF = datetime(2026, 11, 28, 12, tzinfo=UTC)
@@ -81,6 +85,30 @@ def rows(store):
                     "FROM {} ORDER BY tenant,mission")
             .format(sql.Identifier(store.schema, "forecast_books"))
         ).fetchall()
+
+
+def test_reopen_after_admission_fk_still_rejects_extra_forecast_trigger(book):
+    store, _, _, _ = book
+    PostgresDomainAdmissionLedger(
+        store.config, schema=store.schema, write_authority=AdmissionWriteAuthority()
+    )
+    with store.config.connect() as db:
+        function = sql.Identifier(store.schema, "injected_forecast_trigger")
+        db.execute(
+            sql.SQL("CREATE FUNCTION {}() RETURNS trigger LANGUAGE plpgsql "
+                    "AS $$BEGIN RETURN NEW; END;$$").format(function)
+        )
+        db.execute(
+            sql.SQL("CREATE TRIGGER injected BEFORE INSERT ON {} FOR EACH ROW "
+                    "EXECUTE FUNCTION {}()").format(store.table, function)
+        )
+    with pytest.raises(ForecastBookDenied, match="unexpected forecast relation triggers"):
+        PostgresForecastBook(
+            store.config, schema=store.schema,
+            submission_authority=SubmissionAuthority(),
+            resolution_authority=ResolutionAuthority(),
+            scoring_authority=ScoringAuthority(),
+        )
 
 
 @pytest.mark.parametrize(

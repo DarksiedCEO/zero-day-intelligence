@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import hashlib
 from collections.abc import Callable
+from contextlib import nullcontext
 from datetime import UTC, datetime
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
 import psycopg
 from pydantic import ConfigDict, field_validator, model_validator
@@ -172,6 +173,17 @@ class DurableDomainGate:
         The return value never authorizes a later write. A genuine admission
         must repeat these checks within the same transaction as its write.
         """
+        return self._plan(sample, bindings, forecast, connection=None)
+
+    def _plan(
+        self,
+        sample: SportsForecastSample,
+        bindings: tuple[BoundDomainCaseReceipt, ...],
+        forecast: FrozenForecastBundle,
+        *,
+        connection: psycopg.Connection[Any] | None,
+    ) -> DomainEligibilityPlan:
+        """Run the full eligibility check on a fresh or controller-held transaction."""
         if (
             type(sample) is not SportsForecastSample
             or type(bindings) is not tuple
@@ -202,7 +214,12 @@ class DurableDomainGate:
             ):
                 raise DomainGateDenied("sample or forecast differs from controller mission")
             validate_freeze(frozen, now=now)
-            with self._evidence.config.connect() as db:
+            opened = (
+                self._evidence.config.connect()
+                if connection is None
+                else nullcontext(connection)
+            )
+            with opened as db:
                 grant = self._grants.current_locked(
                     db,
                     self._mission.tenant_id,

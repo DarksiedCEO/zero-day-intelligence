@@ -1,4 +1,4 @@
-"""Owned storage scaffold for held domain admission evidence.
+"""Owned immutable storage boundary for held domain admission evidence.
 
 This module deliberately exposes no insertion or forecast-submission API.
 An eligibility plan is a stale observation once its transaction ends; a
@@ -17,6 +17,7 @@ from pydantic import ConfigDict, field_validator, model_validator
 
 from zero_day.contracts import StrictModel
 from zero_day.durable_domain_gate import DomainEligibilityPlan
+from zero_day.durable_source_gate import _shape as _owned_shape
 from zero_day.evidence import Digest
 from zero_day.ledger import _identifier, canonical
 from zero_day.postgres import (
@@ -25,11 +26,13 @@ from zero_day.postgres import (
     PostgresUnavailable,
     ensure_lab_schema,
 )
-from zero_day.postgres_forecast_book import _forecast_shape
 from zero_day.source_gate import EvidenceScope
 from zero_day.temporal import LosslessAwareDatetime, instant_microseconds
 
 MAX_ADMISSION_BYTES = 131_072
+_TABLE = "domain_admissions_v2"
+_GUARD = "domain_admissions_v2_immutable"
+_GUARD_BODY = "BEGIN RAISE EXCEPTION 'immutable domain admission'; END;"
 _DEFINITION = sql.SQL(
     "tenant TEXT NOT NULL, mission TEXT NOT NULL, body TEXT NOT NULL, "
     "digest TEXT NOT NULL, PRIMARY KEY(tenant,mission), "
@@ -38,10 +41,18 @@ _DEFINITION = sql.SQL(
     "CHECK(octet_length(body) BETWEEN 1 AND 131072), "
     "CHECK(digest ~ '^[a-f0-9]{64}$')"
 )
+_FK = sql.SQL(
+    ", FOREIGN KEY (tenant,mission) REFERENCES {} (tenant,mission) "
+    "ON UPDATE RESTRICT ON DELETE RESTRICT"
+)
 
 
 class DomainAdmissionDenied(ValueError):
     """A held record or owned relation did not satisfy the local contract."""
+
+
+class AdmissionWriteAuthority:
+    """Retained controller-only identity for a future guarded writer."""
 
 
 class HeldDomainAdmissionReceipt(StrictModel):
@@ -90,47 +101,81 @@ class HeldDomainAdmissionReceipt(StrictModel):
 
 
 class PostgresDomainAdmissionLedger:
-    """Validate owned table shape and read exact, bounded held records.
+    """Validate owned immutable table shape and read exact, bounded held records.
 
-    There is intentionally no write method. Neither this object nor a loaded
-    record confers authority. Database owner/host identity remains trusted.
+    There is no public write method. The controller gate must freshly establish
+    admission conditions before calling the private transaction helper.
     """
 
-    def __init__(self, config: PostgresConfig, *, schema: str) -> None:
-        if type(config) is not PostgresConfig:
-            raise DomainAdmissionDenied("owned laboratory configuration required")
+    def __init__(
+        self, config: PostgresConfig, *, schema: str, write_authority: AdmissionWriteAuthority
+    ) -> None:
+        if (
+            type(config) is not PostgresConfig
+            or type(write_authority) is not AdmissionWriteAuthority
+        ):
+            raise DomainAdmissionDenied("owned configuration and retained write authority required")
         ensure_lab_schema(config, schema)
         self.config, self.schema = config, schema
-        self.table = sql.Identifier(schema, "domain_admissions_v1")
+        self.table = sql.Identifier(schema, _TABLE)
+        self.__write_authority = write_authority
         try:
             with config.connect() as db:
                 db.execute("SET LOCAL search_path TO pg_catalog")
                 key = self._key("schema", "ddl")
                 db.execute("SELECT pg_advisory_xact_lock(%s)", (key,))
-                row = db.execute(
-                    "SELECT to_regclass(%s)::oid", (schema + ".domain_admissions_v1",)
-                ).fetchone()
+                row = db.execute("SELECT to_regclass(%s)::oid", (schema + "." + _TABLE,)).fetchone()
                 if row is None:
                     raise DomainAdmissionDenied("admission relation lookup unavailable")
                 if row[0] is None:
-                    db.execute(sql.SQL("CREATE TABLE {} ({})").format(self.table, _DEFINITION))
+                    forecast = db.execute(
+                        "SELECT to_regclass(%s)::oid", (schema + ".forecast_books",)
+                    ).fetchone()
+                    if forecast is None or forecast[0] is None:
+                        raise DomainAdmissionDenied("forecast owner must precede admission storage")
+                    db.execute(
+                        sql.SQL("CREATE TABLE {} ({}{})").format(
+                            self.table,
+                            _DEFINITION,
+                            _FK.format(sql.Identifier(schema, "forecast_books")),
+                        )
+                    )
+                    guard = sql.Identifier(schema, _GUARD)
+                    db.execute(
+                        sql.SQL(
+                            "CREATE FUNCTION {}() RETURNS trigger LANGUAGE plpgsql AS {}"
+                        ).format(guard, sql.Literal(_GUARD_BODY))
+                    )
+                    db.execute(
+                        sql.SQL(
+                            "CREATE TRIGGER immutable BEFORE UPDATE OR DELETE OR TRUNCATE "
+                            "ON {} FOR EACH STATEMENT EXECUTE FUNCTION {}()"
+                        ).format(self.table, guard)
+                    )
                 self._validate_installation(db)
         except psycopg.Error as exc:
             raise PostgresUnavailable("admission relation initialization unavailable") from exc
 
     def _key(self, tenant: str, mission: str) -> int:
-        body = canonical(["domain-admission", self.schema, tenant, mission]).encode()
+        body = canonical(["domain-admission-v2", self.schema, tenant, mission]).encode()
         return int.from_bytes(hashlib.sha256(body).digest()[:8], "big", signed=True)
+
+    def _validate_write_authority(self, authority: AdmissionWriteAuthority) -> None:
+        """Fail before database use unless the gate holds this exact identity."""
+        if (
+            type(authority) is not AdmissionWriteAuthority
+            or authority is not self.__write_authority
+        ):
+            raise DomainAdmissionDenied("retained admission write authority required")
 
     def _validate_installation(self, db: Any) -> None:
         row = db.execute(
             """SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-               WHERE n.nspname=%s AND c.relname='domain_admissions_v1' AND c.relkind='r'
+               WHERE n.nspname=%s AND c.relname='domain_admissions_v2' AND c.relkind='r'
                  AND c.relpersistence='p' AND c.relowner=current_user::regrole
                  AND NOT c.relrowsecurity AND NOT c.relforcerowsecurity
                  AND NOT c.relhasrules AND c.relacl IS NULL
-                 AND NOT EXISTS(SELECT 1 FROM pg_inherits WHERE c.oid IN (inhrelid,inhparent))
-                 AND NOT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid=c.oid)""",
+                 AND NOT EXISTS(SELECT 1 FROM pg_inherits WHERE c.oid IN (inhrelid,inhparent))""",
             (self.schema,),
         ).fetchone()
         if row is None:
@@ -145,9 +190,10 @@ class PostgresDomainAdmissionLedger:
         ).fetchone()
         if template is None or template[0] is None:
             raise DomainAdmissionDenied("admission shape template unavailable")
-        shape = _forecast_shape(db, template[0])
+        shape = _owned_shape(db, template[0])
         extra_constraints = db.execute(
-            "SELECT 1 FROM (SELECT 1 FROM pg_constraint WHERE conrelid=%s LIMIT 10) x OFFSET 9",
+            "SELECT 1 FROM (SELECT 1 FROM pg_constraint WHERE conrelid=%s "
+            "AND contype<>'f' LIMIT 10) x OFFSET 9",
             (row[0],),
         ).fetchone()
         if (
@@ -155,9 +201,112 @@ class PostgresDomainAdmissionLedger:
             or len(shape[1]) != 9
             or len(shape[2]) != 1
             or extra_constraints is not None
-            or _forecast_shape(db, row[0]) != shape
+            or _owned_shape(db, row[0]) != shape
         ):
             raise DomainAdmissionDenied("unexpected admission table shape")
+        keys = db.execute(
+            """SELECT conkey,confkey,confrelid=to_regclass(%s),confupdtype::text,
+                      confdeltype::text,confmatchtype::text,convalidated,
+                      condeferrable,condeferred,conenforced
+               FROM pg_constraint WHERE conrelid=%s AND contype='f' LIMIT 2""",
+            (self.schema + ".forecast_books", row[0]),
+        ).fetchall()
+        if keys != [([1, 2], [1, 2], True, "r", "r", "s", True, False, False, True)]:
+            raise DomainAdmissionDenied("unexpected admission forecast link")
+        internal = db.execute(
+            """SELECT count(*),bool_and(tgenabled='O') FROM (
+                 SELECT t.tgenabled FROM pg_trigger t
+                 JOIN pg_constraint c ON c.oid=t.tgconstraint
+                 WHERE c.conrelid=%s AND c.contype='f' AND t.tgisinternal LIMIT 5
+               ) bounded""",
+            (row[0],),
+        ).fetchone()
+        if internal != (4, True):
+            raise DomainAdmissionDenied("unexpected admission foreign key guards")
+        guards = db.execute(
+            """SELECT t.tgname,t.tgtype,t.tgenabled::text,t.tgnargs,
+                      t.tgqual IS NULL,t.tgconstraint,
+                      cardinality(t.tgattr::smallint[])=0,
+                      n.nspname,p.proname,l.lanname,
+                      CASE WHEN octet_length(p.prosrc)<=8192 THEN p.prosrc END,
+                      p.proowner=current_user::regrole,p.pronargs,
+                      p.prorettype='trigger'::regtype,p.prosecdef,p.proconfig IS NULL
+               FROM pg_trigger t JOIN pg_proc p ON p.oid=t.tgfoid
+               JOIN pg_namespace n ON n.oid=p.pronamespace
+               JOIN pg_language l ON l.oid=p.prolang
+               WHERE t.tgrelid=%s AND NOT t.tgisinternal LIMIT 2""",
+            (row[0],),
+        ).fetchall()
+        if guards != [
+            (
+                "immutable",
+                58,
+                "O",
+                0,
+                True,
+                0,
+                True,
+                self.schema,
+                _GUARD,
+                "plpgsql",
+                _GUARD_BODY,
+                True,
+                0,
+                True,
+                False,
+                True,
+            )
+        ]:
+            raise DomainAdmissionDenied("unexpected admission immutability guard")
+
+    def _insert_locked(
+        self, db: Any, receipt: HeldDomainAdmissionReceipt, *, authority: AdmissionWriteAuthority
+    ) -> Digest:
+        """Write only inside the gate's already guarded transaction.
+
+        This helper does not establish grant, evidence, forecast or clock
+        freshness. Calling it alone cannot establish admission.
+        """
+        self._validate_write_authority(authority)
+        if type(receipt) is not HeldDomainAdmissionReceipt:
+            raise DomainAdmissionDenied("typed held receipt required")
+        try:
+            checked = HeldDomainAdmissionReceipt.model_validate(
+                receipt.model_dump(warnings="error")
+            )
+            sample = checked.plan.snapshot.manifest.sample
+            scope = EvidenceScope(
+                lab_id=self.config.lab_id,
+                database=self.config.database,
+                schema_name=self.schema,
+            )
+            if checked.plan.snapshot.scope != scope:
+                raise DomainAdmissionDenied("admission scope differs from owner")
+            body = canonical(checked.model_dump(mode="json"))
+            if not 0 < len(body.encode()) <= MAX_ADMISSION_BYTES:
+                raise DomainAdmissionDenied("admission body exceeds capacity")
+            tenant, mission = sample.tenant_id, sample.mission_id
+            if self._load_locked(db, tenant, mission) is not None:
+                raise DomainAdmissionDenied("admission identity already occupied")
+            digest = checked.sha256()
+            written = db.execute(
+                sql.SQL("INSERT INTO {} (tenant,mission,body,digest) VALUES (%s,%s,%s,%s)").format(
+                    self.table
+                ),
+                (tenant, mission, body, digest),
+            )
+            if written.rowcount != 1:
+                raise DomainAdmissionDenied("admission insertion unconfirmed")
+            db.execute("SET CONSTRAINTS ALL IMMEDIATE")
+            if self._load_locked(db, tenant, mission) != (checked, digest):
+                raise DomainAdmissionDenied("admission readback differs")
+            return digest
+        except PostgresScopeError:
+            raise
+        except psycopg.Error as exc:
+            raise PostgresUnavailable("admission insertion unavailable or uncertain") from exc
+        except (ValueError, TypeError, AttributeError, OverflowError) as exc:
+            raise DomainAdmissionDenied("admission insertion denied") from exc
 
     def _load_locked(
         self, db: Any, tenant: str, mission: str

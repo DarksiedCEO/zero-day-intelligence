@@ -1308,3 +1308,44 @@ add that boundary and construct its record from fresh grant/evidence/forecast
 checks in the same transaction. Two new planted defects target table shape
 and body-bound enforcement; their execution result must be recorded at an
 exact clean source revision before any mutation claim is made.
+
+## D119 — Write held domain admission in one PostgreSQL transaction
+
+The preparatory table is superseded by an additive version 2 table with an
+exact forecast-book foreign key and an immutable update/delete/truncate
+guard. The controller repeats current grant, ordered evidence, chronology,
+forecast vacancy and authorization inside the same transaction that freezes
+the forecast and writes the held admission receipt. It checks readback and
+time again before commit. A lost commit acknowledgment is an unknown outcome
+requiring exact historical reconciliation. No automatic retry or promotion
+from `HELD` follows. The version 1 table remains untouched. This is a local
+builder boundary, not independent source custody or certification.
+
+## D120 — Allow only the expected foreign-key triggers on forecast reopen
+
+The version 2 admission foreign key creates two PostgreSQL internal triggers
+on the forecast parent. The forecast book's prior blanket no-trigger check
+therefore rejected its own valid installation. Reopen now accepts precisely
+the enabled internal row-level DELETE and UPDATE guards attached to the
+verified admission foreign key, and still denies an extra user trigger. A
+native PostgreSQL regression covers both the valid reopen and injected
+trigger rejection. The planted trigger defect was retargeted to this check.
+
+## D121 — Keep specialist preflight separate from activation
+
+A local preflight binds each of the five primitive definitions, singular task,
+one capability, principal scope and check time to the current registry. Its
+only outcomes are `NOT_DISPATCHED`, `UNQUALIFIED_LABORATORY` and `HELD`.
+It performs no worker dispatch or qualification. Full Crew and Red Team
+activation, isolated answers and independent signer evidence remain open.
+
+## D122 — Treat historical admission as audit-only
+
+An immutable held admission can outlive its grant or source bindings.
+`current_use` therefore requires the caller's exact expected receipt and
+digest and rechecks the current grant, replayed evidence manifest, frozen
+forecast and stored admission in one transaction. It takes locks in grant,
+evidence, forecast, admission order. Native tests cover revocation, source
+retraction and the competing retraction lock sequence. The returned HELD
+receipt is a point-in-time local observation, never a transferable capability
+or qualification. Historical reads alone cannot authorize current use.
