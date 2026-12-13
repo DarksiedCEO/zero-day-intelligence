@@ -177,6 +177,19 @@ def test_serialized_plan_rejects_relabelled_transfer_digest():
         IntegratedLabPlan.model_validate_json(json.dumps(wire))
 
 
+@pytest.mark.parametrize("version", [True, 1.0])
+def test_serialized_plan_and_receipt_require_exact_integer_version(version):
+    plan = freeze_fixture()
+    receipt = complete_integrated(
+        plan, target_results(plan, 1), now=START + timedelta(hours=20)
+    )
+    for model, value in ((IntegratedLabPlan, plan), (IntegratedLabReceipt, receipt)):
+        wire = json.loads(value.model_dump_json())
+        wire["format_version"] = version
+        with pytest.raises(ValueError, match="synthetic integration version"):
+            model.model_validate_json(json.dumps(wire))
+
+
 def test_target_results_from_another_frozen_plan_are_denied():
     plan = freeze_fixture()
     other_target = target_sample().model_copy(update={"mission_id": "other_target"})
