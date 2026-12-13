@@ -35,10 +35,22 @@ These are source tests, not proof of independent reviewer identity or of a
 production verdict. AEGIS's own documentation says its hook is not a complete
 security boundary.
 
+## Original planted-defect campaign
+
+The unchanged pinned `tools/mutation_check.py` ran serially in disposable
+copies with Python 3.14. It returned exit **1**: **66/68 planted defects
+caught**. The two survivors were `fs-unisolated-allowed` and
+`object-type-unchecked`. The 69-line raw log is
+`assurance/block00/aegis-mutations-full-20261212.log`, SHA-256
+`aebf51d5d098db41423d71d962aae410d686b5bd814ca1ae79afa6c999bce153`.
+This separately repeats the earlier four-shard local result; it does not
+raise that result to 68/68. The Zero-Day supplement and its narrow detector
+limits are described in `docs/AEGIS_MUTATION_GAPS.md`.
+
 ## Outstanding at this checkpoint
 
-The canonical planted-defect campaign is running separately; its actual
-result must be recorded before this preflight is called complete. Qualified
-Crew and Red Team dispatch, reviewer custody isolated from hidden answers,
-and independent signing remain unverified. The Zero-Day implementation and
-production remain `NOT_CERTIFIED`.
+Block 00's local source, manifest, self-test and mutation preflight has been
+recorded. The two original mutation survivors remain open observations.
+Qualified Crew and Red Team dispatch, reviewer custody isolated from hidden
+answers, and independent signing remain unverified. The Zero-Day
+implementation and production remain `NOT_CERTIFIED`.
