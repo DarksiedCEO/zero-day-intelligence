@@ -891,4 +891,21 @@ and preserved stored jobs after rejection. A same-team read-only review
 found no material issue. This is startup validation and is bound to the
 tested PostgreSQL catalog version; other major versions require compatibility
 verification. The mutation catalog adds four marker and three queue
-guards, pending a clean-pin full mutation campaign.
+guards. The first full 74-case campaign at `616b763` killed 73/74: an
+older marker-row detector used a malformed marker table, so the new shape
+guard rejected the baseline before the row check could be measured. The
+detector was retargeted to a canonical marker with a duplicate row.
+
+## D088 — Retain failed native receipts and rerun exact source checks
+
+At `616b763`, Python 3.12 passed the source-bound full 1,600-test unit
+profile. The first Python 3.14 run failed one test because the test-only
+SysV guard process timed out after two seconds. The single test passed in
+isolation, then one full source-bound rerun passed 1,600/1,600 on Python
+3.14. The first failure remains a nondeterminism signal and is retained
+with the successful rerun; the test threshold was not relaxed. Both
+selected PostgreSQL profile-v9 runs passed 485/485 and both local replay
+lanes passed 101/101 verifiers with persisted synthetic `NO_DISCOVERY`.
+At corrected mutation pin `d409806`, the full owned PostgreSQL campaign
+killed 74/74 planted faults with normal server shutdown. These are
+same-team builder checks, not independent assurance or certification.

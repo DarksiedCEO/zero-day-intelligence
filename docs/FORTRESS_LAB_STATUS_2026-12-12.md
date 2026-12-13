@@ -1,6 +1,41 @@
 # Fortress laboratory checkpoint — December 12, 2026 (Pacific)
 
-## Latest local-only mission-ledger and admission-store checkpoint
+## Latest local-only marker and queue checkpoint
+
+At source commit `616b763d9eb33fc025e90aa73debd0e3dc54d762`, tree
+`5bd4d548acc002e90f8f6994b7453b107b2e4e53`, the shared schema
+marker validates actual schema ownership and bounded canonical table shape
+before its row is trusted. The queue limits catalog rows before expression
+rendering and compares its complete canonical table shape. Focused owned
+PostgreSQL suites passed 85/85 ledger tests and 37/37 queue tests on both
+Python versions. Separate same-team read-only reviews found no material
+issue. Both checks are startup-only and the queue's canonical count is
+verified against the owned PostgreSQL version, not every server version.
+
+| Source-bound check at `616b763` | Python 3.12 | Python 3.14 | Packet |
+| --- | --- | --- | --- |
+| Full unit profile | 1,600 pass; zero fail/error/skip | 1,600 pass on rerun; first run had one timeout | [Unit](../assurance/native-unit-616/README.md) |
+| Selected PostgreSQL profile v9 | 485 pass; zero fail/error/skip | 485 pass; zero fail/error/skip | [PostgreSQL](../assurance/selected-postgres-616/README.md) |
+| Local workflow replay | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | 101/101 verifiers and persisted synthetic `NO_DISCOVERY` | [Replay](../assurance/local-replay-616/README.md) |
+
+The first Python 3.14 unit run timed out once in a test-only compiled SysV
+guard process. The isolated test and one full source-bound rerun passed
+without changing the test threshold. The failed receipt remains part of
+the retained evidence; its cause is not proven. All three successful
+packets verified and 12/12 altered-packet controls were rejected. The
+first 74-case mutation campaign at `616b763` killed 73/74; the surviving
+historical marker-row mutation used a malformed table rejected by the
+new shape guard. At corrected clean pin `d409806015ecb7da7f2b18678528905c48c6a19f`,
+tree `d16d4c306f83ce6582972e2400cec5378865eee1`, the owned PostgreSQL
+campaign killed 74/74 planted faults with unchanged source and normal
+server shutdown. Its [packet](../assurance/postgres-mutations-d40/README.md)
+verified and rejected 3/3 altered packets. Same-team offline builder
+evidence only; hosted CI, independent AEGIS Crew/Red Team dispatch,
+protected holdout custody, authorized real data/provider execution and a
+distinct signer remain HELD. Production is **NOT_CERTIFIED**. No GitHub
+action occurred.
+
+## Earlier local-only mission-ledger and admission-store checkpoint
 
 At runtime source commit `4df18a7747d1474966502eec5daba62ec19d926f`,
 tree `7f879ab4736eebfd968a76d6cf90c4db7b5f8bc3`, the mission ledger's

@@ -1,0 +1,3 @@
+# Local PostgreSQL mutation builder packet
+
+Source commit `d409806015ecb7da7f2b18678528905c48c6a19f`, tree `d16d4c306f83ce6582972e2400cec5378865eee1`. The owned disposable PostgreSQL campaign caught 74/74 planted defects with clean baselines, unchanged source, and normal server shutdown. The first run at `616b763` killed 73/74: an old marker-row detector used an invalid table that the new shape guard rejected before the row check, so that mutant survived. The detector was retargeted to a canonical marker with a duplicate row and this clean-pin campaign was rerun. Raw process receipts and SHA-256 inventory are retained. Run `verify.py` and `negative.py` locally. Same-team builder calibration only; independent assurance and production certification remain HELD.
