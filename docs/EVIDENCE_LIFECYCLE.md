@@ -44,6 +44,13 @@ or temporary parser work.
   The in-memory owner validates the complete reachable lineage before applying
   an invalidation. If a damaged cross-tenant link is found, it denies the
   operation without changing any record in that ledger instance.
+- An authorized controller can explicitly expire a source-backed record at or
+  after a supplied aware deadline using a trusted injected clock. The decision
+  is bound to the record version. The root becomes `STALE`, transitive
+  dependents become `CONTESTED`, and source admission requires fresh current
+  evidence. Early, repeated, malformed, or clockless expiry is denied. The
+  PostgreSQL journal records the decision time for deterministic replay.
+  This is controller-supplied expiry, not automatic source age detection.
 - Each successful state change increments that record's version. Returned old
   immutable records remain snapshots; consumers must reread current state
   before relying on a prior snapshot.
@@ -51,12 +58,14 @@ or temporary parser work.
 ## Held promotions
 
 `SPAN_SUPPORTED`, `CORROBORATED`, `COMPUTED`, `EXPERIMENTALLY_SUPPORTED`,
-`REPLICATED`, `INFERRED` and `STALE` are recognized vocabulary but unsupported
-promotions in this laboratory. They raise `EvidenceDenied`; no default success
+`REPLICATED` and `INFERRED` are recognized vocabulary but unsupported
+promotions in this laboratory. Direct generic `STALE` transitions are also
+denied; only the dedicated controller expiry operation can set it. Unsupported
+promotions raise `EvidenceDenied`; no default success
 or fallback exists. Mere source count cannot establish corroboration or
 replication. Qualified semantic attestations, trusted deterministic computation
-receipts with provenance, independent replication and evidence decay rules are
-not implemented. No independent receipts, semantic qualification or certification
+receipts with provenance, independent replication and automatic evidence decay
+rules are not implemented. No independent receipts, semantic qualification or certification
 are claimed.
 
 This single-controller store serializes supported writes to one in-process

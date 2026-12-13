@@ -540,6 +540,33 @@ MUTATIONS += (
 )
 
 
+# Explicit controller expiry. These mutations target policy checks rather than
+# the contract parser, and each has a dedicated behavioral assertion.
+MUTATIONS += (
+    Mutation(
+        "evidence-expiry-before-deadline-admitted",
+        "evidence.py",
+        '        if not expired:\n            raise EvidenceDenied("source has not expired")\n',
+        '        if False:\n            raise EvidenceDenied("source has not expired")\n',
+        "test_evidence.py::test_expiry_before_boundary_and_generic_stale_transition_are_denied",
+    ),
+    Mutation(
+        "evidence-expiry-version-ignored",
+        "evidence.py",
+        '        if record.version != checked.expected_version:\n',
+        '        if False:\n',
+        "test_evidence.py::test_expiry_decision_revalidates_forged_copy_and_record_version",
+    ),
+    Mutation(
+        "evidence-stale-parent-admitted",
+        "evidence.py",
+        '                EvidenceState.STALE,\n',
+        '',
+        "test_evidence.py::test_expiry_exact_boundary_contests_descendants_and_blocks_reuse",
+    ),
+)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

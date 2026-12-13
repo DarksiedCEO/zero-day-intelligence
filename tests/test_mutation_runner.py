@@ -87,6 +87,30 @@ def test_memory_evidence_cap_mutants_detect_missing_guards(tmp_path: Path) -> No
         assert mutant["classification"] == "KILLED", mutant
 
 
+def test_expiry_mutants_detect_early_expiry_version_and_stale_parent(tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[1]
+    names = (
+        "evidence-expiry-before-deadline-admitted",
+        "evidence-expiry-version-ignored",
+        "evidence-stale-parent-admitted",
+    )
+    for name in names:
+        mutation = next(item for item in checker.MUTATIONS if item.name == name)
+        snapshot = tmp_path / name
+        checker.copy_snapshot(root, snapshot)
+        baseline = checker.run_tests(
+            Path(sys.executable), snapshot, mutation.test, tmp_path / (name + "-baseline"), 30,
+        )
+        assert baseline["classification"] == "SURVIVED", baseline
+        target = snapshot / "src/zero_day" / mutation.path
+        checker.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        mutant = checker.run_tests(
+            Path(sys.executable), snapshot, mutation.test, tmp_path / (name + "-mutant"), 30,
+        )
+        assert mutant["classification"] == "KILLED", mutant
+
+
 def test_genuine_assertion_failure_kills_mutant(tmp_path: Path) -> None:
     junit = report(
         tmp_path / "result.xml",

@@ -696,6 +696,32 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "evidence-expiry-replay-before-deadline-admitted",
+        "evidence.py",
+        "        if not expired:\n",
+        "        if False:\n",
+        "../integration/postgres/test_evidence.py::test_replay_rejects_expiry_decision_before_deadline_even_with_recomputed_hash",
+    ),
+    Mutation(
+        "evidence-expiry-replay-uses-current-clock",
+        "postgres_evidence.py",
+        "                    decided_at=operation.decided_at,\n",
+        "                    decided_at=self.__clock() if self.__clock is not None "
+        "else operation.decided_at,\n",
+        "../integration/postgres/test_evidence.py::test_trusted_expiry_persists_and_replays_without_replay_clock",
+    ),
+    Mutation(
+        "evidence-expiry-replay-ignores-decision-time",
+        "postgres_evidence.py",
+        "                    decided_at=operation.decided_at,\n",
+        "                    decided_at=operation.expires_at,\n",
+        "../integration/postgres/test_evidence.py::test_replay_rejects_expiry_decision_before_deadline_even_with_recomputed_hash",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):

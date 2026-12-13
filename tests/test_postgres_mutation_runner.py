@@ -311,7 +311,7 @@ def test_preparation_dispatch_pg_catalog_preserves_prior_and_collects_detectors(
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 74
+    assert len(module.MUTATIONS) == 77
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:44]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -344,7 +344,7 @@ def test_completion_dispatch_catalog_preserves_prior_and_collects_detectors(tmp_
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 74
+    assert len(module.MUTATIONS) == 77
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:47]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -378,7 +378,7 @@ def test_queue_inspection_catalog_preserves_prior_and_collects_detectors(tmp_pat
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 74
+    assert len(module.MUTATIONS) == 77
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:51]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -414,7 +414,7 @@ def test_reconciliation_catalog_preserves_prior_and_collects_detectors(tmp_path)
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 74
+    assert len(module.MUTATIONS) == 77
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:53]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -446,7 +446,7 @@ def test_evidence_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 74
+    assert len(module.MUTATIONS) == 77
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:55]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -484,7 +484,7 @@ def test_forecast_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 74
+    assert len(module.MUTATIONS) == 77
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:59]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -518,7 +518,7 @@ def test_ledger_catalog_preserves_prior_and_collects_detectors(tmp_path):
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 74
+    assert len(module.MUTATIONS) == 77
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:63]], sort_keys=True, separators=(",", ":")
     ).encode()
@@ -576,7 +576,7 @@ def test_marker_and_queue_catalog_detectors(tmp_path, prefix, prior_count, prior
     from dataclasses import asdict
 
     module = load()
-    assert len(module.MUTATIONS) == 74
+    assert len(module.MUTATIONS) == 77
     prior = json.dumps(
         [asdict(m) for m in module.MUTATIONS[:prior_count]],
         sort_keys=True, separators=(",", ":"),
@@ -597,3 +597,28 @@ def test_marker_and_queue_catalog_detectors(tmp_path, prefix, prior_count, prior
         )
         assert result.returncode == 0, result.stdout + result.stderr
         assert mutation.test.removeprefix("../") in result.stdout.splitlines()
+
+
+def test_expiry_catalog_has_exact_patch_sites_and_collects_detectors(tmp_path):
+    module = load()
+    additions = module.MUTATIONS[74:]
+    assert {m.name for m in additions} == {
+        "evidence-expiry-replay-before-deadline-admitted",
+        "evidence-expiry-replay-uses-current-clock",
+        "evidence-expiry-replay-ignores-decision-time",
+    }
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        original = root / "src/zero_day" / mutation.path
+        assert original.read_text().count(mutation.old) == 1
+        target = tmp_path / mutation.name
+        target.write_text(original.read_text())
+        module.apply_patch(target, mutation.old, mutation.new)
+        compile(target.read_text(), str(target), "exec")
+        detector = mutation.test.removeprefix("../")
+        result = subprocess.run(  # noqa: S603 -- fixed collection-only invocation
+            [sys.executable, "-I", "-B", "-m", "pytest", "--collect-only", "-q", detector],
+            cwd=root, capture_output=True, text=True, timeout=30,
+        )
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert detector in result.stdout.splitlines()

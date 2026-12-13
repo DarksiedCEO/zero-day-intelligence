@@ -1,8 +1,16 @@
 # Block 19 handoff — evidence decay and STALE propagation
 
-**Status: proposed implementation sequence. No `STALE` operation is implemented or certified by this document.** Continue on `codex/genesis-implementation` with local-only work until GitHub access is authorized. Production remains `NOT_CERTIFIED`.
+**Status: controller expiry and STALE propagation implemented in the local laboratory; full source-bound evidence and independent assurance remain pending.** Continue on `codex/genesis-implementation` with local-only work until GitHub access is authorized. Production remains `NOT_CERTIFIED`.
 
-## Existing behavior and constraints
+The implementation adds a strict version-bound `ExpiryDecision`, an injected
+trusted clock, an authorized expiry API in both backends, and a version 3
+PostgreSQL journal operation. The decision time is recorded and replay does
+not sample the reopening host's clock. Exact deadline expiry, transitive
+invalidation, stale source rejection, malformed operation denial and
+recomputed-hash journal tampering have focused regression coverage. The
+controller supplies the deadline; no automatic freshness policy is claimed.
+
+## Baseline behavior and constraints before this implementation
 
 - `EvidenceState.STALE` is vocabulary in `src/zero_day/contracts.py`, but `EvidenceLedger.transition` deliberately denies direct `STALE` promotion. Keep that denial for unqualified callers.
 - `EvidenceRecord` has no timestamp, expiry, or decay reason. Neither `Observation.observed_at` nor a binding's `imported_at` alone is an authorized expiry decision.
@@ -11,7 +19,7 @@
 - `SourceGate` requires a current `SOURCE_REPORTED` binding, so a stale root should fail source admission without a new authority path.
 - `postgres_evidence.py` has versioned typed operations, deterministic replay, tenant advisory locking, bounded journal capacity, exact result confirmation, and historical v1/v2 events. Replay must never decide expiry using the replay host's current clock.
 
-## Proposed implementation sequence
+## Implementation and verification sequence
 
 1. **Contract and policy.** Define a versioned, controller-owned expiry decision with strict UTC-aware chronology and an explicit trusted-clock input. Reuse `LosslessAwareDatetime` and `instant_microseconds` patterns. Deny absent, naive, malformed, unrepresentable, or model-supplied authority. Specify exact boundary behavior and repeated-expiry disposition.
 2. **In-memory state.** Add a dedicated authorized expiry method. After validating the decision and clock, call the existing atomic invalidation path to mark the root `STALE` and transitive dependents `CONTESTED`. Preserve terminal-state precedence and reject stale parents for new derived records. Define whether repeated expiry is idempotent or denied; the current invalidation path increments a root version on each call and must not be reused for repeats without an explicit rule. Keep direct generic `transition(..., STALE)` denied.

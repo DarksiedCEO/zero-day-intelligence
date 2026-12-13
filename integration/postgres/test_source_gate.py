@@ -390,3 +390,18 @@ def test_final_actual_insert_before_canonical_lookup_cannot_receive_guarded_rece
     with pytest.raises(ForecastBookConflict):
         case.gate.submit(case.bundle, case.manifest)
     missing(case)
+
+
+def test_expired_source_ref_is_refused_at_exact_boundary(case):
+    original = case.evidence.historical_binding("a", "t", authority=case.ea)
+    assert case.evidence.verify_current_binding("t", original, authority=case.ea) == original
+
+    # Expiry time is sampled by a trusted ledger, independently of the gate clock.
+    expirer = PostgresEvidenceLedger(
+        case.config, schema=case.schema, authority=case.ea, clock=lambda: case.clock[0]
+    )
+    assert expirer.expire("a", "t", NOW, authority=case.ea).state.value == "STALE"
+
+    with pytest.raises(EvidenceDenied):
+        case.gate.submit(case.bundle, case.manifest)
+    missing(case)

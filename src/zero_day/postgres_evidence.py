@@ -10,6 +10,7 @@ import base64
 import binascii
 import hashlib
 from collections import deque
+from collections.abc import Callable
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
@@ -25,6 +26,7 @@ from zero_day.evidence import (
     EvidenceDenied,
     EvidenceLedger,
     EvidenceRecord,
+    ExpiryDecision,
     ObservationBinding,
     SourceSpan,
 )
@@ -35,6 +37,7 @@ from zero_day.postgres import (
     PostgresUnavailable,
     ensure_lab_schema,
 )
+from zero_day.temporal import LosslessAwareDatetime, instant_microseconds
 
 MAX_EVENTS = 1024
 MAX_JOURNAL_BYTES = 16 * 1024 * 1024
@@ -95,10 +98,31 @@ class _BindObservation(BindingIdentity):
         return value
 
 
+class _Expire(StrictModel):
+    """Recorded owner decision; journal replay never samples a clock."""
+
+    version: Literal[3]
+    operation: Literal["expire"]
+    record_id: Identifier
+    tenant_id: Identifier
+    expected_version: Annotated[int, Field(ge=1)]
+    expires_at: LosslessAwareDatetime
+    decided_at: LosslessAwareDatetime
+
+    @field_validator("version", "expected_version", mode="before")
+    @classmethod
+    def exact_integer(cls, value: object) -> object:
+        if type(value) is not int:
+            raise ValueError("integer expiry protocol field required")
+        return value
+
+
 Operation = Annotated[
-    _Raw | _Derived | _Transition | _BindObservation, Field(discriminator="operation")
+    _Raw | _Derived | _Transition | _BindObservation | _Expire,
+    Field(discriminator="operation"),
 ]
 _OPERATION = TypeAdapter[Operation](Operation)
+_EXPIRY_TIME = TypeAdapter(LosslessAwareDatetime)
 
 
 def decode_operation(encoded: str) -> Operation:
@@ -197,13 +221,21 @@ class PostgresEvidenceLedger:
     """
 
     def __init__(
-        self, config: PostgresConfig, *, schema: str, authority: EvidenceAuthority
+        self,
+        config: PostgresConfig,
+        *,
+        schema: str,
+        authority: EvidenceAuthority,
+        clock: Callable[[], datetime] | None = None,
     ) -> None:
         if type(authority) is not EvidenceAuthority:
             raise EvidenceDenied("explicit controller authority required")
+        if clock is not None and not callable(clock):
+            raise EvidenceDenied("trusted evidence clock required")
         if not isinstance(config, PostgresConfig):
             raise EvidenceDenied("owned laboratory configuration required")
         self.__authority = authority
+        self.__clock = clock
         ensure_lab_schema(config, schema)
         self.config = config
         self.schema = schema
@@ -291,6 +323,18 @@ class PostgresEvidenceLedger:
     def _apply(
         self, ledger: EvidenceLedger, operation: Operation
     ) -> EvidenceRecord | ObservationBinding:
+        if isinstance(operation, _Expire):
+            return ledger._apply_expiry(
+                ExpiryDecision(
+                    version=1,
+                    tenant_id=operation.tenant_id,
+                    record_id=operation.record_id,
+                    expected_version=operation.expected_version,
+                    expires_at=operation.expires_at,
+                    decided_at=operation.decided_at,
+                ),
+                authority=self.__authority,
+            )
         if isinstance(operation, _BindObservation):
             return ledger._bind_synthetic_observation(
                 operation.record_id,
@@ -741,3 +785,39 @@ class PostgresEvidenceLedger:
         self, record_id: str, tenant_id: str, *, authority: EvidenceAuthority
     ) -> EvidenceRecord:
         return self.transition(record_id, tenant_id, EvidenceState.RETRACTED, authority=authority)
+
+    def expire(
+        self,
+        record_id: str,
+        tenant_id: str,
+        expires_at: datetime,
+        *,
+        authority: EvidenceAuthority,
+    ) -> EvidenceRecord:
+        """Persist a trusted owner expiry instant for deterministic later replay."""
+        self._authorize(authority)
+        clock = self.__clock
+        if clock is None:
+            raise EvidenceDenied("trusted evidence clock required")
+        try:
+            expiry = _EXPIRY_TIME.validate_python(expires_at, strict=True)
+            decided = _EXPIRY_TIME.validate_python(clock(), strict=True)
+            if instant_microseconds(decided) < instant_microseconds(expiry):
+                raise EvidenceDenied("evidence expiry is not due")
+        except EvidenceDenied:
+            raise
+        except Exception:
+            raise EvidenceDenied("trusted evidence expiry unavailable") from None
+        current = self.get(record_id, tenant_id)
+        return self._write(
+            {
+                "version": 3,
+                "operation": "expire",
+                "record_id": record_id,
+                "tenant_id": tenant_id,
+                "expected_version": current.version,
+                "expires_at": expiry,
+                "decided_at": decided,
+            },
+            authority,
+        )

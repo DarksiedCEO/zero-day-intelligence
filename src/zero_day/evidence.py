@@ -1,6 +1,7 @@
 """Conservative controller-owned evidence lifecycle for the offline laboratory."""
 
 import hashlib
+from collections.abc import Callable
 from datetime import UTC, datetime
 from threading import RLock
 from typing import Annotated, Literal
@@ -9,7 +10,7 @@ from pydantic import Field, ValidationError, field_validator, model_validator
 
 from zero_day.contracts import EvidenceState, Identifier, Observation, StrictModel
 from zero_day.ledger import canonical
-from zero_day.temporal import LosslessAwareDatetime
+from zero_day.temporal import LosslessAwareDatetime, instant_microseconds
 
 Digest = Annotated[str, Field(min_length=64, max_length=64, pattern=r"^[a-f0-9]+$")]
 _MAX_RECORDS = 4096
@@ -108,6 +109,24 @@ class EvidenceRecord(StrictModel):
         return value
 
 
+class ExpiryDecision(StrictModel):
+    """Controller-owned, version-bound decision; journal replay uses recorded time."""
+
+    version: Literal[1]
+    tenant_id: Identifier
+    record_id: Identifier
+    expected_version: Annotated[int, Field(ge=1)]
+    expires_at: LosslessAwareDatetime
+    decided_at: LosslessAwareDatetime
+
+    @field_validator("version", "expected_version", mode="before")
+    @classmethod
+    def exact_integer(cls, value: object) -> object:
+        if type(value) is not int:
+            raise ValueError("integer expiry protocol field required")
+        return value
+
+
 class EvidenceLedger:
     """Single-controller memory store; not durable storage or a process boundary.
 
@@ -124,6 +143,7 @@ class EvidenceLedger:
         max_records: int = _MAX_RECORDS,
         max_source_bytes: int = _MAX_SOURCE_BYTES,
         max_span_quote_bytes: int = _MAX_SPAN_QUOTE_BYTES,
+        clock: Callable[[], datetime] | None = None,
     ) -> None:
         if type(authority) is not EvidenceAuthority:
             raise EvidenceDenied("explicit controller authority required")
@@ -136,8 +156,11 @@ class EvidenceLedger:
             or not 1 <= max_span_quote_bytes <= _MAX_SPAN_QUOTE_BYTES
         ):
             raise EvidenceDenied("invalid retained span quote byte limit")
+        if clock is not None and not callable(clock):
+            raise EvidenceDenied("trusted expiry clock must be callable")
         self.__authority = authority
         self.__lock = RLock()
+        self.__clock = clock
         self.__max_records = max_records
         self.__max_source_bytes = max_source_bytes
         self.__source_bytes = 0
@@ -246,6 +269,7 @@ class EvidenceLedger:
                 EvidenceState.CONTESTED,
                 EvidenceState.UNKNOWN,
                 EvidenceState.REJECTED,
+                EvidenceState.STALE,
             }:
                 raise EvidenceDenied("parent evidence is unavailable or disputed")
         # Parents must already exist, and record IDs are append-only. No new
@@ -455,6 +479,70 @@ class EvidenceLedger:
         self.__records.update(replacements)
         return self.__records[record.record_id]
 
+    def expire(
+        self,
+        record_id: str,
+        tenant_id: str,
+        expires_at: datetime,
+        *,
+        authority: EvidenceAuthority,
+    ) -> EvidenceRecord:
+        """Expire a source-backed root using this owner's explicit trusted clock."""
+        with self.__lock:
+            self._authorize(authority)
+            if self.__clock is None:
+                raise EvidenceDenied("trusted expiry clock unavailable")
+            record = self.get(record_id, tenant_id)
+            try:
+                decided_at = self.__clock()
+                decision = ExpiryDecision(
+                    version=1,
+                    tenant_id=tenant_id,
+                    record_id=record_id,
+                    expected_version=record.version,
+                    expires_at=expires_at,
+                    decided_at=decided_at,
+                )
+            except Exception:
+                raise EvidenceDenied("invalid trusted expiry clock or policy") from None
+            return self._apply_expiry_locked(decision, authority=authority)
+
+    def _apply_expiry(
+        self, decision: ExpiryDecision, *, authority: EvidenceAuthority
+    ) -> EvidenceRecord:
+        """Replay a recorded decision without consulting the current clock."""
+        with self.__lock:
+            return self._apply_expiry_locked(decision, authority=authority)
+
+    def _apply_expiry_locked(
+        self, decision: ExpiryDecision, *, authority: EvidenceAuthority
+    ) -> EvidenceRecord:
+        self._authorize(authority)
+        if type(decision) is not ExpiryDecision:
+            raise EvidenceDenied("typed expiry decision required")
+        try:
+            checked = ExpiryDecision.model_validate(
+                {name: getattr(decision, name) for name in ExpiryDecision.model_fields}
+            )
+            expired = instant_microseconds(checked.decided_at) >= instant_microseconds(
+                checked.expires_at
+            )
+        except Exception:
+            raise EvidenceDenied("invalid expiry decision") from None
+        record = self.get(checked.record_id, checked.tenant_id)
+        if not expired:
+            raise EvidenceDenied("source has not expired")
+        if record.version != checked.expected_version:
+            raise EvidenceDenied("expiry decision record version mismatch")
+        if record.state not in {
+            EvidenceState.RAW,
+            EvidenceState.PROVENANCE_RESOLVED,
+            EvidenceState.SOURCE_REPORTED,
+        }:
+            raise EvidenceDenied("source state cannot expire")
+        self._registered_source(record)
+        return self._invalidate(record, EvidenceState.STALE)
+
     def transition(
         self,
         record_id: str,
@@ -483,7 +571,7 @@ class EvidenceLedger:
         if type(target) is not EvidenceState:
             raise EvidenceDenied("typed evidence transition required")
         record = self.get(record_id, tenant_id)
-        if record.state in {EvidenceState.RETRACTED, EvidenceState.REJECTED}:
+        if record.state in {EvidenceState.RETRACTED, EvidenceState.REJECTED, EvidenceState.STALE}:
             raise EvidenceDenied("terminal evidence cannot be promoted")
         if target in {EvidenceState.CONTESTED, EvidenceState.RETRACTED}:
             if supporting_spans:

@@ -2,6 +2,7 @@
 
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
@@ -94,6 +95,75 @@ def test_transitive_retraction_persists_and_preserves_terminal_descendants(pg_co
     assert reopened.get("hypothesis", "tenant").state is EvidenceState.CONTESTED
     assert reopened.get("creative", "tenant").state is EvidenceState.CONTESTED
     assert reopened.get("rejected", "tenant").state is EvidenceState.REJECTED
+
+
+def test_trusted_expiry_persists_and_replays_without_replay_clock(pg_config):
+    authority = EvidenceAuthority()
+    now = datetime(2026, 12, 1, 12, tzinfo=UTC)
+    schema = "genesis_" + uuid4().hex
+    ledger = PostgresEvidenceLedger(
+        pg_config, schema=schema, authority=authority, clock=lambda: now,
+    )
+    raw = ledger.add_raw("source", "tenant", b"dated source", authority=authority)
+    ledger.add_hypothesis("child", "tenant", ("source",), authority=authority)
+    before = journal_rows(ledger)
+    with pytest.raises(EvidenceDenied):
+        ledger.expire("source", "tenant", now + timedelta(microseconds=1),
+                      authority=authority)
+    assert journal_rows(ledger) == before
+
+    expired = ledger.expire("source", "tenant", now, authority=authority)
+    assert expired.state is EvidenceState.STALE and expired.version == raw.version + 1
+    assert ledger.get("child", "tenant").state is EvidenceState.CONTESTED
+    with pytest.raises(EvidenceDenied):
+        ledger.expire("source", "tenant", now, authority=authority)
+    with pytest.raises(EvidenceDenied):
+        ledger.add_hypothesis("new-child", "tenant", ("source",), authority=authority)
+    with pytest.raises(EvidenceDenied):
+        ledger.transition("source", "tenant", EvidenceState.SOURCE_REPORTED,
+                          authority=authority)
+    with pytest.raises(EvidenceDenied):
+        ledger.transition("source", "tenant", EvidenceState.STALE, authority=authority)
+
+    fresh_authority = EvidenceAuthority()
+    reopened = PostgresEvidenceLedger(
+        pg_config, schema=schema, authority=fresh_authority,
+        clock=lambda: datetime(2000, 1, 1, tzinfo=UTC),
+    )
+    assert reopened.get("source", "tenant") == expired
+    assert reopened.get("child", "tenant").state is EvidenceState.CONTESTED
+
+
+def test_replay_rejects_expiry_decision_before_deadline_even_with_recomputed_hash(pg_config):
+    import json
+
+    from zero_day.postgres_evidence import _event_digest
+
+    authority = EvidenceAuthority()
+    now = datetime(2026, 12, 1, 12, tzinfo=UTC)
+    ledger = PostgresEvidenceLedger(
+        pg_config, schema="genesis_" + uuid4().hex, authority=authority, clock=lambda: now,
+    )
+    ledger.add_raw("source", "tenant", b"dated source", authority=authority)
+    ledger.expire("source", "tenant", now, authority=authority)
+    tenant, seq, encoded, result, previous, _digest = journal_rows(ledger)[-1]
+    operation = json.loads(encoded)
+    operation["decided_at"] = "2026-12-01T11:59:59Z"
+    encoded = json.dumps(operation, sort_keys=True, separators=(",", ":"))
+    digest = _event_digest(tenant, seq, encoded, result, previous)
+    with ledger.config.connect() as db:
+        db.execute(
+            sql.SQL("UPDATE {} SET operation=%s,hash=%s WHERE tenant=%s AND seq=%s")
+            .format(sql.Identifier(ledger.schema, "evidence_journal")),
+            (encoded, digest, tenant, seq),
+        )
+        db.execute(
+            sql.SQL("UPDATE {} SET last_hash=%s WHERE tenant=%s")
+            .format(sql.Identifier(ledger.schema, "evidence_heads")),
+            (digest, tenant),
+        )
+    with pytest.raises(EvidenceDenied):
+        ledger.get("source", "tenant")
 
 
 def test_concurrent_duplicate_evidence_identity_has_one_winner(evidence):

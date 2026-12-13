@@ -1,6 +1,6 @@
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from threading import Barrier, BrokenBarrierError
 
 import pytest
@@ -12,6 +12,7 @@ from zero_day.evidence import (
     EvidenceDenied,
     EvidenceLedger,
     EvidenceRecord,
+    ExpiryDecision,
     SourceSpan,
 )
 
@@ -411,3 +412,124 @@ def test_external_record_cannot_be_inserted_as_trusted_state() -> None:
             supporting_spans=(),
             version=1,
         )
+
+
+_EXPIRY_TIME = datetime(2026, 12, 12, 12, tzinfo=UTC)
+
+
+def test_expiry_exact_boundary_contests_descendants_and_blocks_reuse() -> None:
+    authority = EvidenceAuthority()
+    ledger = EvidenceLedger(authority, clock=lambda: _EXPIRY_TIME)
+    ledger.add_raw("root", "tenant", b"signal", authority=authority)
+    ledger.add_hypothesis("child", "tenant", ("root",), authority=authority)
+    ledger.add_creative("grandchild", "tenant", ("child",), authority=authority)
+    other = ledger.add_raw("other", "other-tenant", b"other", authority=authority)
+
+    expired = ledger.expire("root", "tenant", _EXPIRY_TIME, authority=authority)
+    assert (expired.state, expired.version) == (EvidenceState.STALE, 2)
+    assert ledger.get("child", "tenant").state is EvidenceState.CONTESTED
+    assert ledger.get("grandchild", "tenant").state is EvidenceState.CONTESTED
+    assert ledger.get("other", "other-tenant") == other
+    with pytest.raises(EvidenceDenied):
+        ledger.expire("root", "tenant", _EXPIRY_TIME, authority=authority)
+    with pytest.raises(EvidenceDenied):
+        ledger.add_hypothesis("new", "tenant", ("root",), authority=authority)
+    with pytest.raises(EvidenceDenied):
+        ledger.transition("root", "tenant", EvidenceState.PROVENANCE_RESOLVED, authority=authority)
+
+
+def test_expiry_before_boundary_and_generic_stale_transition_are_denied() -> None:
+    authority = EvidenceAuthority()
+    ledger = EvidenceLedger(authority, clock=lambda: _EXPIRY_TIME - timedelta(microseconds=1))
+    original = ledger.add_raw("root", "tenant", b"signal", authority=authority)
+    with pytest.raises(EvidenceDenied, match="not expired"):
+        ledger.expire("root", "tenant", _EXPIRY_TIME, authority=authority)
+    with pytest.raises(EvidenceDenied):
+        ledger.transition("root", "tenant", EvidenceState.STALE, authority=authority)
+    assert ledger.get("root", "tenant") == original
+
+
+def test_expiry_requires_explicit_valid_trusted_clock() -> None:
+    authority = EvidenceAuthority()
+    no_clock = EvidenceLedger(authority)
+    original = no_clock.add_raw("root", "tenant", b"signal", authority=authority)
+    with pytest.raises(EvidenceDenied, match="trusted expiry clock unavailable"):
+        no_clock.expire("root", "tenant", _EXPIRY_TIME, authority=authority)
+    assert no_clock.get("root", "tenant") == original
+
+    def broken_clock() -> datetime:
+        raise RuntimeError("clock failed")
+
+    for clock in (lambda: datetime(2026, 12, 12), broken_clock, lambda: object()):
+        ledger = EvidenceLedger(authority, clock=clock)  # type: ignore[arg-type]
+        row = ledger.add_raw("root", "tenant", b"signal", authority=authority)
+        with pytest.raises(EvidenceDenied, match="invalid trusted expiry clock"):
+            ledger.expire("root", "tenant", _EXPIRY_TIME, authority=authority)
+        assert ledger.get("root", "tenant") == row
+
+
+def test_expiry_decision_revalidates_forged_copy_and_record_version() -> None:
+    authority = EvidenceAuthority()
+    ledger = EvidenceLedger(authority)
+    raw = ledger.add_raw("root", "tenant", b"signal", authority=authority)
+    decision = ExpiryDecision(
+        version=1, tenant_id="tenant", record_id="root", expected_version=raw.version,
+        expires_at=_EXPIRY_TIME, decided_at=_EXPIRY_TIME,
+    )
+    with pytest.raises(EvidenceDenied, match="invalid expiry decision"):
+        ledger._apply_expiry(
+            decision.model_copy(update={"expected_version": True}), authority=authority
+        )
+    with pytest.raises(EvidenceDenied, match="record version mismatch"):
+        ledger._apply_expiry(
+            decision.model_copy(update={"expected_version": 2}), authority=authority
+        )
+    with pytest.raises(EvidenceDenied):
+        ledger._apply_expiry(decision, authority=EvidenceAuthority())
+    assert ledger.get("root", "tenant") == raw
+    assert ledger._apply_expiry(decision, authority=authority).state is EvidenceState.STALE
+    with pytest.raises(EvidenceDenied):
+        ledger._apply_expiry(decision, authority=authority)
+
+
+def test_expiry_poisoned_cross_tenant_lineage_is_atomic() -> None:
+    authority = EvidenceAuthority()
+    ledger = EvidenceLedger(authority, clock=lambda: _EXPIRY_TIME)
+    ledger.add_raw("root", "tenant-a", b"signal", authority=authority)
+    ledger.add_hypothesis("child", "tenant-a", ("root",), authority=authority)
+    ledger.add_raw("other-root", "tenant-b", b"other", authority=authority)
+    ledger.add_hypothesis("other-child", "tenant-b", ("other-root",), authority=authority)
+    records = ledger._EvidenceLedger__records
+    records["other-child"] = records["other-child"].model_copy(update={"parents": ("child",)})
+    before = dict(records)
+    with pytest.raises(EvidenceDenied, match="invalid cross-tenant lineage"):
+        ledger.expire("root", "tenant-a", _EXPIRY_TIME, authority=authority)
+    assert records == before
+
+
+def test_expiry_revokes_current_binding_but_retains_historical_receipt() -> None:
+    source = (
+        b'{"format_version":1,"synthetic":true,"statement":"hello",'
+        b'"value":0.5,"baseline_probability":1}'
+    )
+    authority = EvidenceAuthority()
+    ledger = EvidenceLedger(authority, clock=lambda: _EXPIRY_TIME)
+    raw = ledger.add_raw("root", "tenant", source, authority=authority)
+    ledger.transition("root", "tenant", EvidenceState.PROVENANCE_RESOLVED, authority=authority)
+    span = SourceSpan(
+        source_sha256=raw.source_sha256, start=0, end=len(source), quote=source.decode()
+    )
+    ledger.transition(
+        "root", "tenant", EvidenceState.SOURCE_REPORTED,
+        supporting_spans=(span,), authority=authority,
+    )
+    ledger._bind_synthetic_observation(
+        "root", "tenant", raw.source_sha256, "observation", _EXPIRY_TIME,
+        authority=authority,
+    )
+    receipt = ledger.historical_binding("root", "tenant", authority=authority)
+    assert ledger.verify_current_binding("tenant", receipt, authority=authority) == receipt
+    ledger.expire("root", "tenant", _EXPIRY_TIME, authority=authority)
+    assert ledger.historical_binding("root", "tenant", authority=authority) == receipt
+    with pytest.raises(EvidenceDenied, match="current binding verification denied"):
+        ledger.verify_current_binding("tenant", receipt, authority=authority)

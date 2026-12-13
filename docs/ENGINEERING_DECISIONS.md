@@ -1007,3 +1007,16 @@ its scheduling deadline was widened after review to avoid a false green on
 a busy host. Focused adjacent tests passed 130/130 on each Python version,
 and owned PostgreSQL evidence integration passed 49/49 on each. This lock
 protects one process-local ledger instance; it is not a distributed lock.
+
+## D096 — Require an explicit controller decision for evidence expiry
+
+The laboratory accepts a version-bound, aware expiry deadline only from the
+controller capability and checks it against an injected trusted clock. At the
+exact deadline, the source-backed root becomes `STALE` and transitive
+dependents become `CONTESTED` under the ledger lock. Direct generic `STALE`
+transitions and repeated expiry remain denied. PostgreSQL records the decision
+time in a version 3 journal operation and replays it without consulting a new
+clock; historical operations remain readable. This permits deterministic
+controller-directed expiry, not automatic age or licensing policy. Focused
+tests pass locally on Python 3.12 and 3.14; source-bound packet and independent
+assurance results are tracked separately. Production is `NOT_CERTIFIED`.
