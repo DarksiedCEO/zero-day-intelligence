@@ -15,7 +15,7 @@ import re
 import sqlite3
 import stat
 from collections.abc import Iterator, Sequence
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -83,6 +83,77 @@ MAX_STAGE_BYTES = max(len(stage.value) for stage in Stage)
 DIGEST = re.compile(r"[a-f0-9]{64}\Z", re.ASCII)
 ZERO = "0" * 64
 IDENTIFIER = re.compile(r"[A-Za-z0-9_-]{1,64}\Z", re.ASCII)
+
+_SCHEMA_DDL = (
+    """CREATE TABLE IF NOT EXISTS missions (
+        tenant TEXT NOT NULL, mission TEXT NOT NULL, definition TEXT NOT NULL,
+        max_steps INTEGER NOT NULL, last_seq INTEGER NOT NULL DEFAULT 0,
+        last_hash TEXT NOT NULL, PRIMARY KEY(tenant,mission))""",
+    """CREATE TABLE IF NOT EXISTS events (
+        tenant TEXT NOT NULL, mission TEXT NOT NULL, seq INTEGER NOT NULL,
+        event_id TEXT NOT NULL, stage TEXT NOT NULL, payload TEXT NOT NULL,
+        previous_hash TEXT NOT NULL, hash TEXT NOT NULL,
+        PRIMARY KEY(tenant,mission,seq), UNIQUE(tenant,mission,event_id),
+        FOREIGN KEY(tenant,mission) REFERENCES missions(tenant,mission))""",
+    """CREATE TABLE IF NOT EXISTS pending (
+        tenant TEXT NOT NULL, mission TEXT NOT NULL, event_id TEXT NOT NULL,
+        stage TEXT NOT NULL, PRIMARY KEY(tenant,mission),
+        UNIQUE(tenant,mission,event_id),
+        FOREIGN KEY(tenant,mission) REFERENCES missions(tenant,mission))""",
+)
+_LEDGER_TABLES = ("missions", "events", "pending")
+
+
+def _sqlite_shape(db: LedgerConnection, cap: int) -> tuple[Any, ...]:
+    """Read a bounded manifest of only objects that can change ledger semantics."""
+    objects = db.execute(
+        "SELECT type,name,tbl_name,"
+        "substr(sql,1,8193) "
+        "FROM sqlite_schema WHERE name IN ('missions','events','pending') "
+        "OR tbl_name IN ('missions','events','pending') LIMIT ?",
+        (cap,),
+    ).fetchall()
+    if len(objects) >= cap:
+        raise LedgerCorruption("unexpected laboratory ledger schema")
+    normalized = []
+    for kind, name, table, definition in objects:
+        if definition is not None:
+            if type(definition) is not str:
+                raise LedgerCorruption("unexpected laboratory ledger schema")
+            definition = " ".join(definition.split())
+        normalized.append((kind, name, table, definition))
+    result: list[Any] = [tuple(sorted(normalized))]
+    for name in _LEDGER_TABLES:
+        columns = db.execute(
+            'SELECT cid,name,type,"notnull",substr(dflt_value,1,8193),pk,hidden '
+            "FROM pragma_table_xinfo(?) LIMIT 9", (name,),
+        ).fetchall()
+        indexes = tuple(db.execute(
+            'SELECT seq,name,"unique",origin,partial FROM pragma_index_list(?) LIMIT 4',
+            (name,),
+        ).fetchall())
+        foreign = db.execute(
+            "SELECT id,seq,\"table\",\"from\",\"to\",on_update,on_delete,\"match\" "
+            "FROM pragma_foreign_key_list(?) LIMIT 3", (name,),
+        ).fetchall()
+        if len(columns) >= 9 or len(indexes) >= 4 or len(foreign) >= 3:
+            raise LedgerCorruption("unexpected laboratory ledger schema")
+        result.append(tuple(columns))
+        result.append(indexes)
+        result.append(tuple(foreign))
+        for _, index_name, *_ in indexes:
+            if type(index_name) is not str or not re.fullmatch(
+                r"sqlite_autoindex_" + name + r"_[0-9]+", index_name, re.ASCII
+            ):
+                raise LedgerCorruption("unexpected laboratory ledger index")
+            details = db.execute(
+                "SELECT seqno,cid,name,\"desc\",coll,\"key\" "
+                "FROM pragma_index_xinfo(?) LIMIT 5", (index_name,),
+            ).fetchall()
+            if len(details) >= 5:
+                raise LedgerCorruption("unexpected laboratory ledger index")
+            result.append(tuple(details))
+    return tuple(result)
 
 
 @dataclass(frozen=True)
@@ -262,22 +333,24 @@ class Ledger:
                 os.fchmod(fd, 0o600)
             finally:
                 os.close(fd)
-        with self._db() as db:
-            db.execute("""CREATE TABLE IF NOT EXISTS missions (
-                tenant TEXT NOT NULL, mission TEXT NOT NULL, definition TEXT NOT NULL,
-                max_steps INTEGER NOT NULL, last_seq INTEGER NOT NULL DEFAULT 0,
-                last_hash TEXT NOT NULL, PRIMARY KEY(tenant,mission))""")
-            db.execute("""CREATE TABLE IF NOT EXISTS events (
-                tenant TEXT NOT NULL, mission TEXT NOT NULL, seq INTEGER NOT NULL,
-                event_id TEXT NOT NULL, stage TEXT NOT NULL, payload TEXT NOT NULL,
-                previous_hash TEXT NOT NULL, hash TEXT NOT NULL,
-                PRIMARY KEY(tenant,mission,seq), UNIQUE(tenant,mission,event_id),
-                FOREIGN KEY(tenant,mission) REFERENCES missions(tenant,mission))""")
-            db.execute("""CREATE TABLE IF NOT EXISTS pending (
-                tenant TEXT NOT NULL, mission TEXT NOT NULL, event_id TEXT NOT NULL,
-                stage TEXT NOT NULL, PRIMARY KEY(tenant,mission),
-                UNIQUE(tenant,mission,event_id),
-                FOREIGN KEY(tenant,mission) REFERENCES missions(tenant,mission))""")
+        try:
+            with closing(sqlite3.connect(":memory:")) as canonical:
+                for ddl in _SCHEMA_DDL:
+                    canonical.execute(ddl)
+                expected = _sqlite_shape(canonical, 9)
+            with self._db() as db:
+                present = db.execute(
+                    "SELECT name FROM sqlite_schema "
+                    "WHERE name IN ('missions','events','pending') LIMIT 4"
+                ).fetchall()
+                if present and len(present) != 3:
+                    raise LedgerCorruption("incomplete laboratory ledger schema")
+                for ddl in _SCHEMA_DDL:
+                    db.execute(ddl)
+                if _sqlite_shape(db, len(expected[0]) + 1) != expected:
+                    raise LedgerCorruption("unexpected laboratory ledger schema")
+        except sqlite3.DatabaseError as exc:
+            raise LedgerCorruption("laboratory ledger schema unavailable") from exc
 
     @contextmanager
     def _db(self) -> Iterator[LedgerConnection]:

@@ -12,7 +12,14 @@ from pathlib import Path
 
 import pytest
 
-from zero_day.ledger import BudgetExhausted, Ledger, LedgerConflict, LedgerCorruption, Stage
+from zero_day.ledger import (
+    _SCHEMA_DDL,
+    BudgetExhausted,
+    Ledger,
+    LedgerConflict,
+    LedgerCorruption,
+    Stage,
+)
 
 
 def register(ledger, limit=16):
@@ -27,6 +34,90 @@ def test_ledger_creates_private_regular_file(tmp_path):
     assert info.st_nlink == 1
     assert info.st_uid == os.getuid()
     assert stat.S_IMODE(info.st_mode) == 0o600
+
+
+def test_reopens_previous_sqlite_ddl_whitespace_without_migration(tmp_path):
+    path = tmp_path / "previous.sqlite"
+    with closing(sqlite3.connect(path)) as db, db:
+        for ddl in _SCHEMA_DDL:
+            db.execute(ddl.replace("\n        ", "\n                "))
+    path.chmod(0o600)
+    ledger = Ledger(path)
+    register(ledger)
+    assert ledger.history("tenant", "mission") == []
+
+
+@pytest.mark.parametrize("fault", ["column", "trigger", "index"])
+def test_reopen_rejects_changed_sqlite_schema_without_repair(tmp_path, fault):
+    path = tmp_path / "run.sqlite"
+    ledger = Ledger(path)
+    register(ledger)
+    saved = ledger.append("tenant", "mission", "start", Stage.STARTED, {"synthetic": True})
+    with closing(sqlite3.connect(path)) as db, db:
+        if fault == "column":
+            db.execute("ALTER TABLE events ADD COLUMN injected TEXT")
+        elif fault == "trigger":
+            db.execute(
+                "CREATE TRIGGER injected AFTER INSERT ON events BEGIN SELECT 1; END"
+            )
+        else:
+            db.execute("CREATE INDEX injected ON events(stage)")
+    with pytest.raises(LedgerCorruption, match="ledger schema"):
+        Ledger(path)
+    assert ledger.history("tenant", "mission") == [saved]
+    with closing(sqlite3.connect(path)) as db:
+        objects = db.execute(
+            "SELECT type,name FROM sqlite_schema WHERE name='injected'"
+        ).fetchall()
+    if fault == "column":
+        assert objects == []
+    else:
+        assert objects == [(fault, "injected")]
+
+
+@pytest.mark.parametrize(
+    "fault", ["view", "missing_fk", "missing_unique", "missing_pk", "partial"]
+)
+def test_counterfeit_sqlite_ledger_fails_closed(tmp_path, fault):
+    path = tmp_path / "run.sqlite"
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("CREATE TABLE sentinel (value TEXT NOT NULL)")
+        db.execute("INSERT INTO sentinel VALUES ('intact')")
+        definitions = list(_SCHEMA_DDL)
+        if fault == "view":
+            definitions[0] = "CREATE VIEW missions AS SELECT 'x' AS tenant, 'y' AS mission"
+        elif fault == "missing_fk":
+            clause = "FOREIGN KEY(tenant,mission) REFERENCES missions(tenant,mission)"
+            assert clause in definitions[1]
+            definitions[1] = definitions[1].replace(",\n        " + clause, "")
+            assert clause not in definitions[1]
+        elif fault == "missing_unique":
+            clause = "UNIQUE(tenant,mission,event_id)"
+            assert clause in definitions[1]
+            definitions[1] = definitions[1].replace(", " + clause, "")
+            assert clause not in definitions[1]
+        elif fault == "missing_pk":
+            clause = "PRIMARY KEY(tenant,mission)"
+            assert clause in definitions[0]
+            definitions[0] = definitions[0].replace(", " + clause, "")
+            assert clause not in definitions[0]
+        elif fault == "partial":
+            definitions = definitions[:1]
+        for ddl in definitions:
+            db.execute(ddl)
+    path.chmod(0o600)
+    with pytest.raises(LedgerCorruption, match="ledger schema"):
+        Ledger(path)
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute("SELECT value FROM sentinel").fetchall() == [("intact",)]
+        if fault == "partial":
+            assert db.execute(
+                "SELECT name FROM sqlite_schema WHERE name IN ('events','pending')"
+            ).fetchall() == []
+        if fault == "view":
+            assert db.execute(
+                "SELECT type FROM sqlite_schema WHERE name='missions'"
+            ).fetchall() == [("view",)]
 
 
 @pytest.mark.parametrize("kind", ["symlink", "hardlink", "permissive"])
