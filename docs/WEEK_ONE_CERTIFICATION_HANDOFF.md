@@ -17,6 +17,12 @@ data limits. Exact receipts and limits are indexed at the top of the
 builder results do not lift independent assurance, protected holdout,
 hosted CI or certification holds. No GitHub action occurred.
 
+The local laboratory workflow now includes verification and altered-packet
+checks for the latest five source-bound packets and the post-lock source
+smoke packet. Its YAML passes local `actionlint`, and the source smoke
+commands passed with `uv run --offline`. This is workflow preparation only;
+no hosted runner executed these new steps.
+
 ## Earlier local-only update
 
 The earlier source-bound builder checkpoint is `919ec39`, tree
