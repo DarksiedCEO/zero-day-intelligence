@@ -37,6 +37,16 @@ admission body and digest. This verifier cannot authenticate the stopped
 PostgreSQL session or independent custody. Existing v4/v5 packets remain
 retained for their prior, narrower claims.
 
+The full local Git bundle `../engineering-evidence/zero-day-local-cbe8146.bundle`
+has SHA-256 `4f4788c53de34e89acf0861313c47e61ce698c4d24c9f6f93ec56e66d5a3a731`.
+`git bundle verify` returned exit 0; a separate clean checkout restored
+commit `cbe814638940206c3e9757a0c278746287622666` and tree
+`9bb15e7391b5fc3791bddd682a77409e775ebb5b`, and `git fsck --full`
+returned exit 0. The compact local receipt archive
+`../engineering-evidence/builder-receipts-804a4ad.tar.gz` has SHA-256
+`a5c4af2ad43817134c055ae901bf0623aac64f928662c84c234c488c9ac6803d`.
+These same-host backups do not constitute independent assurance.
+
 An independent read-only reviewer within the builder team found no material
 false-success path in the gate or v6 verifier. During integration, the v6
 runner exposed a fresh-owner reopen failure caused by the new admission
