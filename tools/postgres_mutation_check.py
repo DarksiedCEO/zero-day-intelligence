@@ -887,6 +887,34 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "sports-resolution-current-manifest-omitted",
+        "durable_sports_resolution.py",
+        "                manifest = verify_current_sports_manifest(\n"
+        "                    plan.snapshot.manifest, owner, authority=self._evidence_authority\n"
+        "                )\n",
+        "                manifest = plan.snapshot.manifest\n",
+        "../integration/postgres/test_durable_sports_resolution.py::"
+        "test_sports_resolution_denies_retracted_source_and_wrong_admission",
+    ),
+    Mutation(
+        "sports-resolution-duplicate-outcome-admitted",
+        "durable_sports_resolution.py",
+        "                digest = self._book._resolve(\n"
+        "                    outcomes, authority=self._resolution_authority, now=now,\n"
+        "                    connection=db, require_fresh=True,\n"
+        "                )\n",
+        "                digest = self._book._resolve(\n"
+        "                    outcomes, authority=self._resolution_authority, now=now,\n"
+        "                    connection=db, require_fresh=False,\n"
+        "                )\n",
+        "../integration/postgres/test_durable_sports_resolution.py::"
+        "test_sports_resolution_binds_admission_and_owner_rows",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):
