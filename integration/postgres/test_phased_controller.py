@@ -349,6 +349,7 @@ def test_cutoff_during_synthesis_cannot_backdate_freeze(pg_config, monkeypatch):
     monkeypatch.setattr(book, "submit", lambda *a, **k: pytest.fail("backdated late freeze"))
     prepared = controller.prepare(request, principals=grants)
     assert prepared.status == "HELD" and prepared.reason == "freeze_deadline_missed"
+    assert prepared.stage_history == ("STARTED", "SCOUTED", "FAILED")
     assert controller.prepare(request, principals=grants) == prepared and len(calls) == 1
 
 

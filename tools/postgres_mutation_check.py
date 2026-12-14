@@ -978,6 +978,36 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "phase-post-scout-cutoff-ignored",
+        "phased_controller.py",
+        "        if now > request.mission.cutoff:\n"
+        "            return False\n"
+        "        self._stage(\n",
+        "        if False:\n"
+        "            return False\n"
+        "        self._stage(\n",
+        "../integration/postgres/test_phased_controller.py::"
+        "test_cutoff_crossing_during_scout_does_not_commit_scouted",
+    ),
+    Mutation(
+        "phase-post-synthesis-stage-before-cutoff",
+        "phased_controller.py",
+        "                    saved = _SavedSynthesis("
+        "hypotheses=hypotheses, forecast_at=clock.now())\n"
+        "                    if saved.forecast_at > _utc(request.mission.cutoff):\n",
+        "                    saved = _SavedSynthesis("
+        "hypotheses=hypotheses, forecast_at=clock.now())\n"
+        "                    self._stage(request, Stage.SYNTHESIZED, "
+        "saved.model_dump(mode=\"json\"))\n"
+        "                    if saved.forecast_at > _utc(request.mission.cutoff):\n",
+        "../integration/postgres/test_phased_controller.py::"
+        "test_cutoff_during_synthesis_cannot_backdate_freeze",
+    ),
+)
+
+
 _CURRENT_SOURCE_ANCHORS = {
     "forecast-trigger-check-omitted":
         "if len(triggers) != len(expected) or set(triggers) != expected:",

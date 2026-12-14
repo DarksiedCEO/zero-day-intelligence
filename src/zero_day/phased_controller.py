@@ -671,6 +671,11 @@ class PhasedController:
                     finally:
                         self.last_cognitive_input = service.last_input
                     saved = _SavedSynthesis(hypotheses=hypotheses, forecast_at=clock.now())
+                    if saved.forecast_at > _utc(request.mission.cutoff):
+                        self._failure(request, "freeze_deadline_missed", Outcome.HELD)
+                        return self._preparation_receipt(
+                            request, definition, "HELD", "freeze_deadline_missed"
+                        )
                     self._stage(request, Stage.SYNTHESIZED, saved.model_dump(mode="json"))
                 if saved.forecast_at > _utc(request.mission.cutoff):
                     self._failure(request, "freeze_deadline_missed", Outcome.HELD)
