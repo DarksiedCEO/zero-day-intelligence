@@ -72,3 +72,14 @@ an evidence-state count, not a percentage of completion. Licensed real data,
 independently owned hidden answers and reviewer runtime, actual AEGIS Crew
 and Red Team dispatch, a distinct verdict signer, and hosted CI remain
 unavailable. Production remains `NOT_CERTIFIED`.
+
+The local Git bundle `../engineering-evidence/zero-day-local-0623347.bundle`
+has SHA-256 `b32fb94d2298a82d1f696ba4e0a0e6bf8886aab583d6665075c4c25155f940ff`.
+`git bundle verify` returned exit 0. A separate checkout restored commit
+`0623347abab9214b37361385c35c49ac5c0807e8`, tree
+`689e78a9df081f4fc2f5820afde07d25f7f3d4ba`; `git fsck --full`
+returned exit 0. The compact receipt archive
+`../engineering-evidence/builder-receipts-3db5d7c.tar.gz` has SHA-256
+`cbf3e1f32ef10d582322fe41d6b101950bb096a5fa63da13f1b09ee30b5ee06e`;
+`gzip -t` returned exit 0. These are same-host local backups, not independent
+assurance. This index paragraph is committed after the bundle it describes.
