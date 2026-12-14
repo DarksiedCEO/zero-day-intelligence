@@ -55,6 +55,17 @@ Crew or Red Team activation. An older SourceController concurrency test has
 one unexplained intermittent failure in the prior evidence record; no cause
 has been proven.
 
+The full local Git bundle
+`../engineering-evidence/zero-day-local-e97e51a.bundle` has SHA-256
+`ad6035ab1f80290e67c5f2ffefc0a6d7bf9775b496cb5c173e515ec79a066f67`.
+`git bundle verify` returned exit 0; a separate clean checkout restored
+commit `e97e51a5a78df1cd0fdd659559955604ae0aa09c` and tree
+`4c4b3b34ecb1be310c25975aba9c90c8397e0ad6`, and `git fsck --full`
+returned exit 0. The compact local receipt archive
+`../engineering-evidence/builder-receipts-adee50a.tar.gz` has SHA-256
+`54e2e8109b7b93921e5b61c4a3838153415d737742281fa73727b077868c682e`.
+These are same-host backups, not independent assurance.
+
 No GitHub contact, paid provider, deployment or canonical AEGIS modification
 occurred. Real licensed data, independent holdout custody, actual AEGIS
 Crew/Red Team dispatch, separate signer and hosted CI remain outstanding.
