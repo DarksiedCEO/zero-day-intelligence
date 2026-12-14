@@ -35,6 +35,10 @@ new negative controls with the full phased PostgreSQL suite, both fixed
 Python profiles and a targeted planted defect at a clean commit. This
 would remain an unqualified local laboratory dispatch, not activation of
 the proposed 26 specialists or independent AEGIS assurance.
+Changing the phased definition digest is an intentional replay-contract
+boundary: previously recorded STARTED and SCOUTED prefixes must be rejected
+or migrated explicitly. Test that sandbox and worker failures release or
+reconcile pending execution reservations without skipping required gates.
 
 ## Current December 13 local-only update
 
