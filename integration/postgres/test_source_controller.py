@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+import threading
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
@@ -485,6 +487,60 @@ def test_source_retracted_during_scout_does_not_append_stage(lab, monkeypatch):
         prepare(lab)
     assert not synthesis_calls
     assert [event.stage for event in lab.ledger.history("t", "mission")] == [Stage.STARTED]
+    no_pair(lab)
+
+
+def test_retraction_serializes_with_final_source_check_and_scout_stage(lab, monkeypatch):
+    import zero_day.source_controller as source_boundary
+
+    synthetic_worker(monkeypatch)
+    entered_append = threading.Event()
+    release_append = threading.Event()
+    retraction_started = threading.Event()
+    retraction_done = threading.Event()
+    original_append = lab.ledger._append
+    original_authorize = source_boundary.authorize
+
+    def authorized_after_retraction(principal, mission, capability, now):
+        if entered_append.is_set() and capability is Capability.SYNTHESIZE:
+            assert retraction_done.wait(10), "retraction did not finish before synthesis"
+        return original_authorize(principal, mission, capability, now)
+
+    monkeypatch.setattr(source_boundary, "authorize", authorized_after_retraction)
+
+    def paused_append(db, tenant, mission, event_id, stage, encoded):
+        if stage is Stage.SCOUTED:
+            entered_append.set()
+            assert release_append.wait(10), "Scout stage pause was not released"
+        return original_append(db, tenant, mission, event_id, stage, encoded)
+
+    monkeypatch.setattr(lab.ledger, "_append", paused_append)
+
+    def retract():
+        retraction_started.set()
+        try:
+            return lab.evidence.retract("source", "t", authority=lab.ea)
+        finally:
+            retraction_done.set()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        preparation = pool.submit(prepare, lab)
+        assert entered_append.wait(10), "Scout did not reach stage append"
+        retraction = pool.submit(retract)
+        assert retraction_started.wait(10), "retraction task did not start"
+        try:
+            with pytest.raises(FutureTimeout):
+                retraction.result(timeout=0.2)
+        finally:
+            release_append.set()
+        retraction.result(timeout=10)
+        with pytest.raises((EvidenceDenied, PhaseDenied)):
+            preparation.result(timeout=10)
+
+    assert [event.stage for event in lab.ledger.history("t", "mission")] == [
+        Stage.STARTED,
+        Stage.SCOUTED,
+    ]
     no_pair(lab)
 
 

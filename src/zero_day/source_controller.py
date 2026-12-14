@@ -14,7 +14,7 @@ from zero_day.forecast_book import MAX_CASES, CaseProbability, FrozenForecastBun
 from zero_day.isolated_scout import IsolatedScout, scout_worker_sha256
 from zero_day.isolated_synthesis import IsolatedSynthesizer
 from zero_day.isolation import SandboxRunner
-from zero_day.ledger import Event, LedgerConnection, Stage, canonical
+from zero_day.ledger import MAX_PAYLOAD_BYTES, Event, LedgerConnection, Stage, _identifier, canonical
 from zero_day.phased_controller import (
     MAX_PREPARATION_BYTES,
     PhasedController,
@@ -345,16 +345,26 @@ class SourceController:
                 authorize(grants[Capability.OBSERVE], mission, Capability.OBSERVE, now)
                 if now >= mission.cutoff or any(o.observed_at > now for o in observations):
                     raise PhaseDenied("source observations unavailable after Scout dispatch")
+                # The evidence load holds the tenant's transaction lock. Retraction
+                # must serialize with the stage write, rather than slipping between
+                # a freshness check and a second ledger transaction.
                 with self._ledger.config.connect() as db:
                     memory, _, _, _ = gate._evidence._load(db, t)
                     current = gate._gate._observations(memory, request.manifest, t)
-                if current != observations or scout_worker_sha256() != scout_sha256:
-                    raise PhaseDenied("Scout source or worker changed before stage append")
-                now = clock.now()
-                authorize(grants[Capability.OBSERVE], mission, Capability.OBSERVE, now)
-                if now >= mission.cutoff or any(o.observed_at > now for o in observations):
-                    raise PhaseDenied("source observations unavailable before Scout stage append")
-                self._ledger.append(t, m, "scouted", Stage.SCOUTED, scouted)
+                    if current != observations or scout_worker_sha256() != scout_sha256:
+                        raise PhaseDenied("Scout source or worker changed before stage append")
+                    now = clock.now()
+                    authorize(grants[Capability.OBSERVE], mission, Capability.OBSERVE, now)
+                    if now >= mission.cutoff or any(o.observed_at > now for o in observations):
+                        raise PhaseDenied("source observations unavailable before Scout stage append")
+                    _identifier("scouted")
+                    encoded = canonical(scouted)
+                    if len(encoded.encode()) > MAX_PAYLOAD_BYTES:
+                        raise ValueError("event payload exceeds 1 MiB")
+                    self._ledger._append(
+                        _LedgerSQL(db, self._ledger.schema), t, m,
+                        "scouted", Stage.SCOUTED, encoded,
+                    )
             now = clock.now()
             authorize(grants[Capability.SYNTHESIZE], mission, Capability.SYNTHESIZE, now)
             if now > mission.cutoff:
