@@ -53,6 +53,17 @@ activation `UNVERIFIED`. The first invocation with a noncanonical `..` source
 route failed closed with exit 1; the canonical absolute route succeeded.
 This capsule does not activate AEGIS, its Crew, or Red Team.
 
+The local Git bundle `../engineering-evidence/zero-day-local-1b95ec0.bundle`
+has SHA-256 `6502eb907de26876c16fd1f9f973a6148b87b10ea83baff116f35e45a1da86a6`.
+`git bundle verify` returned exit 0. A separate checkout restored commit
+`1b95ec07606acbb955b0385e72f910ce5d6fd2cb`, tree
+`bb2656a647306c1707cbe7781a550e45179b824f`, and `git fsck --full`
+returned exit 0. The compact receipt archive
+`../engineering-evidence/builder-receipts-8ee2962.tar.gz` has SHA-256
+`f93fe7c1b9daad0cf838ff55b2c01ec328933348061d08c13b7d2683d003c665`;
+`gzip -t` returned exit 0. These are same-host local backups, not independent
+assurance. This index paragraph is committed after the bundle it describes.
+
 Licensed real data, independently held evaluation answers, a distinct
 reviewer operator and signer, actual AEGIS specialist dispatch, and hosted CI
 remain absent. Other Scout call paths remain in-process. Production remains
