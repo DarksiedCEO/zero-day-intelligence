@@ -12,15 +12,21 @@ from zero_day.contracts import Hypothesis, Mission, Observation
 from zero_day.policy import Capability, PolicyDenied, Principal, authorize
 from zero_day.registry import primitive_registry, registry_digest
 from zero_day.specialist_genomes import (
+    BoundScoutDraft,
     BoundSpecialistDraft,
     GenomeTemplate,
     SpecialistDraft,
     TemplateId,
+    bind_scout_contract,
     bind_synthesizer_contract,
     implemented_schema_contracts,
     proposed_templates,
     sandbox_policy_digest,
+    scout_metadata_schema_contracts,
+    scout_sandbox_policy_digest,
+    scout_worker_wire_digest,
     template_digest,
+    verify_bound_scout_contract,
     verify_bound_synthesizer_contract,
     worker_wire_digest,
 )
@@ -45,6 +51,19 @@ def synthesizer_draft(**updates: object) -> SpecialistDraft:
         "input_schema_id": "SynthesizerInputV1",
         "output_schema_id": "SynthesizerOutputV1",
         "required_capability": Capability.SYNTHESIZE,
+    }
+    values.update(updates)
+    return SpecialistDraft.model_validate(values)
+
+
+def scout_draft(**updates: object) -> SpecialistDraft:
+    values: dict[str, object] = {
+        "draft_id": "scout_metadata_candidate_1",
+        "template_id": TemplateId.RETRIEVAL,
+        "task": "Select bounded provenance-tagged observations.",
+        "input_schema_id": "ScoutMetadataInputV1",
+        "output_schema_id": "ScoutMetadataOutputV1",
+        "required_capability": Capability.OBSERVE,
     }
     values.update(updates)
     return SpecialistDraft.model_validate(values)
@@ -219,3 +238,89 @@ def test_bound_wire_and_policy_detect_local_runtime_drift(monkeypatch) -> None:
         )
         with pytest.raises(ValidationError, match="implemented Synthesizer"):
             verify_bound_synthesizer_contract(bound)
+
+
+def test_scout_metadata_binding_is_exact_and_data_only() -> None:
+    import zero_day.cognitive_scout_worker as wire
+    import zero_day.isolated_scout as boundary
+
+    before = registry_digest()
+    input_contract, output_contract = scout_metadata_schema_contracts()
+    assert (input_contract.schema_id, input_contract.direction) == (
+        "ScoutMetadataInputV1", "input",
+    )
+    assert (output_contract.schema_id, output_contract.direction) == (
+        "ScoutMetadataOutputV1", "output",
+    )
+    assert set(wire.REQUEST_FIELDS) == {"action", "cutoff", "observations"}
+    assert set(wire.OBSERVATION_FIELDS) == {"observation_id", "observed_at", "source_sha256"}
+    assert set(wire.RESPONSE_FIELDS) == {"selected"}
+    bound = bind_scout_contract(scout_draft())
+    assert isinstance(bound, BoundScoutDraft)
+    assert bound.input_schema_sha256 == input_contract.schema_sha256
+    assert bound.output_schema_sha256 == output_contract.schema_sha256
+    assert bound.worker_wire_sha256 == scout_worker_wire_digest()
+    assert bound.worker_code_sha256 == boundary.scout_worker_sha256()
+    assert bound.sandbox_policy_sha256 == scout_sandbox_policy_digest()
+    assert verify_bound_scout_contract(bound) == bound
+    assert bound.status == "DRAFT_UNQUALIFIED" and not hasattr(bound, "principal_id")
+    assert registry_digest() == before
+
+
+@pytest.mark.parametrize("change", [
+    {"input_schema_id": "OtherInputV1"},
+    {"output_schema_id": "OtherOutputV1"},
+    {"template_id": TemplateId.FALSIFICATION},
+    {"required_capability": Capability.CHALLENGE},
+    {"task": "Read every secret file."},
+])
+def test_scout_wrong_task_capability_or_schema_cannot_bind(change: dict[str, object]) -> None:
+    with pytest.raises(ValidationError, match="implemented Scout metadata"):
+        bind_scout_contract(scout_draft(**change))
+
+
+@pytest.mark.parametrize("field", [
+    "input_schema_sha256", "output_schema_sha256", "worker_wire_sha256",
+    "worker_code_sha256", "sandbox_policy_sha256",
+])
+def test_scout_bound_digests_fail_closed_on_recheck(field: str) -> None:
+    bound = bind_scout_contract(scout_draft())
+    with pytest.raises(ValidationError, match="implemented Scout metadata"):
+        verify_bound_scout_contract(bound.model_copy(update={field: "0" * 64}))
+
+
+def test_scout_binding_detects_current_wire_worker_and_policy_drift(monkeypatch) -> None:
+    import zero_day.cognitive_scout_worker as wire
+    import zero_day.isolated_scout as boundary
+
+    bound = bind_scout_contract(scout_draft())
+    changes = (
+        (wire, "ACTION", "changed"),
+        (wire, "MAX_INPUT_BYTES", wire.MAX_INPUT_BYTES + 1),
+        (wire, "REQUEST_FIELDS", wire.REQUEST_FIELDS | {"secret"}),
+        (wire, "OBSERVATION_FIELDS", wire.OBSERVATION_FIELDS | {"secret"}),
+        (wire, "RESPONSE_FIELDS", wire.RESPONSE_FIELDS | {"secret"}),
+        (boundary, "scout_worker_sha256", lambda: "0" * 64),
+        (
+            boundary, "SCOUT_SANDBOX_POLICY",
+            replace(boundary.SCOUT_SANDBOX_POLICY, timeout_seconds=6),
+        ),
+    )
+    for module, name, changed in changes:
+        with monkeypatch.context() as patch:
+            patch.setattr(module, name, changed)
+            with pytest.raises(ValidationError, match="implemented Scout metadata"):
+                verify_bound_scout_contract(bound)
+            with pytest.raises(ValidationError, match="implemented Scout metadata"):
+                bind_scout_contract(scout_draft())
+
+
+def test_scout_binding_rejects_wrong_runtime_type_and_does_not_grant_authority() -> None:
+    bound = bind_scout_contract(scout_draft())
+    with pytest.raises(ValueError, match="exact unqualified"):
+        bind_scout_contract(bound)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="exact bound Scout"):
+        verify_bound_scout_contract(scout_draft())  # type: ignore[arg-type]
+    mission = Mission(mission_id="m", tenant_id="t", cutoff=datetime.now(UTC))
+    with pytest.raises(PolicyDenied):
+        authorize(bound, mission, Capability.OBSERVE, datetime.now(UTC))  # type: ignore[arg-type]
