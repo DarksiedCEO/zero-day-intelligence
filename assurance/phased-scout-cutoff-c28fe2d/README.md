@@ -61,3 +61,15 @@ these states are not an engineering percentage. Licensed real data,
 independently owned hidden answers and reviewer runtime, actual AEGIS
 Crew and Red Team dispatch, a distinct verdict signer, and hosted CI
 remain outstanding. Production remains `NOT_CERTIFIED`.
+
+## Local preservation
+
+The documentation checkpoint `6aeb25cf9cefc911a5d11c1919de32e7f424ee67`
+was preserved in `../engineering-evidence/zero-day-local-6aeb25c.bundle`,
+SHA-256 `e608314b61a6c4d4672240d9de53ad04862946f0f38270be573f1a1248d6ac8c`.
+`git bundle verify` passed, and a fresh local clone restored its exact HEAD
+and tree `75bdbe7130af1e483e65bdc78158d1d7f1f7bf9e`; `git fsck --full`
+returned exit 0. The 18 selected builder receipts are in
+`../engineering-evidence/builder-receipts-c28fe2d.tar.gz`, SHA-256
+`e5e7d08d4fa09b0ebf0347006351a2b98787d4a54760bd0cea2f22cf66e157f3`;
+`gzip -t` passed. These are local builder backups, not independent custody.
