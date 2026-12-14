@@ -4,6 +4,7 @@ import hashlib
 import json
 import sys
 from dataclasses import replace
+from datetime import timedelta
 from pathlib import Path
 from uuid import uuid4
 
@@ -14,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import verify_durable_admission_packet_v3 as verifier_v3  # noqa: E402
 import verify_durable_admission_packet_v4 as verifier_v4  # noqa: E402
 import verify_durable_admission_packet_v5 as verifier_v5  # noqa: E402
+import verify_durable_admission_packet_v6 as verifier_v6  # noqa: E402
 from run_durable_admission_lab import (  # noqa: E402
     DemoDenied,
     _admit_synthetic_round,
@@ -25,6 +27,7 @@ from run_durable_admission_lab import (  # noqa: E402
     exercise_integrated_v3,
     exercise_integrated_v4,
     exercise_integrated_v5,
+    exercise_integrated_v6,
 )
 from run_integrated_lab import _fixture, _round  # noqa: E402
 from verify_integrated_lab_packet import PacketDenied  # noqa: E402
@@ -47,6 +50,9 @@ from zero_day.integrated_lab import (  # noqa: E402
     integrated_plan_digest,
 )
 from zero_day.ledger import canonical  # noqa: E402
+from zero_day.postgres_advertising_admission import (  # noqa: E402
+    HeldAdvertisingAdmissionReceipt,
+)
 from zero_day.postgres_domain_admission import HeldDomainAdmissionReceipt  # noqa: E402
 from zero_day.postgres_forecast_book import PostgresForecastBook  # noqa: E402
 
@@ -438,3 +444,53 @@ def test_v5_late_sports_resolution_receipt_denies_packet(pg_config, monkeypatch)
     with pytest.raises(DemoDenied, match="sports resolution differs"):
         exercise_integrated_v5(pg_config, identity, schema="genesis_" + uuid4().hex)
     assert calls == 2
+
+
+def test_v6_binds_owner_stored_advertising_admission(pg_config):
+    identity = ("a" * 40, "b" * 40)
+    payload = exercise_integrated_v6(pg_config, identity, schema="genesis_" + uuid4().hex)
+    assert payload["format_version"] == 6
+    assert payload["advertising_admission_checked_in_live_session"] is True
+    assert payload["certification"] == "HELD"
+    entry = payload["advertising_admission"]
+    receipt = HeldAdvertisingAdmissionReceipt.model_validate_json(canonical(entry["receipt"]))
+    submission = HeldAdvertisingSubmission.model_validate_json(
+        canonical(payload["advertising_submission"]["receipt"])
+    )
+    assert receipt.submission == submission
+    assert entry["admission_sha256"] == receipt.sha256()
+    assert verifier_v6.verify_payload(payload, identity)["advertising_admission_sha256"] == (
+        receipt.sha256()
+    )
+
+
+def test_v6_rejects_rehashed_admission_time_or_source_tamper(pg_config):
+    identity = ("a" * 40, "b" * 40)
+    payload = exercise_integrated_v6(pg_config, identity, schema="genesis_" + uuid4().hex)
+    for edit in ("time", "source", "digest", "flag"):
+        altered = json.loads(json.dumps(payload))
+        entry = altered["advertising_admission"]
+        if edit == "time":
+            entry["receipt"]["recorded_at"] = (
+                HeldAdvertisingAdmissionReceipt.model_validate_json(
+                    canonical(entry["receipt"])
+                ).recorded_at
+                + timedelta(seconds=1)
+            ).isoformat()
+            entry["admission_sha256"] = HeldAdvertisingAdmissionReceipt.model_validate_json(
+                canonical(entry["receipt"])
+            ).sha256()
+        elif edit == "source":
+            entry["receipt"]["submission"]["bindings"][0]["record_id"] = "forged"
+            try:
+                entry["admission_sha256"] = HeldAdvertisingAdmissionReceipt.model_validate_json(
+                    canonical(entry["receipt"])
+                ).sha256()
+            except ValueError:
+                pass
+        elif edit == "digest":
+            entry["admission_sha256"] = "0" * 64
+        else:
+            altered["advertising_admission_checked_in_live_session"] = False
+        with pytest.raises(PacketDenied):
+            verifier_v6.verify_payload(altered, identity)

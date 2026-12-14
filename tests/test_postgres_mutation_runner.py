@@ -27,8 +27,9 @@ def test_mutations_are_unique_exact_single_defects():
     assert len(module.MUTATIONS) >= 33
     assert len({m.name for m in module.MUTATIONS}) == len(module.MUTATIONS)
     for mutation in module.MUTATIONS:
-        assert (root / "src/zero_day" / mutation.path).read_text().count(mutation.old) == 1
-        assert mutation.old != mutation.new
+        applied = module.current_mutation(mutation)
+        assert (root / "src/zero_day" / mutation.path).read_text().count(applied.old) == 1
+        assert applied.old != applied.new
         assert (
             root / "integration/postgres" / mutation.test.split("/")[-1].split("::")[0]
         ).is_file()
@@ -200,7 +201,7 @@ def test_source_import_pg_catalog_preserves_original_and_collects_exact_detector
         original = root / "src/zero_day" / mutation.path
         target = tmp_path / mutation.name
         target.write_text(original.read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = root / "tests" / mutation.test
         result = subprocess.run(  # noqa: S603 -- fixed pytest collection, no fixture execution
@@ -233,7 +234,7 @@ def test_bound_observation_pg_catalog_preserves_prior_and_collects_detectors(tmp
     for mutation in additions:
         target = tmp_path / mutation.name
         target.write_text((root / "src/zero_day" / mutation.path).read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = root / "tests" / mutation.test
         result = subprocess.run(  # noqa: S603 -- collection only, no native fixture execution
@@ -263,7 +264,7 @@ def test_domain_guard_mutations_have_collectable_detectors(tmp_path, name):
     root = Path(__file__).resolve().parents[1]
     target = tmp_path / mutation.name
     target.write_text((root / "src/zero_day" / mutation.path).read_text())
-    module.apply_patch(target, mutation.old, mutation.new)
+    module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
     compile(target.read_text(), str(target), "exec")
     detector = root / "tests" / mutation.test
     result = subprocess.run(  # noqa: S603 -- collection only
@@ -296,7 +297,7 @@ def test_source_gate_pg_catalog_preserves_prior_and_collects_native_detectors(tm
     for mutation in additions:
         target = tmp_path / mutation.name
         target.write_text((root / "src/zero_day" / mutation.path).read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = root / "tests" / mutation.test
         result = subprocess.run(  # noqa: S603 -- native test collection only
@@ -328,7 +329,7 @@ def test_durable_admission_pg_catalog_preserves_prior_and_collects_exact_cases(t
     for mutation in additions:
         target = tmp_path / mutation.name
         target.write_text((root / "src/zero_day" / mutation.path).read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = root / "tests" / mutation.test
         result = subprocess.run(  # noqa: S603 -- fixed pytest collection without fixture execution
@@ -361,7 +362,7 @@ def test_preparation_dispatch_pg_catalog_preserves_prior_and_collects_detectors(
     for mutation in additions:
         target = tmp_path / mutation.name
         target.write_text((root / "src/zero_day" / mutation.path).read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = root / "tests" / mutation.test
         result = subprocess.run(  # noqa: S603 -- fixed pytest collection only
@@ -395,7 +396,7 @@ def test_completion_dispatch_catalog_preserves_prior_and_collects_detectors(tmp_
     for mutation in additions:
         target = tmp_path / mutation.name
         target.write_text((root / "src/zero_day" / mutation.path).read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = root / "tests" / mutation.test
         result = subprocess.run(  # noqa: S603 -- fixed pytest collection only
@@ -427,7 +428,7 @@ def test_queue_inspection_catalog_preserves_prior_and_collects_detectors(tmp_pat
     for mutation in additions:
         target = tmp_path / mutation.name
         target.write_text((root / "src/zero_day" / mutation.path).read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = root / "tests" / mutation.test
         result = subprocess.run(  # noqa: S603 -- fixed pytest collection only
@@ -463,7 +464,7 @@ def test_reconciliation_catalog_preserves_prior_and_collects_detectors(tmp_path)
     for mutation in additions:
         target = tmp_path / mutation.name
         target.write_text((root / "src/zero_day" / mutation.path).read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = root / "tests" / mutation.test
         result = subprocess.run(  # noqa: S603 -- fixed pytest collection only
@@ -497,7 +498,7 @@ def test_evidence_catalog_preserves_prior_and_collects_detectors(tmp_path):
     for mutation in additions:
         target = tmp_path / mutation.name
         target.write_text((root / "src/zero_day" / mutation.path).read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = root / "tests" / mutation.test
         result = subprocess.run(  # noqa: S603 -- fixed pytest collection only
@@ -535,7 +536,7 @@ def test_forecast_catalog_preserves_prior_and_collects_detectors(tmp_path):
     for mutation in additions:
         target = tmp_path / mutation.name
         target.write_text((root / "src/zero_day" / mutation.path).read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = root / "tests" / mutation.test
         result = subprocess.run(  # noqa: S603 -- fixed pytest collection only
@@ -569,7 +570,7 @@ def test_ledger_catalog_preserves_prior_and_collects_detectors(tmp_path):
     for mutation in additions:
         target = tmp_path / mutation.name
         target.write_text((root / "src/zero_day" / mutation.path).read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = root / "tests" / mutation.test
         result = subprocess.run(  # noqa: S603 -- fixed pytest collection only
@@ -621,7 +622,7 @@ def test_marker_and_queue_catalog_detectors(tmp_path, prefix, prior_count, prior
     for mutation in additions:
         target = tmp_path / mutation.name
         target.write_text((root / "src/zero_day" / mutation.path).read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = root / "tests" / mutation.test
         result = subprocess.run(  # noqa: S603 -- fixed pytest collection only
@@ -643,10 +644,10 @@ def test_expiry_catalog_has_exact_patch_sites_and_collects_detectors(tmp_path):
     root = Path(__file__).resolve().parents[1]
     for mutation in additions:
         original = root / "src/zero_day" / mutation.path
-        assert original.read_text().count(mutation.old) == 1
+        assert original.read_text().count(module.current_mutation(mutation).old) == 1
         target = tmp_path / mutation.name
         target.write_text(original.read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = mutation.test.removeprefix("../")
         result = subprocess.run(  # noqa: S603 -- fixed collection-only invocation
@@ -668,7 +669,7 @@ def test_atomic_admission_mutations_are_appended_and_collect(tmp_path):
     for mutation in additions:
         target = tmp_path / mutation.name
         target.write_text((root / "src/zero_day" / mutation.path).read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = mutation.test.removeprefix("../")
         result = subprocess.run(  # noqa: S603 -- fixed collection-only invocation
@@ -700,10 +701,10 @@ def test_advertising_gate_mutations_extend_exact_prior_catalog(tmp_path):
     root = Path(__file__).resolve().parents[1]
     for mutation in additions:
         original = root / "src/zero_day" / mutation.path
-        assert original.read_text().count(mutation.old) == 1
+        assert original.read_text().count(module.current_mutation(mutation).old) == 1
         target = tmp_path / mutation.name
         target.write_text(original.read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = mutation.test.removeprefix("../")
         result = subprocess.run(  # noqa: S603 -- fixed collection-only invocation
@@ -734,10 +735,10 @@ def test_sports_resolution_mutations_extend_exact_prior_catalog(tmp_path):
     root = Path(__file__).resolve().parents[1]
     for mutation in additions:
         original = root / "src/zero_day" / mutation.path
-        assert original.read_text().count(mutation.old) == 1
+        assert original.read_text().count(module.current_mutation(mutation).old) == 1
         target = tmp_path / mutation.name
         target.write_text(original.read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = mutation.test.removeprefix("../")
         result = subprocess.run(  # noqa: S603 -- fixed collection-only invocation
@@ -769,7 +770,7 @@ def test_domain_admission_catalog_preserves_prior_and_collects_detectors(tmp_pat
     for mutation in additions:
         target = tmp_path / mutation.name
         target.write_text((root / "src/zero_day" / mutation.path).read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = mutation.test.removeprefix("../")
         result = subprocess.run(  # noqa: S603 -- fixed collection-only invocation
@@ -801,10 +802,10 @@ def test_advertising_admission_mutations_preserve_prior_and_collect_detectors(tm
     root = Path(__file__).resolve().parents[1]
     for mutation in additions:
         original = root / "src/zero_day" / mutation.path
-        assert original.read_text().count(mutation.old) == 1
+        assert original.read_text().count(module.current_mutation(mutation).old) == 1
         target = tmp_path / mutation.name
         target.write_text(original.read_text())
-        module.apply_patch(target, mutation.old, mutation.new)
+        module.apply_patch(target, module.current_mutation(mutation).old, mutation.new)
         compile(target.read_text(), str(target), "exec")
         detector = mutation.test.removeprefix("../")
         result = subprocess.run(  # noqa: S603 -- fixed collection-only invocation

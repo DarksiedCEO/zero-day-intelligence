@@ -48,6 +48,7 @@ from zero_day.policy import Capability, Principal
 from zero_day.postgres import PostgresConfig, PostgresUnavailable
 from zero_day.postgres_advertising_admission import (
     AdvertisingAdmissionWriteAuthority,
+    HeldAdvertisingAdmissionReceipt,
     PostgresAdvertisingAdmissionLedger,
 )
 from zero_day.postgres_domain_admission import (
@@ -652,6 +653,59 @@ def exercise_integrated_v5(
     )
 
 
+def exercise_integrated_v6(
+    config: PostgresConfig, identity: tuple[str, str], *, schema: str
+) -> dict[str, object]:
+    """Bind the stored advertising admission to the prior HELD v5 packet."""
+    payload = exercise_integrated_v5(config, identity, schema=schema)
+    entry = payload.get("advertising_submission")
+    if type(entry) is not dict or set(entry) != {"receipt", "receipt_sha256"}:
+        raise DemoDenied("advertising submission packet differs")
+    submission = HeldAdvertisingSubmission.model_validate_json(canonical(entry["receipt"]))
+    authority = AdvertisingAdmissionWriteAuthority()
+    admissions = PostgresAdvertisingAdmissionLedger(
+        config, schema=schema, write_authority=authority,
+    )
+    try:
+        with config.connect() as db:
+            admissions._validate_installation(db)
+            historical = admissions._load_locked(
+                db, submission.sample.tenant_id, submission.sample.mission_id,
+            )
+            book = PostgresForecastBook(
+                config, schema=schema,
+                submission_authority=SubmissionAuthority(),
+                resolution_authority=ResolutionAuthority(),
+                scoring_authority=ScoringAuthority(),
+            )
+            stored = book._load(
+                db, submission.sample.tenant_id, submission.sample.mission_id,
+            )
+        expected = HeldAdvertisingAdmissionReceipt(
+            submission=submission, recorded_at=submission.checked_at,
+        )
+        if (
+            historical != (expected, expected.sha256())
+            or stored is None
+            or stored[0] != submission.forecast
+            or stored[1] != submission.forecast_sha256
+        ):
+            raise DemoDenied("advertising admission owner readback differs")
+    except DemoDenied:
+        raise
+    except (psycopg.Error, ValueError, TypeError, OverflowError, RecursionError):
+        raise DemoDenied("advertising admission owner readback unavailable") from None
+    payload["format_version"] = 6
+    payload["advertising_admission"] = {
+        "receipt": expected.model_dump(mode="json"),
+        "admission_sha256": expected.sha256(),
+    }
+    payload["advertising_admission_checked_in_live_session"] = True
+    if len(canonical(payload).encode("utf-8")) > 262_144:
+        raise DemoDenied("integrated admission sidecar exceeds size limit")
+    return payload
+
+
 def exercise(
     config: PostgresConfig, identity: tuple[str, str], *, schema: str
 ) -> dict[str, object]:
@@ -763,11 +817,13 @@ def main(argv: list[str] | None = None) -> int:
     destination.add_argument("--integrated-v3-output", type=Path)
     destination.add_argument("--integrated-v4-output", type=Path)
     destination.add_argument("--integrated-v5-output", type=Path)
+    destination.add_argument("--integrated-v6-output", type=Path)
     args = parser.parse_args(argv)
     try:
         output = _output(
             args.output or args.integrated_v2_output or args.integrated_v3_output
             or args.integrated_v4_output or args.integrated_v5_output
+            or args.integrated_v6_output
         )
         identity = _source_identity()
         _installed()
@@ -775,7 +831,9 @@ def main(argv: list[str] | None = None) -> int:
         server_root = ROOT / "artifacts/durable-admission-lab"
         with owned_postgres_session(binary, artifact_root=server_root) as session:
             schema = "genesis_" + uuid4().hex
-            if args.integrated_v5_output is not None:
+            if args.integrated_v6_output is not None:
+                payload = exercise_integrated_v6(session.config, identity, schema=schema)
+            elif args.integrated_v5_output is not None:
                 payload = exercise_integrated_v5(session.config, identity, schema=schema)
             elif args.integrated_v4_output is not None:
                 payload = exercise_integrated_v4(session.config, identity, schema=schema)

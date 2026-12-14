@@ -23,6 +23,10 @@ from zero_day.forecast_book import (
     forecast_digest,
 )
 from zero_day.postgres import PostgresScopeError, PostgresUnavailable
+from zero_day.postgres_advertising_admission import (
+    AdvertisingAdmissionWriteAuthority,
+    PostgresAdvertisingAdmissionLedger,
+)
 from zero_day.postgres_domain_admission import (
     AdmissionWriteAuthority,
     PostgresDomainAdmissionLedger,
@@ -102,6 +106,76 @@ def test_reopen_after_admission_fk_still_rejects_extra_forecast_trigger(book):
             sql.SQL("CREATE TRIGGER injected BEFORE INSERT ON {} FOR EACH ROW "
                     "EXECUTE FUNCTION {}()").format(store.table, function)
         )
+    with pytest.raises(ForecastBookDenied, match="unexpected forecast relation triggers"):
+        PostgresForecastBook(
+            store.config, schema=store.schema,
+            submission_authority=SubmissionAuthority(),
+            resolution_authority=ResolutionAuthority(),
+            scoring_authority=ScoringAuthority(),
+        )
+
+
+def test_reopen_with_both_exact_admission_fks_and_reject_disabled_ad_trigger(book):
+    store, _, _, _ = book
+    PostgresDomainAdmissionLedger(
+        store.config, schema=store.schema, write_authority=AdmissionWriteAuthority()
+    )
+    PostgresAdvertisingAdmissionLedger(
+        store.config, schema=store.schema,
+        write_authority=AdvertisingAdmissionWriteAuthority(),
+    )
+    PostgresForecastBook(
+        store.config, schema=store.schema,
+        submission_authority=SubmissionAuthority(),
+        resolution_authority=ResolutionAuthority(),
+        scoring_authority=ScoringAuthority(),
+    )
+    with store.config.connect() as db:
+        trigger = db.execute(
+            """SELECT t.tgname FROM pg_trigger t
+               JOIN pg_constraint c ON c.oid=t.tgconstraint
+               WHERE t.tgrelid=%s AND c.conrelid=to_regclass(%s)
+               ORDER BY t.tgname LIMIT 1""",
+            (db.execute("SELECT to_regclass(%s)::oid", (
+                store.schema + ".forecast_books",
+            )).fetchone()[0], store.schema + ".advertising_admissions_v1"),
+        ).fetchone()
+        assert trigger is not None
+        db.execute(sql.SQL("ALTER TABLE {} DISABLE TRIGGER {}").format(
+            store.table, sql.Identifier(trigger[0]),
+        ))
+    with pytest.raises(ForecastBookDenied, match="unexpected forecast relation triggers"):
+        PostgresForecastBook(
+            store.config, schema=store.schema,
+            submission_authority=SubmissionAuthority(),
+            resolution_authority=ResolutionAuthority(),
+            scoring_authority=ScoringAuthority(),
+        )
+
+
+def test_reopen_with_advertising_admission_fk_only(book):
+    store, _, _, _ = book
+    PostgresAdvertisingAdmissionLedger(
+        store.config, schema=store.schema,
+        write_authority=AdvertisingAdmissionWriteAuthority(),
+    )
+    PostgresForecastBook(
+        store.config, schema=store.schema,
+        submission_authority=SubmissionAuthority(),
+        resolution_authority=ResolutionAuthority(),
+        scoring_authority=ScoringAuthority(),
+    )
+
+
+def test_reopen_rejects_unrecognized_forecast_foreign_key(book):
+    store, _, _, _ = book
+    with store.config.connect() as db:
+        db.execute(sql.SQL(
+            "CREATE TABLE {} (tenant TEXT, mission TEXT, "
+            "FOREIGN KEY (tenant,mission) REFERENCES {} (tenant,mission))"
+        ).format(
+            sql.Identifier(store.schema, "unrecognized_admission"), store.table,
+        ))
     with pytest.raises(ForecastBookDenied, match="unexpected forecast relation triggers"):
         PostgresForecastBook(
             store.config, schema=store.schema,

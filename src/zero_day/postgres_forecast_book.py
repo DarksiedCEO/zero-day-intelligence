@@ -166,19 +166,29 @@ class PostgresForecastBook:
         ).fetchone()
         if row is None:
             raise ForecastBookDenied("unexpected forecast relation")
+        linked = db.execute(
+            "SELECT to_regclass(%s)::oid,to_regclass(%s)::oid",
+            (
+                self.schema + ".domain_admissions_v2",
+                self.schema + ".advertising_admissions_v1",
+            ),
+        ).fetchone()
+        if linked is None:
+            raise ForecastBookDenied("admission relation lookup unavailable")
         triggers = db.execute(
-            """SELECT t.tgtype,t.tgenabled::text,t.tgisinternal,
-                      c.contype,c.conrelid=to_regclass(%s),c.confrelid=%s,
-                      c.convalidated,c.condeferrable,c.condeferred
+            """SELECT c.conrelid,t.tgtype,t.tgenabled::text,t.tgisinternal,
+                      c.contype,c.confrelid=%s,c.convalidated,
+                      c.condeferrable,c.condeferred
                FROM pg_trigger t LEFT JOIN pg_constraint c ON c.oid=t.tgconstraint
-               WHERE t.tgrelid=%s LIMIT 3""",
-            (self.schema + ".domain_admissions_v2", row[0], row[0]),
+               WHERE t.tgrelid=%s LIMIT 5""",
+            (row[0], row[0]),
         ).fetchall()
         expected = {
-            (9, "O", True, "f", True, True, True, False, False),
-            (17, "O", True, "f", True, True, True, False, False),
+            (owner_oid, trigger_type, "O", True, "f", True, True, False, False)
+            for owner_oid in linked if owner_oid is not None
+            for trigger_type in (9, 17)
         }
-        if triggers and (len(triggers) != 2 or set(triggers) != expected):
+        if len(triggers) != len(expected) or set(triggers) != expected:
             raise ForecastBookDenied("unexpected forecast relation triggers")
         db.execute(
             sql.SQL("CREATE TEMP TABLE forecast_shape ({}) ON COMMIT DROP").format(

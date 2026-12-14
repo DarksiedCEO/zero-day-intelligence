@@ -7,7 +7,7 @@ import hashlib
 import json
 import shutil
 import tempfile
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -949,6 +949,18 @@ MUTATIONS += (
 )
 
 
+_CURRENT_SOURCE_ANCHORS = {
+    "forecast-trigger-check-omitted":
+        "if len(triggers) != len(expected) or set(triggers) != expected:",
+}
+
+
+def current_mutation(mutation: Mutation) -> Mutation:
+    """Rebase an applied anchor while retaining the calibrated catalog bytes."""
+    anchor = _CURRENT_SOURCE_ANCHORS.get(mutation.name)
+    return replace(mutation, old=anchor) if anchor is not None else mutation
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):
@@ -1001,11 +1013,13 @@ def main(argv: list[str] | None = None) -> int:
             report["server_run"] = str(config.owned_root)
             config_path = config.owned_root / "connection.json"
             for mutation in MUTATIONS:
+                applied = current_mutation(mutation)
                 record: dict[str, Any] = {
                     "mutation": asdict(mutation),
+                    "applied_mutation": asdict(applied),
                     "state": "INCONCLUSIVE",
                     "patch_sha256": hashlib.sha256(
-                        json.dumps(asdict(mutation), sort_keys=True).encode()
+                        json.dumps(asdict(applied), sort_keys=True).encode()
                     ).hexdigest(),
                 }
                 report["results"].append(record)
@@ -1026,7 +1040,7 @@ def main(argv: list[str] | None = None) -> int:
                     if record["baseline"]["classification"] == "SURVIVED":
                         target = subject / "src/zero_day" / mutation.path
                         record["source_before_sha256"] = digest(target)
-                        apply_patch(target, mutation.old, mutation.new)
+                        apply_patch(target, applied.old, applied.new)
                         record["source_after_sha256"] = digest(target)
                         record["mutant"] = run_tests(
                             interpreter,

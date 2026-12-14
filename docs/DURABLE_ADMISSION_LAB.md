@@ -161,8 +161,9 @@ current-source reads occur sequentially, not in one cross-domain snapshot.
 ```
 
 Version 4 proves only a same-team synthetic exercise of durable advertising
-forecast and outcome *inputs* with a recomputed score. It has no separate
-durable advertising admission row or score row, licensed data, hidden holdout,
+forecast and outcome *inputs* with a recomputed score. The current runner also
+writes an advertising admission row, but the version 4 packet does not bind
+or verify that row. It has no score row, licensed data, hidden holdout,
 independent assurance or production certification. Disposition remains
 `NO_DISCOVERY`, qualification `UNQUALIFIED_LABORATORY`, certification `HELD`.
 
@@ -203,3 +204,35 @@ Version 5 remains `NO_DISCOVERY`, `UNQUALIFIED_LABORATORY` and `HELD`.
 Sports and advertising forecast and outcome *inputs* have owner storage;
 scores are recomputed, not stored as score rows. No real source rights,
 independent assurance or production certification are implied.
+
+## Advertising admission owner row (version 6)
+
+`--integrated-v6-output` retains the ordered public-synthetic version 5
+exercise and binds the separately stored advertising admission to its frozen
+submission. The owner writes an immutable HELD admission row in the same
+transaction as the advertising forecast. The row has a foreign key to the
+forecast book and a domain-tagged SHA-256 over its canonical typed body. The
+runner reopens the owned schema, reads the historical row and forecast in a
+live PostgreSQL session, and requires the row to match the version 5
+submission exactly before publishing the packet.
+
+The additive packet includes the full typed admission body, its digest and a
+live-session readback flag. The version 6 verifier checks the complete version
+5 structure, exact submission and public fixture identities, time ordering,
+canonical bytes, source commit and tree, and packet digest. It rejects a
+rehashed but altered admission time or source binding. It cannot replay the
+stopped database or authenticate independent custody of its records.
+
+```sh
+.venv/bin/python tools/run_durable_admission_lab.py \
+  --integrated-v6-output "$PWD/artifacts/integrated-admission-v6-<run-id>.json"
+
+.venv/bin/python tools/verify_durable_admission_packet_v6.py \
+  --packet "$PWD/artifacts/integrated-admission-v6-<run-id>.json" \
+  --sha256 '<exact published SHA-256>'
+```
+
+Version 6 remains `NO_DISCOVERY`, `UNQUALIFIED_LABORATORY` and `HELD`.
+The admission and outcome inputs are durable owner records; scores remain
+recomputed results. There is no licensed real-data evaluation, sealed holdout,
+independent assurance or production certification.
