@@ -153,7 +153,8 @@ def source_array_digest(
 
 
 def project(
-    record: dict[str, Any], index: int, kind: str, *, require_spawn: bool = True
+    record: dict[str, Any], index: int, kind: str, *, require_spawn: bool = True,
+    legacy_definition: bool = False,
 ) -> dict[str, Any]:
     """Audit the export boundary after the canonical finite case ran and reopened its mission."""
     prep = SourcePreparationRequest.model_validate_json(canonical(record["preparation"]))
@@ -181,7 +182,8 @@ def project(
         "primitive_registry_sha256": packet.primitive_registry_sha256,
     }
     require(
-        record["origin_build"] == build and _definition(prep, build) == packet.definition_sha256,
+        record["origin_build"] == build
+        and _definition(prep, build, legacy=legacy_definition) == packet.definition_sha256,
         "declared build or original preparation definition differs",
     )
     require(

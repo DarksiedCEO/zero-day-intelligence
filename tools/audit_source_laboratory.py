@@ -549,6 +549,7 @@ def verify_cycle(
     schema: str | None,
     spawn_required: bool,
     queued: bool = False,
+    scout_worker_sha256: str | None = None,
 ) -> tuple[datetime, datetime, EvidenceScope]:
     sampled = not soak or compact.source_sample(i)
     fields = CYCLE_FIELDS | (COMPACT_FIELDS if soak else {"historical_packet"})
@@ -582,7 +583,10 @@ def verify_cycle(
         verify_queue(r, prep, ready, completion, packet)
     same(r["origin_build"], build)
     require(all(getattr(packet, k) == v for k, v in build.items()))
-    definition = _definition(prep, build)
+    definition = _definition(
+        prep, build, scout_sha256=scout_worker_sha256,
+        legacy=scout_worker_sha256 is None,
+    )
     m = prep.mission
     require(
         (
@@ -827,6 +831,10 @@ def audit(bundle: Path, expected_commit: str, expected_tree: str) -> dict[str, A
             runtime, code, registry, spawn_required = source_identity(
                 s, expected_commit, expected_tree
             )
+            # source_identity has just matched this installed inventory to
+            # the caller-pinned Git tree. Old pins lack the Scout worker;
+            # only that authenticated absence selects the legacy definition.
+            scout_sha256 = s["installed"]["files"].get("cognitive_scout_worker.py")
             build: _PacketBuild = {
                 "runtime_id": runtime,
                 "code_sha256": code,
@@ -868,6 +876,7 @@ def audit(bundle: Path, expected_commit: str, expected_tree: str) -> dict[str, A
                         s["schema"] if soak else None,
                         spawn_required,
                         queued,
+                        scout_sha256,
                     )
                     require(scope is None or this_scope == scope)
                     scope = this_scope

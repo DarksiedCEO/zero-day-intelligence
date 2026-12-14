@@ -171,6 +171,26 @@ def test_failed_startup_and_changed_copy_never_launch(monkeypatch):
     assert not sandbox.launched
 
 
+def test_worker_changed_during_dispatch_denies_result(monkeypatch):
+    mission, principal, observations, now = _scope()
+    sandbox = _Sandbox()
+    original_run = sandbox.run
+
+    def changed_after_launch(argv, **kwargs):
+        result = original_run(argv, **kwargs)
+        copied = Path(argv[2])
+        copied.write_bytes(copied.read_bytes() + b"\n# changed during run\n")
+        return result
+
+    monkeypatch.setattr(sandbox, "run", changed_after_launch)
+    with pytest.raises(SandboxViolation, match="worker changed during execution"):
+        IsolatedScout(sandbox).select(
+            mission, observations, dispatch=(principal, lambda: now),
+            expected_worker_sha256=scout_worker_sha256(),
+        )
+    assert sandbox.launched
+
+
 def test_sandbox_failure_and_oversized_output_have_no_fallback(monkeypatch):
     mission, principal, observations, now = _scope()
     sandbox = _Sandbox()

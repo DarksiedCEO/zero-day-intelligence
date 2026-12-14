@@ -15,7 +15,11 @@ from zero_day.ledger import canonical
 from zero_day.preparation_dispatch import _payload as preparation_payload
 from zero_day.preparation_dispatch import _result as preparation_result
 from zero_day.source_completion import SourceCompletionPacket, SourceCompletionRequest
-from zero_day.source_controller import SourcePreparationReceipt, SourcePreparationRequest
+from zero_day.source_controller import (
+    SourcePreparationReceipt,
+    SourcePreparationRequest,
+    _definition,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -127,6 +131,18 @@ def test_original_producer_version_is_admitted():
     result = auditor.audit(GOLD, COMMIT, TREE)
     assert result["state"] == "CONSISTENT", result
     assert result["profile"] == "finite" and result["cycles"] == 2
+
+
+def test_retained_definition_requires_authenticated_legacy_mode():
+    record = json.loads((GOLD / "cycles.jsonl").read_bytes().splitlines()[0])
+    preparation = SourcePreparationRequest.model_validate_json(canonical(record["preparation"]))
+    build = record["origin_build"]
+    expected = record["packet"]["definition_sha256"]
+    assert _definition(preparation, build, legacy=True) == expected
+    scout_path = ROOT / "src/zero_day/cognitive_scout_worker.py"
+    assert _definition(
+        preparation, build, scout_sha256=auditor.digest(scout_path.read_bytes())
+    ) != expected
 
 
 def later_source_identity():
@@ -333,7 +349,9 @@ def compact_data():
     samples = []
     previous = summary["started_at"]
     for i, r in enumerate(records):
-        projected = auditor.compact.project(r, i, r["fixture"], require_spawn=False)
+        projected = auditor.compact.project(
+            r, i, r["fixture"], require_spawn=False, legacy_definition=True
+        )
         observed = r["completed_at"]
         entry = (
             dict(ordinal=i + 1, phase="cycle", observed_at=observed, bytes=12345)

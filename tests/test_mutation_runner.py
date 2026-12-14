@@ -54,7 +54,7 @@ def test_scout_mutations_extend_exact_prior_catalog_and_collect_detectors() -> N
     )
     additions = checker.MUTATIONS[74:]
     assert {item.name for item in additions} == {
-        "scout-copied-worker-hash-ignored",
+        "scout-postrun-worker-hash-ignored",
         "scout-ordered-output-check-ignored",
     }
     root = Path(__file__).resolve().parents[1]
@@ -63,6 +63,24 @@ def test_scout_mutations_extend_exact_prior_catalog_and_collect_detectors() -> N
         assert target.read_text().count(mutation.old) == 1
         detector = root / "tests" / mutation.test.split("::")[0]
         assert detector.is_file()
+
+
+@pytest.mark.parametrize("mutation", checker.MUTATIONS[74:], ids=lambda item: item.name)
+def test_scout_mutants_are_killed_by_assertions(tmp_path: Path, mutation) -> None:
+    root = Path(__file__).resolve().parents[1]
+    snapshot = tmp_path / mutation.name
+    checker.copy_snapshot(root, snapshot)
+    baseline = checker.run_tests(
+        Path(sys.executable), snapshot, mutation.test, tmp_path / "baseline", 30
+    )
+    assert baseline["classification"] == "SURVIVED", baseline
+    target = snapshot / "src/zero_day" / mutation.path
+    checker.apply_patch(target, mutation.old, mutation.new)
+    compile(target.read_text(), str(target), "exec")
+    mutant = checker.run_tests(
+        Path(sys.executable), snapshot, mutation.test, tmp_path / "mutant", 30
+    )
+    assert mutant["classification"] == "KILLED", mutant
 
 
 def test_rebased_original_clock_mutants_still_detect_defects(tmp_path: Path) -> None:

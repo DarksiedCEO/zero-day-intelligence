@@ -722,16 +722,14 @@ MUTATIONS += (
 
 MUTATIONS += (
     Mutation(
-        "scout-copied-worker-hash-ignored",
+        "scout-postrun-worker-hash-ignored",
         "isolated_scout.py",
         "            if hashlib.sha256(copied_worker.read_bytes()).hexdigest() "
         "!= expected_worker_sha256:\n"
-        "                raise SpecialistPreflightDenied("
-        "\"copied Scout worker differs from source mission\")",
+        "                raise SandboxViolation(\"Scout worker changed during execution\")",
         "            if False:\n"
-        "                raise SpecialistPreflightDenied("
-        "\"copied Scout worker differs from source mission\")",
-        "test_isolated_scout.py::test_failed_startup_and_changed_copy_never_launch",
+        "                raise SandboxViolation(\"Scout worker changed during execution\")",
+        "test_isolated_scout.py::test_worker_changed_during_dispatch_denies_result",
     ),
     Mutation(
         "scout-ordered-output-check-ignored",

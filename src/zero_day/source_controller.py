@@ -80,7 +80,8 @@ def source_preparation_digest(request: SourcePreparationRequest) -> str:
 
 
 def _definition(
-    value: SourcePreparationRequest, build: _PacketBuild, scout_sha256: str | None = None
+    value: SourcePreparationRequest, build: _PacketBuild, scout_sha256: str | None = None,
+    *, legacy: bool = False,
 ) -> str:
     payload = value.model_dump(mode="json")
     if len(canonical(payload).encode()) > MAX_PREPARATION_BYTES:
@@ -92,11 +93,12 @@ def _definition(
         "runtime": build["runtime_id"],
         "code_sha256": build["code_sha256"],
         "primitive_registry_sha256": build["primitive_registry_sha256"],
-        "source_scout_worker_sha256": (
-            scout_worker_sha256() if scout_sha256 is None else scout_sha256
-        ),
         "preparation": payload,
     }
+    if not legacy:
+        data["source_scout_worker_sha256"] = (
+            scout_worker_sha256() if scout_sha256 is None else scout_sha256
+        )
     return hashlib.sha256(canonical(data).encode()).hexdigest()
 
 
