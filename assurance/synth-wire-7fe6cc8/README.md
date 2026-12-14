@@ -41,6 +41,16 @@ source commit/tree. The packet reports `PASS_BUILDER_ONLY`, `NO_DISCOVERY`
 and certification `HELD`. It does not reproduce database custody or show
 predictive skill.
 
+The full local Git bundle `../engineering-evidence/zero-day-local-5c58409.bundle`
+has SHA-256 `0fea032069f650ab26ea8d205ffeecc19cacd39fa6460732521899e1d1ba99c3`.
+`git bundle verify` returned exit 0. A separate clean checkout restored
+commit `5c58409a72917d36ebb93beaadba45767b8b9172` and tree
+`4682b3aff991451fe1d8c2d21a73b875e58e25b2`; `git fsck --full`
+returned exit 0. The compact local receipt archive
+`../engineering-evidence/builder-receipts-7fe6cc8.tar.gz` has SHA-256
+`bd6f2be818f216e58225cf8d8ffccbeee6dfc21df049bf049845175c8cecc91b`.
+These are same-host backups, not independent assurance.
+
 No GitHub contact, paid provider call, deployment or canonical AEGIS
 modification occurred. Reviewer isolation, actual AEGIS Crew/Red Team
 dispatch, independently licensed data, sealed holdouts, hosted CI and a
