@@ -39,6 +39,7 @@ def _runtime_scope():
 class _RuntimeSandbox:
     def __init__(self):
         self.launched = False
+        self.invocation = None
 
     def self_test(self, protected):
         from zero_day.isolation import IsolationCheck
@@ -47,6 +48,7 @@ class _RuntimeSandbox:
 
     def run(self, *args, **kwargs):
         self.launched = True
+        self.invocation = (args, kwargs)
         return SandboxResult(
             0,
             json.dumps(
@@ -73,6 +75,34 @@ def test_source_dispatch_runs_only_after_exact_synthesizer_preflight():
     )
     assert sandbox.launched
     assert hypotheses[0].observation_ids == ("o",)
+    assert sandbox.invocation is not None
+    argv = sandbox.invocation[0][0]
+    options = sandbox.invocation[1]
+    assert argv[1] == "-I"
+    assert Path(argv[2]).name == "worker.py"
+    assert Path(argv[3]).name == "input.json"
+    assert options["read_roots"] == []
+    assert options["timeout_seconds"] == 5
+    assert options["max_output_bytes"] == 65536
+    assert options["write_root"].name.startswith("genesis-cognitive-")
+
+
+def test_changed_sandbox_invocation_policy_denies_before_launch(monkeypatch):
+    from dataclasses import replace
+
+    import zero_day.isolated_synthesis as boundary
+
+    mission, principal, observation, now = _runtime_scope()
+    sandbox = _RuntimeSandbox()
+    monkeypatch.setattr(
+        boundary, "SYNTH_SANDBOX_POLICY",
+        replace(boundary.SYNTH_SANDBOX_POLICY, read_roots=(Path("/"),)),
+    )
+    with pytest.raises(SandboxViolation, match="fixed policy"):
+        IsolatedSynthesizer(sandbox)._synthesize(
+            mission, (observation,), dispatch=(principal, lambda: now)
+        )
+    assert not sandbox.launched
 
 
 @pytest.mark.parametrize("fault", ["extra_capability", "wrong_definition", "copied_worker"])

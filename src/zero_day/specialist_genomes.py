@@ -7,7 +7,9 @@ from typing import Any, Literal, Self
 
 from pydantic import Field, TypeAdapter, field_validator, model_validator
 
+from zero_day import cognitive_worker
 from zero_day.contracts import Hypothesis, Identifier, Mission, Observation, Statement, StrictModel
+from zero_day.isolated_synthesis import sandbox_policy_contract
 from zero_day.policy import Capability
 from zero_day.registry import primitive_registry
 
@@ -126,11 +128,35 @@ def implemented_schema_contracts() -> tuple[SchemaContract, ...]:
     )
 
 
+def _local_contract_digest(domain: str, value: dict[str, object]) -> str:
+    encoded = json.dumps(
+        {"domain": domain, "contract": value},
+        sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+    ).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def worker_wire_digest() -> str:
+    """Hash the current reduced worker envelope, not worker code or behavior."""
+    return _local_contract_digest(
+        "zero-day.synthesizer-worker-wire.v1", cognitive_worker.wire_contract()
+    )
+
+
+def sandbox_policy_digest() -> str:
+    """Hash local invocation values, not an observed sandbox guarantee."""
+    return _local_contract_digest(
+        "zero-day.synthesizer-sandbox-invocation.v1", sandbox_policy_contract()
+    )
+
+
 class BoundSpecialistDraft(SpecialistDraft):
     """A proposed draft tied to current implemented schemas; no dispatch right."""
 
     input_schema_sha256: str = Field(min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")
     output_schema_sha256: str = Field(min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")
+    worker_wire_sha256: str = Field(min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")
+    sandbox_policy_sha256: str = Field(min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")
 
     @model_validator(mode="after")
     def exact_implemented_pair(self) -> Self:
@@ -145,6 +171,8 @@ class BoundSpecialistDraft(SpecialistDraft):
             or self.output_schema_id != output_contract.schema_id
             or self.input_schema_sha256 != input_contract.schema_sha256
             or self.output_schema_sha256 != output_contract.schema_sha256
+            or self.worker_wire_sha256 != worker_wire_digest()
+            or self.sandbox_policy_sha256 != sandbox_policy_digest()
         ):
             raise ValueError("draft differs from implemented Synthesizer schema contract")
         return self
@@ -160,6 +188,8 @@ def bind_synthesizer_contract(draft: SpecialistDraft) -> BoundSpecialistDraft:
         **checked.model_dump(mode="python"),
         input_schema_sha256=input_contract.schema_sha256,
         output_schema_sha256=output_contract.schema_sha256,
+        worker_wire_sha256=worker_wire_digest(),
+        sandbox_policy_sha256=sandbox_policy_digest(),
     )
 
 

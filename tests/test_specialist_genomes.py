@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from dataclasses import replace
 from datetime import UTC, datetime
 
 import pytest
@@ -18,8 +19,10 @@ from zero_day.specialist_genomes import (
     bind_synthesizer_contract,
     implemented_schema_contracts,
     proposed_templates,
+    sandbox_policy_digest,
     template_digest,
     verify_bound_synthesizer_contract,
+    worker_wire_digest,
 )
 
 
@@ -146,6 +149,8 @@ def test_implemented_synthesizer_schema_binding_is_exact_data_only() -> None:
     assert isinstance(bound, BoundSpecialistDraft)
     assert bound.input_schema_sha256 == contracts[0].schema_sha256
     assert bound.output_schema_sha256 == contracts[1].schema_sha256
+    assert bound.worker_wire_sha256 == worker_wire_digest()
+    assert bound.sandbox_policy_sha256 == sandbox_policy_digest()
     assert bound.status == "DRAFT_UNQUALIFIED"
     assert verify_bound_synthesizer_contract(bound) == bound
     assert not hasattr(bound, "principal_id")
@@ -171,7 +176,10 @@ def test_unresolved_or_wrong_scope_draft_cannot_bind(change: dict[str, object]) 
         bind_synthesizer_contract(proposed)
 
 
-@pytest.mark.parametrize("field", ["input_schema_sha256", "output_schema_sha256"])
+@pytest.mark.parametrize("field", [
+    "input_schema_sha256", "output_schema_sha256",
+    "worker_wire_sha256", "sandbox_policy_sha256",
+])
 def test_bound_draft_refuses_mismatched_or_unchecked_schema_digest(field: str) -> None:
     bound = bind_synthesizer_contract(synthesizer_draft())
     altered = bound.model_dump(mode="python")
@@ -188,3 +196,26 @@ def test_unchecked_bound_schema_identifier_is_rejected_on_recheck() -> None:
     tampered = bound.model_copy(update={"output_schema_id": "UnknownOutputV1"})
     with pytest.raises(ValidationError, match="implemented Synthesizer"):
         verify_bound_synthesizer_contract(tampered)
+
+
+def test_bound_wire_and_policy_detect_local_runtime_drift(monkeypatch) -> None:
+    import zero_day.cognitive_worker as worker
+    import zero_day.isolated_synthesis as boundary
+
+    bound = bind_synthesizer_contract(synthesizer_draft())
+    with monkeypatch.context() as patch:
+        patch.setattr(worker, "WIRE_ACTION", "changed")
+        with pytest.raises(ValidationError, match="implemented Synthesizer"):
+            verify_bound_synthesizer_contract(bound)
+    with monkeypatch.context() as patch:
+        patch.setattr(worker, "RESPONSE_KEY", "changed")
+        assert worker_wire_digest() != bound.worker_wire_sha256
+        with pytest.raises(ValidationError, match="implemented Synthesizer"):
+            verify_bound_synthesizer_contract(bound)
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            boundary, "SYNTH_SANDBOX_POLICY",
+            replace(boundary.SYNTH_SANDBOX_POLICY, timeout_seconds=6),
+        )
+        with pytest.raises(ValidationError, match="implemented Synthesizer"):
+            verify_bound_synthesizer_contract(bound)

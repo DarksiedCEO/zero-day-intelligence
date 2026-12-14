@@ -14,16 +14,35 @@ from pathlib import Path
 from typing import cast
 
 ADAPTER_IDENTITY = "deterministic-local-v1"
+WIRE_VERSION = 1
+WIRE_ACTION = "synthesize"
+RESPONSE_KEY = "hypotheses"
 MAX_INPUT_BYTES = 1024 * 1024
-_OBSERVATION_FIELDS = {
+REQUEST_FIELDS = frozenset({"action", "mission", "observations"})
+RESPONSE_FIELDS = frozenset({RESPONSE_KEY})
+OBSERVATION_FIELDS = frozenset({
     "observation_id",
     "source_sha256",
     "observed_at",
     "statement",
     "value",
     "baseline_probability",
-}
-_MISSION_FIELDS = {"max_candidates", "max_generations"}
+})
+MISSION_FIELDS = frozenset({"max_candidates", "max_generations"})
+
+
+def wire_contract() -> dict[str, object]:
+    """Closed local wire shape; this is a consistency record, not execution proof."""
+    return {
+        "version": WIRE_VERSION,
+        "action": WIRE_ACTION,
+        "request_fields": sorted(REQUEST_FIELDS),
+        "mission_fields": sorted(MISSION_FIELDS),
+        "observation_fields": sorted(OBSERVATION_FIELDS),
+        "response_fields": sorted(RESPONSE_FIELDS),
+        "response_key": RESPONSE_KEY,
+        "max_input_bytes": MAX_INPUT_BYTES,
+    }
 
 
 def _identifier(value: object) -> str:
@@ -70,7 +89,7 @@ def generate_hypotheses(
     signals: list[float] = []
     baselines: list[float] = []
     for item in observations:
-        if not isinstance(item, Mapping) or set(item) != _OBSERVATION_FIELDS:
+        if not isinstance(item, Mapping) or set(item) != OBSERVATION_FIELDS:
             raise ValueError("observation fields do not match the data-only schema")
         identifier = _identifier(item["observation_id"])
         if identifier in identifiers:
@@ -104,12 +123,14 @@ def generate_hypotheses(
 
 def process_request(request: object) -> dict[str, list[dict[str, object]]]:
     """Validate a closed data-only envelope before running the fixed adapter."""
-    if not isinstance(request, dict) or set(request) != {"action", "mission", "observations"}:
+    if RESPONSE_FIELDS != frozenset({RESPONSE_KEY}):
+        raise ValueError("response fields differ from the synthesis wire")
+    if not isinstance(request, dict) or set(request) != REQUEST_FIELDS:
         raise ValueError("request fields do not match the synthesis schema")
-    if request["action"] != "synthesize":
+    if request["action"] != WIRE_ACTION:
         raise ValueError("unsupported action")
     mission = request["mission"]
-    if not isinstance(mission, dict) or set(mission) != _MISSION_FIELDS:
+    if not isinstance(mission, dict) or set(mission) != MISSION_FIELDS:
         raise ValueError("mission fields do not match the schema")
     _bounded_integer(mission["max_generations"], 1, 3)
     observations = request["observations"]
@@ -117,7 +138,7 @@ def process_request(request: object) -> dict[str, list[dict[str, object]]]:
         raise ValueError("observations must be a list")
     # generate_hypotheses checks the full observation schema before scalar use.
     result = generate_hypotheses(observations, mission["max_candidates"])
-    return {"hypotheses": result}
+    return {RESPONSE_KEY: result}
 
 
 def _unique_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
