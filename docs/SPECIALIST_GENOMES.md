@@ -75,7 +75,9 @@ The worker validates the closed metadata envelope and returns its bounded
 ordered selection. The parent then compares the full ordered typed sample,
 rechecks current source, `OBSERVE` authority and cutoff, and refuses a
 changed or missing worker. The source-specific mission definition includes
-the Scout worker's SHA-256. Existing other Scout call paths still use the
+the Scout worker's SHA-256. The final source check and `SCOUTED` stage write
+share one PostgreSQL transaction holding the tenant evidence lock, so source
+retraction cannot commit between them. Existing other Scout call paths still use the
 deterministic in-process primitive; the global registry continues to describe
 that primary implementation.
 

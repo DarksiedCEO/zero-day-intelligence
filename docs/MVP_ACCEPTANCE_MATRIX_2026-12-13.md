@@ -2,16 +2,16 @@
 
 This matrix separates local builder execution from the functional MVP and
 Fortress certification gates. The current source-bound builder checkpoint is
-`826abdf21273d66ca50b54bde46d8b7a159d0f19`: 1,908 unit and 609 selected
+`8ee2962a89be53ce1e5ecbf40e4fdab65659c0e9`: 1,909 unit and 610 selected
 PostgreSQL tests returned exit 0 on each of Python 3.12 and 3.14, with zero
-failures/errors/skips; 76/76 general and 99/99 PostgreSQL planted defects
-were caught. See [the exact evidence index](../assurance/scout-metadata-826abdf/README.md).
+failures/errors/skips; 76/76 general and 100/100 PostgreSQL planted defects
+were caught. See [the exact evidence index](../assurance/scout-stage-8ee2962/README.md).
 No row grants production authority.
 
 | Requirement | Current evidence | Status and next proof |
 | --- | --- | --- |
 | Five-primitive end-to-end loop | `source_controller.py`, `source_completion.py` and the selected owned PostgreSQL profile execute the local source mission. | **Builder executed** with public synthetic fixtures. A live provider and real source are held. |
-| Authorization, budgets, isolation and recovery | Fixed profiles, negative controls, replay and planted-defect campaigns at the tested source. | **Builder tested** within the local trusted-controller boundary. Independent hostile runtime qualification remains held. |
+| Authorization, budgets, isolation and recovery | Fixed profiles, negative controls, replay and planted-defect campaigns at the tested source. The Scout final freshness check and stage append are serialized against source retraction. | **Builder tested** within the local trusted-controller boundary. Independent hostile runtime qualification remains held. |
 | Frozen baseline and explicit negative outcome | The source workflow and the [held domain demo](INTEGRATED_LAB_DEMO.md) freeze inputs before outcomes; the demo returns `NO_DISCOVERY` even with a favorable toy score. | **Builder executed**. Synthetic scores establish no predictive skill or advertising lift. |
 | Reproducible local packet | The original [retained packet](../assurance/integrated-demo-39f96b4/README.md) is byte-identical across Python 3.12 and 3.14. The later [version 6 owner-write packet](DURABLE_ADMISSION_LAB.md) binds two ordered sports admissions and resolutions plus advertising source, forecast, admission and outcome bodies to an exact commit/tree and SHA-256; its separate local verifier returned exit 0. | **Same-team structural check.** The packet verifier cannot reproduce the stopped database or authenticate independent custody or signature. |
 | Domain data joined to durable evidence | The owner journals exact public synthetic sports/ad bytes. The [atomic sports admission gate](DURABLE_DOMAIN_ADMISSION.md) writes two guarded HELD admission rows. The [version 6 synthetic sidecar](DURABLE_ADMISSION_LAB.md) stores and reads back each sports outcome before the next forecast, then atomically writes the advertising forecast and separate immutable admission before a later outcome in the same owned PostgreSQL session. HELD scores are recomputed from stored forecast/outcome inputs. | **Partly implemented, held.** The local durable mechanism is builder tested; source rights, independently sealed outcomes and real-domain evaluation remain absent. No separate score row is needed for the current derived score. Local resolution receipts remain internal to the trusted controller. |
