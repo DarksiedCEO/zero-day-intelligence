@@ -3,6 +3,24 @@
 **Status: HELD. Production: NOT_CERTIFIED.** This is an assignment and evidence
 index, not a verdict. Do not promote builder results to independent assurance.
 
+## Current December 13 source-bound checkpoint
+
+The latest tested implementation source is
+`3db5d7c8ae0f41f21eafb7b7c45ed7b308885f23`, tree
+`7e82f30c7c3fc51c272f86f6d787eb5b7b5676d3`.
+The local fixed profiles passed 1,940 unit and 610 selected PostgreSQL tests
+on each of Python 3.12 and 3.14, with zero failures/errors/skips; 76/76
+general and 100/100 PostgreSQL planted defects were caught. Ruff and mypy
+passed. The exact [builder evidence index](../assurance/scout-contract-aegis-inventory-3db5d7c/README.md)
+records the artifact hashes and a verified local restore bundle. The
+data-only Scout contract and static pinned AEGIS 22-role grant inventory do
+not activate specialists. The installed hook observation does not prove
+reviewer isolation. The [nine-row MVP matrix](MVP_ACCEPTANCE_MATRIX_2026-12-13.md)
+still counts four builder demonstrations, two partial requirements and three
+unmet requirements. Real licensed data, independent reviewer and holdout
+custody, actual AEGIS Crew and Red Team dispatch, a distinct signer and
+hosted CI remain open. GitHub was not contacted in this checkpoint.
+
 ## Current December 13 local-only update
 
 The current tested source is `d360cc69377368806e51d4827d1945bbffb30f09`,

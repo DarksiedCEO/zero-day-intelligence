@@ -12,6 +12,9 @@ The [Dec 12 local checkpoint](FORTRESS_LAB_STATUS_2026-12-12.md) records later
 source-bound tests, mutation calibration, public reviewer-scope canaries and
 bounded source endurance on both Python versions. Those same-team results do
 not lift the independent assurance, provider/data or certification holds.
+The [Dec 13 MVP matrix](MVP_ACCEPTANCE_MATRIX_2026-12-13.md) and
+[latest source-bound builder evidence](../assurance/scout-contract-aegis-inventory-3db5d7c/README.md)
+supersede the historical test counts below while retaining this held decision.
 
 | Mission acceptance criterion | Current disposition | Evidence or next required action |
 | --- | --- | --- |
