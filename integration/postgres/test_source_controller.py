@@ -23,6 +23,7 @@ from zero_day.forecast_book import (
     SubmissionAuthority,
     forecast_digest,
 )
+from zero_day.isolated_scout import IsolatedScout
 from zero_day.isolated_synthesis import IsolatedSynthesizer
 from zero_day.isolation import SandboxRunner
 from zero_day.ledger import BudgetExhausted, LedgerConflict, Stage
@@ -397,6 +398,12 @@ def test_late_foreign_manifest_denied_without_new_ledger_events(lab, monkeypatch
 def test_cutoff_crossed_during_reservation_keeps_charge_without_startup(lab, monkeypatch):
     reserve = lab.ledger.reserve_execution
 
+    # This test concerns the later charged Synthesizer boundary. Scout has
+    # already completed before reservation and is tested separately.
+    monkeypatch.setattr(
+        IsolatedScout, "select", lambda self, mission, observations, **kwargs: observations
+    )
+
     def charge(*args):
         reserve(*args)
         lab.clock[0] = lab.request.mission.cutoff + timedelta(microseconds=1)
@@ -420,6 +427,67 @@ def test_cutoff_crossed_during_reservation_keeps_charge_without_startup(lab, mon
     ]
 
 
+def test_cutoff_crossed_during_scout_does_not_append_stage_or_launch_synthesis(
+    lab, monkeypatch
+):
+    synthesis_calls = synthetic_worker(monkeypatch)
+    original_run = lab.sandbox.run
+    scout_calls = []
+
+    def late_scout(argv, **kwargs):
+        result = original_run(argv, **kwargs)
+        if any("genesis-scout-" in str(part) for part in argv):
+            scout_calls.append(argv)
+            lab.clock[0] = lab.request.mission.cutoff
+        return result
+
+    monkeypatch.setattr(lab.sandbox, "run", late_scout)
+    with pytest.raises(PhaseDenied, match="after Scout dispatch"):
+        prepare(lab)
+    assert len(scout_calls) == 1 and not synthesis_calls
+    assert [event.stage for event in lab.ledger.history("t", "mission")] == [Stage.STARTED]
+    no_pair(lab)
+
+
+def test_cutoff_crossed_during_post_scout_source_recheck_denies_stage(lab, monkeypatch):
+    synthesis_calls = synthetic_worker(monkeypatch)
+    original = lab.gate._gate._observations
+    calls = 0
+
+    def late_source(*args):
+        nonlocal calls
+        result = original(*args)
+        calls += 1
+        if calls == 2:
+            lab.clock[0] = lab.request.mission.cutoff
+        return result
+
+    monkeypatch.setattr(lab.gate._gate, "_observations", late_source)
+    with pytest.raises(PhaseDenied, match="before Scout stage append"):
+        prepare(lab)
+    assert calls == 2 and not synthesis_calls
+    assert [event.stage for event in lab.ledger.history("t", "mission")] == [Stage.STARTED]
+    no_pair(lab)
+
+
+def test_source_retracted_during_scout_does_not_append_stage(lab, monkeypatch):
+    synthesis_calls = synthetic_worker(monkeypatch)
+    original_run = lab.sandbox.run
+
+    def retract_during_scout(argv, **kwargs):
+        result = original_run(argv, **kwargs)
+        if any("genesis-scout-" in str(part) for part in argv):
+            lab.evidence.retract("source", "t", authority=lab.ea)
+        return result
+
+    monkeypatch.setattr(lab.sandbox, "run", retract_during_scout)
+    with pytest.raises((EvidenceDenied, PhaseDenied)):
+        prepare(lab)
+    assert not synthesis_calls
+    assert [event.stage for event in lab.ledger.history("t", "mission")] == [Stage.STARTED]
+    no_pair(lab)
+
+
 def test_source_preflight_denial_is_charged_and_never_redispatched(lab, monkeypatch):
     import zero_day.isolated_synthesis as boundary
 
@@ -427,7 +495,7 @@ def test_source_preflight_denial_is_charged_and_never_redispatched(lab, monkeypa
     original_run = lab.sandbox.run
 
     def observe_run(command, *args, **kwargs):
-        if any(str(part).endswith("worker.py") for part in command):
+        if any("genesis-cognitive-" in str(part) for part in command):
             worker_launches.append(command)
             pytest.fail("denied source synthesis launched worker")
         return original_run(command, *args, **kwargs)

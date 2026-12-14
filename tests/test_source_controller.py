@@ -166,6 +166,7 @@ def test_cutoff_crossed_while_charging_prevents_startup(monkeypatch):
 
     from zero_day.contracts import Observation
     from zero_day.controller import laboratory_principals
+    from zero_day.isolated_scout import IsolatedScout
     from zero_day.isolation import SandboxRunner
     from zero_day.ledger import Stage
     from zero_day.phased_controller import PhaseDenied
@@ -201,6 +202,9 @@ def test_cutoff_crossed_while_charging_prevents_startup(monkeypatch):
         assert now[0] < grants[Capability.SYNTHESIZE].expires_at
 
     ledger.reserve_execution.side_effect = charge
+    monkeypatch.setattr(
+        IsolatedScout, "select", lambda self, mission, observations, **kwargs: observations
+    )
     monkeypatch.setattr(
         controller._sandbox, "self_test", lambda *_: pytest.fail("startup reached after cutoff")
     )

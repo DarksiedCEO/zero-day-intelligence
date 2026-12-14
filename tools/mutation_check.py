@@ -720,6 +720,29 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "scout-copied-worker-hash-ignored",
+        "isolated_scout.py",
+        "            if hashlib.sha256(copied_worker.read_bytes()).hexdigest() "
+        "!= expected_worker_sha256:\n"
+        "                raise SpecialistPreflightDenied("
+        "\"copied Scout worker differs from source mission\")",
+        "            if False:\n"
+        "                raise SpecialistPreflightDenied("
+        "\"copied Scout worker differs from source mission\")",
+        "test_isolated_scout.py::test_failed_startup_and_changed_copy_never_launch",
+    ),
+    Mutation(
+        "scout-ordered-output-check-ignored",
+        "isolated_scout.py",
+        'if not isinstance(items, list) or items != request["observations"]:',
+        "if not isinstance(items, list):",
+        "test_isolated_scout.py::test_untrusted_scout_output_cannot_change_ordered_sample[reordered]",
+    ),
+)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

@@ -41,6 +41,30 @@ def test_core_roster_targets_are_unique_and_present() -> None:
         assert (root / "tests" / item.test.split("::")[0]).is_file()
 
 
+def test_scout_mutations_extend_exact_prior_catalog_and_collect_detectors() -> None:
+    import hashlib
+    from dataclasses import asdict
+
+    prior = json.dumps(
+        [asdict(item) for item in checker.MUTATIONS[:74]],
+        sort_keys=True, separators=(",", ":"),
+    ).encode()
+    assert hashlib.sha256(prior).hexdigest() == (
+        "89a390a642bcba14b5b91b3479ce7f2cf080efdfe93dea3c9352786f2bb00adb"
+    )
+    additions = checker.MUTATIONS[74:]
+    assert {item.name for item in additions} == {
+        "scout-copied-worker-hash-ignored",
+        "scout-ordered-output-check-ignored",
+    }
+    root = Path(__file__).resolve().parents[1]
+    for mutation in additions:
+        target = root / "src/zero_day" / mutation.path
+        assert target.read_text().count(mutation.old) == 1
+        detector = root / "tests" / mutation.test.split("::")[0]
+        assert detector.is_file()
+
+
 def test_rebased_original_clock_mutants_still_detect_defects(tmp_path: Path) -> None:
     for name in ("policy-expiry-ignored", "evaluation-chronology-ignored"):
         catalog = next(item for item in checker.MUTATIONS if item.name == name)
@@ -354,8 +378,8 @@ def test_intrinsic_and_startup_catalog_preserves_prior_and_detects_new_guards(tm
         "intrinsic-guarded-score-clipped-loss-bound-ignored": {"log_loss", "baseline_log_loss"},
         "source-preparation-post-reservation-cutoff-ignored": None,
     }
-    assert len(checker.MUTATIONS) == 74
-    assert {m.name for m in checker.MUTATIONS[-4:]} == {
+    assert len(checker.MUTATIONS) == 76
+    assert {m.name for m in checker.MUTATIONS[70:74]} == {
         "synth-copied-worker-hash-ignored",
         "synth-final-cutoff-recheck-ignored",
         "evaluator-invalid-field-detail-exposed",
@@ -409,7 +433,7 @@ def test_process_spawn_mutant_is_appended_and_killed(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("mutation", checker.MUTATIONS[47:49], ids=lambda item: item.name)
 def test_sqlite_schema_mutants_are_detected(tmp_path: Path, mutation) -> None:
-    assert len(checker.MUTATIONS) == 74
+    assert len(checker.MUTATIONS) == 76
     assert len({item.name for item in checker.MUTATIONS[:54]}) == 54
     assert {item.name for item in checker.MUTATIONS[47:49]} == {
         "sqlite-ledger-partial-schema-accepted",

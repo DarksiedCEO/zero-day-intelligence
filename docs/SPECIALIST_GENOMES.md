@@ -64,3 +64,22 @@ Binding adds no `Principal`, grant, worker dispatch, evidence classification
 or qualification. The runtime registry remains five primitives and the
 proposed template inventory remains fifteen. The 26 MVP roles remain proposed
 until each has a real implementation and independent qualification.
+
+## SourceController Scout metadata path
+
+The source-bound local controller now runs a stdlib-only Scout metadata
+adapter under the required native sandbox. Its input contains only ordered
+observation IDs, source hashes, timestamps and the mission cutoff; source
+bytes, statements, database handles and grants remain in the trusted parent.
+The worker validates the closed metadata envelope and returns its bounded
+ordered selection. The parent then compares the full ordered typed sample,
+rechecks current source, `OBSERVE` authority and cutoff, and refuses a
+changed or missing worker. The source-specific mission definition includes
+the Scout worker's SHA-256. Existing other Scout call paths still use the
+deterministic in-process primitive; the global registry continues to describe
+that primary implementation.
+
+This demonstrates a data-only isolated Scout transport for one controller
+path. It does not prove independent specialist activation, semantic source
+truth, all-path isolation or AEGIS qualification. A metadata echo cannot
+assign trusted evidence labels or grant authority.

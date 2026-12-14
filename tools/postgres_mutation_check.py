@@ -949,6 +949,22 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "scout-post-run-cutoff-ignored",
+        "source_controller.py",
+        "if now >= mission.cutoff or any(o.observed_at > now for o in observations):\n"
+        '                    raise PhaseDenied('
+        '"source observations unavailable after Scout dispatch")',
+        "if False:\n"
+        '                    raise PhaseDenied('
+        '"source observations unavailable after Scout dispatch")',
+        "../integration/postgres/test_source_controller.py::"
+        "test_cutoff_crossed_during_scout_does_not_append_stage_or_launch_synthesis",
+    ),
+)
+
+
 _CURRENT_SOURCE_ANCHORS = {
     "forecast-trigger-check-omitted":
         "if len(triggers) != len(expected) or set(triggers) != expected:",

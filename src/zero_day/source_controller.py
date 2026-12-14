@@ -11,6 +11,7 @@ from zero_day.contracts import Identifier, Mission, StrictModel
 from zero_day.durable_source_gate import AdmissionMissing, DurableAdmission, DurableSourceGate
 from zero_day.evidence import Digest
 from zero_day.forecast_book import MAX_CASES, CaseProbability, FrozenForecastBundle, forecast_digest
+from zero_day.isolated_scout import IsolatedScout, scout_worker_sha256
 from zero_day.isolated_synthesis import IsolatedSynthesizer
 from zero_day.isolation import SandboxRunner
 from zero_day.ledger import Event, LedgerConnection, Stage, canonical
@@ -28,7 +29,6 @@ from zero_day.phased_controller import (
 )
 from zero_day.policy import Capability, PolicyDenied, Principal, authorize
 from zero_day.postgres import PostgresLedger, PostgresUnavailable, _LedgerSQL
-from zero_day.primitives import scout
 from zero_day.source_gate import SourceManifest
 
 
@@ -79,7 +79,9 @@ def source_preparation_digest(request: SourcePreparationRequest) -> str:
     return _definition(_validated(SourcePreparationRequest, request), _packet_build())
 
 
-def _definition(value: SourcePreparationRequest, build: _PacketBuild) -> str:
+def _definition(
+    value: SourcePreparationRequest, build: _PacketBuild, scout_sha256: str | None = None
+) -> str:
     payload = value.model_dump(mode="json")
     if len(canonical(payload).encode()) > MAX_PREPARATION_BYTES:
         raise PhaseDenied("source preparation exceeds capacity")
@@ -90,6 +92,9 @@ def _definition(value: SourcePreparationRequest, build: _PacketBuild) -> str:
         "runtime": build["runtime_id"],
         "code_sha256": build["code_sha256"],
         "primitive_registry_sha256": build["primitive_registry_sha256"],
+        "source_scout_worker_sha256": (
+            scout_worker_sha256() if scout_sha256 is None else scout_sha256
+        ),
         "preparation": payload,
     }
     return hashlib.sha256(canonical(data).encode()).hexdigest()
@@ -179,7 +184,7 @@ class SourceController:
         principals: Mapping[Capability, Principal],
         *,
         historical: bool,
-    ) -> tuple[SourcePreparationRequest, str, dict[Capability, Principal], _PhaseClock]:
+    ) -> tuple[SourcePreparationRequest, str, dict[Capability, Principal], _PhaseClock, str]:
         self._admissions._gate._authorize()
         request = _validated(SourcePreparationRequest, request)
         if request.manifest.refs[0].scope != self._admissions.scope:
@@ -195,7 +200,9 @@ class SourceController:
             if cap not in grants:
                 raise PolicyDenied("required preparation capability missing")
             authorize(grants[cap], request.mission, cap, clock.now())
-        return request, source_preparation_digest(request), grants, clock
+        scout_sha256 = scout_worker_sha256()
+        definition = _definition(request, _packet_build(), scout_sha256)
+        return request, definition, grants, clock, scout_sha256
 
     def _state(
         self, db: LedgerConnection, request: SourcePreparationRequest, definition: str
@@ -279,7 +286,9 @@ class SourceController:
         self, request: SourcePreparationRequest, *, principals: Mapping[Capability, Principal]
     ) -> SourcePreparationReceipt:
         """Read the original joint decision with a fresh read grant, including after retraction."""
-        request, definition, grants, clock = self._inputs(request, principals, historical=True)
+        request, definition, grants, clock, _ = self._inputs(
+            request, principals, historical=True
+        )
         with self._ledger.exclusive(request.mission.tenant_id, request.mission.mission_id):
             _, _, receipt = self._recover(
                 request, definition, current=False, grants=grants, clock=clock
@@ -291,7 +300,9 @@ class SourceController:
     def prepare(
         self, request: SourcePreparationRequest, *, principals: Mapping[Capability, Principal]
     ) -> SourcePreparationReceipt:
-        request, definition, grants, clock = self._inputs(request, principals, historical=False)
+        request, definition, grants, clock, scout_sha256 = self._inputs(
+            request, principals, historical=False
+        )
         mission = request.mission
         t, m = mission.tenant_id, mission.mission_id
         gate = self._admissions
@@ -321,9 +332,26 @@ class SourceController:
             if now > mission.cutoff or any(o.observed_at > now for o in observations):
                 raise PhaseDenied("source observations unavailable at Scout decision")
             if len(events) < 2:
-                selected = scout(observations, mission)
+                selected = IsolatedScout(self._sandbox).select(
+                    mission, observations,
+                    dispatch=(grants[Capability.OBSERVE], clock.now),
+                    expected_worker_sha256=scout_sha256,
+                )
                 if selected != observations:
                     raise PhaseDenied("Scout changed the declared source sample")
+                now = clock.now()
+                authorize(grants[Capability.OBSERVE], mission, Capability.OBSERVE, now)
+                if now >= mission.cutoff or any(o.observed_at > now for o in observations):
+                    raise PhaseDenied("source observations unavailable after Scout dispatch")
+                with self._ledger.config.connect() as db:
+                    memory, _, _, _ = gate._evidence._load(db, t)
+                    current = gate._gate._observations(memory, request.manifest, t)
+                if current != observations or scout_worker_sha256() != scout_sha256:
+                    raise PhaseDenied("Scout source or worker changed before stage append")
+                now = clock.now()
+                authorize(grants[Capability.OBSERVE], mission, Capability.OBSERVE, now)
+                if now >= mission.cutoff or any(o.observed_at > now for o in observations):
+                    raise PhaseDenied("source observations unavailable before Scout stage append")
                 self._ledger.append(t, m, "scouted", Stage.SCOUTED, scouted)
             now = clock.now()
             authorize(grants[Capability.SYNTHESIZE], mission, Capability.SYNTHESIZE, now)
