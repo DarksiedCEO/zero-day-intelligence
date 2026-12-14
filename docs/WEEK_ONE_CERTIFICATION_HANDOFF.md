@@ -6,15 +6,15 @@ index, not a verdict. Do not promote builder results to independent assurance.
 ## Current December 13 source-bound checkpoint
 
 The latest tested implementation source is
-`c28fe2d8246cc83da30a572ede1a5b04eecff3a4`, tree
-`b79f0fc78b4fd0c5ba9c231e5b1a0eeeefd5edbb`.
-The local fixed profiles passed 1,940 unit and 610 selected PostgreSQL tests
+`9fd276448011d9d02296376d16e1a4179260c626`, tree
+`361ebc20bcdbd41fa927814acbb2fc96ea476fd8`.
+The local fixed profiles passed 1,941 unit and 610 selected PostgreSQL tests
 on each of Python 3.12 and 3.14, with zero failures/errors/skips; 76/76
-general and 100/100 PostgreSQL planted defects were caught. The separate
+general and 102/102 PostgreSQL planted defects were caught. The separate
 phased-controller suite passed 61 tests on each interpreter. Ruff and mypy
-passed. The exact [builder evidence index](../assurance/phased-scout-cutoff-c28fe2d/README.md)
+passed. The exact [builder evidence index](../assurance/phased-synthesis-cutoff-9fd2764/README.md)
 records the artifact hashes and a verified local restore bundle. The
-phased Scout path rechecks cutoff before staging. The data-only Scout
+phased Scout and Synthesizer paths recheck cutoff before staging. The data-only Scout
 contract and static pinned AEGIS 22-role grant inventory do
 not activate specialists. The installed hook observation does not prove
 reviewer isolation. The [nine-row MVP matrix](MVP_ACCEPTANCE_MATRIX_2026-12-13.md)
