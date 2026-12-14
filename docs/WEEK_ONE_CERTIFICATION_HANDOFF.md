@@ -23,6 +23,19 @@ unmet requirements. Real licensed data, independent reviewer and holdout
 custody, actual AEGIS Crew and Red Team dispatch, a distinct signer and
 hosted CI remain open. GitHub was not contacted in this checkpoint.
 
+## Next authorized local engineering slice
+
+The phased controller still calls Scout in-process during preparation.
+Route that path through the existing isolated Scout adapter with a current
+worker-byte digest and native sandbox policy, and bind the worker digest
+into the phased definition and replay contract. Require an explicit HELD
+or FAILED result without `SCOUTED` when the sandbox is unavailable, worker
+bytes change, output validation fails or the cutoff is crossed. Verify the
+new negative controls with the full phased PostgreSQL suite, both fixed
+Python profiles and a targeted planted defect at a clean commit. This
+would remain an unqualified local laboratory dispatch, not activation of
+the proposed 26 specialists or independent AEGIS assurance.
+
 ## Current December 13 local-only update
 
 The current tested source is `d360cc69377368806e51d4827d1945bbffb30f09`,
