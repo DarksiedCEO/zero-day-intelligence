@@ -127,17 +127,19 @@ MUTATIONS: tuple[Mutation, ...] = (
 ORIGINAL_MUTATION_NAMES = frozenset(item.name for item in MUTATIONS)
 
 # Keep the original catalog byte-for-byte for historical calibration lineage.
-# These two guards now cache a validated clock instant; rebase only the applied
-# source anchor so the same expiry/chronology bypass is still planted.
-_CURRENT_CLOCK_ANCHORS = {
+# Rebase only applied source anchors when implementation names or equivalent
+# guards change; preserve the original catalog for calibration lineage.
+_CURRENT_SOURCE_ANCHORS = {
     "policy-expiry-ignored": "if instant_microseconds(principal.expires_at) <= now_instant:",
     "evaluation-chronology-ignored":
         "if instant_microseconds(item.resolved_at) <= cutoff_instant:",
+    "worker-outcome-fields-accepted":
+        "if not isinstance(item, Mapping) or set(item) != OBSERVATION_FIELDS:",
 }
 
 
 def current_mutation(mutation: Mutation) -> Mutation:
-    anchor = _CURRENT_CLOCK_ANCHORS.get(mutation.name)
+    anchor = _CURRENT_SOURCE_ANCHORS.get(mutation.name)
     return replace(mutation, old=anchor) if anchor is not None else mutation
 
 
