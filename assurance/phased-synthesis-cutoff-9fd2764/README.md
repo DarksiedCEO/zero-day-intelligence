@@ -39,3 +39,12 @@ holdout custody, real licensed data, actual AEGIS Crew and Red Team
 dispatch, distinct verdict signing and hosted CI remain open. Production
 remains `NOT_CERTIFIED`. No GitHub contact, merge, deployment, paid call
 or canonical AEGIS modification occurred.
+
+The local documentation checkpoint `945a841268722e9a5c11f66d4ef3051df33e8cae`
+is preserved in `../engineering-evidence/zero-day-local-945a841.bundle`,
+SHA-256 `aee5cb277eb6e7464514dddbb01c8cf097092543559c750f8fde89a8c439452f`.
+`git bundle verify` passed, a fresh clone restored that HEAD, and
+`git fsck --full` returned exit 0. The selected receipts are in
+`../engineering-evidence/builder-receipts-9fd2764.tar.gz`, SHA-256
+`ca0ad523c97337f7250d1333a04d2d49e8c376c69e16534d97749189487ae84f`;
+`gzip -t` passed. These are local backups, not independent custody.
