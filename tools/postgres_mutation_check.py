@@ -966,10 +966,12 @@ MUTATIONS += (
         "scout-source-lock-released-before-stage",
         "source_controller.py",
         "                    current = gate._gate._observations(memory, request.manifest, t)\n"
-        "                    if current != observations or scout_worker_sha256() != scout_sha256:\n",
+        "                    if current != observations or "
+        "scout_worker_sha256() != scout_sha256:\n",
         "                    current = gate._gate._observations(memory, request.manifest, t)\n"
         "                    db.commit()\n"
-        "                    if current != observations or scout_worker_sha256() != scout_sha256:\n",
+        "                    if current != observations or "
+        "scout_worker_sha256() != scout_sha256:\n",
         "../integration/postgres/test_source_controller.py::"
         "test_retraction_serializes_with_final_source_check_and_scout_stage",
     ),

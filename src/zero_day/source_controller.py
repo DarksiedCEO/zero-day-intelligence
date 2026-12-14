@@ -14,7 +14,14 @@ from zero_day.forecast_book import MAX_CASES, CaseProbability, FrozenForecastBun
 from zero_day.isolated_scout import IsolatedScout, scout_worker_sha256
 from zero_day.isolated_synthesis import IsolatedSynthesizer
 from zero_day.isolation import SandboxRunner
-from zero_day.ledger import MAX_PAYLOAD_BYTES, Event, LedgerConnection, Stage, _identifier, canonical
+from zero_day.ledger import (
+    MAX_PAYLOAD_BYTES,
+    Event,
+    LedgerConnection,
+    Stage,
+    _identifier,
+    canonical,
+)
 from zero_day.phased_controller import (
     MAX_PREPARATION_BYTES,
     PhasedController,
@@ -356,7 +363,9 @@ class SourceController:
                     now = clock.now()
                     authorize(grants[Capability.OBSERVE], mission, Capability.OBSERVE, now)
                     if now >= mission.cutoff or any(o.observed_at > now for o in observations):
-                        raise PhaseDenied("source observations unavailable before Scout stage append")
+                        raise PhaseDenied(
+                            "source observations unavailable before Scout stage append"
+                        )
                     _identifier("scouted")
                     encoded = canonical(scouted)
                     if len(encoded.encode()) > MAX_PAYLOAD_BYTES:
