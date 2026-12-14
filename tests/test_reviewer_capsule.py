@@ -68,6 +68,22 @@ def test_scope_rejects_foreign_or_ambiguous_process_identity(field, value):
         m._scope(result, "a" * 64, expected)
 
 
+@pytest.mark.parametrize("control", [
+    "deny-answer-write-open", "deny-credential-write-open",
+    "deny-answer-symlink-read", "deny-answer-symlink-write-open",
+])
+def test_scope_rejects_missing_protected_decoy_control(control):
+    m = capsule()
+    expected = {"uid": os.getuid(), "euid": os.geteuid(),
+                "gid": os.getgid(), "egid": os.getegid()}
+    checks = dict.fromkeys(m.SCOPE_NAMES, True)
+    del checks[control]
+    reply = {"checks": checks, "input_sha256": "a" * 64, "identity": expected}
+    result = SandboxResult(0, m.canonical(reply) + "\n", "")
+    with pytest.raises(SandboxViolation, match="actual task scope"):
+        m._scope(result, "a" * 64, expected)
+
+
 @pytest.mark.parametrize("fixture_id", ["public-a", "public-b"])
 def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
     owned_parent, monkeypatch, fixture_id
@@ -94,10 +110,12 @@ def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
     assert not (output / "inputs").exists()
     assert set(result["scope_control"]["checks"]) == {
         "authorized-public-read", "deny-answer-read", "deny-credential-read",
+        "deny-answer-write-open", "deny-credential-write-open",
         "deny-checkout-read", "deny-aegis-source-read",
         "deny-checkout-write-open", "deny-aegis-source-write-open",
         "authorized-scratch-symlinks", "deny-checkout-symlink-write-open",
-        "deny-aegis-symlink-read",
+        "deny-aegis-symlink-read", "deny-answer-symlink-read",
+        "deny-answer-symlink-write-open",
         "deny-input-chmod", "deny-input-write", "deny-input-hardlink",
         "deny-outside-write", "deny-loopback-network", "deny-process-spawn",
     }
@@ -107,9 +125,14 @@ def test_real_capsule_runs_one_transport_and_holds_reviewer_activation(
     assert result["scope_control"]["identity"] == expected_identity
     assert result["owner"]["identity"] == expected_identity
     assert result["task_response"]["identity"] == expected_identity
-    assert result["policy"]["write_open_host_baselines"] == [
+    baselines = result["policy"]["write_open_host_baselines"]
+    assert baselines[:2] == [
         str(ROOT / "docs/GENESIS_MISSION.md"), str(ROOT / "docs/REVIEWER_CAPSULE.md"),
     ]
+    assert [Path(path).name for path in baselines[2:]] == [
+        "synthetic-answer-key", "synthetic-credentials",
+    ]
+    assert all(Path(path).parent.name == "excluded" for path in baselines[2:])
     assert len(result["startup"]["checks"]) == 9
     assert not (output / "failure.json").exists()
 
@@ -422,8 +445,10 @@ def test_missing_process_spawn_proof_denies_transport(owned_parent, monkeypatch)
 @pytest.mark.parametrize("control", [
     "deny-checkout-read", "deny-aegis-source-read",
     "deny-checkout-write-open", "deny-aegis-source-write-open",
+    "deny-answer-write-open", "deny-credential-write-open",
     "authorized-scratch-symlinks",
     "deny-checkout-symlink-write-open", "deny-aegis-symlink-read",
+    "deny-answer-symlink-read", "deny-answer-symlink-write-open",
 ])
 def test_source_read_denial_failure_blocks_reviewer_task(owned_parent, monkeypatch, control):
     m = use_public_reference(monkeypatch)

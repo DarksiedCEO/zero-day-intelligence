@@ -19,10 +19,13 @@ It does not enforce custody of calibration answers or hidden holdouts.
 Role prose limiting Bash uses is not an operating-system read boundary.
 
 The Zero-Day reviewer capsule has completed fixed public source-bound
-transport canaries with nine native startup checks and sixteen actual scope
+transport canaries with nine native startup checks and twenty actual scope
 checks. Its trusted parent established nonmutating host write-open baselines;
-the sandboxed fixed reader was denied reads and write-opens outside staged
-inputs, including scratch symlink aliases. The probe now records UID, effective
+these include synthetic answer and credential decoys under the excluded tree.
+The sandboxed fixed reader was denied direct read and write-open access to
+both decoys and read and write-open access through a scratch symlink to the
+synthetic answer. The probe also denies reads and write-opens outside staged
+inputs, including other scratch symlink aliases. The probe records UID, effective
 UID, GID and effective GID; the parent rejects any mismatch in the scope
 response or outer transport receipt. The actual task scope also denies a
 fixed harmless interpreter process-spawn attempt and fails the gate if that

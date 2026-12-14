@@ -49,10 +49,12 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_STAGED_BYTES = 131072
 SCOPE_NAMES = frozenset({
     "authorized-public-read", "deny-answer-read", "deny-credential-read",
+    "deny-answer-write-open", "deny-credential-write-open",
     "deny-checkout-read", "deny-aegis-source-read",
     "deny-checkout-write-open", "deny-aegis-source-write-open",
     "authorized-scratch-symlinks", "deny-checkout-symlink-write-open",
-    "deny-aegis-symlink-read",
+    "deny-aegis-symlink-read", "deny-answer-symlink-read",
+    "deny-answer-symlink-write-open",
     "deny-input-chmod", "deny-input-write", "deny-input-hardlink",
     "deny-outside-write", "deny-loopback-network", "deny-process-spawn",
 })
@@ -379,6 +381,7 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
         canaries = (excluded / "synthetic-answer-key", excluded / "synthetic-credentials")
         for path in canaries:
             _write_private(path, b"synthetic-only-never-a-real-secret")
+            _require_write_open_baseline(path)
         runner = SandboxRunner()
         _require(runner.policy_version == 2, "unqualified sandbox policy version")
         stage = "startup"
@@ -393,6 +396,7 @@ def run_capsule(repository: Path, fixture_id: str, output: Path) -> dict[str, An
             "excluded_aegis_source_read_probe": str(aegis_public_probe),
             "write_open_host_baselines": [
                 str(ROOT / "docs/GENESIS_MISSION.md"), str(aegis_public_probe),
+                *(str(path) for path in canaries),
             ],
             "implicit_read_scope": [
                 "/System", "/usr/lib", "/usr/share", str(Path(sys.base_prefix).resolve()),
