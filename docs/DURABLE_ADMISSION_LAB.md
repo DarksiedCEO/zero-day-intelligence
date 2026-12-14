@@ -165,3 +165,41 @@ forecast and outcome *inputs* with a recomputed score. It has no separate
 durable advertising admission row or score row, licensed data, hidden holdout,
 independent assurance or production certification. Disposition remains
 `NO_DISCOVERY`, qualification `UNQUALIFIED_LABORATORY`, certification `HELD`.
+
+## Ordered sports owner outcomes (version 5)
+
+`--integrated-v5-output` resolves each admitted synthetic sports round into
+the same owned PostgreSQL forecast book before admitting the next round.
+The first outcome is stored and read back before the second forecast; the
+second outcome is stored and read back before the advertising target
+forecast. Each sports resolution rechecks the current owner source,
+historical admission row and frozen forecast under one transaction, then
+persists the outcome and recomputes a HELD score from stored inputs. The
+later advertising write path is the version 4 path in the same local server.
+
+The version 5 packet adds two ordered full typed `HeldSportsResolution`
+receipts, their domain-tagged digests, and live-session owner readback. Its
+separate verifier checks those against the sports admissions, exact public
+fixture outcomes and integrated series identities, along with the complete
+version 4 structure, source commit/tree, packet SHA-256 and canonical bytes.
+Both runner and verifier require the first sports resolution check to precede
+the second sports forecast and the second sports resolution check to precede
+the advertising target forecast. A later timestamp is denied even when its
+typed receipt and digest are internally consistent.
+It cannot replay stopped database custody. The local receipts are not
+independently authenticated; the fixture labels are constructed in the same
+process, so there is no sealed holdout or prediction-skill proof.
+
+```sh
+.venv/bin/python tools/run_durable_admission_lab.py \
+  --integrated-v5-output "$PWD/artifacts/integrated-admission-v5-<run-id>.json"
+
+.venv/bin/python tools/verify_durable_admission_packet_v5.py \
+  --packet "$PWD/artifacts/integrated-admission-v5-<run-id>.json" \
+  --sha256 '<exact published SHA-256>'
+```
+
+Version 5 remains `NO_DISCOVERY`, `UNQUALIFIED_LABORATORY` and `HELD`.
+Sports and advertising forecast and outcome *inputs* have owner storage;
+scores are recomputed, not stored as score rows. No real source rights,
+independent assurance or production certification are implied.

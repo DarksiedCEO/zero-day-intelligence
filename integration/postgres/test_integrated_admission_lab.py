@@ -13,6 +13,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import verify_durable_admission_packet_v3 as verifier_v3  # noqa: E402
 import verify_durable_admission_packet_v4 as verifier_v4  # noqa: E402
+import verify_durable_admission_packet_v5 as verifier_v5  # noqa: E402
 from run_durable_admission_lab import (  # noqa: E402
     DemoDenied,
     _admit_synthetic_round,
@@ -23,8 +24,9 @@ from run_durable_admission_lab import (  # noqa: E402
     exercise_integrated_v2,
     exercise_integrated_v3,
     exercise_integrated_v4,
+    exercise_integrated_v5,
 )
-from run_integrated_lab import _round  # noqa: E402
+from run_integrated_lab import _fixture, _round  # noqa: E402
 from verify_integrated_lab_packet import PacketDenied  # noqa: E402
 
 from zero_day.advertising_lab import AdvertisingLabReceipt  # noqa: E402
@@ -32,6 +34,11 @@ from zero_day.durable_advertising_admission import (  # noqa: E402
     AdvertisingAdmissionDenied,
     DurableAdvertisingGate,
     HeldAdvertisingSubmission,
+)
+from zero_day.durable_sports_resolution import (  # noqa: E402
+    DurableSportsResolutionGate,
+    HeldSportsResolution,
+    SportsResolutionDenied,
 )
 from zero_day.evidence import BoundDomainCaseReceipt  # noqa: E402
 from zero_day.integrated_lab import (  # noqa: E402
@@ -306,4 +313,128 @@ def test_v4_owner_readback_database_failure_is_held(pg_config, monkeypatch):
     monkeypatch.setattr(PostgresForecastBook, "_score", fail_second_score)
     with pytest.raises(DemoDenied, match="advertising owner readback unavailable"):
         exercise_integrated_v4(pg_config, identity, schema="genesis_" + uuid4().hex)
+    assert calls == 2
+
+
+def test_v5_binds_ordered_owner_written_sports_and_advertising_inputs(pg_config):
+    identity = ("a" * 40, "b" * 40)
+    payload = exercise_integrated_v5(pg_config, identity, schema="genesis_" + uuid4().hex)
+    assert payload["format_version"] == 5
+    assert payload["disposition"] == "NO_DISCOVERY"
+    assert payload["certification"] == "HELD"
+    assert payload["sports_book_inputs_checked_in_live_session"] is True
+    assert [entry["round_index"] for entry in payload["sports_resolutions"]] == [0, 1]
+    plan = IntegratedLabPlan.model_validate_json(json.dumps(payload["integrated_plan"]))
+    for index, entry in enumerate(payload["sports_resolutions"]):
+        receipt = HeldSportsResolution.model_validate_json(json.dumps(entry["receipt"]))
+        assert receipt.admission_sha256 == payload["sports_admissions"][index]["admission_sha256"]
+        assert receipt.results == plan.source_series.rounds[index].results
+        assert receipt.outcomes_sha256 == plan.source_series.inputs[index].outcomes_sha256
+        assert entry["receipt_sha256"] == receipt.sha256()
+    assert verifier_v5.verify_payload(payload, identity)["sports_resolution_sha256"] == [
+        item["receipt_sha256"] for item in payload["sports_resolutions"]
+    ]
+
+
+def test_v5_verifier_rejects_relabelled_v4_and_sports_tampering(
+    pg_config, tmp_path, monkeypatch
+):
+    identity = ("a" * 40, "b" * 40)
+    payload = exercise_integrated_v5(pg_config, identity, schema="genesis_" + uuid4().hex)
+    for tamper in (
+        lambda value: value.update(format_version=4),
+        lambda value: value["sports_resolutions"][0].update(receipt_sha256="0" * 64),
+        lambda value: value["sports_resolutions"][0].update(admission_sha256="0" * 64),
+        lambda value: value["sports_resolutions"][0]["receipt"].update(outcomes_sha256="0" * 64),
+        lambda value: value["sports_resolutions"].reverse(),
+    ):
+        altered = json.loads(json.dumps(payload))
+        tamper(altered)
+        with pytest.raises(PacketDenied):
+            verifier_v5.verify_payload(altered, identity)
+    altered = json.loads(json.dumps(payload))
+    plan = IntegratedLabPlan.model_validate_json(json.dumps(payload["integrated_plan"]))
+    first = altered["sports_resolutions"][0]
+    first["receipt"]["checked_at"] = (
+        plan.source_series.rounds[1].sample.forecast_at.isoformat()
+    )
+    typed = HeldSportsResolution.model_validate_json(json.dumps(first["receipt"]))
+    first["receipt_sha256"] = typed.sha256()
+    with pytest.raises(PacketDenied, match="sports resolution"):
+        verifier_v5.verify_payload(altered, identity)
+    monkeypatch.setattr(verifier_v5.demo, "_source_identity", lambda: identity)
+    monkeypatch.setattr(verifier_v5.demo, "_installed", lambda: None)
+    monkeypatch.setattr(verifier_v5, "_read_packet", lambda path: path.read_bytes())
+    packet = tmp_path / "packet.json"
+    body = (canonical(payload) + "\n").encode()
+    packet.write_bytes(body)
+    digest = hashlib.sha256(body).hexdigest()
+    assert verifier_v5.verify(packet, digest)["packet_sha256"] == digest
+    packet.write_bytes(json.dumps(payload, indent=2).encode() + b"\n")
+    with pytest.raises(PacketDenied, match="canonical"):
+        verifier_v5.verify(packet, hashlib.sha256(packet.read_bytes()).hexdigest())
+
+
+def test_v5_retracted_first_sports_source_prevents_later_publication(pg_config, monkeypatch):
+    identity = ("a" * 40, "b" * 40)
+    original = DurableSportsResolutionGate.resolve
+    calls = 0
+
+    def retract_before_resolution(self, admission, digest, results):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            ref = admission.plan.snapshot.manifest.refs[0]
+            self._evidence.retract(
+                ref.record_id, admission.plan.snapshot.manifest.sample.tenant_id,
+                authority=self._evidence_authority,
+            )
+        return original(self, admission, digest, results)
+
+    monkeypatch.setattr(DurableSportsResolutionGate, "resolve", retract_before_resolution)
+    with pytest.raises(SportsResolutionDenied):
+        exercise_integrated_v5(pg_config, identity, schema="genesis_" + uuid4().hex)
+    assert calls == 1
+
+
+def test_v5_swapped_sports_resolution_receipt_denies_packet(pg_config, monkeypatch):
+    identity = ("a" * 40, "b" * 40)
+    original = DurableSportsResolutionGate.resolve
+    first = None
+    calls = 0
+
+    def swap_second_receipt(self, admission, digest, results):
+        nonlocal first, calls
+        calls += 1
+        current = original(self, admission, digest, results)
+        if first is None:
+            first = current
+            return current
+        return first
+
+    monkeypatch.setattr(DurableSportsResolutionGate, "resolve", swap_second_receipt)
+    with pytest.raises(DemoDenied, match="sports resolution differs"):
+        exercise_integrated_v5(pg_config, identity, schema="genesis_" + uuid4().hex)
+    assert calls == 2
+
+
+def test_v5_late_sports_resolution_receipt_denies_packet(pg_config, monkeypatch):
+    identity = ("a" * 40, "b" * 40)
+    original = DurableSportsResolutionGate.resolve
+    plan, _ = _fixture()
+    calls = 0
+
+    def delay_first_receipt(self, admission, digest, results):
+        nonlocal calls
+        calls += 1
+        receipt = original(self, admission, digest, results)
+        if calls == 1:
+            return HeldSportsResolution.model_validate(receipt.model_copy(update={
+                "checked_at": plan.source_series.rounds[1].sample.forecast_at,
+            }))
+        return receipt
+
+    monkeypatch.setattr(DurableSportsResolutionGate, "resolve", delay_first_receipt)
+    with pytest.raises(DemoDenied, match="sports resolution differs"):
+        exercise_integrated_v5(pg_config, identity, schema="genesis_" + uuid4().hex)
     assert calls == 2

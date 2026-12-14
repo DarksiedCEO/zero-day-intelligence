@@ -34,6 +34,7 @@ from zero_day.domain_manifest import SportsCaseRef
 from zero_day.durable_advertising_admission import DurableAdvertisingGate, HeldAdvertisingSubmission
 from zero_day.durable_domain_admission import DurableDomainAdmissionGate
 from zero_day.durable_domain_gate import DurableDomainGate
+from zero_day.durable_sports_resolution import DurableSportsResolutionGate, HeldSportsResolution
 from zero_day.evidence import BoundDomainCaseReceipt, EvidenceAuthority
 from zero_day.forecast_book import (
     ResolutionAuthority,
@@ -60,6 +61,7 @@ from zero_day.postgres_mission_grant import (
 )
 from zero_day.source_import import SourceImporter
 from zero_day.sports_series import SyntheticRound
+from zero_day.temporal import instant_microseconds
 
 ROOT = Path(__file__).resolve().parents[1]
 PG_BIN = ROOT / "artifacts/postgres-lab/install/bin"
@@ -492,6 +494,150 @@ def exercise_integrated_v4(
     )
 
 
+def _bind_integrated_v5(
+    config: PostgresConfig, identity: tuple[str, str], schema: str,
+    owners: _V2Owners, admitted: tuple[_AdmittedRound, ...],
+    sports_resolved: tuple[HeldSportsResolution, ...], target: _BoundAdTarget,
+    submitted: HeldAdvertisingSubmission, resolved: AdvertisingLabReceipt,
+) -> dict[str, object]:
+    """Bind ordered owner-stored sports outcomes to the held v4 packet."""
+    if (
+        type(sports_resolved) is not tuple or len(sports_resolved) != 2
+        or any(type(item) is not HeldSportsResolution for item in sports_resolved)
+    ):
+        raise DemoDenied("two ordered held sports resolutions required")
+    payload = _bind_integrated_v4(
+        config, identity, schema, owners, admitted, target, submitted, resolved
+    )
+    plan, _ = _fixture()
+    entries: list[dict[str, object]] = []
+    try:
+        with config.connect() as db:
+            for index, (source, item) in enumerate(zip(admitted, sports_resolved, strict=True)):
+                round_value = plan.source_series.rounds[index]
+                sample = round_value.sample
+                next_forecast = (
+                    plan.source_series.rounds[1].sample.forecast_at
+                    if index == 0 else plan.transfer.target_sample.forecast_at
+                )
+                if (
+                    source.index != index or item.admission != source.receipt
+                    or item.admission_sha256 != source.digest
+                    or item.results != round_value.results
+                    or item.outcomes_sha256
+                    != plan.source_series.inputs[index].outcomes_sha256
+                    or item.certification != "HELD"
+                    or item.qualification != "UNQUALIFIED_LABORATORY"
+                    or instant_microseconds(item.checked_at)
+                    >= instant_microseconds(next_forecast)
+                ):
+                    raise DemoDenied("sports resolution differs from ordered integrated source")
+                stored = owners.book._load(db, sample.tenant_id, sample.mission_id)
+                score = owners.book._score(
+                    sample.tenant_id, sample.mission_id,
+                    authority=owners.scoring_authority, connection=db,
+                    expected=(round_value.frozen, item.outcomes),
+                )
+                if (
+                    stored is None or stored[0] != round_value.frozen
+                    or stored[1] != source.receipt.plan.forecast_sha256
+                    or stored[2] != item.outcomes
+                    or stored[3] != item.outcomes_sha256
+                    or score != item.score
+                ):
+                    raise DemoDenied("sports owner resolution readback differs")
+                entries.append({
+                    "round_index": index,
+                    "admission_sha256": source.digest,
+                    "receipt_sha256": item.sha256(),
+                    "receipt": item.model_dump(mode="json"),
+                })
+    except DemoDenied:
+        raise
+    except (psycopg.Error, ValueError, TypeError, OverflowError):
+        raise DemoDenied("sports owner resolution readback unavailable") from None
+    payload["format_version"] = 5
+    payload["sports_resolutions"] = entries
+    payload["sports_book_inputs_checked_in_live_session"] = True
+    if len(canonical(payload).encode("utf-8")) > 262_144:
+        raise DemoDenied("integrated admission sidecar exceeds size limit")
+    return payload
+
+
+def exercise_integrated_v5(
+    config: PostgresConfig, identity: tuple[str, str], *, schema: str
+) -> dict[str, object]:
+    """Resolve both synthetic sports rounds before the target forecast."""
+    if (
+        type(config) is not PostgresConfig or type(identity) is not tuple
+        or len(identity) != 2
+        or any(type(item) is not str or len(item) != 40
+               or any(c not in "0123456789abcdef" for c in item)
+               for item in identity)
+    ):
+        raise DemoDenied("owned server and exact source identity required")
+    owners = _v2_owners(config, schema)
+    clock = [_round(0, 0).sample.forecast_at]
+    sports_gate = DurableSportsResolutionGate(
+        owners.evidence, owners.book, owners.admissions,
+        evidence_authority=owners.evidence_authority,
+        submission_authority=owners.submission_authority,
+        resolution_authority=owners.resolution_authority,
+        scoring_authority=owners.scoring_authority,
+        clock=lambda: clock[0],
+    )
+    admitted_list: list[_AdmittedRound] = []
+    resolved_list: list[HeldSportsResolution] = []
+    for index in (0, 1):
+        source = _admit_synthetic_round(index, owners)
+        admitted_list.append(source)
+        clock[0] = (
+            max(item.resolved_at for item in source.round.results.outcomes)
+            + timedelta(minutes=1)
+        )
+        resolved_list.append(sports_gate.resolve(
+            source.receipt, source.digest, source.round.results
+        ))
+    admitted = tuple(admitted_list)
+    sports_resolved = tuple(resolved_list)
+    target = _bind_ad_target(owners)
+    plan, result = _fixture()
+    sample = plan.transfer.target_sample
+    mission = Mission(tenant_id=sample.tenant_id, mission_id=sample.mission_id,
+                      cutoff=sample.cutoff)
+    principal = Principal(
+        principal_id="local_synthetic_ad_controller", tenant_id=sample.tenant_id,
+        mission_id=sample.mission_id, capabilities=frozenset({Capability.EXPERIMENT}),
+        expires_at=sample.cutoff + timedelta(days=1),
+    )
+    owners.grants.issue(MissionGrant(
+        mission=mission, principal=principal, issuer_id="local_synthetic_owner",
+        issued_at=sample.forecast_at - timedelta(hours=1),
+    ), authority=owners.grant_issue_authority)
+    clock[0] = sample.forecast_at + timedelta(minutes=5)
+    ad_gate = DurableAdvertisingGate(
+        owners.evidence, owners.book, owners.grants,
+        evidence_authority=owners.evidence_authority,
+        submission_authority=owners.submission_authority,
+        resolution_authority=owners.resolution_authority,
+        scoring_authority=owners.scoring_authority,
+        mission=mission, principal=principal, clock=lambda: clock[0],
+    )
+    submitted = ad_gate.submit(sample, (target.receipt,), plan.transfer.target_forecast)
+    outcomes = SyntheticAdOutcomes(
+        forecast_sha256=plan.transfer.target_forecast_sha256,
+        outcomes=tuple(SyntheticAdResult(
+            case_id=item.case_id, outcome=item.outcome, resolved_at=item.resolved_at,
+        ) for item in result.target.target.outcomes.outcomes),
+    )
+    clock[0] = max(item.resolved_at for item in outcomes.outcomes) + timedelta(hours=1)
+    resolved = ad_gate.resolve(submitted, outcomes)
+    return _bind_integrated_v5(
+        config, identity, schema, owners, admitted, sports_resolved,
+        target, submitted, resolved,
+    )
+
+
 def exercise(
     config: PostgresConfig, identity: tuple[str, str], *, schema: str
 ) -> dict[str, object]:
@@ -602,11 +748,12 @@ def main(argv: list[str] | None = None) -> int:
     destination.add_argument("--integrated-v2-output", type=Path)
     destination.add_argument("--integrated-v3-output", type=Path)
     destination.add_argument("--integrated-v4-output", type=Path)
+    destination.add_argument("--integrated-v5-output", type=Path)
     args = parser.parse_args(argv)
     try:
         output = _output(
             args.output or args.integrated_v2_output or args.integrated_v3_output
-            or args.integrated_v4_output
+            or args.integrated_v4_output or args.integrated_v5_output
         )
         identity = _source_identity()
         _installed()
@@ -614,7 +761,9 @@ def main(argv: list[str] | None = None) -> int:
         server_root = ROOT / "artifacts/durable-admission-lab"
         with owned_postgres_session(binary, artifact_root=server_root) as session:
             schema = "genesis_" + uuid4().hex
-            if args.integrated_v4_output is not None:
+            if args.integrated_v5_output is not None:
+                payload = exercise_integrated_v5(session.config, identity, schema=schema)
+            elif args.integrated_v4_output is not None:
                 payload = exercise_integrated_v4(session.config, identity, schema=schema)
             elif args.integrated_v3_output is not None:
                 payload = exercise_integrated_v3(session.config, identity, schema=schema)
