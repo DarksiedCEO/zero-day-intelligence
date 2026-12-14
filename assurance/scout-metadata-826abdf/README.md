@@ -50,6 +50,16 @@ digest and source commit/tree. The packet reports `PASS_BUILDER_ONLY`,
 `NO_DISCOVERY` and certification `HELD`; it cannot authenticate stopped
 PostgreSQL custody or independent evaluation.
 
+The full local Git bundle `../engineering-evidence/zero-day-local-d5420d3.bundle`
+has SHA-256 `9e34fdd8d257d9f5aa061c6cb36691e2b28323100a7672154aea523f8e059f2c`.
+`git bundle verify` returned exit 0; a separate clean checkout restored
+commit `d5420d337cda5a8c61a14135a3283d0e54efabd8` and tree
+`359ce89c8eef52e681505a582b952f6c0efb872d`, and `git fsck --full`
+returned exit 0. The compact local receipt archive
+`../engineering-evidence/builder-receipts-826abdf.tar.gz` has SHA-256
+`46d92ddbb079a115cc5b6c16d768e4e2ec4bd7e011a39b13b7222197cc1d0f98`.
+These are same-host backups, not independent assurance.
+
 No GitHub contact, paid provider call, deployment or canonical AEGIS change
 occurred. Licensed real data, sealed holdout custody, actual AEGIS Crew/Red
 Team dispatch, independent signer and hosted CI remain outstanding.
