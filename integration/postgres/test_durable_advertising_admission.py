@@ -9,6 +9,7 @@ from uuid import uuid4
 
 import psycopg
 import pytest
+from psycopg import sql
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from run_integrated_lab import _ad_source, _fixture  # noqa: E402
@@ -27,8 +28,15 @@ from zero_day.forecast_book import (  # noqa: E402
     SubmissionAuthority,
     forecast_digest,
 )
+from zero_day.ledger import canonical  # noqa: E402
 from zero_day.policy import Capability, Principal  # noqa: E402
 from zero_day.postgres import PostgresUnavailable  # noqa: E402
+from zero_day.postgres_advertising_admission import (  # noqa: E402
+    AdvertisingAdmissionWriteAuthority,
+    AdvertisingRecordDenied,
+    HeldAdvertisingAdmissionReceipt,
+    PostgresAdvertisingAdmissionLedger,
+)
 from zero_day.postgres_evidence import PostgresEvidenceLedger  # noqa: E402
 from zero_day.postgres_forecast_book import PostgresForecastBook  # noqa: E402
 from zero_day.postgres_mission_grant import (  # noqa: E402
@@ -78,8 +86,14 @@ def _owners(pg_config):
         mission=mission, principal=principal, issuer_id="local_ad_owner",
         issued_at=sample.forecast_at - timedelta(hours=1),
     ), authority=grant_auth)
+    admission_auth = AdvertisingAdmissionWriteAuthority()
+    admissions = PostgresAdvertisingAdmissionLedger(
+        pg_config, schema=schema, write_authority=admission_auth,
+    )
     gate = DurableAdvertisingGate(
-        evidence, book, grants, evidence_authority=evidence_authority,
+        evidence, book, grants, admissions,
+        admission_write_authority=admission_auth,
+        evidence_authority=evidence_authority,
         submission_authority=submit_auth, resolution_authority=resolve_auth,
         scoring_authority=score_auth, mission=mission, principal=principal,
         clock=lambda: now[0],
@@ -104,6 +118,12 @@ def test_advertising_forecast_and_outcome_are_owner_guarded_and_held(pg_config):
     assert submitted.qualification == "UNQUALIFIED_LABORATORY"
     assert submitted.forecast_sha256 == forecast_digest(frozen)
     assert book.frozen(sample.tenant_id, sample.mission_id, authority=submit_auth) == frozen
+    historical = gate._admissions.historical(sample.tenant_id, sample.mission_id)
+    assert historical is not None
+    assert historical[0].submission == submitted
+    assert historical[0].sha256() == historical[1]
+    with pytest.raises(AdvertisingAdmissionDenied):
+        gate.submit(sample, (binding,), frozen)
     now[0] = results.outcomes[0].resolved_at + timedelta(hours=1)
     scored = gate.resolve(submitted, results)
     assert scored.certification == "HELD"
@@ -198,8 +218,98 @@ def test_advertising_lost_submission_ack_is_uncertain_and_not_retried(
         with pytest.raises(PostgresUnavailable):
             gate.submit(sample, (binding,), frozen)
     assert book.frozen(sample.tenant_id, sample.mission_id, authority=submit_auth) == frozen
+    assert gate._admissions.historical(sample.tenant_id, sample.mission_id) is not None
     with pytest.raises(AdvertisingAdmissionDenied):
         gate.submit(sample, (binding,), frozen)
+
+
+@pytest.mark.parametrize("mode", ["exception", "suppressed"])
+def test_admission_insertion_failure_rolls_back_forecast(pg_config, monkeypatch, mode):
+    gate, _, _, book, submit_auth, _, sample, frozen, binding, _ = _owners(pg_config)
+
+    def fail(*args, **kwargs):
+        if mode == "exception":
+            raise AdvertisingRecordDenied("injected admission write failure")
+        return args[1].sha256()
+
+    monkeypatch.setattr(gate._admissions, "_insert_locked", fail)
+    with pytest.raises(AdvertisingAdmissionDenied):
+        gate.submit(sample, (binding,), frozen)
+    assert gate._admissions.historical(sample.tenant_id, sample.mission_id) is None
+    with pytest.raises(ValueError):
+        book.frozen(sample.tenant_id, sample.mission_id, authority=submit_auth)
+
+
+def test_admission_late_commit_check_rolls_back_both_rows(pg_config, monkeypatch):
+    gate, _, _, book, submit_auth, now, sample, frozen, binding, _ = _owners(pg_config)
+    insert = gate._admissions._insert_locked
+
+    def late(*args, **kwargs):
+        digest = insert(*args, **kwargs)
+        now[0] = sample.cutoff + timedelta(microseconds=1)
+        return digest
+
+    monkeypatch.setattr(gate._admissions, "_insert_locked", late)
+    with pytest.raises(AdvertisingAdmissionDenied):
+        gate.submit(sample, (binding,), frozen)
+    assert gate._admissions.historical(sample.tenant_id, sample.mission_id) is None
+    with pytest.raises(ValueError):
+        book.frozen(sample.tenant_id, sample.mission_id, authority=submit_auth)
+
+
+def test_resolution_rejects_rehashed_submission_not_in_historical_row(pg_config):
+    gate, _, _, _, _, now, sample, frozen, binding, results = _owners(pg_config)
+    submitted = gate.submit(sample, (binding,), frozen)
+    changed = submitted.model_copy(update={
+        "checked_at": submitted.checked_at + timedelta(seconds=1),
+    })
+    now[0] = results.outcomes[0].resolved_at + timedelta(minutes=1)
+    with pytest.raises(AdvertisingAdmissionDenied):
+        gate.resolve(changed, results)
+    assert gate.resolve(submitted, results).certification == "HELD"
+
+
+def test_admission_trigger_tamper_denies_resolution(pg_config):
+    gate, _, _, _, _, now, sample, frozen, binding, results = _owners(pg_config)
+    submitted = gate.submit(sample, (binding,), frozen)
+    with pg_config.connect() as db:
+        db.execute(
+            sql.SQL("ALTER TABLE {} DISABLE TRIGGER immutable").format(
+                gate._admissions.table
+            )
+        )
+    now[0] = results.outcomes[0].resolved_at + timedelta(minutes=1)
+    with pytest.raises(AdvertisingAdmissionDenied):
+        gate.resolve(submitted, results)
+
+
+def test_rehashed_historical_admission_row_cannot_replace_submission(pg_config):
+    gate, _, _, _, _, now, sample, frozen, binding, results = _owners(pg_config)
+    submitted = gate.submit(sample, (binding,), frozen)
+    historical = gate._admissions.historical(sample.tenant_id, sample.mission_id)
+    assert historical is not None
+    forged = HeldAdvertisingAdmissionReceipt(
+        submission=submitted.model_copy(update={
+            "checked_at": submitted.checked_at + timedelta(seconds=1),
+        }),
+        recorded_at=submitted.checked_at + timedelta(seconds=1),
+    )
+    with pg_config.connect() as db:
+        db.execute(sql.SQL("ALTER TABLE {} DISABLE TRIGGER immutable").format(
+            gate._admissions.table
+        ))
+        db.execute(sql.SQL(
+            "UPDATE {} SET body=%s,digest=%s WHERE tenant=%s AND mission=%s"
+        ).format(gate._admissions.table), (
+            canonical(forged.model_dump(mode="json")), forged.sha256(),
+            sample.tenant_id, sample.mission_id,
+        ))
+        db.execute(sql.SQL("ALTER TABLE {} ENABLE TRIGGER immutable").format(
+            gate._admissions.table
+        ))
+    now[0] = results.outcomes[0].resolved_at + timedelta(minutes=1)
+    with pytest.raises(AdvertisingAdmissionDenied):
+        gate.resolve(submitted, results)
 
 
 def test_advertising_lost_resolution_ack_is_uncertain_and_not_retried(

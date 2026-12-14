@@ -46,6 +46,10 @@ from zero_day.integrated_lab import IntegratedLabReceipt, integrated_plan_digest
 from zero_day.ledger import canonical
 from zero_day.policy import Capability, Principal
 from zero_day.postgres import PostgresConfig, PostgresUnavailable
+from zero_day.postgres_advertising_admission import (
+    AdvertisingAdmissionWriteAuthority,
+    PostgresAdvertisingAdmissionLedger,
+)
 from zero_day.postgres_domain_admission import (
     AdmissionWriteAuthority,
     HeldDomainAdmissionReceipt,
@@ -472,8 +476,13 @@ def exercise_integrated_v4(
         issued_at=sample.forecast_at - timedelta(hours=1),
     ), authority=owners.grant_issue_authority)
     current = [sample.forecast_at + timedelta(minutes=5)]
+    ad_admission_auth = AdvertisingAdmissionWriteAuthority()
+    ad_admissions = PostgresAdvertisingAdmissionLedger(
+        config, schema=schema, write_authority=ad_admission_auth,
+    )
     gate = DurableAdvertisingGate(
-        owners.evidence, owners.book, owners.grants,
+        owners.evidence, owners.book, owners.grants, ad_admissions,
+        admission_write_authority=ad_admission_auth,
         evidence_authority=owners.evidence_authority,
         submission_authority=owners.submission_authority,
         resolution_authority=owners.resolution_authority,
@@ -615,8 +624,13 @@ def exercise_integrated_v5(
         issued_at=sample.forecast_at - timedelta(hours=1),
     ), authority=owners.grant_issue_authority)
     clock[0] = sample.forecast_at + timedelta(minutes=5)
+    ad_admission_auth = AdvertisingAdmissionWriteAuthority()
+    ad_admissions = PostgresAdvertisingAdmissionLedger(
+        config, schema=schema, write_authority=ad_admission_auth,
+    )
     ad_gate = DurableAdvertisingGate(
-        owners.evidence, owners.book, owners.grants,
+        owners.evidence, owners.book, owners.grants, ad_admissions,
+        admission_write_authority=ad_admission_auth,
         evidence_authority=owners.evidence_authority,
         submission_authority=owners.submission_authority,
         resolution_authority=owners.resolution_authority,

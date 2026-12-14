@@ -9,7 +9,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import Any, Literal, Self
+from typing import TYPE_CHECKING, Any, Literal, Self
 
 import psycopg
 from pydantic import ConfigDict, Field, model_validator
@@ -41,13 +41,19 @@ from zero_day.postgres_mission_grant import MissionGrant, PostgresMissionGrantLe
 from zero_day.source_gate import EvidenceScope
 from zero_day.temporal import LosslessAwareDatetime, instant_microseconds
 
+if TYPE_CHECKING:
+    from zero_day.postgres_advertising_admission import (
+        AdvertisingAdmissionWriteAuthority,
+        PostgresAdvertisingAdmissionLedger,
+    )
+
 
 class AdvertisingAdmissionDenied(ValueError):
     """The local advertising write is outside its owner-guarded scope."""
 
 
 class HeldAdvertisingSubmission(StrictModel):
-    """Local transaction readback receipt; no separate durable receipt row."""
+    """Local transaction readback receipt; the owner also stores an admission row."""
 
     model_config = ConfigDict(revalidate_instances="always", hide_input_in_errors=True)
     format_version: Literal[1] = 1
@@ -103,7 +109,9 @@ class DurableAdvertisingGate:
         evidence: PostgresEvidenceLedger,
         book: PostgresForecastBook,
         grants: PostgresMissionGrantLedger,
+        admissions: PostgresAdvertisingAdmissionLedger,
         *,
+        admission_write_authority: AdvertisingAdmissionWriteAuthority,
         evidence_authority: EvidenceAuthority,
         submission_authority: SubmissionAuthority,
         resolution_authority: ResolutionAuthority,
@@ -112,12 +120,21 @@ class DurableAdvertisingGate:
         principal: Principal,
         clock: Callable[[], datetime],
     ) -> None:
+        from zero_day.postgres_advertising_admission import (
+            AdvertisingAdmissionWriteAuthority,
+            PostgresAdvertisingAdmissionLedger,
+        )
+
         if (
             type(evidence) is not PostgresEvidenceLedger
             or type(book) is not PostgresForecastBook
             or type(grants) is not PostgresMissionGrantLedger
+            or type(admissions) is not PostgresAdvertisingAdmissionLedger
+            or type(admission_write_authority) is not AdvertisingAdmissionWriteAuthority
             or evidence.config is not book.config or evidence.config is not grants.config
+            or evidence.config is not admissions.config
             or evidence.schema != book.schema or evidence.schema != grants.schema
+            or evidence.schema != admissions.schema
             or type(mission) is not Mission or type(principal) is not Principal
             or not callable(clock)
         ):
@@ -129,9 +146,12 @@ class DurableAdvertisingGate:
             book._submission(submission_authority)
             book._resolution(resolution_authority)
             book._scoring(scoring_authority)
+            admissions._validate_write_authority(admission_write_authority)
         except (ValueError, TypeError, AttributeError) as exc:
             raise AdvertisingAdmissionDenied("controller authority differs") from exc
         self._evidence, self._book, self._grants = evidence, book, grants
+        self._admissions = admissions
+        self._admission_write_authority = admission_write_authority
         self._evidence_authority = evidence_authority
         self._submission_authority = submission_authority
         self._resolution_authority = resolution_authority
@@ -182,7 +202,8 @@ class DurableAdvertisingGate:
         self, sample: SyntheticAdSample, bindings: tuple[BoundDomainCaseReceipt, ...],
         forecast: FrozenForecastBundle,
     ) -> HeldAdvertisingSubmission:
-        """Check grant and current source with the immutable forecast insert."""
+        """Atomically check scope, store forecast and store a HELD admission."""
+        from zero_day.postgres_advertising_admission import HeldAdvertisingAdmissionReceipt
         if (
             type(sample) is not SyntheticAdSample or type(bindings) is not tuple
             or type(forecast) is not FrozenForecastBundle
@@ -204,7 +225,9 @@ class DurableAdvertisingGate:
                 raise AdvertisingAdmissionDenied("sample differs from controller mission")
             self._evidence.validate_authority(self._evidence_authority)
             self._book._submission(self._submission_authority)
+            self._admissions._validate_write_authority(self._admission_write_authority)
             with self._evidence.config.connect() as db:
+                self._admissions._validate_installation(db)
                 now = self._now()
                 authorize(self._principal, self._mission, Capability.EXPERIMENT, now)
                 validate_freeze(frozen, now=now)
@@ -251,6 +274,24 @@ class DurableAdvertisingGate:
                     grant=grant, forecast=frozen, forecast_sha256=digest,
                     evidence_head_seq=seq, evidence_head_sha256=head, checked_at=final_now,
                 )
+                admission = HeldAdvertisingAdmissionReceipt(
+                    submission=receipt, recorded_at=final_now,
+                )
+                if self._admissions._insert_locked(
+                    db, admission, authority=self._admission_write_authority
+                ) != admission.sha256():
+                    raise AdvertisingAdmissionDenied("advertising admission write differs")
+                if self._admissions._load_locked(
+                    db, checked_sample.tenant_id, checked_sample.mission_id
+                ) != (admission, admission.sha256()):
+                    raise AdvertisingAdmissionDenied("advertising admission readback differs")
+                ack_now = self._now()
+                if instant_microseconds(ack_now) < instant_microseconds(final_now):
+                    raise AdvertisingAdmissionDenied("controller clock moved backwards")
+                authorize(self._principal, self._mission, Capability.EXPERIMENT, ack_now)
+                validate_freeze(frozen, now=ack_now)
+                if self._current_bindings(db, checked_sample, checked_bindings) != (seq, head):
+                    raise AdvertisingAdmissionDenied("advertising source changed before commit")
             return receipt
         except PostgresScopeError:
             raise
@@ -271,6 +312,8 @@ class DurableAdvertisingGate:
         ):
             raise AdvertisingAdmissionDenied("typed held submission and outcomes required")
         try:
+            from zero_day.postgres_advertising_admission import HeldAdvertisingAdmissionReceipt
+
             receipt = HeldAdvertisingSubmission.model_validate(
                 submitted.model_dump(warnings="error")
             )
@@ -292,6 +335,7 @@ class DurableAdvertisingGate:
             self._book._resolution(self._resolution_authority)
             self._book._scoring(self._scoring_authority)
             with self._evidence.config.connect() as db:
+                self._admissions._validate_installation(db)
                 # The source may be retracted after submission. Do not score it
                 # as current evidence if that happens before this local write.
                 self._current_bindings(db, sample, receipt.bindings)
@@ -301,6 +345,12 @@ class DurableAdvertisingGate:
                     or stored[1] != receipt.forecast_sha256
                 ):
                     raise AdvertisingAdmissionDenied("frozen advertising forecast differs")
+                historical = self._admissions._load_locked(db, sample.tenant_id, sample.mission_id)
+                expected_admission = HeldAdvertisingAdmissionReceipt(
+                    submission=receipt, recorded_at=receipt.checked_at,
+                )
+                if historical != (expected_admission, expected_admission.sha256()):
+                    raise AdvertisingAdmissionDenied("stored advertising admission differs")
                 now = self._now()
                 outcomes = resolve_advertising(sample, receipt.forecast, checked_results, now=now)
                 expected = compare_advertising(sample, receipt.forecast, checked_results, now=now)
