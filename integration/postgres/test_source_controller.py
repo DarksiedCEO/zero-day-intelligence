@@ -496,10 +496,19 @@ def test_retraction_serializes_with_final_source_check_and_scout_stage(lab, monk
     synthetic_worker(monkeypatch)
     entered_append = threading.Event()
     release_append = threading.Event()
-    retraction_started = threading.Event()
+    retraction_lock_entered = threading.Event()
     retraction_done = threading.Event()
+    retraction_thread = [None]
     original_append = lab.ledger._append
     original_authorize = source_boundary.authorize
+    original_lock_tenant = lab.evidence._lock_tenant
+
+    def observed_tenant_lock(db, tenant):
+        if threading.get_ident() == retraction_thread[0]:
+            retraction_lock_entered.set()
+        return original_lock_tenant(db, tenant)
+
+    monkeypatch.setattr(lab.evidence, "_lock_tenant", observed_tenant_lock)
 
     def authorized_after_retraction(principal, mission, capability, now):
         if entered_append.is_set() and capability is Capability.SYNTHESIZE:
@@ -517,7 +526,7 @@ def test_retraction_serializes_with_final_source_check_and_scout_stage(lab, monk
     monkeypatch.setattr(lab.ledger, "_append", paused_append)
 
     def retract():
-        retraction_started.set()
+        retraction_thread[0] = threading.get_ident()
         try:
             return lab.evidence.retract("source", "t", authority=lab.ea)
         finally:
@@ -527,7 +536,7 @@ def test_retraction_serializes_with_final_source_check_and_scout_stage(lab, monk
         preparation = pool.submit(prepare, lab)
         assert entered_append.wait(10), "Scout did not reach stage append"
         retraction = pool.submit(retract)
-        assert retraction_started.wait(10), "retraction task did not start"
+        assert retraction_lock_entered.wait(10), "retraction did not reach tenant lock"
         try:
             with pytest.raises(FutureTimeout):
                 retraction.result(timeout=0.2)
