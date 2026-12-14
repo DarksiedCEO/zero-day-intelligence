@@ -54,6 +54,17 @@ or score row. Cross-domain current-source reads are sequential rather than
 one atomic snapshot. An earlier SourceController concurrency test has one
 unexplained intermittent failure in the prior record; no cause is proven.
 
+The full local Git bundle
+`../engineering-evidence/zero-day-local-d59b8c3.bundle` has SHA-256
+`bb3348c7b321eade7938000592219a5b1ec9fef4867c79078ff77d2ca3001be2`.
+`git bundle verify` returned exit 0; a separate clean checkout restored
+commit `d59b8c34908eaffaf455c31a16dfef16fbffa241` and tree
+`529afb9315a02dd74c2461cd3a29139ab66af177`, and `git fsck --full`
+returned exit 0. The compact local receipt archive
+`../engineering-evidence/builder-receipts-1d71c0e.tar.gz` has SHA-256
+`c2340b2bdb7d3a47ee6e3d36808044bd530a1308c9a90afb73dd250eb6a2ea19`.
+These are same-host backups, not independent assurance.
+
 No GitHub contact, paid provider, deployment or canonical AEGIS modification
 occurred. Real licensed data, independent holdout custody, actual AEGIS
 Crew/Red Team dispatch, separate signer and hosted CI remain outstanding.
