@@ -5,8 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import stat
 import sys
 from pathlib import Path
+from typing import TypedDict
 
 from reviewer_transport import (
     AEGIS_COMMIT,
@@ -23,6 +25,13 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_SETTINGS_BYTES = 131_072
 
 
+class Definition(TypedDict):
+    name: str
+    path: str
+    sha256: str
+    tools: list[str]
+
+
 def _canonical_directory(path: Path) -> Path:
     path = Path(path).absolute()
     if (
@@ -34,7 +43,7 @@ def _canonical_directory(path: Path) -> Path:
     return path
 
 
-def _definition(path: str, body: bytes) -> dict[str, object]:
+def _definition(path: str, body: bytes) -> Definition:
     if not 0 < len(body) <= 32768:
         raise ValueError("bounded AEGIS definition required")
     lines = body.decode("utf-8", errors="strict").splitlines()
@@ -59,7 +68,7 @@ def _definition(path: str, body: bytes) -> dict[str, object]:
     return {"name": expected, "path": path, "sha256": digest(body), "tools": list(tools)}
 
 
-def _roster(reader: _PinnedReader) -> list[dict[str, object]]:
+def _roster(reader: _PinnedReader) -> list[Definition]:
     if (
         reader.git("cat-file", "-t", AEGIS_COMMIT).strip() != b"commit"
         or reader.git("rev-parse", AEGIS_COMMIT + "^{tree}").decode().strip() != AEGIS_TREE
@@ -69,7 +78,7 @@ def _roster(reader: _PinnedReader) -> list[dict[str, object]]:
     entries = reader.git("ls-tree", "-rz", AEGIS_COMMIT, "--", "crew/agents")
     expected = {"crew/agents/" + name + ".md" for name in ROLES}
     observed: dict[str, str] = {}
-    definitions: list[dict[str, object]] = []
+    definitions: list[Definition] = []
     for entry in entries.rstrip(b"\0").split(b"\0"):
         if not entry:
             raise ValueError("empty AEGIS roster entry")
@@ -97,21 +106,55 @@ def _unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
     return result
 
 
+def _read_settings_no_follow(path: Path) -> bytes:
+    """Read one regular bounded file without following any path component."""
+    path = Path(path).absolute()
+    if ".." in path.parts:
+        raise ValueError("canonical settings path required")
+    directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    directory = os.open("/", directory_flags)
+    try:
+        for part in path.parent.parts[1:]:
+            child = os.open(part, directory_flags, dir_fd=directory)
+            os.close(directory)
+            directory = child
+        leaf = os.open(
+            path.name,
+            os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+            dir_fd=directory,
+        )
+        try:
+            before = os.fstat(leaf)
+            if (
+                not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+                or not 0 <= before.st_size <= MAX_SETTINGS_BYTES
+            ):
+                raise ValueError("regular bounded settings file required")
+            data = bytearray()
+            while len(data) <= MAX_SETTINGS_BYTES:
+                chunk = os.read(leaf, min(65536, MAX_SETTINGS_BYTES + 1 - len(data)))
+                if not chunk:
+                    break
+                data.extend(chunk)
+            after = os.fstat(leaf)
+            if (
+                len(data) != before.st_size
+                or (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
+                != (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
+            ):
+                raise ValueError("settings file changed during bounded read")
+            return bytes(data)
+        finally:
+            os.close(leaf)
+    finally:
+        os.close(directory)
+
+
 def _settings(path: Path | None) -> dict[str, object]:
     if path is None:
         return {"state": "NOT_SUPPLIED"}
     try:
-        path = Path(path).absolute()
-        if (
-            path.resolve(strict=True) != path
-            or any(part.is_symlink() for part in (path, *path.parents))
-            or not path.is_file()
-            or path.stat().st_size > MAX_SETTINGS_BYTES
-        ):
-            raise ValueError("regular bounded settings file required")
-        raw = path.read_bytes()
-        if len(raw) > MAX_SETTINGS_BYTES:
-            raise ValueError("bounded settings file required")
+        raw = _read_settings_no_follow(path)
         value = json.loads(raw, object_pairs_hook=_unique_pairs)
         if type(value) is not dict:
             raise ValueError("settings object required")

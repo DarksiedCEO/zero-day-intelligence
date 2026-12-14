@@ -142,6 +142,44 @@ def test_invalid_or_ambiguous_settings_remain_held(tmp_path, monkeypatch, raw):
     assert result["qualification"] == "HELD"
 
 
+def test_settings_symlink_swap_at_open_cannot_read_decoy(tmp_path, monkeypatch):
+    module = load()
+    reader = synthetic_reader(module, monkeypatch)
+    monkeypatch.setattr(module, "_PinnedReader", lambda _path: reader)
+    settings = tmp_path / "settings.json"
+    settings.write_text("{}")
+    decoy = tmp_path / "decoy.json"
+    marker = "private-decoy-marker"
+    decoy.write_text('{"marker":"' + marker + '"}')
+    original_open = module.os.open
+
+    def swapped_open(path, flags, *args, **kwargs):
+        if path == settings.name and "dir_fd" in kwargs:
+            settings.unlink()
+            settings.symlink_to(decoy)
+        return original_open(path, flags, *args, **kwargs)
+
+    monkeypatch.setattr(module.os, "open", swapped_open)
+    result = module.inventory(tmp_path, settings)
+    assert result["settings"]["state"] == "INVALID_OR_UNREADABLE"
+    assert marker not in json.dumps(result)
+    assert result["reviewer_activation"] == "UNVERIFIED"
+
+
+def test_settings_hardlink_and_oversized_file_are_held(tmp_path, monkeypatch):
+    module = load()
+    reader = synthetic_reader(module, monkeypatch)
+    monkeypatch.setattr(module, "_PinnedReader", lambda _path: reader)
+    settings = tmp_path / "settings.json"
+    settings.write_text("{}")
+    linked = tmp_path / "linked.json"
+    linked.hardlink_to(settings)
+    assert module.inventory(tmp_path, settings)["settings"]["state"] == "INVALID_OR_UNREADABLE"
+    linked.unlink()
+    settings.write_bytes(b" " * (module.MAX_SETTINGS_BYTES + 1))
+    assert module.inventory(tmp_path, settings)["settings"]["state"] == "INVALID_OR_UNREADABLE"
+
+
 def test_cli_writes_only_fresh_local_held_record(tmp_path, monkeypatch):
     module = load()
     reader = synthetic_reader(module, monkeypatch)
