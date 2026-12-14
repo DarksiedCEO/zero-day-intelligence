@@ -18,6 +18,18 @@ as a write-protection layer and explicitly allows read-only Bash commands.
 It does not enforce custody of calibration answers or hidden holdouts.
 Role prose limiting Bash uses is not an operating-system read boundary.
 
+At Zero-Day source commit `3db5d7c8ae0f41f21eafb7b7c45ed7b308885f23`
+and tree `7e82f30c7c3fc51c272f86f6d787eb5b7b5676d3`, the local static
+inventory `artifacts/aegis-role-inventory-3db5d7c.json` (SHA-256
+`03da8a51a8df2723b4a9363e28a41b5e7c19d25b8f8c993123d9e9f9c3f196a2`)
+read only pinned Git objects and a bounded, sanitized observation of installed
+settings. It recorded 22 definitions, 12 Red Team, and Bash and Read in all
+22 definitions. The installed settings showed a wildcard `PreToolUse` entry
+referencing `aegis_protect.py`; this proves configuration presence only.
+The inventory reported zero model invocations, `UNVERIFIED` reviewer
+activation, `HELD` qualification and `NOT_CERTIFIED` certification. No
+specialist was dispatched or protected answer opened.
+
 The Zero-Day reviewer capsule has completed fixed public source-bound
 transport canaries with nine native startup checks and twenty actual scope
 checks. Its trusted parent established nonmutating host write-open baselines;

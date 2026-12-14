@@ -85,3 +85,13 @@ This demonstrates a data-only isolated Scout transport for one controller
 path. It does not prove independent specialist activation, semantic source
 truth, all-path isolation or AEGIS qualification. A metadata echo cannot
 assign trusted evidence labels or grant authority.
+
+The `BoundScoutDraft` proposal binds one registered Scout task, `OBSERVE`
+capability, structural metadata schemas, exact worker wire constants, worker
+file SHA-256 and the fixed sandbox policy values. Fresh binding and later
+revalidation fail on drift. The structural schema does not itself enforce
+aware timestamps, source uniqueness or byte limits; the worker code does.
+The policy digest describes expected invocation values and does not attest
+that a future call actually traverses the sandbox. Runtime proof remains in
+the separate source-bound execution tests. The draft stays
+`DRAFT_UNQUALIFIED` and grants no dispatch authority.
