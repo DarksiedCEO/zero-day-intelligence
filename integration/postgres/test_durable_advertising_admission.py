@@ -283,6 +283,20 @@ def test_admission_trigger_tamper_denies_resolution(pg_config):
         gate.resolve(submitted, results)
 
 
+def test_admission_table_shape_tamper_denies_resolution(pg_config):
+    gate, _, _, _, _, now, sample, frozen, binding, results = _owners(pg_config)
+    submitted = gate.submit(sample, (binding,), frozen)
+    with pg_config.connect() as db:
+        db.execute(
+            sql.SQL("ALTER TABLE {} ADD COLUMN unapproved TEXT").format(
+                gate._admissions.table
+            )
+        )
+    now[0] = results.outcomes[0].resolved_at + timedelta(minutes=1)
+    with pytest.raises(AdvertisingAdmissionDenied):
+        gate.resolve(submitted, results)
+
+
 def test_rehashed_historical_admission_row_cannot_replace_submission(pg_config):
     gate, _, _, _, _, now, sample, frozen, binding, results = _owners(pg_config)
     submitted = gate.submit(sample, (binding,), frozen)

@@ -915,6 +915,40 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "advertising-admission-table-shape-check-omitted",
+        "postgres_advertising_admission.py",
+        "            or _owned_shape(db, row[0]) != shape\n",
+        "            or False\n",
+        "../integration/postgres/test_durable_advertising_admission.py::"
+        "test_admission_table_shape_tamper_denies_resolution",
+    ),
+    Mutation(
+        "advertising-admission-readback-omitted",
+        "durable_advertising_admission.py",
+        "                if self._admissions._load_locked(\n"
+        "                    db, checked_sample.tenant_id, checked_sample.mission_id\n"
+        "                ) != (admission, admission.sha256()):\n"
+        "                    raise AdvertisingAdmissionDenied("
+        "\"advertising admission readback differs\")\n",
+        "                if False:\n"
+        "                    raise AdvertisingAdmissionDenied("
+        "\"advertising admission readback differs\")\n",
+        "../integration/postgres/test_durable_advertising_admission.py::"
+        "test_admission_insertion_failure_rolls_back_forecast[suppressed]",
+    ),
+    Mutation(
+        "advertising-admission-historical-binding-omitted",
+        "durable_advertising_admission.py",
+        "                if historical != (expected_admission, expected_admission.sha256()):\n",
+        "                if False:\n",
+        "../integration/postgres/test_durable_advertising_admission.py::"
+        "test_rehashed_historical_admission_row_cannot_replace_submission",
+    ),
+)
+
+
 def snapshot(source: Path, target: Path) -> None:
     copy_snapshot(source, target)
     for directory in ("integration", "tools"):
