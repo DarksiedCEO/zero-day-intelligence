@@ -467,6 +467,10 @@ class PhasedController:
         selected = scout(request.observations, request.mission)
         if len(selected) != len(request.observations):
             raise PhaseDenied("Scout result does not cover the declared observation sample")
+        now = self._authorize(grants, request, Capability.OBSERVE, clock)
+        self._available(request, now)
+        if now > request.mission.cutoff:
+            return False
         self._stage(
             request,
             Stage.SCOUTED,

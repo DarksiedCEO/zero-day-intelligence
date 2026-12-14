@@ -655,6 +655,24 @@ def test_cutoff_crossing_during_start_commit_does_not_run_scout(pg_config, monke
     assert prepared.stage_history == ("STARTED", "FAILED") and not calls
 
 
+def test_cutoff_crossing_during_scout_does_not_commit_scouted(pg_config, monkeypatch):
+    api, request, grants, _, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    original_scout = api.scout
+
+    def advance(*args, **kwargs):
+        selected = original_scout(*args, **kwargs)
+        clock[0] = request.mission.cutoff + timedelta(seconds=2)
+        return selected
+
+    monkeypatch.setattr(api, "scout", advance)
+    monkeypatch.setattr(
+        IsolatedSynthesizer, "synthesize", lambda *a, **k: pytest.fail("post-cutoff synthesis")
+    )
+    prepared = controller.prepare(request, principals=grants)
+    assert prepared.status == "HELD" and prepared.reason == "freeze_deadline_missed"
+    assert prepared.stage_history == ("STARTED", "FAILED") and not calls
+
+
 def test_restored_book_cannot_commit_outcomes_that_conflict_with_saved_experiment(
     pg_config,
     monkeypatch,
