@@ -161,6 +161,8 @@ jobs:
           if-no-files-found: error
 
   postgres-restore:
+    needs: laboratory
+    if: ${{ !cancelled() }}
     runs-on: macos-15
     timeout-minutes: 35
     steps:
