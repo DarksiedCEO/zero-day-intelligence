@@ -18,8 +18,9 @@ supersede the historical test counts below while retaining this held decision.
 The [December 16 Crew advisory](AEGIS_CREW_ADVISORY_2026-12-16.md) records
 bounded specialist checks and the package repair. GitHub Actions has now
 started executing branch runs; the `cf17713` run failed on a historical
-verifier path check, the corrected `032560e` run passed, and the later
-`ca77d73` run is pending. This supersedes the
+verifier path check, and the corrected `032560e` and later `ca77d73` runs
+passed. Their [source-bound evidence](../assurance/hosted-ci-ca77d73/README.md)
+is indexed. This supersedes the
 earlier billing-blocked CI step below. Neither a local nor hosted run is an
 independent certification.
 
@@ -40,9 +41,9 @@ independent certification.
 
 ## Next gate sequence
 
-1. Record hosted CI at the newest implementation revision and inspect its
-   artifacts. The corrected `032560e` run passed, but that result does not
-   cover later recovery changes. No billing change has been made.
+1. Record hosted CI at each new implementation revision and inspect its
+   artifacts. The `ca77d73` run passed, but that result does not cover the
+   subsequent Adversary changes. No billing change has been made.
 2. Prove a reviewer environment cannot read protected calibration keys,
    independently owned holdouts or production credentials and cannot write to
    the implementation branch. Record an actual qualified AEGIS Crew and Red

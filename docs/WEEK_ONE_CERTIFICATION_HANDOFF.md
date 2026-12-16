@@ -10,7 +10,7 @@ index, not a verdict. Do not promote builder results to independent assurance.
 `cf17713` failed at a historical archive-path portability check; seven
 verifiers were repaired without rewriting their archived evidence. The next
 [hosted run at `032560e`](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/49849064713) passed 1,946 tests and killed 76/76 general mutants; its artifact ZIP and contained JUnit, negative-control and mutation records were inspected. The later
-[run at `ca77d73`](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/49853219613) remains in progress. The packaging leak found by an advisory AEGIS runtime
+[run at `ca77d73`](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/49853219613) also passed 1,946 tests, the negative fixture and 76/76 general mutants; its [artifact hashes are indexed](../assurance/hosted-ci-ca77d73/README.md). The packaging leak found by an advisory AEGIS runtime
 reviewer was repaired and independently rechecked at `032560e`. See the
 [Crew advisory record](AEGIS_CREW_ADVISORY_2026-12-16.md). This paragraph
 supersedes the earlier local-only GitHub statements below; certification
