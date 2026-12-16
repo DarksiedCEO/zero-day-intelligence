@@ -16,6 +16,7 @@ from zero_day.forecast_book import (
     outcome_digest,
     validate_resolution,
 )
+from zero_day.isolated_adversary import IsolatedAdversary
 from zero_day.ledger import (
     MAX_PAYLOAD_BYTES,
     ORDER,
@@ -377,7 +378,13 @@ class SourceCompletion:
         )
         results = _candidate_results(score)
         access.check(Capability.CHALLENGE)
-        challenge = adversary(results, synthetic=True)
+        challenge = IsolatedAdversary(self._preparation._sandbox).challenge(
+            req.preparation.mission,
+            results,
+            principal=access.grants[Capability.CHALLENGE],
+            clock=access.clock.now,
+        )
+        access.check(Capability.CHALLENGE)
         access.check(Capability.ARBITRATE)
         decision = _Decision(experiment, challenge, arbitrate(results, challenge))
         expected = list(prefix)

@@ -28,8 +28,9 @@ from zero_day.forecast_book import (
     SubmissionAuthority,
     outcome_digest,
 )
+from zero_day.isolated_adversary import IsolatedAdversary
 from zero_day.isolated_synthesis import IsolatedSynthesizer
-from zero_day.isolation import SandboxRunner
+from zero_day.isolation import SandboxRunner, SandboxUnavailable, SandboxViolation
 from zero_day.ledger import ORDER, BudgetExhausted, MissionBusy, Stage
 from zero_day.phased_controller import PhaseDenied
 from zero_day.policy import Capability, PolicyDenied
@@ -289,6 +290,48 @@ def test_expired_grant_after_resolution_rolls_back(build, monkeypatch, cap):
     with pytest.raises(PolicyDenied):
         complete(lab)
     unchanged(lab)
+
+
+@pytest.mark.parametrize("failure", [SandboxUnavailable, SandboxViolation])
+def test_isolated_challenge_failure_rolls_back_and_exact_retry_succeeds(
+    build, monkeypatch, failure
+):
+    lab = build()
+    with monkeypatch.context() as patch:
+        def rejected(*_args, **_kwargs):
+            raise failure("synthetic challenge failure")
+
+        patch.setattr(IsolatedAdversary, "challenge", rejected)
+        with pytest.raises(failure):
+            complete(lab)
+    unchanged(lab)
+    with pytest.raises(PhaseDenied):
+        historical(lab)
+    packet = complete(lab)
+    assert packet.stage_history == (*ORDER, Stage.HELD)
+    assert complete(lab) == packet
+
+
+def test_challenge_session_expiry_after_isolated_worker_rolls_back(build, monkeypatch):
+    lab = build()
+    original = IsolatedAdversary.challenge
+    old = lab.grants[Capability.CHALLENGE]
+    expires = lab.clock[0] + timedelta(seconds=1)
+    lab.grants[Capability.CHALLENGE] = old.model_copy(update={"expires_at": expires})
+
+    def delayed(service, *args, **kwargs):
+        result = original(service, *args, **kwargs)
+        lab.clock[0] = expires
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(IsolatedAdversary, "challenge", delayed)
+        with pytest.raises(PolicyDenied, match="expired"):
+            complete(lab)
+    unchanged(lab)
+    lab.grants[Capability.CHALLENGE] = old
+    packet = complete(lab)
+    assert packet.stage_history == (*ORDER, Stage.HELD)
 
 
 @pytest.mark.parametrize("fault", ["past", "future", "sample", "retracted"])
