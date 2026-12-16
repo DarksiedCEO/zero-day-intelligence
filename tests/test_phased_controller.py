@@ -64,6 +64,14 @@ def test_definition_is_label_free_and_changes_with_preparation_content():
     assert "outcome" not in original.model_dump_json()
 
 
+@pytest.mark.parametrize("invalid", [-0.1, 1.1])
+def test_phased_preparation_rejects_out_of_range_observation_values(invalid):
+    value = request().model_dump()
+    value["observations"][0]["value"] = invalid
+    with pytest.raises(ValidationError):
+        api().PreparationRequest.model_validate(value)
+
+
 @pytest.mark.parametrize("fault", ["mission", "observation", "baseline", "extra"])
 def test_unchecked_nested_changes_are_revalidated(fault):
     module = api()

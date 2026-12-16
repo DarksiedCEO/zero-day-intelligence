@@ -525,6 +525,23 @@ def test_synthesis_has_durable_charge_before_dispatch(pg_config, monkeypatch):
     assert charged == [1] and len(calls) == 1
 
 
+def test_invalid_probability_is_denied_before_scout_and_stage(pg_config, monkeypatch):
+    api, request, grants, ledger, _, controller, _, calls, _ = make(pg_config, monkeypatch)
+    request = request.model_copy(
+        update={
+            "observations": (
+                request.observations[0].model_copy(update={"value": -0.1}),
+                *request.observations[1:],
+            )
+        }
+    )
+    with pytest.raises(api.PhaseDenied):
+        controller.prepare(request, principals=grants)
+    with pytest.raises(LedgerConflict, match="unknown mission"):
+        ledger.history(request.mission.tenant_id, request.mission.mission_id)
+    assert controller.last_cognitive_input == "" and not calls
+
+
 def test_future_observations_reject_before_any_new_work(pg_config, monkeypatch):
     api, request, grants, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
     request = request.model_copy(

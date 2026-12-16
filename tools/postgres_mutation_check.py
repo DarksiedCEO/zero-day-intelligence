@@ -1041,6 +1041,19 @@ _CURRENT_SOURCE_ANCHORS = {
 }
 
 _CURRENT_SOURCE_REPLACEMENTS = {
+    # The historical fault was an illicit Scout call during completion. The
+    # implementation now has only the isolated adapter, and completion has no
+    # OBSERVE grant; use the available grant to make the forbidden call attempt
+    # observable without turning the mutant into an undefined-name error.
+    "phase-completion-reruns-scout": (
+        "        self._validate_prefix(preparation, definition)\n",
+        "        self._validate_prefix(preparation, definition)\n"
+        "        IsolatedScout(self.sandbox).select(\n"
+        "            preparation.mission, preparation.observations,\n"
+        "            dispatch=(grants[Capability.EXPERIMENT], clock.now),\n"
+        "            expected_worker_sha256=scout_worker_sha256(),\n"
+        "        )\n",
+    ),
     "phase-post-scout-cutoff-ignored": (
         "        if now >= request.mission.cutoff:\n"
         "            return False\n"

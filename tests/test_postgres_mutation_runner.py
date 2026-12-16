@@ -943,3 +943,20 @@ def test_isolated_phased_scout_mutations_extend_exact_catalog_and_collect_detect
         )
         assert result.returncode == 0, result.stdout + result.stderr
         assert detector in result.stdout.splitlines()
+
+
+def test_completion_scout_mutant_rebases_to_real_isolated_dispatch(tmp_path):
+    module = load()
+    historical = next(
+        item for item in module.MUTATIONS if item.name == "phase-completion-reruns-scout"
+    )
+    assert "scout(preparation.observations" in historical.new
+    current = module.current_mutation(historical)
+    assert "IsolatedScout(self.sandbox).select(" in current.new
+    assert "scout(preparation.observations" not in current.new
+    source = Path(__file__).resolve().parents[1] / "src/zero_day/phased_controller.py"
+    assert source.read_text().count(current.old) == 1
+    target = tmp_path / "phased_controller.py"
+    target.write_text(source.read_text())
+    module.apply_patch(target, current.old, current.new)
+    compile(target.read_text(), str(target), "exec")

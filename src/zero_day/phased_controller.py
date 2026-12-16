@@ -134,6 +134,8 @@ class PreparationRequest(_Versioned):
         normalized = []
         for value in values:
             observation = _validated(Observation, value)
+            if not 0 <= observation.value <= 1:
+                raise ValueError("phased probability fixture value must lie in [0, 1]")
             fields = {name: getattr(observation, name) for name in Observation.model_fields}
             fields["observed_at"] = _utc(observation.observed_at)
             normalized.append(Observation.model_validate(fields))
