@@ -4,16 +4,17 @@ from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
+from types import ModuleType
 
 from psycopg import sql
 
 from zero_day.postgres import PostgresConfig
 
 ROOT = Path(__file__).resolve().parents[2]
-EXPECTED_SHA256 = "33f90001d86d921efadf494e1839202dbf9b29544ac0d6b45a77175d861b0324"
+EXPECTED_SHA256 = "5d5ce4da8bfea0c5c0c7cb8d7a4ea17dcdc73e2c4035b5ec18dc915c6095fd18"
 
 
-def _module(name: str, path: Path):
+def _module(name: str, path: Path) -> ModuleType:
     spec = importlib.util.spec_from_file_location(name, path)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
@@ -38,6 +39,14 @@ def _run(config: PostgresConfig) -> None:
             )
         )
     assert lineage.fingerprint(lineage.catalog(config)) != digest
+
+    # A schema-level grant changes who may resolve objects in this namespace.
+    # Catalog lineage must not report the same identity after that change.
+    after_column_change = lineage.fingerprint(lineage.catalog(config))
+    with config.connect() as db:
+        grant = sql.SQL("GRANT USAGE ON SCHEMA {} TO PUBLIC").format(sql.Identifier(lineage.SCHEMA))
+        db.execute(grant)
+    assert lineage.fingerprint(lineage.catalog(config)) != after_column_change
 
 
 def test_versioned_lab_catalog_detects_drift() -> None:

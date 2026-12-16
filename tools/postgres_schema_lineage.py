@@ -91,6 +91,11 @@ def install_current_lab_schema(config: PostgresConfig) -> None:
 def catalog(config: PostgresConfig) -> dict[str, object]:
     """Capture named definitions and fail if novel object kinds evade this baseline."""
     with config.connect() as db:
+        namespace = db.execute(
+            "SELECT n.nspname,pg_get_userbyid(n.nspowner),n.nspacl "
+            "FROM pg_namespace n WHERE n.nspname=%s",
+            (SCHEMA,),
+        ).fetchall()
         relations = db.execute(
             "SELECT c.relname,c.relkind,c.relpersistence,c.relrowsecurity,"
             "c.relforcerowsecurity,c.relhasrules,pg_get_userbyid(c.relowner),c.relacl "
@@ -134,6 +139,22 @@ def catalog(config: PostgresConfig) -> dict[str, object]:
             "WHERE n.nspname=%s ORDER BY p.proname",
             (SCHEMA,),
         ).fetchall()
+        policies = db.execute(
+            "SELECT c.relname,p.polname,p.polcmd,p.polpermissive,p.polroles,"
+            "pg_get_expr(p.polqual,p.polrelid),pg_get_expr(p.polwithcheck,p.polrelid) "
+            "FROM pg_policy p JOIN pg_class c ON c.oid=p.polrelid "
+            "JOIN pg_namespace n ON n.oid=c.relnamespace "
+            "WHERE n.nspname=%s ORDER BY c.relname,p.polname",
+            (SCHEMA,),
+        ).fetchall()
+        default_acls = db.execute(
+            "SELECT pg_get_userbyid(d.defaclrole),d.defaclobjtype,d.defaclacl "
+            "FROM pg_default_acl d JOIN pg_namespace n ON n.oid=d.defaclnamespace "
+            "WHERE n.nspname=%s ORDER BY d.defaclrole,d.defaclobjtype",
+            (SCHEMA,),
+        ).fetchall()
+    if len(namespace) != 1:
+        raise ValueError("laboratory namespace missing")
     if any(row[1] not in {"r", "i", "I"} for row in relations):
         raise ValueError("unsupported relation kind in laboratory baseline")
     tables = {row[0] for row in relations if row[1] == "r"}
@@ -141,12 +162,15 @@ def catalog(config: PostgresConfig) -> dict[str, object]:
         raise ValueError("laboratory table set differs from versioned baseline")
     return {
         "version": BASELINE_VERSION,
+        "namespace": namespace,
         "relations": relations,
         "columns": columns,
         "indexes": indexes,
         "constraints": constraints,
         "triggers": triggers,
         "functions": functions,
+        "policies": policies,
+        "default_acls": default_acls,
     }
 
 

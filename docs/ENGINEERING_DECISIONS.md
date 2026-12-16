@@ -1437,3 +1437,15 @@ at `1128a9b` schedules PostgreSQL after the core job with `needs` and uses
 `!cancelled()` so a core failure still allows PostgreSQL diagnostics. This
 scheduling change awaits a hosted run; the `8816bf1` overall workflow is not
 a pass.
+
+## D131 — Fingerprint schema-level access in the owned baseline
+
+The bounded AEGIS data role found that the fresh-catalog fingerprint omitted
+namespace ACLs, policies and default privileges while describing ACL coverage
+broadly. The collector now includes schema owner/ACL, policies and schema
+default privileges. An owned PostgreSQL negative control grants PUBLIC usage
+on the schema after a separate column drift and requires a second digest
+change. The observed fresh baseline digest is
+`5d5ce4da8bfea0c5c0c7cb8d7a4ea17dcdc73e2c4035b5ec18dc915c6095fd18`.
+The local test passed on Python 3.12 and 3.14. This remains a fresh-install
+laboratory baseline; versioned migrations and upgrade convergence remain open.

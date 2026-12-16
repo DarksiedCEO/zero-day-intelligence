@@ -5,12 +5,14 @@ The current runtime creates tables on first use in eight modules. This lab
 calls every initializer in dependency order against a fresh, owned PostgreSQL
 18.7 cluster, then fingerprints the catalog at a fixed schema name. The
 version-1 fingerprint is
-`33f90001d86d921efadf494e1839202dbf9b29544ac0d6b45a77175d861b0324`.
-The normalized snapshot captures relation kinds, persistence, ownership and
-ACLs; detailed columns; indexes; constraints; user triggers and functions.
+`5d5ce4da8bfea0c5c0c7cb8d7a4ea17dcdc73e2c4035b5ec18dc915c6095fd18`.
+The normalized snapshot captures schema owner and ACL, relation kinds,
+persistence, ownership and ACLs; detailed columns; indexes; constraints;
+user triggers, functions, policies and default privileges.
 It requires the exact
 set of 12 current tables. A deliberate `jobs` table column addition changes
-the fingerprint while leaving table names unchanged.
+the fingerprint while leaving table names unchanged. A separate schema
+`GRANT USAGE TO PUBLIC` also changes the fingerprint.
 
 | Initializer | Tables created in this laboratory |
 | --- | --- |
