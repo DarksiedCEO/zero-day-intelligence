@@ -32,7 +32,12 @@ specialist was dispatched or protected answer opened.
 
 The Zero-Day reviewer capsule has completed fixed public source-bound
 transport canaries with nine native startup checks and twenty actual scope
-checks. Its trusted parent established nonmutating host write-open baselines;
+checks. The later `900b18f` revision adds a Unix-domain socket denial canary
+under the worker's allowed scratch path, making ten native startup checks for
+current producer runs. The nine-check count above describes the earlier
+source-bound transport observation only.
+
+The trusted parent established nonmutating host write-open baselines;
 these include synthetic answer and credential decoys under the excluded tree.
 The sandboxed fixed reader was denied direct read and write-open access to
 both decoys and read and write-open access through a scratch symlink to the
