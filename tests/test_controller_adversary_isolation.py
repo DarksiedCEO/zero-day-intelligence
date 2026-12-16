@@ -11,7 +11,7 @@ from zero_day.contracts import Outcome
 from zero_day.controller import Controller, laboratory_principals
 from zero_day.fixtures import synthetic_fixture
 from zero_day.isolation import SandboxRunner, SandboxUnavailable
-from zero_day.ledger import Ledger
+from zero_day.ledger import Ledger, Stage
 from zero_day.policy import Capability
 from zero_day.primitives import PrimitiveError, adversary, synthesize
 
@@ -163,6 +163,55 @@ def test_interrupted_challenge_reservation_prevents_relaunch(
     assert packet.outcome is Outcome.FAILED and packet.reason == "abandoned_execution"
     assert _stages(controller, mission)[-1] == "FAILED"
     assert calls == 1
+
+
+@pytest.mark.parametrize("interrupted_stage", (Stage.ARBITRATED, Stage.HELD))
+def test_committed_challenge_replays_without_relaunch(
+    monkeypatch: pytest.MonkeyPatch, tmp_path, interrupted_stage: Stage
+) -> None:
+    controller, mission, observations, cases = _controller(monkeypatch, tmp_path)
+    grants = laboratory_principals(mission, now=mission.cutoff)
+    worker_calls = 0
+
+    class FirstChallenge:
+        def __init__(self, _sandbox):
+            pass
+
+        def challenge(self, _mission, results, *, principal, clock):
+            nonlocal worker_calls
+            worker_calls += 1
+            return adversary(results, synthetic=True)
+
+    monkeypatch.setattr(module, "IsolatedAdversary", FirstChallenge)
+    append = controller.ledger.append
+
+    def interrupt(tenant, mission_id, event_id, stage, payload):
+        if stage is interrupted_stage:
+            raise KeyboardInterrupt("controlled post-challenge interruption")
+        return append(tenant, mission_id, event_id, stage, payload)
+
+    monkeypatch.setattr(controller.ledger, "append", interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        controller.run(mission, observations, cases, principals=grants, now=mission.cutoff)
+    monkeypatch.setattr(controller.ledger, "append", append)
+    assert worker_calls == 1
+    assert not controller.ledger.has_pending(mission.tenant_id, mission.mission_id)
+    assert _stages(controller, mission)[-1] == (
+        "CHALLENGED" if interrupted_stage is Stage.ARBITRATED else "ARBITRATED"
+    )
+
+    class MustNotRelaunch:
+        def __init__(self, _sandbox):
+            pytest.fail("committed challenge must replay without a new worker")
+
+    monkeypatch.setattr(module, "IsolatedAdversary", MustNotRelaunch)
+    resumed = controller.run(mission, observations, cases, principals=grants, now=mission.cutoff)
+    assert resumed.outcome is Outcome.HELD, (resumed.reason, _stages(controller, mission))
+    assert _stages(controller, mission) == (
+        "STARTED", "SCOUTED", "SYNTHESIZED", "EXPERIMENTED",
+        "CHALLENGED", "ARBITRATED", "HELD",
+    )
+    assert worker_calls == 1
 
 
 def test_extra_challenge_authority_is_denied_before_worker_launch(

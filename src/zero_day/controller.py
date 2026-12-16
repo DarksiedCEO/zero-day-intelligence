@@ -28,7 +28,7 @@ from zero_day.ledger import (
     canonical,
 )
 from zero_day.policy import Capability, PolicyDenied, Principal, authorize
-from zero_day.primitives import CandidateResult, arbitrate, experiment, scout
+from zero_day.primitives import CandidateResult, ChallengeResult, arbitrate, experiment, scout
 from zero_day.registry import registry_digest
 
 LOGGER = logging.getLogger(__name__)
@@ -300,23 +300,36 @@ class Controller:
                 Stage.EXPERIMENTED, {"results": [item.model_dump(mode="json") for item in results]}
             )
             self.ledger.ensure_capacity(mission.tenant_id, mission.mission_id, "challenged")
-            challenge_principal = current_principal(Capability.CHALLENGE)
-            authorize(challenge_principal, mission, Capability.CHALLENGE, current_time())
-            self.ledger.reserve_execution(
-                mission.tenant_id, mission.mission_id, "challenged", Stage.CHALLENGED
-            )
-            challenges = IsolatedAdversary(self.sandbox).challenge(
-                mission,
-                results,
-                principal=challenge_principal,
-                clock=current_time,
-            )
-            authorize(
-                current_principal(Capability.CHALLENGE),
-                mission,
-                Capability.CHALLENGE,
-                current_time(),
-            )
+            if Stage.CHALLENGED in saved:
+                # This event already passed the isolated worker boundary.
+                # Reconstruct the typed result; arbitrate() rechecks it against
+                # the deterministic trusted computation before disposition.
+                saved_concerns = saved[Stage.CHALLENGED]["concerns"]
+                if type(saved_concerns) is not list or any(
+                    type(item) is not str for item in saved_concerns
+                ):
+                    raise LedgerCorruption("invalid committed challenge")
+                challenges = ChallengeResult.model_validate(
+                    {"concerns": tuple(saved_concerns), "candidate_count": len(results)}
+                )
+            else:
+                challenge_principal = current_principal(Capability.CHALLENGE)
+                authorize(challenge_principal, mission, Capability.CHALLENGE, current_time())
+                self.ledger.reserve_execution(
+                    mission.tenant_id, mission.mission_id, "challenged", Stage.CHALLENGED
+                )
+                challenges = IsolatedAdversary(self.sandbox).challenge(
+                    mission,
+                    results,
+                    principal=challenge_principal,
+                    clock=current_time,
+                )
+                authorize(
+                    current_principal(Capability.CHALLENGE),
+                    mission,
+                    Capability.CHALLENGE,
+                    current_time(),
+                )
             concerns = challenges.concerns
             record(Stage.CHALLENGED, {"concerns": list(concerns)})
             self.ledger.ensure_capacity(mission.tenant_id, mission.mission_id, "arbitrated")
