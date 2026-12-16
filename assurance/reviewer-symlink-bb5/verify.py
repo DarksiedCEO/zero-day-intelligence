@@ -11,6 +11,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+# The receipts record the producer checkout, not the later verifier checkout.
+# Keep its exact historical path fixed while Git tree validation uses ROOT.
+PRODUCER_ROOT = Path("/Users/andrelove/Documents/ChatGPT/Z Best Media V2/zero-day-intelligence")
 COMMIT = "bb54d5a92652161386b46c9fe7b1b3bdbe123696"
 TREE = "6ab7e893c4b45674a66ee21999516ee9bb89b81e"
 AEGIS = "7085b69661fb7e83557f74e0a75b74c7ca9e8e6a"
@@ -144,6 +147,8 @@ def verify() -> dict[str, object]:
         )
         scope = receipt["scope_control"]["checks"]
         public_aegis = str(Path(receipt["source"]["repository"]) / "crew/CREW.md")
+        executable = Path(operator["source_binding"]["installed"]["executable"])
+        producer_doc = str(PRODUCER_ROOT / "docs/GENESIS_MISSION.md")
         require(
             set(scope) == SCOPE
             and scope["deny-checkout-read"] is True
@@ -154,9 +159,13 @@ def verify() -> dict[str, object]:
             and scope["deny-checkout-symlink-write-open"] is True
             and scope["deny-aegis-symlink-read"] is True
             and all(value is True for value in scope.values())
-            and receipt["policy"]["write_open_host_baselines"] == [
-                str(ROOT / "docs/GENESIS_MISSION.md"), public_aegis,
-            ]
+            and executable.is_absolute()
+            and executable.parent.name == "bin"
+            and executable.parent.parent.name in {".venv", ".venv314"}
+            and executable.parent.parent.parent == PRODUCER_ROOT
+            and receipt["scope_command"]["argv"][0] == str(executable)
+            and receipt["policy"]["write_open_host_baselines"] == [producer_doc, public_aegis]
+            and receipt["scope_command"]["argv"][7] == producer_doc
             and receipt["policy"]["excluded_aegis_source_read_probe"] == public_aegis
             and receipt["scope_command"]["argv"][8] == public_aegis
             and public_aegis not in receipt["scope_command"]["read_roots"],
