@@ -1416,3 +1416,24 @@ roles were uncalibrated. Their static findings can drive fixes, including
 the missing archive-utility hash check, but cannot certify this builder's
 implementation. The pinned AEGIS repository and independent signer remain
 outside this worktree's authority.
+
+## D129 — Resume committed legacy Adversary stages without new worker execution
+
+A bounded AEGIS reliability reproduction found that an interruption after
+CHALLENGED or ARBITRATED committed caused the legacy Controller to append a
+conflicting stage and fail. The Controller now reads the committed challenge,
+validates its typed concerns and recomputes the deterministic trusted
+arbitration before completing replay. It does not relaunch the isolated
+Adversary for those stages. The builder's full 1,964-test Python 3.12 suite
+passed at `168b116`; the advisory reliability role reproduced both repair
+paths with builder-supplied dependencies. A true SIGKILL, protected-test
+approval and independent custody remain open.
+
+## D130 — Serialize hosted PostgreSQL integration after core checks
+
+At `8816bf1`, the hosted core job passed 1,951 tests and 76/76 mutations,
+but the PostgreSQL job was canceled while queued for 15 minutes. The workflow
+at `1128a9b` schedules PostgreSQL after the core job with `needs` and uses
+`!cancelled()` so a core failure still allows PostgreSQL diagnostics. This
+scheduling change awaits a hosted run; the `8816bf1` overall workflow is not
+a pass.
