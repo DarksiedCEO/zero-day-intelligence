@@ -3,42 +3,40 @@
 **Status: HELD. Production: NOT_CERTIFIED.** This is an assignment and evidence
 index, not a verdict. Do not promote builder results to independent assurance.
 
-## Current December 13 source-bound checkpoint
+## Current December 16 source-bound checkpoint
 
 The latest tested implementation source is
-`9fd276448011d9d02296376d16e1a4179260c626`, tree
-`361ebc20bcdbd41fa927814acbb2fc96ea476fd8`.
-The local fixed profiles passed 1,941 unit and 610 selected PostgreSQL tests
+`da9b63b96cd52e15776d237c4426f3d2ab15bc7c`, tree
+`8f6994469c8d167f8d71e093f1d59129bca9e236`.
+The local fixed profiles passed 1,945 unit and 610 selected PostgreSQL tests
 on each of Python 3.12 and 3.14, with zero failures/errors/skips; 76/76
-general and 102/102 PostgreSQL planted defects were caught. The separate
-phased-controller suite passed 61 tests on each interpreter. Ruff and mypy
-passed. The exact [builder evidence index](../assurance/phased-synthesis-cutoff-9fd2764/README.md)
+general and 104/104 PostgreSQL planted defects were caught. The separate
+phased-controller and contract suites passed 106 tests on each interpreter.
+Ruff and mypy passed. The exact [builder evidence index](../assurance/phased-isolated-scout-da9b63b/README.md)
 records the artifact hashes and a verified local restore bundle. The
-phased Scout and Synthesizer paths recheck cutoff before staging. The data-only Scout
+phased Scout and Synthesizer paths recheck cutoff before staging; phased Scout
+now uses the bounded isolated metadata adapter. The data-only Scout
 contract and static pinned AEGIS 22-role grant inventory do
 not activate specialists. The installed hook observation does not prove
 reviewer isolation. The [nine-row MVP matrix](MVP_ACCEPTANCE_MATRIX_2026-12-13.md)
 still counts four builder demonstrations, two partial requirements and three
 unmet requirements. Real licensed data, independent reviewer and holdout
-custody, actual AEGIS Crew and Red Team dispatch, a distinct signer and
-hosted CI remain open. GitHub was not contacted in this checkpoint.
+custody, qualified full AEGIS Crew and Red Team dispatch, a distinct signer and
+hosted CI remain open. Read-only GitHub visibility and branch checks occurred;
+this checkpoint has not been pushed yet.
 
-## Next authorized local engineering slice
+## Completed local engineering slice
 
-The phased controller still calls Scout in-process during preparation.
-Route that path through the existing isolated Scout adapter with a current
-worker-byte digest and native sandbox policy, and bind the worker digest
-into the phased definition and replay contract. Require an explicit HELD
-or FAILED result without `SCOUTED` when the sandbox is unavailable, worker
-bytes change, output validation fails or the cutoff is crossed. Verify the
-new negative controls with the full phased PostgreSQL suite, both fixed
-Python profiles and a targeted planted defect at a clean commit. This
-would remain an unqualified local laboratory dispatch, not activation of
-the proposed 26 specialists or independent AEGIS assurance.
-Changing the phased definition digest is an intentional replay-contract
-boundary: previously recorded STARTED and SCOUTED prefixes must be rejected
-or migrated explicitly. Test that sandbox and worker failures release or
-reconcile pending execution reservations without skipping required gates.
+The phased controller now routes Scout through the isolated metadata adapter.
+The current worker digest is bound to the definition and replay contract.
+Sandbox, worker, authority and cutoff failures are tested without a false
+`SCOUTED` stage. The separate phased suites and two planted defects cover
+these paths at `da9b63b`. This remains an unqualified local laboratory
+dispatch. The changed definition digest is an intentional replay boundary;
+previously recorded prefixes require explicit migration if cross-revision
+replay becomes a product requirement. Version 2 public-synthetic input now
+rejects out-of-range probabilities before mission registration; this is a
+documented invalid-input tightening, not a claim of historical compatibility.
 
 ## Current December 13 local-only update
 
