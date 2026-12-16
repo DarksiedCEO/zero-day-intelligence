@@ -38,8 +38,10 @@ compares canonical full-row content digests and exact row counts before and
 after two current initializer passes. The test reopens the complete schema
 and compares its catalog with a fresh current installation. The bounded test
 passed on local Python 3.12 and 3.14. This is representative retention for
-one pinned history, not a versioned migration system or a rollback test. A
-companion regression found and repaired a
+one pinned history, not a versioned migration system or a rollback test. An
+owned negative control changes a mission's definition and removes a job; the
+digest and count checks must detect both changes. A companion regression found
+and repaired a
 forecast-book trigger inventory that had omitted the source admission FK
 triggers on complete-schema reopen.
 

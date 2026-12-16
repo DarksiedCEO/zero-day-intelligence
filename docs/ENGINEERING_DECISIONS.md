@@ -1532,5 +1532,8 @@ The pinned old runtime now writes one `missions`, `events`, `pending`, and
 checks exact counts and canonical full-row content SHA-256 digests before
 and after two current initializer passes, then still compares upgraded and
 fresh catalog fingerprints. Focused owned tests passed on Python 3.12 and
-3.14. This is one representative old revision and four tables; a versioned
-production migration system, wider data retention and rollback remain open.
+3.14. A second owned test changes one retained mission value and deletes the
+retained job, requiring the digest and count detectors to react. Both focused
+tests passed on each interpreter. This is one representative old revision and
+four tables; a versioned production migration system, wider data retention
+and rollback remain open.

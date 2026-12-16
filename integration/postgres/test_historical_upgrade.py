@@ -6,6 +6,9 @@ import importlib.util
 from pathlib import Path
 from types import ModuleType
 
+import pytest
+from psycopg import sql
+
 from zero_day.postgres import PostgresConfig
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -66,3 +69,39 @@ def test_historical_additive_upgrade_preserves_seeded_rows_and_matches_fresh_cat
         fresh = lineage.catalog(session.config)
         assert lineage.fingerprint(fresh) == upgraded_digest
         assert fresh == upgraded
+
+
+def test_historical_row_digest_detects_changed_content_and_missing_row() -> None:
+    lab = _module("historical_digest_pg_lab", ROOT / "tools/postgres_lab.py")
+    upgrade = _module("historical_digest_runner", ROOT / "tools/postgres_upgrade_lab.py")
+    pg_bin = lab.validate_server_binaries(ROOT / "artifacts/postgres-lab/install/bin")
+    with lab.owned_postgres_session(
+        pg_bin, artifact_root=ROOT / "artifacts/postgres-historical-digest"
+    ) as session:
+        config = session.config
+        upgrade.install_historical_schema(
+            config, artifact_root=ROOT / "artifacts/postgres-historical-digest"
+        )
+        before = upgrade.historical_row_digests(config)
+        with config.connect() as db:
+            changed = db.execute(
+                sql.SQL("UPDATE {} SET definition=%s WHERE tenant=%s AND mission=%s").format(
+                    sql.Identifier(upgrade.SCHEMA, "missions")
+                ),
+                ("b" * 64, upgrade.TENANT, upgrade.MISSION),
+            )
+            assert changed.rowcount == 1
+        after = upgrade.historical_row_digests(config)
+        assert after["missions"] != before["missions"]
+        assert all(after[name] == before[name] for name in ("events", "pending", "jobs"))
+
+        with config.connect() as db:
+            deleted = db.execute(
+                sql.SQL("DELETE FROM {} WHERE tenant=%s AND mission=%s").format(
+                    sql.Identifier(upgrade.SCHEMA, "jobs")
+                ),
+                (upgrade.TENANT, upgrade.MISSION),
+            )
+            assert deleted.rowcount == 1
+        with pytest.raises(RuntimeError, match="historical jobs row count changed"):
+            upgrade.historical_row_digests(config)
