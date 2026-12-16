@@ -179,6 +179,41 @@ def _column_signature(config: PostgresConfig, schema: str) -> tuple[tuple[object
         )
 
 
+def _catalog_signature(
+    config: PostgresConfig, schema: str
+) -> tuple[tuple[tuple[object, ...], ...], ...]:
+    """Compare logical relation, index and constraint definitions, not OIDs."""
+    with config.connect() as db:
+        relations = tuple(
+            db.execute(
+                "SELECT c.relname, c.relkind FROM pg_class AS c "
+                "JOIN pg_namespace AS n ON n.oid=c.relnamespace "
+                "WHERE n.nspname=%s AND c.relkind IN ('r','p','i','I','S') "
+                "ORDER BY c.relkind, c.relname",
+                (schema,),
+            ).fetchall()
+        )
+        indexes = tuple(
+            db.execute(
+                "SELECT c.relname, pg_get_indexdef(c.oid) FROM pg_class AS c "
+                "JOIN pg_namespace AS n ON n.oid=c.relnamespace "
+                "WHERE n.nspname=%s AND c.relkind IN ('i','I') ORDER BY c.relname",
+                (schema,),
+            ).fetchall()
+        )
+        constraints = tuple(
+            db.execute(
+                "SELECT t.relname, c.conname, c.contype, pg_get_constraintdef(c.oid) "
+                "FROM pg_constraint AS c JOIN pg_class AS t ON t.oid=c.conrelid "
+                "JOIN pg_namespace AS n ON n.oid=t.relnamespace "
+                "WHERE n.nspname=%s ORDER BY t.relname, c.conname, c.contype",
+                (schema,),
+            ).fetchall()
+        )
+    assert not any(kind == "S" for _, kind in relations), "sequence state needs a new control"
+    return relations, indexes, constraints
+
+
 def _rehearse(pg_config: PostgresConfig) -> None:
     root = Path(__file__).resolve().parents[2]
     pg_bin = Path(
@@ -261,6 +296,8 @@ def _rehearse(pg_config: PostgresConfig) -> None:
     before_hashes = _row_digests(before)
     before_columns = _column_signature(pg_config, schema)
     assert before_columns
+    before_catalog = _catalog_signature(pg_config, schema)
+    assert before_catalog[1] and before_catalog[2]
 
     owned_root = root / "artifacts/postgres-restore"
     owned_root.mkdir(parents=True, exist_ok=True)
@@ -298,6 +335,7 @@ def _rehearse(pg_config: PostgresConfig) -> None:
             after = _schema_rows(target, schema)
             assert after == before and _row_digests(after) == before_hashes
             assert _column_signature(target, schema) == before_columns
+            assert _catalog_signature(target, schema) == before_catalog
             recovered = controller(target)
             assert recovered.complete(completion, principals=grants) == packet
             assert recovered.complete(completion, principals=grants) == packet
