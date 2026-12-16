@@ -29,8 +29,14 @@ disposable export and killed a removed-transaction mutant, but used
 builder-supplied binaries and held the gate.
 
 Hosted CI's default pytest command collects `tests/`, not this `integration/`
-test. A hosted restore result must be added before claiming hosted coverage.
-Neither local execution nor these bounded Crew reviews certify the product.
+test. A separate job is required for hosted integration coverage. Neither
+local execution nor these bounded Crew reviews certify the product.
+
+The subsequent [hosted PostgreSQL job at `9d5d2c2`](../assurance/hosted-pg-restore-9d5d2c2/README.md)
+did explicitly execute the owned restore case: 1/1 passed with retained JUnit
+and build evidence. Later `8816bf1` adds archive-utility hash checks and a
+12-table schema baseline; its hosted checks are pending. The default core
+pytest collection still remains separate from the explicit integration job.
 
 AEGIS test verification at `2baecc1e5577a7a3a7184f7a797e51f0dd8a5bc6`
 confirmed that collection gap from the tracked workflow and pytest setting.
