@@ -30,7 +30,7 @@ output-limit termination kill that group. The child receives a minimal environme
 without inherited provider tokens, SSH variables, Python paths or other secrets;
 stdin is closed. The bootstrap lowers hard CPU, descriptor (64), and core (0)
 and per-file size (8 MiB) limits before replacing itself with the requested executable. Network operations,
-including loopback connections, are denied.
+including loopback and Unix-domain socket connections, are denied by the tested local policy.
 
 The parent measures resident memory through macOS `proc_pid_rusage` every polling
 iteration (10ms selector polling plus bounded scans and host scheduling), stopping workers
@@ -63,7 +63,9 @@ with suitable remaining space and keep restricted lab assignments short.
 `passed` property. It requires supplied canaries to exist, creates synthetic
 credential/answer canaries outside the write root, proves an authorized Python
 command actually executes, tests denied reads and outside writes, and tests
-connection denial against a real harmless listener. Negative checks require a
+connection denial against real harmless loopback and Unix-domain listeners.
+The Unix socket is inside the child's authorized scratch path, and the parent
+confirms it is reachable before requiring the child to be denied. Negative checks require a
 `PermissionError`, not merely a nonzero exit. Backend failure raises rather than
 being misreported as a successful denial. Callers must require `report.passed`
 before dispatch. The report does not certify the system.

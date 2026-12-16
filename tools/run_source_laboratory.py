@@ -225,6 +225,7 @@ def validate_worker(
     kind: str,
     *,
     require_spawn: bool = True,
+    require_unix_socket: bool = True,
 ) -> None:
     require(
         len(capture["startups"]) == len(capture["workers"]) == 1,
@@ -244,7 +245,7 @@ def validate_worker(
             *(("deny-process-spawn",) if require_spawn else ()),
             "deny-outside-write",
             "deny-loopback-network",
-            "deny-unix-socket",
+            *(("deny-unix-socket",) if require_unix_socket else ()),
         }
         <= names,
         "required startup controls missing",

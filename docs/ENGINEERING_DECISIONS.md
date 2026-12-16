@@ -1449,3 +1449,46 @@ change. The observed fresh baseline digest is
 `5d5ce4da8bfea0c5c0c7cb8d7a4ea17dcdc73e2c4035b5ec18dc915c6095fd18`.
 The local test passed on Python 3.12 and 3.14. This remains a fresh-install
 laboratory baseline; versioned migrations and upgrade convergence remain open.
+
+## D132 — Probe Unix socket denial under the worker's allowed path
+
+The existing Seatbelt profile denied network operations but startup proof only
+exercised loopback TCP. At `900b18f`, self-test now binds a harmless Unix-domain
+listener under the worker's allowed scratch directory, proves parent
+reachability, then requires the sandboxed child connect to fail with
+`PermissionError`. This tests the active policy rather than relying on an
+excluded filesystem path. Local isolation tests passed 29/29 on Python 3.12
+and 3.14; bounded AEGIS security and test-verification roles reproduced the
+probe and killed a false-success mutation. Neither role was calibrated or held
+independent dependency custody. This local control does not establish
+independently owned hidden holdouts.
+
+## D133 — Rehearse one pinned additive PostgreSQL upgrade
+
+The owned historical test at `95997a7` exports source from commit
+`2118714db631a3a8ebf912f8d45dc6600b44502f` and tree
+`16d7257c208739516c8baaad1a1cb591d88bad49`, initializes its 11-table
+schema in a separate process, retains one mission row, and runs the current
+12-table initializers twice. It compares the complete catalog with a fresh
+current installation and verifies the row survived. That rehearsal exposed
+that the current forecast-book validator omitted the source-admission foreign
+key triggers on complete-schema reopen. The validator now accounts for all
+three admission relations and still rejects extra triggers. Focused forecast
+and schema tests passed 60/60 on both local Python versions; the expanded
+owned restore/lineage/upgrade selection passed 4/4 on each. The hosted
+PostgreSQL job fetches full Git history for the pinned historical object and
+collects the new case explicitly. General versioned migrations, rollback and
+production upgrade compatibility remain open.
+
+## D134 — Bind archived startup proof requirements to source ancestry
+
+The new Unix socket canary caused the source evidence auditor to reject
+retained packets produced before its introduction. The auditor now verifies
+the packet's exact source commit and tree, then uses Git ancestry from
+`900b18f8275a0143f53a89cbed88ed4404a68004` to require the Unix proof
+for current and descendant producers. Historical producers retain their
+original startup contract. The current producer and compact projection still
+require the Unix check by default. All 117 archived verifier commands named
+by the workflow passed after this change, and 79 focused source evidence and
+CLI tests passed. This is compatibility for authenticated historical evidence,
+not a waiver for new packets.

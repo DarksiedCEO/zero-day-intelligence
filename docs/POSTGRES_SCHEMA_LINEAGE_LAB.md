@@ -27,8 +27,19 @@ the fingerprint while leaving table names unchanged. A separate schema
 
 The [catalog collector](../tools/postgres_schema_lineage.py) and
 [owned-cluster test](../integration/postgres/test_schema_lineage.py) establish
-only this fresh-install baseline. There are no tracked versioned migration
-scripts, no prior-release upgrade rehearsal, and no production migration or
-rollback contract. `_genesis_owner.version=1` is an ownership marker format,
-not a migration revision. The result must not be used as proof of upgrade
-compatibility, release safety or certification.
+this fresh-install baseline. At `95997a7`, a separate
+[owned historical rehearsal](../integration/postgres/test_historical_upgrade.py)
+loads pinned commit `2118714db631a3a8ebf912f8d45dc6600b44502f` (tree
+`16d7257c208739516c8baaad1a1cb591d88bad49`) in a separate interpreter,
+retains one mission row in its 11-table schema, then runs current constructors
+to add the twelfth table. It reopens the complete schema and compares the
+resulting catalog with a fresh current installation. The bounded test passed
+on local Python 3.12 and 3.14. A companion regression found and repaired a
+forecast-book trigger inventory that had omitted the source admission FK
+triggers on complete-schema reopen.
+
+There are still no tracked versioned migration scripts, general prior-release
+matrix, or production migration and rollback contract. `_genesis_owner.version=1`
+is an ownership marker format, not a migration revision. This one additive
+rehearsal does not establish general upgrade compatibility, release safety or
+certification.

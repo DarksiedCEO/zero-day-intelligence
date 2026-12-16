@@ -350,7 +350,8 @@ def compact_data():
     previous = summary["started_at"]
     for i, r in enumerate(records):
         projected = auditor.compact.project(
-            r, i, r["fixture"], require_spawn=False, legacy_definition=True
+            r, i, r["fixture"], require_spawn=False, legacy_definition=True,
+            require_unix_socket=False,
         )
         observed = r["completed_at"]
         entry = (

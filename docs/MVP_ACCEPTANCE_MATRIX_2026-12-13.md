@@ -29,8 +29,11 @@ The repaired full local Python 3.12 unit suite passed 1,964/1,964. The
 reproduced rollback and contention in a bounded scope and retained the
 independent-assurance hold.
 The [fresh PostgreSQL schema baseline](POSTGRES_SCHEMA_LINEAGE_LAB.md)
-fingerprints 12 current tables and detects deliberate column drift, but
-versioned migrations and prior-release upgrade tests do not exist. The
+fingerprints 12 current tables and detects deliberate column and schema ACL
+drift. One [pinned historical upgrade rehearsal](POSTGRES_SCHEMA_LINEAGE_LAB.md)
+preserves a mission row while converging an 11-table schema to the fresh
+12-table catalog. Versioned production migrations, rollback and a general
+prior-release upgrade matrix do not exist. The
 [bounded Crew advisory](AEGIS_POSTGRES_CI_ADVISORY_2026-12-16.md) retains the
 data, supply-chain and test-integrity holds.
 

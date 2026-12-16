@@ -68,6 +68,7 @@ from zero_day.source_import import parse_source  # noqa: E402
 
 MAX_LINE = 1024 * 1024
 SPAWN_PROOF_COMMIT = "66313943e1b2317411dfab98cf6440ebfdc13916"
+UNIX_PROOF_COMMIT = "900b18f8275a0143f53a89cbed88ed4404a68004"
 # This exact registry definition is present at the historical producer pins.
 # Its field values are fixed below; the artifact hashes come from each pin's
 # Git blobs. A changed registry definition requires explicit auditor support,
@@ -292,7 +293,7 @@ def pinned_registry_digest(runtime: dict[str, str]) -> str:
     )
 
 
-def source_identity(s: dict[str, Any], commit: str, tree: str) -> tuple[str, str, str, bool]:
+def source_identity(s: dict[str, Any], commit: str, tree: str) -> tuple[str, str, str, bool, bool]:
     git = GitReader(ROOT)
     for oid in (commit, tree):
         hexadecimal(oid, base.HEX40)
@@ -352,6 +353,9 @@ def source_identity(s: dict[str, Any], commit: str, tree: str) -> tuple[str, str
     spawn_required = (
         git.git("merge-base", SPAWN_PROOF_COMMIT, commit).decode().strip() == SPAWN_PROOF_COMMIT
     )
+    unix_required = (
+        git.git("merge-base", UNIX_PROOF_COMMIT, commit).decode().strip() == UNIX_PROOF_COMMIT
+    )
     require(hexadecimal(source["interpreter_sha256"]) == installed["executable_sha256"])
     require(
         Path(source["interpreter"]).is_absolute() and Path(installed["executable"]).is_absolute()
@@ -368,7 +372,10 @@ def source_identity(s: dict[str, Any], commit: str, tree: str) -> tuple[str, str
         / "site-packages"
         / "zero_day"
     )
-    return "CPython-" + version, code, pinned_registry_digest(runtime), spawn_required
+    return (
+        "CPython-" + version, code, pinned_registry_digest(runtime),
+        spawn_required, unix_required,
+    )
 
 
 @contextmanager
@@ -466,13 +473,18 @@ def worker_sources(
     events: list[Event],
     sampled: bool,
     spawn_required: bool,
+    unix_required: bool,
 ) -> tuple[datetime, str]:
     capture = r["worker_capture"]
-    finite.validate_worker(capture, prep, frozen, r["fixture"], require_spawn=spawn_required)
+    finite.validate_worker(
+        capture, prep, frozen, r["fixture"],
+        require_spawn=spawn_required, require_unix_socket=unix_required,
+    )
     finite.validate_checkpoint_worker(capture, events)
     checks = capture["startups"][0]["checks"]
     require(
-        len(checks) == (8 if spawn_required else 7) and all(c["passed"] is True for c in checks)
+        len(checks) == 7 + int(spawn_required) + int(unix_required)
+        and all(c["passed"] is True for c in checks)
     )
     worker = capture["workers"][0]
     require(integer(worker["result"]["returncode"]) == 0)
@@ -548,6 +560,7 @@ def verify_cycle(
     installed_exe: str,
     schema: str | None,
     spawn_required: bool,
+    unix_required: bool,
     queued: bool = False,
     scout_worker_sha256: str | None = None,
 ) -> tuple[datetime, datetime, EvidenceScope]:
@@ -681,7 +694,9 @@ def verify_cycle(
     require(
         _read_tail(events, definition, ready.admission).experiment.evaluation == packet.evaluation
     )
-    start, source_hash = worker_sources(r, prep, frozen, events, sampled, spawn_required)
+    start, source_hash = worker_sources(
+        r, prep, frozen, events, sampled, spawn_required, unix_required
+    )
     worker_argv = r["worker_capture"]["workers"][0]["argv"]
     require(
         len(worker_argv) == 4
@@ -828,7 +843,7 @@ def audit(bundle: Path, expected_commit: str, expected_tree: str) -> dict[str, A
             soak, started, finished, queued = run_profile(s)
             require(heartbeat["attempts"] == cycles * (2 if soak else 1))
             stage = "source"
-            runtime, code, registry, spawn_required = source_identity(
+            runtime, code, registry, spawn_required, unix_required = source_identity(
                 s, expected_commit, expected_tree
             )
             # source_identity has just matched this installed inventory to
@@ -875,6 +890,7 @@ def audit(bundle: Path, expected_commit: str, expected_tree: str) -> dict[str, A
                         s["installed"]["executable"],
                         s["schema"] if soak else None,
                         spawn_required,
+                        unix_required,
                         queued,
                         scout_sha256,
                     )

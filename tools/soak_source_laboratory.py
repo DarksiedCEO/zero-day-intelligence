@@ -154,7 +154,7 @@ def source_array_digest(
 
 def project(
     record: dict[str, Any], index: int, kind: str, *, require_spawn: bool = True,
-    legacy_definition: bool = False,
+    legacy_definition: bool = False, require_unix_socket: bool = True,
 ) -> dict[str, Any]:
     """Audit the export boundary after the canonical finite case ran and reopened its mission."""
     prep = SourcePreparationRequest.model_validate_json(canonical(record["preparation"]))
@@ -225,7 +225,8 @@ def project(
     _validate_checkpoint(prep, packet.definition_sha256, events[2], ready.admission)
     require(events[2].sha256 == packet.checkpoint_sha256, "source checkpoint head differs")
     finite.validate_worker(
-        record["worker_capture"], prep, frozen, kind, require_spawn=require_spawn
+        record["worker_capture"], prep, frozen, kind,
+        require_spawn=require_spawn, require_unix_socket=require_unix_socket,
     )
     finite.validate_checkpoint_worker(record["worker_capture"], events)
     worker = record["worker_capture"]["workers"][0]
