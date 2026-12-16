@@ -31,15 +31,18 @@ def canonical(value: object) -> bytes:
     return (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
-def semantic_tamper(directory: Path) -> None:
-    """Recompute all byte bindings while forging one failed scope control."""
+def semantic_tamper(directory: Path, *, path: bool = False) -> None:
+    """Recompute byte bindings after forging a scope result or command path."""
     archive_path = directory / "raw.zip"
     with zipfile.ZipFile(archive_path) as archive:
         records = {name: archive.read(name) for name in archive.namelist()}
     receipt_name = "312-a/receipt.json"
     operator_name = "312-a/operator.json"
     receipt = json.loads(records[receipt_name])
-    receipt["scope_control"]["checks"]["deny-aegis-source-write-open"] = False
+    if path:
+        receipt["scope_command"]["argv"][7] += ".wrong"
+    else:
+        receipt["scope_control"]["checks"]["deny-aegis-source-write-open"] = False
     records[receipt_name] = canonical(receipt)
     operator = json.loads(records[operator_name])
     operator["receipt_sha256"] = digest(records[receipt_name])
@@ -82,7 +85,13 @@ def main() -> None:
         result = rejected(destination)
         if result.returncode == 0 or "worker scope proof differs" not in result.stderr:
             raise AssertionError("rebound failed scope control was not rejected semantically")
-    print("untampered copy accepted; 3/3 negative controls rejected")
+        shutil.copy2(HERE / "raw.zip", archive)
+        manifest.write_bytes(original)
+        semantic_tamper(destination, path=True)
+        result = rejected(destination)
+        if result.returncode == 0 or "worker scope proof differs" not in result.stderr:
+            raise AssertionError("rebound producer command path was not rejected semantically")
+    print("untampered copy accepted; 4/4 negative controls rejected")
 
 
 if __name__ == "__main__":

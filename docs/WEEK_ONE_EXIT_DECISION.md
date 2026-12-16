@@ -15,6 +15,12 @@ not lift the independent assurance, provider/data or certification holds.
 The [Dec 13 MVP matrix](MVP_ACCEPTANCE_MATRIX_2026-12-13.md) and
 [latest source-bound builder evidence](../assurance/phased-isolated-scout-da9b63b/README.md)
 supersede the historical test counts below while retaining this held decision.
+The [December 16 Crew advisory](AEGIS_CREW_ADVISORY_2026-12-16.md) records
+bounded specialist checks and the package repair. GitHub Actions has now
+started executing branch runs; the `cf17713` run failed on a historical
+verifier path check, and a corrected run is pending. This supersedes the
+earlier billing-blocked CI step below. Neither a local nor hosted run is an
+independent certification.
 
 | Mission acceptance criterion | Current disposition | Evidence or next required action |
 | --- | --- | --- |

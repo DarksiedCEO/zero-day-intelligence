@@ -43,6 +43,8 @@ def semantic_tamper(directory: Path, *, kind: str) -> None:
         receipt["staging_cleanup_confirmed"] = False
     elif kind == "scope":
         receipt["scope_control"]["checks"]["deny-aegis-source-write-open"] = False
+    elif kind == "path":
+        receipt["scope_command"]["argv"][7] += ".wrong"
     elif kind == "symlink":
         receipt["scope_control"]["checks"]["deny-aegis-symlink-read"] = False
     elif kind == "identity":
@@ -123,7 +125,13 @@ def main() -> None:
         result = rejected(destination)
         if result.returncode == 0 or "scope process identity differs" not in result.stderr:
             raise AssertionError("rebound process identity mismatch was not rejected")
-    print("untampered copy accepted; 8/8 negative controls rejected")
+        shutil.copy2(HERE / "raw.zip", archive)
+        manifest.write_bytes(original)
+        semantic_tamper(destination, kind="path")
+        result = rejected(destination)
+        if result.returncode == 0 or "worker scope proof differs" not in result.stderr:
+            raise AssertionError("rebound producer command path was not rejected semantically")
+    print("untampered copy accepted; 9/9 negative controls rejected")
 
 
 if __name__ == "__main__":

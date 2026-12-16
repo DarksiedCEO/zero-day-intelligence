@@ -31,7 +31,7 @@ def canonical(value: object) -> bytes:
     return (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
-def semantic_tamper(directory: Path, *, cleanup: bool) -> None:
+def semantic_tamper(directory: Path, *, cleanup: bool, path: bool = False) -> None:
     """Recompute all byte bindings after forging one failed control."""
     archive_path = directory / "raw.zip"
     with zipfile.ZipFile(archive_path) as archive:
@@ -39,7 +39,9 @@ def semantic_tamper(directory: Path, *, cleanup: bool) -> None:
     receipt_name = "312-a/receipt.json"
     operator_name = "312-a/operator.json"
     receipt = json.loads(records[receipt_name])
-    if cleanup:
+    if path:
+        receipt["scope_command"]["argv"][7] += ".wrong"
+    elif cleanup:
         receipt["staging_cleanup_confirmed"] = False
     else:
         receipt["scope_control"]["checks"]["deny-aegis-source-write-open"] = False
@@ -91,7 +93,13 @@ def main() -> None:
         result = rejected(destination)
         if result.returncode == 0 or "source-bound transport receipt differs" not in result.stderr:
             raise AssertionError("rebound failed cleanup control was not rejected semantically")
-    print("untampered copy accepted; 4/4 negative controls rejected")
+        shutil.copy2(HERE / "raw.zip", archive)
+        manifest.write_bytes(original)
+        semantic_tamper(destination, cleanup=False, path=True)
+        result = rejected(destination)
+        if result.returncode == 0 or "worker scope proof differs" not in result.stderr:
+            raise AssertionError("rebound producer command path was not rejected semantically")
+    print("untampered copy accepted; 5/5 negative controls rejected")
 
 
 if __name__ == "__main__":

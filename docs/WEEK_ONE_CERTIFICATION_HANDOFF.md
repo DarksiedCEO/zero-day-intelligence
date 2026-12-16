@@ -5,6 +5,16 @@ index, not a verdict. Do not promote builder results to independent assurance.
 
 ## Current December 16 source-bound checkpoint
 
+**Later December 16 update:** The branch has since been pushed through
+`032560ec7ddd8ac3f905c381f8956d9d0c1f3dca`. The first hosted run at
+`cf17713` failed at a historical archive-path portability check; seven
+verifiers were repaired without rewriting their archived evidence. A second
+hosted run is pending. The packaging leak found by an advisory AEGIS runtime
+reviewer was repaired and independently rechecked at `032560e`. See the
+[Crew advisory record](AEGIS_CREW_ADVISORY_2026-12-16.md). This paragraph
+supersedes the earlier local-only GitHub statements below; certification
+remains held.
+
 The latest tested implementation source is
 `da9b63b96cd52e15776d237c4426f3d2ab15bc7c`, tree
 `8f6994469c8d167f8d71e093f1d59129bca9e236`.
