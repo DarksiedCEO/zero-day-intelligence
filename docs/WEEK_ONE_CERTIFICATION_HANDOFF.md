@@ -6,10 +6,11 @@ index, not a verdict. Do not promote builder results to independent assurance.
 ## Current December 16 source-bound checkpoint
 
 **Later December 16 update:** The branch has since been pushed through
-`032560ec7ddd8ac3f905c381f8956d9d0c1f3dca`. The first hosted run at
+`ca77d735c97b342841d248e8ace2ea2ce58a4565`. The first hosted run at
 `cf17713` failed at a historical archive-path portability check; seven
-verifiers were repaired without rewriting their archived evidence. A second
-hosted run is pending. The packaging leak found by an advisory AEGIS runtime
+verifiers were repaired without rewriting their archived evidence. The next
+[hosted run at `032560e`](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/49849064713) passed 1,946 tests and killed 76/76 general mutants; its artifact ZIP and contained JUnit, negative-control and mutation records were inspected. The later
+[run at `ca77d73`](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/49853219613) remains in progress. The packaging leak found by an advisory AEGIS runtime
 reviewer was repaired and independently rechecked at `032560e`. See the
 [Crew advisory record](AEGIS_CREW_ADVISORY_2026-12-16.md). This paragraph
 supersedes the earlier local-only GitHub statements below; certification
@@ -38,8 +39,8 @@ reviewer isolation. The [nine-row MVP matrix](MVP_ACCEPTANCE_MATRIX_2026-12-13.m
 still counts four builder demonstrations, two partial requirements and three
 unmet requirements. Real licensed data, independent reviewer and holdout
 custody, qualified full AEGIS Crew and Red Team dispatch, a distinct signer and
-hosted CI remain open. Read-only GitHub visibility and branch checks occurred;
-this checkpoint has not been pushed yet.
+hosted CI at the newest revision remain open. The `da9b63b` checkpoint and
+subsequent implementation commits were pushed to the authorized branch.
 
 ## Completed local engineering slice
 

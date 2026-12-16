@@ -54,6 +54,13 @@ PostgreSQL runs passed. The PostgreSQL binary archive and interpreter were
 builder supplied, so the review remains advisory and does not establish
 independent binary custody or signer authority.
 
+A bounded reporter prerequisite check found that the required local AEGIS
+opening binder (`~/.Codex/aegis/engine/aegis_bind.py`), opening binder JSON,
+validated finder records, required gate set and independent signer were not
+available to this run. The reporter therefore did not execute the verdict
+engine or issue a verdict. Its contract was inspected, but this was not a
+complete AEGIS run.
+
 The [MVP matrix](MVP_ACCEPTANCE_MATRIX_2026-12-13.md) remains four locally
 demonstrated, two partial and three unmet requirements. Licensed real data,
 independently owned holdouts, qualified dispatch and independent verdict
