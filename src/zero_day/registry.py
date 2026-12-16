@@ -60,7 +60,7 @@ _SPECS = (
         "Sequence[CandidateResult] + synthetic: bool",
         "ChallengeResult",
         Capability.CHALLENGE,
-        "primitives.py",
+        "challenge_worker.py",
     ),
     _Spec(
         "Arbiter",

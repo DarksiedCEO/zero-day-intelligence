@@ -11,7 +11,7 @@ primary implementation artifact.
 | Scout | Select bounded provenance-tagged observations | OBSERVE | `primitives.py` |
 | Synthesizer | Generate competing falsifiable hypotheses | SYNTHESIZE | `cognitive_worker.py` |
 | Experimenter | Measure candidate losses against a frozen baseline | EXPERIMENT | `evaluation.py` |
-| Adversary | Identify counterevidence and experiment limits | CHALLENGE | `primitives.py` |
+| Adversary | Identify counterevidence and experiment limits | CHALLENGE | `challenge_worker.py` |
 | Arbiter | Assign a policy-controlled laboratory disposition | ARBITRATE | `primitives.py` |
 
 Definitions reject extra fields, altered task ownership, incompatible
@@ -32,6 +32,12 @@ without a placeholder. The digest records the current inventory; it is not a
 signature, a transitive dependency manifest, a proof of deployed runtime
 identity, or independent assurance. Helpers shared between files and package
 dependencies still require the full revision/tree and dependency lock evidence.
+
+The isolated Adversary worker changes this registry artifact digest and the
+phased preparation digest. Prefixes recorded under an earlier digest require
+an explicit replay migration; the controller must not silently reinterpret
+them as the new definition. The trusted controller retains outcome scoring
+and final Arbiter disposition.
 
 Public synthetic tests establish specific builder-side behavior only. These
 definitions claim neither specialist competence nor calibration, independent

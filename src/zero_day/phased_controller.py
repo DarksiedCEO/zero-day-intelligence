@@ -31,6 +31,7 @@ from zero_day.forecast_book import (
     forecast_digest,
     outcome_digest,
 )
+from zero_day.isolated_adversary import AdversaryStartupProofFailed, IsolatedAdversary
 from zero_day.isolated_scout import IsolatedScout, ScoutStartupProofFailed, scout_worker_sha256
 from zero_day.isolated_synthesis import IsolatedSynthesizer, StartupProofFailed
 from zero_day.isolation import SandboxRunner, SandboxUnavailable, SandboxViolation
@@ -38,7 +39,7 @@ from zero_day.ledger import BudgetExhausted, Event, Stage, canonical
 from zero_day.policy import Capability, PolicyDenied, Principal, authorize
 from zero_day.postgres import PostgresLedger
 from zero_day.postgres_forecast_book import PostgresForecastBook
-from zero_day.primitives import CandidateResult, adversary, arbitrate
+from zero_day.primitives import CandidateResult, PrimitiveError, arbitrate
 from zero_day.registry import registry_digest
 from zero_day.specialist_qualification import SpecialistPreflightDenied
 
@@ -891,7 +892,28 @@ class PhasedController:
         )
         self.ledger.ensure_capacity(tenant, identity, "challenged")
         self._authorize(grants, preparation, Capability.CHALLENGE, clock)
-        challenges = adversary(results, synthetic=True)
+        try:
+            challenges = IsolatedAdversary(self.sandbox).challenge(
+                preparation.mission,
+                results,
+                principal=grants[Capability.CHALLENGE],
+                clock=clock.now,
+            )
+        except (SandboxUnavailable, AdversaryStartupProofFailed):
+            # The committed resolution and EXPERIMENTED stage remain available
+            # for exact retry. No CHALLENGED or terminal stage is fabricated.
+            return self._packet(
+                preparation, definition, Outcome.HELD, "challenge_sandbox_unavailable",
+                receipt=receipt, results=results,
+            )
+        except (SandboxViolation, PrimitiveError, ValueError, TypeError):
+            # An invalid worker result never advances CHALLENGED. Retain the
+            # committed score and permit only exact input replay after repair.
+            return self._packet(
+                preparation, definition, Outcome.HELD, "challenge_execution_rejected",
+                receipt=receipt, results=results,
+            )
+        self._authorize(grants, preparation, Capability.CHALLENGE, clock)
         self._stage(preparation, Stage.CHALLENGED, challenges.model_dump(mode="json"))
         self.ledger.ensure_capacity(tenant, identity, "arbitrated")
         self._authorize(grants, preparation, Capability.ARBITRATE, clock)

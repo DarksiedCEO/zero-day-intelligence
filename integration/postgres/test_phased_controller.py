@@ -30,6 +30,7 @@ from zero_day.forecast_book import (
     SubmissionAuthority,
     outcome_digest,
 )
+from zero_day.isolated_adversary import IsolatedAdversary
 from zero_day.isolated_scout import IsolatedScout
 from zero_day.isolated_synthesis import IsolatedSynthesizer
 from zero_day.isolation import SandboxRunner
@@ -375,6 +376,82 @@ def test_completion_budget_exhaustion_is_explicit_and_does_not_resolve(pg_config
     assert not ledger.has_pending(request.mission.tenant_id, request.mission.mission_id)
 
 
+@pytest.mark.parametrize("failure", ["unavailable", "invalid"])
+def test_challenge_failure_after_resolution_preserves_gates(
+    pg_config, monkeypatch, failure
+):
+    from zero_day.isolation import SandboxUnavailable, SandboxViolation
+
+    api, request, _, ledger, book, controller, clock, _, _ = make(pg_config, monkeypatch)
+    grants = laboratory_principals(request.mission, now=clock[0])
+    ready = controller.prepare(request, principals=grants)
+    assert ready.status == "FROZEN"
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    item = completion(api, request, ready)
+    original = IsolatedAdversary.challenge
+    error = (
+        SandboxUnavailable("offline")
+        if failure == "unavailable"
+        else SandboxViolation("invalid")
+    )
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            IsolatedAdversary,
+            "challenge",
+            lambda *_args, **_kwargs: (_ for _ in ()).throw(error),
+        )
+        interrupted = controller.complete(item, principals=grants)
+    assert interrupted.outcome is Outcome.HELD
+    assert interrupted.reason == (
+        "challenge_sandbox_unavailable"
+        if failure == "unavailable"
+        else "challenge_execution_rejected"
+    )
+    prefix = ("STARTED", "SCOUTED", "SYNTHESIZED", "EXPERIMENTED")
+    assert interrupted.stage_history == prefix
+    assert not ledger.has_pending(request.mission.tenant_id, request.mission.mission_id)
+    assert book.score(
+        request.mission.tenant_id, request.mission.mission_id,
+        authority=controller.scoring,
+    ).outcomes_sha256 == outcome_digest(item.outcomes)
+    assert IsolatedAdversary.challenge is original
+    with pytest.raises((api.PhaseDenied, ForecastBookDenied)):
+        controller.complete(completion(api, request, ready, kind="negative"), principals=grants)
+    resumed = controller.complete(item, principals=grants)
+    assert resumed.outcome is Outcome.HELD
+    assert resumed.stage_history == (
+        "STARTED", "SCOUTED", "SYNTHESIZED", "EXPERIMENTED",
+        "CHALLENGED", "ARBITRATED", "HELD",
+    )
+    assert controller.complete(item, principals=grants) == resumed
+
+
+def test_challenge_session_expiry_after_worker_denies_stage(pg_config, monkeypatch):
+    from zero_day.primitives import adversary
+
+    api, request, _, ledger, _, controller, clock, _, _ = make(pg_config, monkeypatch)
+    grants = laboratory_principals(request.mission, now=clock[0])
+    ready = controller.prepare(request, principals=grants)
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    item = completion(api, request, ready)
+    with monkeypatch.context() as patch:
+        def expire_after_worker(_self, _mission, results, **_kwargs):
+            clock[0] = grants[Capability.CHALLENGE].expires_at + timedelta(seconds=1)
+            return adversary(results, synthetic=True)
+
+        patch.setattr(IsolatedAdversary, "challenge", expire_after_worker)
+        with pytest.raises(PolicyDenied):
+            controller.complete(item, principals=grants)
+    history = ledger.history(request.mission.tenant_id, request.mission.mission_id)
+    assert tuple(event.stage.value for event in history) == (
+        "STARTED", "SCOUTED", "SYNTHESIZED", "EXPERIMENTED"
+    )
+    renewed = laboratory_principals(request.mission, now=clock[0])
+    resumed = controller.complete(item, principals=renewed)
+    assert resumed.outcome is Outcome.HELD
+    assert resumed.stage_history[-3:] == ("CHALLENGED", "ARBITRATED", "HELD")
+
+
 @pytest.mark.parametrize("steps,forbidden", [(3, "resolve"), (4, "adversary"), (5, "arbitrate")])
 def test_stage_budget_admits_before_pure_computation(pg_config, monkeypatch, steps, forbidden):
     api, request, _, _, book, controller, clock, _, _ = make(pg_config, monkeypatch)
@@ -387,6 +464,10 @@ def test_stage_budget_admits_before_pure_computation(pg_config, monkeypatch, ste
     if forbidden == "resolve":
         monkeypatch.setattr(book, "resolve", lambda *a, **k: pytest.fail("unbudgeted resolution"))
         monkeypatch.setattr(book, "score", lambda *a, **k: pytest.fail("unbudgeted score"))
+    elif forbidden == "adversary":
+        monkeypatch.setattr(
+            IsolatedAdversary, "challenge", lambda *a, **k: pytest.fail("unbudgeted challenge")
+        )
     else:
         monkeypatch.setattr(api, forbidden, lambda *a, **k: pytest.fail("unbudgeted primitive"))
     result = controller.complete(completion(api, request, ready), principals=grants)

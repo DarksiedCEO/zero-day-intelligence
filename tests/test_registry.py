@@ -45,7 +45,7 @@ def test_primary_artifact_hashes_recompute_from_actual_sources() -> None:
         "Scout": "primitives.py",
         "Synthesizer": "cognitive_worker.py",
         "Experimenter": "evaluation.py",
-        "Adversary": "primitives.py",
+        "Adversary": "challenge_worker.py",
         "Arbiter": "primitives.py",
     }
     for definition in primitive_registry():
@@ -57,7 +57,7 @@ def test_primary_artifact_hashes_recompute_from_actual_sources() -> None:
 
 def test_source_change_changes_registry_identity(tmp_path: Path, monkeypatch) -> None:
     root = Path(registry.__file__).parent
-    for name in ("primitives.py", "cognitive_worker.py", "evaluation.py"):
+    for name in ("primitives.py", "cognitive_worker.py", "challenge_worker.py", "evaluation.py"):
         shutil.copy(root / name, tmp_path / name)
     monkeypatch.setattr(registry, "_SOURCE_ROOT", tmp_path)
     before = registry_digest()

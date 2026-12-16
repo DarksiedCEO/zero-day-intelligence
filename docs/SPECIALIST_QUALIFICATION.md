@@ -29,6 +29,16 @@ laboratory calls and the older SQLite controller do not supply that tuple.
 The retained preflight still reads
 `NOT_DISPATCHED`: it is a prerequisite check, not an execution receipt.
 
+The phased controller's Adversary is dispatched after outcome resolution, so
+the preparation-time preflight's before-cutoff condition does not apply to
+that step. The controller instead checks a singular `CHALLENGE` principal at
+the current mission scope before and after the bounded sandbox call. The
+worker receives only counts and Brier improvements, and the trusted parent
+requires its result to equal the deterministic challenge computation before
+recording `CHALLENGED`. A sandbox or output failure leaves the committed
+`EXPERIMENTED` prefix nonterminal for exact replay; changed outcomes remain
+denied. This is local dispatch evidence, not individual qualification.
+
 The registry's primary-source hash and this module's full-definition digest
 bind local bytes and declarations only. They are not a transitive software
 bill of materials, signed artifact, model identity, specialist activation,
