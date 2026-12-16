@@ -1503,3 +1503,15 @@ uncaught, and rejects a reported length that differs from the observed case
 count. Focused hostile-sequence tests passed on Python 3.12 and 3.14. This
 narrows local failure semantics; it does not provide an independently owned
 sealed holdout.
+
+## D136 — Reuse one hosted macOS runner for core and PostgreSQL checks
+
+Two dependent `postgres-restore` jobs were canceled after queuing without
+executing tests, while their predecessor core jobs passed. The cancellation
+cause is not established by the available run record. The workflow now keeps
+the PostgreSQL rehearsal on the core job's macOS runner, in a second clean
+checkout with its own retained artifact. The job timeout rises to 65 minutes;
+explicit step conditions permit database diagnostics after a core failure
+while preventing tests after failed database setup. `actionlint` passes. This
+workflow change is unproven until a hosted run completes both phases and
+retains their evidence.
