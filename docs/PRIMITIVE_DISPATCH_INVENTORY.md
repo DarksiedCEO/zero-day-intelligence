@@ -17,6 +17,10 @@ Every record remains `UNQUALIFIED_LABORATORY`, `UNVERIFIED` activation, and
 
 `Unknown` includes controller sites for which this closed inventory makes no
 claim. It does not imply that a primitive is absent from all indirect paths.
+An unreachable call can still appear as `DECLARED`: a bounded Red Team probe
+replaced the operative Adversary sandbox call and inserted the same call under
+`if False`; the static inventory still saw it. Therefore `DECLARED` is never
+an executable dispatch result or a qualification signal.
 The source tests remove one isolated launch and one controller call; each
 affected path becomes `UNKNOWN`. Missing source also becomes `UNKNOWN`, and a
 missing or changed five-role registry raises instead of returning a partial

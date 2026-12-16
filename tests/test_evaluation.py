@@ -1,6 +1,7 @@
 """Independent arithmetic and hostile inputs for the offline authority evaluator."""
 
 import math
+from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta, timezone, tzinfo
 
 import pytest
@@ -134,6 +135,55 @@ def test_underreported_sequence_cannot_exceed_limit() -> None:
     assert len(sample) == 1
     with pytest.raises(EvaluationError, match="case limit"):
         evaluate(sample, cutoff=CUTOFF)  # type: ignore[arg-type]
+
+
+def test_hostile_sequence_length_failure_is_sanitized() -> None:
+    class BrokenLength(tuple[EvaluationCase, ...]):
+        def __len__(self) -> int:
+            raise RuntimeError("PRIVATE_SEQUENCE_DETAIL")
+
+    with pytest.raises(EvaluationError, match="invalid evaluation case sequence") as exc:
+        evaluate(BrokenLength((case(),)), cutoff=CUTOFF)
+    assert "PRIVATE_SEQUENCE_DETAIL" not in str(exc.value)
+    assert exc.value.__cause__ is None
+
+
+def test_hostile_sequence_iteration_failure_is_sanitized() -> None:
+    class BrokenIteration(tuple[EvaluationCase, ...]):
+        def __iter__(self) -> Iterator[EvaluationCase]:
+            raise RuntimeError("PRIVATE_ITERATION_DETAIL")
+
+    with pytest.raises(EvaluationError, match="invalid evaluation case sequence") as exc:
+        evaluate(BrokenIteration((case(),)), cutoff=CUTOFF)
+    assert "PRIVATE_ITERATION_DETAIL" not in str(exc.value)
+    assert exc.value.__cause__ is None
+
+
+def test_hostile_sequence_next_failure_is_sanitized() -> None:
+    class BrokenNext(tuple[EvaluationCase, ...]):
+        def __iter__(self) -> Iterator[EvaluationCase]:
+            class IteratorFailure:
+                def __iter__(self) -> Iterator[EvaluationCase]:
+                    return self
+
+                def __next__(self) -> EvaluationCase:
+                    raise RuntimeError("PRIVATE_NEXT_DETAIL")
+
+            return IteratorFailure()
+
+    with pytest.raises(EvaluationError, match="invalid evaluation case sequence") as exc:
+        evaluate(BrokenNext((case(),)), cutoff=CUTOFF)
+    assert "PRIVATE_NEXT_DETAIL" not in str(exc.value)
+    assert exc.value.__cause__ is None
+
+
+def test_overreported_sequence_cannot_create_a_miscounted_score() -> None:
+    class Overreported(tuple[EvaluationCase, ...]):
+        def __len__(self) -> int:
+            return 2
+
+    with pytest.raises(EvaluationError, match="sequence length changed"):
+        evaluate(Overreported((case(),)), cutoff=CUTOFF)
 
 
 @pytest.mark.parametrize("bad", [None, "", "sample", iter(())])

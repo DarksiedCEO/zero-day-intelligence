@@ -1492,3 +1492,14 @@ require the Unix check by default. All 117 archived verifier commands named
 by the workflow passed after this change, and 79 focused source evidence and
 CLI tests passed. This is compatibility for authenticated historical evidence,
 not a waiver for new packets.
+
+## D135 — Sanitize caller-controlled evaluation sequences
+
+The local evaluator accepts a `Sequence` of typed cases. A caller-defined
+sequence can raise from `__len__`, `__iter__`, or `__next__`; those ordinary
+exceptions previously escaped with caller text. The evaluator now returns a
+generic `EvaluationError` at those boundaries, leaves process interrupts
+uncaught, and rejects a reported length that differs from the observed case
+count. Focused hostile-sequence tests passed on Python 3.12 and 3.14. This
+narrows local failure semantics; it does not provide an independently owned
+sealed holdout.

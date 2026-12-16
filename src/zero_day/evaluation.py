@@ -122,14 +122,27 @@ def evaluate(cases: Sequence[EvaluationCase], *, cutoff: datetime) -> Evaluation
         raise EvaluationError("cutoff must be a timezone-aware datetime") from None
     if not isinstance(cases, Sequence) or isinstance(cases, (str, bytes, bytearray)):
         raise EvaluationError("cases must be a sequence of EvaluationCase entries")
-    sample_size = len(cases)
+    try:
+        sample_size = len(cases)
+    except Exception:  # A caller-controlled Sequence can raise from __len__.
+        raise EvaluationError("invalid evaluation case sequence") from None
     if sample_size == 0:
         raise EvaluationError("cannot score an empty sample")
     if sample_size > MAX_EVALUATION_CASES:
         raise EvaluationError("evaluation sample exceeds the case limit")
     snapshot: list[EvaluationCase] = []
     identifiers: set[str] = set()
-    for record in cases:
+    try:
+        iterator = iter(cases)
+    except Exception:  # A caller-controlled Sequence can raise from __iter__.
+        raise EvaluationError("invalid evaluation case sequence") from None
+    while True:
+        try:
+            record = next(iterator)
+        except StopIteration:
+            break
+        except Exception:  # A caller-controlled iterator can raise from __next__.
+            raise EvaluationError("invalid evaluation case sequence") from None
         if len(snapshot) >= MAX_EVALUATION_CASES:
             raise EvaluationError("evaluation sample exceeds the case limit")
         if not isinstance(record, EvaluationCase):
@@ -160,6 +173,8 @@ def evaluate(cases: Sequence[EvaluationCase], *, cutoff: datetime) -> Evaluation
             raise EvaluationError("resolved outcome is not in the chronological holdout")
         snapshot.append(item)
     count = len(snapshot)
+    if count != sample_size:
+        raise EvaluationError("evaluation case sequence length changed")
     brier = math.fsum((item.probability - item.outcome) ** 2 for item in snapshot) / count
     baseline_brier = (
         math.fsum((item.baseline_probability - item.outcome) ** 2 for item in snapshot) / count
