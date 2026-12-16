@@ -105,3 +105,47 @@ def test_historical_row_digest_detects_changed_content_and_missing_row() -> None
             assert deleted.rowcount == 1
         with pytest.raises(RuntimeError, match="historical jobs row count changed"):
             upgrade.historical_row_digests(config)
+
+
+def test_historical_upgrade_resumes_after_one_initializer_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """One injected boundary checks rerun recovery; it is not a migration matrix."""
+    lab = _module("historical_resume_pg_lab", ROOT / "tools/postgres_lab.py")
+    lineage = _module("historical_resume_lineage", ROOT / "tools/postgres_schema_lineage.py")
+    upgrade = _module("historical_resume_runner", ROOT / "tools/postgres_upgrade_lab.py")
+    pg_bin = lab.validate_server_binaries(ROOT / "artifacts/postgres-lab/install/bin")
+    with lab.owned_postgres_session(
+        pg_bin, artifact_root=ROOT / "artifacts/postgres-historical-resume"
+    ) as session:
+        config = session.config
+        retained = upgrade.install_historical_schema(
+            config, artifact_root=ROOT / "artifacts/postgres-historical-resume"
+        )
+        before = upgrade.historical_row_digests(config)
+
+        def fail_before_advertising(*_args: object, **_kwargs: object) -> None:
+            raise RuntimeError("injected initializer failure")
+
+        with monkeypatch.context() as patcher:
+            patcher.setattr(lineage, "PostgresAdvertisingAdmissionLedger", fail_before_advertising)
+            with pytest.raises(RuntimeError, match="injected initializer failure"):
+                lineage.install_current_lab_schema(config)
+
+        assert "advertising_admissions_v1" not in _tables(config, lineage.SCHEMA)
+        assert upgrade.mission_row(config) == retained
+        assert upgrade.historical_row_digests(config) == before
+
+        lineage.install_current_lab_schema(config)
+        lineage.install_current_lab_schema(config)
+        assert "advertising_admissions_v1" in _tables(config, lineage.SCHEMA)
+        assert _tables(config, lineage.SCHEMA) == lineage.EXPECTED_TABLES
+        assert upgrade.mission_row(config) == retained
+        assert upgrade.historical_row_digests(config) == before
+        recovered = lineage.catalog(config)
+
+    with lab.owned_postgres_session(
+        pg_bin, artifact_root=ROOT / "artifacts/postgres-historical-resume-fresh"
+    ) as session:
+        lineage.install_current_lab_schema(session.config)
+        assert lineage.catalog(session.config) == recovered

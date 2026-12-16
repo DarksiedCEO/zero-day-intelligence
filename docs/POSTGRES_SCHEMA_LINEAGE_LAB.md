@@ -45,6 +45,14 @@ and repaired a
 forecast-book trigger inventory that had omitted the source admission FK
 triggers on complete-schema reopen.
 
+One additional owned test injects a failure immediately before the current
+advertising admission initializer. It proves that the twelfth table is absent
+at the failure point, the four pinned old rows are unchanged, and a rerun
+creates the table and converges to the fresh current catalog. The full
+historical test file passed 3/3 on local Python 3.12 and 3.14. This single
+controlled interruption does not establish atomic upgrades or recovery from
+arbitrary crashes.
+
 There are still no tracked versioned migration scripts, general prior-release
 matrix, or production migration and rollback contract. `_genesis_owner.version=1`
 is an ownership marker format, not a migration revision. This one additive

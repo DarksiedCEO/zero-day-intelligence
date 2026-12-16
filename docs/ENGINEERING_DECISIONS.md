@@ -1537,3 +1537,15 @@ retained job, requiring the digest and count detectors to react. Both focused
 tests passed on each interpreter. This is one representative old revision and
 four tables; a versioned production migration system, wider data retention
 and rollback remain open.
+
+## D138 — Test rerun after one interrupted laboratory initializer
+
+The pinned old schema has eleven tables and the current initializer adds
+`advertising_admissions_v1`. An owned PostgreSQL regression now injects an
+explicit failure at that initializer, after earlier initializers have run.
+It checks that the new table is still absent and all four retained row
+digests are unchanged, then restores the initializer, reruns twice, and
+compares the recovered catalog to a fresh current installation. The three
+historical upgrade tests passed on local Python 3.12 and 3.14. This tests
+one controlled failure boundary and rerun; it does not prove crash recovery
+at every initializer, atomic upgrade, rollback, or versioned migrations.
