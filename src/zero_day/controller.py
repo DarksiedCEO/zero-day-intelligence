@@ -6,6 +6,7 @@ import hashlib
 import json
 import logging
 import sys
+import time
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -15,6 +16,7 @@ from pydantic import ValidationError
 
 from zero_day.contracts import Hypothesis, Mission, Observation, Outcome, StrictModel
 from zero_day.evaluation import EvaluationCase
+from zero_day.isolated_adversary import AdversaryStartupProofFailed, IsolatedAdversary
 from zero_day.isolated_synthesis import IsolatedSynthesizer, StartupProofFailed
 from zero_day.isolation import SandboxRunner, SandboxUnavailable, SandboxViolation
 from zero_day.ledger import (
@@ -26,7 +28,7 @@ from zero_day.ledger import (
     canonical,
 )
 from zero_day.policy import Capability, PolicyDenied, Principal, authorize
-from zero_day.primitives import CandidateResult, adversary, arbitrate, experiment, scout
+from zero_day.primitives import CandidateResult, arbitrate, experiment, scout
 from zero_day.registry import registry_digest
 
 LOGGER = logging.getLogger(__name__)
@@ -96,6 +98,10 @@ class Controller:
         else:
             raise ValueError("unrecognized explicit persistence backend")
 
+    @staticmethod
+    def _clock_ns() -> int:
+        return time.monotonic_ns()
+
     def _synthesize(
         self, mission: Mission, selected: Sequence[Observation]
     ) -> tuple[Hypothesis, ...]:
@@ -127,6 +133,17 @@ class Controller:
         principals: Mapping[Capability, Principal],
         now: datetime,
     ) -> IntelligencePacket:
+        started_ns = self._clock_ns()
+
+        def current_time() -> datetime:
+            # Advance the trusted entry instant so slow workers cannot reuse
+            # a grant after it expires during this run.
+            elapsed_us = max(0, self._clock_ns() - started_ns) // 1000
+            try:
+                return now + timedelta(microseconds=elapsed_us)
+            except (OverflowError, TypeError) as exc:
+                raise PolicyDenied("authorization clock exceeds supported range") from exc
+
         # Revalidate at the boundary: frozen models still expose unsafe construct/copy APIs.
         mission = Mission.model_validate(mission.model_dump())
         if (
@@ -160,6 +177,18 @@ class Controller:
         results: tuple[CandidateResult, ...] = ()
         concerns: tuple[str, ...] = ()
         registered = False
+        validated_principals: dict[Capability, Principal] = {}
+
+        def current_principal(capability: Capability) -> Principal:
+            try:
+                candidate = principals[capability]
+                checked = Principal.model_validate(candidate.model_dump())
+            except (KeyError, AttributeError, ValueError, TypeError) as exc:
+                raise PolicyDenied("missing or invalid scoped principal") from exc
+            previous = validated_principals.get(capability)
+            if previous is not None and checked != previous:
+                raise PolicyDenied("scoped principal changed during mission")
+            return checked
 
         def packet(outcome: Outcome, reason: str) -> IntelligencePacket:
             history = (
@@ -211,10 +240,9 @@ class Controller:
 
         try:
             for capability in Capability:
-                if capability not in principals:
-                    raise PolicyDenied("missing scoped principal")
-                principal = Principal.model_validate(principals[capability].model_dump())
+                principal = current_principal(capability)
                 authorize(principal, mission, capability, now)
+                validated_principals[capability] = principal
             self.ledger.register(
                 mission.tenant_id, mission.mission_id, definition_sha, max_steps=mission.max_steps
             )
@@ -272,10 +300,32 @@ class Controller:
                 Stage.EXPERIMENTED, {"results": [item.model_dump(mode="json") for item in results]}
             )
             self.ledger.ensure_capacity(mission.tenant_id, mission.mission_id, "challenged")
-            challenges = adversary(results, synthetic=True)
+            challenge_principal = current_principal(Capability.CHALLENGE)
+            authorize(challenge_principal, mission, Capability.CHALLENGE, current_time())
+            self.ledger.reserve_execution(
+                mission.tenant_id, mission.mission_id, "challenged", Stage.CHALLENGED
+            )
+            challenges = IsolatedAdversary(self.sandbox).challenge(
+                mission,
+                results,
+                principal=challenge_principal,
+                clock=current_time,
+            )
+            authorize(
+                current_principal(Capability.CHALLENGE),
+                mission,
+                Capability.CHALLENGE,
+                current_time(),
+            )
             concerns = challenges.concerns
             record(Stage.CHALLENGED, {"concerns": list(concerns)})
             self.ledger.ensure_capacity(mission.tenant_id, mission.mission_id, "arbitrated")
+            authorize(
+                current_principal(Capability.ARBITRATE),
+                mission,
+                Capability.ARBITRATE,
+                current_time(),
+            )
             disposition = arbitrate(results, challenges)
             record(
                 Stage.ARBITRATED,
@@ -288,10 +338,10 @@ class Controller:
             record(Stage(disposition.outcome.value), {"certification": "HELD"})
             return packet(disposition.outcome, disposition.reason)
         except PolicyDenied:
-            return packet(Outcome.FAILED, "policy_denied")
+            return failure(Outcome.FAILED, "policy_denied")
         except SandboxUnavailable:
             return failure(Outcome.HELD, "sandbox_unavailable")
-        except StartupProofFailed:
+        except (StartupProofFailed, AdversaryStartupProofFailed):
             return failure(Outcome.HELD, "startup_proof_failed")
         except BudgetExhausted:
             return packet(Outcome.FAILED, "budget_exhausted")
