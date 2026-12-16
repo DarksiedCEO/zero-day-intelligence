@@ -190,6 +190,39 @@ def test_subprocess_capture_is_bounded():
     assert result["stdout_bytes"] <= tool.MAX_OUTPUT_BYTES
 
 
+def test_exited_process_group_permission_race_is_bounded(monkeypatch):
+    tool = replay_tool()
+
+    class ExitedChild:
+        pid = 123
+
+        def poll(self):
+            return 0
+
+    def denied(_pid, _signal):
+        raise PermissionError("former process group")
+
+    monkeypatch.setattr(tool.os, "killpg", denied)
+    tool._kill_process_group(ExitedChild())
+
+
+def test_live_process_group_permission_denial_fails_closed(monkeypatch):
+    tool = replay_tool()
+
+    class LiveChild:
+        pid = 123
+
+        def poll(self):
+            return None
+
+    def denied(_pid, _signal):
+        raise PermissionError("live process group")
+
+    monkeypatch.setattr(tool.os, "killpg", denied)
+    with pytest.raises(PermissionError, match="live process group"):
+        tool._kill_process_group(LiveChild())
+
+
 def test_existing_output_is_never_adopted(owned_output, monkeypatch):
     tool = replay_tool()
     monkeypatch.setattr(tool, "_source", lambda: ("a" * 40, "b" * 40, ["assurance/x/verify.py"]))

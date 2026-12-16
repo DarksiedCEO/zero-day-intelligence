@@ -175,6 +175,19 @@ def _write_summary(directory: int, record: dict[str, Any]) -> None:
         os.fsync(writer.fileno())
 
 
+def _kill_process_group(child: subprocess.Popen[bytes]) -> None:
+    try:
+        os.killpg(child.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    except PermissionError:
+        # The session leader may exit between a pipe read and killpg; on
+        # macOS its former group ID can then belong to another process.
+        # A live child must still make the replay fail closed.
+        if child.poll() is None:
+            raise
+
+
 def _run(argv: list[str], timeout: int) -> dict[str, Any]:
     started = datetime.now(UTC).isoformat()
     begin = time.monotonic()
@@ -210,10 +223,7 @@ def _run(argv: list[str], timeout: int) -> dict[str, Any]:
             if exceeded:
                 break
     if timed_out or exceeded:
-        try:
-            os.killpg(child.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
+        _kill_process_group(child)
     child.wait(timeout=5)
     child.stdout.close()
     child.stderr.close()
