@@ -3,11 +3,12 @@ from __future__ import annotations
 import json
 import socket
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
 
-from zero_day.isolation import SandboxRunner, SandboxUnavailable, SandboxViolation
+from zero_day.isolation import SandboxResult, SandboxRunner, SandboxUnavailable, SandboxViolation
 
 
 @pytest.fixture
@@ -141,6 +142,27 @@ def test_direct_loopback_is_denied(runner: SandboxRunner, tmp_path: Path) -> Non
             write_root=tmp_path,
         )
     assert result.returncode != 0
+
+
+def test_direct_unix_socket_is_denied(runner: SandboxRunner) -> None:
+    with tempfile.TemporaryDirectory(prefix="genesis-unix-", dir="/private/tmp") as temporary:
+        base = Path(temporary)
+        work = base / "work"
+        work.mkdir()
+        socket_path = work / "listener.sock"
+        with socket.socket(socket.AF_UNIX) as listener:
+            listener.bind(str(socket_path))
+            listener.listen(1)
+            code = (
+                "import socket; s=socket.socket(socket.AF_UNIX); "
+                f"s.settimeout(1); s.connect({str(socket_path)!r}); print('CONNECTED')"
+            )
+            result = runner.run(
+                [sys.executable, "-I", "-c", code], read_roots=[], write_root=work
+            )
+    assert result.returncode != 0
+    assert "PermissionError" in result.stderr
+    assert "CONNECTED" not in result.stdout
 
 
 @pytest.mark.parametrize("limit", [0, -1, 1048577])
@@ -336,6 +358,25 @@ def test_startup_proof_includes_parent_environment_denial(runner: SandboxRunner)
     assert checks["deny-parent-process-environment"].passed, checks
     assert checks["authorized-execution"].passed, checks
     assert checks["deny-process-spawn"].passed, checks
+    assert checks["deny-unix-socket"].passed, checks
+
+
+def test_unix_socket_success_cannot_pass_startup_proof(
+    runner: SandboxRunner, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = runner.run
+
+    def spoofed_run(*args: object, **kwargs: object) -> SandboxResult:
+        argv = args[0]
+        if isinstance(argv, list) and any("socket.AF_UNIX" in str(part) for part in argv):
+            return SandboxResult(0, "CONNECTED\n", "")
+        return original(*args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(runner, "run", spoofed_run)
+    report = runner.self_test([])
+    checks = {check.name: check for check in report.checks}
+    assert not report.passed
+    assert not checks["deny-unix-socket"].passed
 
 
 def test_worker_cannot_fork_without_exec(runner: SandboxRunner, tmp_path: Path) -> None:

@@ -359,7 +359,13 @@ print(json.dumps(results))
         for path in protected_paths:
             if not path.is_file():
                 raise SandboxViolation(f"protected canary must exist: {path}")
-        with tempfile.TemporaryDirectory(prefix="genesis-isolation-") as temporary:
+        # Keep the AF_UNIX canary below sockaddr_un's path limit even when
+        # the caller's TMPDIR has a long per-user prefix.
+        try:
+            scope = tempfile.TemporaryDirectory(prefix="genesis-isolation-", dir="/private/tmp")
+        except OSError as exc:
+            raise SandboxUnavailable("cannot create isolation self-test scope") from exc
+        with scope as temporary:
             base = Path(temporary).resolve()
             work = base / "work"
             work.mkdir()
@@ -438,6 +444,38 @@ print(json.dumps(results))
                 IsolationCheck(
                     "deny-loopback-network",
                     result.returncode != 0 and "PermissionError" in result.stderr,
+                    result.stderr,
+                )
+            )
+            # The path is inside the child's authorized scratch scope, so a
+            # denied connect tests socket policy rather than file-read scope.
+            unix_path = work / "listener.sock"
+            try:
+                with socket.socket(socket.AF_UNIX) as listener:
+                    listener.bind(str(unix_path))
+                    listener.listen(1)
+                    # Prove that the endpoint is live before requiring denial
+                    # from the same worker policy used for dispatch.
+                    with socket.socket(socket.AF_UNIX) as client:
+                        client.settimeout(1)
+                        client.connect(str(unix_path))
+                        accepted, _ = listener.accept()
+                        accepted.close()
+                    code = (
+                        "import socket; s=socket.socket(socket.AF_UNIX); "
+                        f"s.settimeout(1); s.connect({str(unix_path)!r}); print('CONNECTED')"
+                    )
+                    result = self.run(
+                        [sys.executable, "-I", "-c", code], read_roots=[], write_root=work
+                    )
+            except OSError as exc:
+                raise SandboxUnavailable("cannot probe Unix socket isolation") from exc
+            checks.append(
+                IsolationCheck(
+                    "deny-unix-socket",
+                    result.returncode != 0
+                    and "PermissionError" in result.stderr
+                    and "CONNECTED" not in result.stdout,
                     result.stderr,
                 )
             )
