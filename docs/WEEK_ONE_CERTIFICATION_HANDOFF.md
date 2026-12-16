@@ -15,6 +15,12 @@ reviewer was repaired and independently rechecked at `032560e`. See the
 supersedes the earlier local-only GitHub statements below; certification
 remains held.
 
+At `874e58f68f3180dfb94a740958f05c052df040f3`, a new owned PostgreSQL
+child-process test exercises the committed-resolution/pre-ledger-stage crash
+boundary. The phased-controller file passed 74 tests on each of Python 3.12
+and 3.14. The [source-bound recovery index](../assurance/phased-sigkill-874e58f/README.md)
+records commands, JUnit hashes and the independent reproduction limit.
+
 The latest tested implementation source is
 `da9b63b96cd52e15776d237c4426f3d2ab15bc7c`, tree
 `8f6994469c8d167f8d71e093f1d59129bca9e236`.
