@@ -1549,3 +1549,17 @@ compares the recovered catalog to a fresh current installation. The three
 historical upgrade tests passed on local Python 3.12 and 3.14. This tests
 one controlled failure boundary and rerun; it does not prove crash recovery
 at every initializer, atomic upgrade, rollback, or versioned migrations.
+
+## D139 — Preserve the source packet's Synthesizer capture contract
+
+The source preparation path now dispatches isolated Scout and Synthesizer
+workers on the same sandbox. The source laboratory's generic worker observer
+recorded both, while its validator and archived packet auditor require exactly
+one Synthesizer worker and its startup proof. A clean committed laboratory
+run with a matching installed wheel stopped at that invariant after starting
+and reaping its owned PostgreSQL server. The observer now delegates every
+sandbox call but retains only the `synthesize` request and its immediately
+preceding startup in the existing packet shape. A focused Scout-then-
+Synthesizer negative control checks both calls execute, only synthesis is
+recorded, and Scout exceptions propagate. This repair does not add a runtime
+trace or qualification for Scout or the other primitives.

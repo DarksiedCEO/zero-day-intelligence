@@ -104,21 +104,35 @@ def current_python() -> Path:
 
 @contextmanager
 def capture_worker(sandbox: SandboxRunner) -> Iterator[dict[str, Any]]:
-    """Trusted operator observation; all calls delegate to the retained actual instance methods."""
+    """Capture the Synthesizer packet while delegating every sandbox call."""
     startup, run = sandbox.self_test, sandbox.run
     capture: dict[str, Any] = {"startups": [], "workers": []}
+    pending_startup: dict[str, Any] | None = None
 
     def self_test(*a: Any, **kw: Any) -> Any:
+        nonlocal pending_startup
         result = startup(*a, **kw)
-        capture["startups"].append(dataclasses.asdict(result))
+        pending_startup = dataclasses.asdict(result)
         return result
 
     def observed(argv: list[str], **kw: Any) -> Any:
+        nonlocal pending_startup
         cognitive = len(argv) == 4 and argv[1] == "-I" and Path(argv[2]).name == "worker.py"
         raw = Path(argv[3]).read_text() if cognitive else ""
+        action = None
+        if cognitive:
+            try:
+                request = json.loads(raw)
+            except json.JSONDecodeError:
+                request = None
+            if type(request) is dict:
+                action = request.get("action")
         started, wall = time.monotonic(), utc_now()
         result = run(argv, **kw)
-        if cognitive:
+        if action == "synthesize":
+            if pending_startup is not None:
+                capture["startups"].append(pending_startup)
+                pending_startup = None
             capture["workers"].append(
                 {
                     "argv": list(argv),

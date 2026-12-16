@@ -43,6 +43,12 @@ owner creates one fresh private server and retains its raw diagnostics. No
 existing database is selected. Output must be a fresh canonical directory under
 the checkout's artifacts root; prior output is never reused or overwritten.
 
+The preparation receipt's `worker_capture` retains the actual Synthesizer
+sandbox call and its immediately preceding startup proof for the established
+packet and auditor contract. An isolated Scout call also executes during
+preparation, but is not included in that one-worker capture. The capture is
+not an all-five-primitive runtime trace or specialist qualification record.
+
 The two controls use separate tenants in one fresh canonical schema/storage
 scope. Each imports24 uniquely hashed, bounded, flat JSON source documents through
 `SourceImporter`. Only after all24 imports does it create the mission's future

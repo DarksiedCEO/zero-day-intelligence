@@ -147,6 +147,68 @@ def test_worker_capture_delegates_and_exports_exact_return(tmp_path):
     assert record["started_at"] <= record["returned_at"]
 
 
+def test_worker_capture_keeps_only_synthesizer_after_scout(tmp_path):
+    t = load()
+
+    @dataclasses.dataclass
+    class Check:
+        name: str
+        passed: bool = True
+
+    @dataclasses.dataclass
+    class Startup:
+        backend: str
+        checks: tuple[Check, ...]
+
+    @dataclasses.dataclass
+    class Reply:
+        returncode: int
+        stdout: str
+        stderr: str = ""
+
+    calls = []
+
+    def self_test(label):
+        calls.append(("startup", label))
+        return Startup("macos-seatbelt", (Check(label),))
+
+    def run(argv, **_kwargs):
+        action = json.loads(Path(argv[3]).read_text())["action"]
+        calls.append(("run", action))
+        return Reply(0, json.dumps({"action": action}))
+
+    sandbox = SimpleNamespace(self_test=self_test, run=run)
+    scout = tmp_path / "scout.json"
+    scout.write_text('{"action":"scout"}')
+    synth = tmp_path / "synth.json"
+    synth.write_text('{"action":"synthesize"}')
+    worker = str(tmp_path / "worker.py")
+    with t.capture_worker(sandbox) as capture:
+        sandbox.self_test("scout-startup")
+        sandbox.run(["python", "-I", worker, str(scout)], read_roots=[])
+        sandbox.self_test("synth-startup")
+        sandbox.run(["python", "-I", worker, str(synth)], read_roots=[])
+
+    assert calls == [
+        ("startup", "scout-startup"), ("run", "scout"),
+        ("startup", "synth-startup"), ("run", "synthesize"),
+    ]
+    assert [item["checks"][0]["name"] for item in capture["startups"]] == ["synth-startup"]
+    assert [json.loads(item["input_raw"])["action"] for item in capture["workers"]] == [
+        "synthesize"
+    ]
+
+    def failed_scout(_argv, **_kwargs):
+        raise RuntimeError("scout worker failed")
+
+    failed = SimpleNamespace(self_test=self_test, run=failed_scout)
+    with t.capture_worker(failed) as failed_capture:
+        failed.self_test("scout-startup")
+        with pytest.raises(RuntimeError, match="scout worker failed"):
+            failed.run(["python", "-I", worker, str(scout)], read_roots=[])
+    assert failed_capture == {"startups": [], "workers": []}
+
+
 def worker_fixture(t):
     from zero_day.contracts import Hypothesis, Mission, Observation
     from zero_day.evidence import observation_digest
