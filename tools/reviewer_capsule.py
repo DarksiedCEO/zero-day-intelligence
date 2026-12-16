@@ -248,16 +248,16 @@ def _snapshot_inputs(directory: Path, expected: dict[str, bytes]) -> dict[str, A
 def _startup(report: IsolationReport, canaries: tuple[Path, Path]) -> dict[str, Any]:
     _require(type(report) is IsolationReport and report.backend == "macos-seatbelt",
              "native startup backend mismatch")
-    _require(len(report.checks) == 9, "complete startup controls required")
+    _require(len(report.checks) == 10, "complete startup controls required")
     names = []
     for check in report.checks:
         _require(type(check) is IsolationCheck and type(check.passed) is bool
                  and check.passed, "startup control did not hold")
         names.append(check.name)
-    _require(len(set(names)) == 9, "startup controls repeat a name")
+    _require(len(set(names)) == 10, "startup controls repeat a name")
     required = {
         "authorized-execution", "deny-parent-process-environment", "deny-process-spawn",
-        "deny-outside-write", "deny-loopback-network",
+        "deny-outside-write", "deny-loopback-network", "deny-unix-socket",
         *(f"deny-read:{path}" for path in canaries),
     }
     _require(required <= set(names), "required startup control missing")

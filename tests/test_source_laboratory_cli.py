@@ -227,6 +227,7 @@ def worker_fixture(t):
         "deny-process-spawn",
         "deny-outside-write",
         "deny-loopback-network",
+        "deny-unix-socket",
         "deny-read:/public/fixtures.py",
         "deny-read:/public/synthetic-credentials",
         "deny-read:/public/synthetic-answer-key",
@@ -262,6 +263,7 @@ def test_worker_export_has_positive_coherent_control():
 
 @pytest.mark.parametrize(
     "fault", ["content", "provenance", "reply", "startup", "missing-spawn",
+              "missing-unix",
               "labels", "double-dispatch"]
 )
 def test_worker_export_rejects_incoherent_or_leaking_control(fault):
@@ -285,6 +287,11 @@ def test_worker_export_rejects_incoherent_or_leaking_control(fault):
         capture["startups"][0]["checks"] = [
             check for check in capture["startups"][0]["checks"]
             if check["name"] != "deny-process-spawn"
+        ]
+    elif fault == "missing-unix":
+        capture["startups"][0]["checks"] = [
+            check for check in capture["startups"][0]["checks"]
+            if check["name"] != "deny-unix-socket"
         ]
     else:
         capture["workers"].append(worker.copy())

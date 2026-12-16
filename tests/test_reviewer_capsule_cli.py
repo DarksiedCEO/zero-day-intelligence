@@ -49,6 +49,7 @@ def setup_operator(monkeypatch):
                 {"name": name, "passed": True} for name in (
                     "authorized-execution", "deny-parent-process-environment",
                     "deny-process-spawn", "deny-outside-write", "deny-loopback-network",
+                    "deny-unix-socket",
                     *(f"deny-read:/synthetic-{index}" for index in range(4)),
                 )
             ]},
@@ -196,7 +197,7 @@ def test_operator_refuses_false_inner_receipt(setup_operator, monkeypatch, field
 
 
 @pytest.mark.parametrize("change", [
-    "scope", "startup", "startup-name", "source", "source-path", "fixture",
+    "scope", "startup", "startup-name", "startup-unix-missing", "source", "source-path", "fixture",
     "command", "extra-authority", "scope-identity",
 ])
 def test_operator_refuses_false_nested_inner_receipt(setup_operator, monkeypatch, change):
@@ -211,6 +212,11 @@ def test_operator_refuses_false_nested_inner_receipt(setup_operator, monkeypatch
             receipt["startup"]["checks"][0]["passed"] = False
         elif change == "startup-name":
             receipt["startup"]["checks"][0]["name"] = "irrelevant"
+        elif change == "startup-unix-missing":
+            checks = receipt["startup"]["checks"]
+            receipt["startup"]["checks"] = [
+                check for check in checks if check["name"] != "deny-unix-socket"
+            ] + [{"name": "unexpected-control", "passed": True}]
         elif change == "source":
             receipt["source"]["tree"] = "0" * 40
         elif change == "source-path":

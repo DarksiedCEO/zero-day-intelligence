@@ -244,6 +244,7 @@ def validate_worker(
             *(("deny-process-spawn",) if require_spawn else ()),
             "deny-outside-write",
             "deny-loopback-network",
+            "deny-unix-socket",
         }
         <= names,
         "required startup controls missing",

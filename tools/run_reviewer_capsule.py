@@ -109,11 +109,12 @@ def _require_inner_success(receipt: object, fixture_id: str, repository: Path) -
         and type(startup) is dict
         and type(native) is list
         and startup.get("backend") == "macos-seatbelt"
-        and len(native) == 9
-        and len(native_names) == 9
+        and len(native) == 10
+        and len(native_names) == 10
         and {
             "authorized-execution", "deny-parent-process-environment",
             "deny-process-spawn", "deny-outside-write", "deny-loopback-network",
+            "deny-unix-socket",
         } <= native_names
         and sum(name.startswith("deny-read:") for name in native_names) == 4
         and all(type(item) is dict and item.get("passed") is True for item in native)
