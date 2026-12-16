@@ -31,3 +31,12 @@ builder-supplied binaries and held the gate.
 Hosted CI's default pytest command collects `tests/`, not this `integration/`
 test. A hosted restore result must be added before claiming hosted coverage.
 Neither local execution nor these bounded Crew reviews certify the product.
+
+AEGIS test verification at `2baecc1e5577a7a3a7184f7a797e51f0dd8a5bc6`
+confirmed that collection gap from the tracked workflow and pytest setting.
+Its detached clone could not install frozen dependencies because its package
+index DNS was unavailable; it executed no database or mutation tests. Its
+test-integrity gate is `INSUFFICIENT_EVIDENCE` at E1. The two bounded review
+evidence directories are archived locally at
+`../engineering-evidence/aegis-restore-5db8e0d-2baecc1.tar.gz`, SHA-256
+`5a25fcab6d7ab704e90f741be529f7206ccb32d421d7b0f7bfd29e91d3228ade`.
