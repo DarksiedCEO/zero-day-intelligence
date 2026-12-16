@@ -326,6 +326,11 @@ def test_challenge_session_expiry_after_isolated_worker_rolls_back(build, monkey
 
     with monkeypatch.context() as patch:
         patch.setattr(IsolatedAdversary, "challenge", delayed)
+        patch.setattr(
+            lab.ledger,
+            "_append",
+            lambda *_args, **_kwargs: pytest.fail("stage append reached after challenge expiry"),
+        )
         with pytest.raises(PolicyDenied, match="expired"):
             complete(lab)
     unchanged(lab)
