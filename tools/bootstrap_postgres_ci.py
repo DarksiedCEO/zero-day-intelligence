@@ -26,6 +26,18 @@ MAX_EXPANDED = 500 * 1024 * 1024
 BINARIES = ("postgres", "initdb", "pg_ctl", "psql", "pg_dump", "pg_restore")
 
 
+def lab_root() -> Path:
+    """Reject planted links before writing build inputs under this checkout."""
+    artifacts = ROOT / "artifacts"
+    for path in (artifacts, LAB):
+        if path.is_symlink() or (path.exists() and not path.is_dir()):
+            raise RuntimeError("PostgreSQL laboratory path is not an owned directory")
+    LAB.mkdir(parents=True, exist_ok=True)
+    if LAB.resolve() != ROOT.resolve() / "artifacts/postgres-lab":
+        raise RuntimeError("PostgreSQL laboratory path escaped the worktree")
+    return LAB
+
+
 def digest(path: Path) -> str:
     value = hashlib.sha256()
     with path.open("rb") as stream:
@@ -35,7 +47,7 @@ def digest(path: Path) -> str:
 
 
 def download() -> Path:
-    LAB.mkdir(parents=True, exist_ok=True)
+    lab_root()
     archive = LAB / ARCHIVE_NAME
     if archive.exists():
         return archive
@@ -84,6 +96,7 @@ def inspect_archive(archive: Path) -> list[tarfile.TarInfo]:
 
 
 def extract(archive: Path, members: list[tarfile.TarInfo]) -> Path:
+    lab_root()
     source_dir = LAB / f"postgresql-{VERSION}"
     if source_dir.exists():
         raise RuntimeError("source directory already exists")
@@ -95,6 +108,7 @@ def extract(archive: Path, members: list[tarfile.TarInfo]) -> Path:
 
 
 def build(archive: Path) -> Path:
+    lab_root()
     members = inspect_archive(archive)
     prefix = LAB / "install"
     manifest_path = LAB / "manifest.json"

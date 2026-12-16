@@ -49,6 +49,26 @@ def test_source_digest_rejects_modified_archive_before_extraction(tmp_path: Path
     assert not (tmp_path / "postgresql-18.7").exists()
 
 
+def test_planted_lab_link_cannot_redirect_extraction(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    module = _bootstrap()
+    archive = tmp_path / module.ARCHIVE_NAME
+    _archive(archive, "postgresql-18.7/configure")
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    lab = tmp_path / "artifacts/postgres-lab"
+    lab.parent.mkdir()
+    lab.symlink_to(outside, target_is_directory=True)
+    monkeypatch.setattr(module, "ROOT", tmp_path)
+    monkeypatch.setattr(module, "LAB", lab)
+    monkeypatch.setattr(module, "SHA256", hashlib.sha256(archive.read_bytes()).hexdigest())
+    members = module.inspect_archive(archive)
+    with pytest.raises(RuntimeError, match="not an owned directory"):
+        module.extract(archive, members)
+    assert tuple(outside.iterdir()) == ()
+
+
 @pytest.mark.parametrize(
     ("member", "link"),
     [
