@@ -163,7 +163,7 @@ jobs:
   postgres-restore:
     needs: laboratory
     if: ${{ !cancelled() }}
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -192,7 +192,7 @@ jobs:
             artifacts/postgres-lab/manifest.json
             artifacts/postgres-lab/build.log
           retention-days: 3
-          if-no-files-found: warn
+          if-no-files-found: error
 
 # Builder evidence only. This workflow is branch-owned, can change in a PR,
 # and is not an independent certification or enforced server-side merge gate.
