@@ -201,32 +201,39 @@ def _run(argv: list[str], timeout: int) -> dict[str, Any]:
     captured = {"stdout": bytearray(), "stderr": bytearray()}
     timed_out = False
     exceeded = False
-    with selectors.DefaultSelector() as selected:
-        selected.register(child.stdout, selectors.EVENT_READ, "stdout")
-        selected.register(child.stderr, selectors.EVENT_READ, "stderr")
-        while selected.get_map():
-            remaining = begin + timeout - time.monotonic()
-            if remaining <= 0:
-                timed_out = True
-                break
-            for key, _ in selected.select(remaining):
-                chunk = os.read(key.fd, 65_536)
-                if not chunk:
-                    selected.unregister(key.fileobj)
-                    continue
-                buffer = captured[key.data]
-                if len(buffer) + len(chunk) > MAX_OUTPUT_BYTES:
-                    buffer.extend(chunk[:max(0, MAX_OUTPUT_BYTES - len(buffer))])
-                    exceeded = True
+    try:
+        with selectors.DefaultSelector() as selected:
+            selected.register(child.stdout, selectors.EVENT_READ, "stdout")
+            selected.register(child.stderr, selectors.EVENT_READ, "stderr")
+            while selected.get_map():
+                remaining = begin + timeout - time.monotonic()
+                if remaining <= 0:
+                    timed_out = True
                     break
-                buffer.extend(chunk)
-            if exceeded:
-                break
-    if timed_out or exceeded:
-        _kill_process_group(child)
-    child.wait(timeout=5)
-    child.stdout.close()
-    child.stderr.close()
+                for key, _ in selected.select(remaining):
+                    chunk = os.read(key.fd, 65_536)
+                    if not chunk:
+                        selected.unregister(key.fileobj)
+                        continue
+                    buffer = captured[key.data]
+                    if len(buffer) + len(chunk) > MAX_OUTPUT_BYTES:
+                        buffer.extend(chunk[:max(0, MAX_OUTPUT_BYTES - len(buffer))])
+                        exceeded = True
+                        break
+                    buffer.extend(chunk)
+                if exceeded:
+                    break
+        if timed_out or exceeded:
+            _kill_process_group(child)
+        child.wait(timeout=5)
+    finally:
+        try:
+            if child.poll() is None:
+                child.kill()
+                child.wait(timeout=5)
+        finally:
+            child.stdout.close()
+            child.stderr.close()
     stdout = bytes(captured["stdout"])
     stderr = bytes(captured["stderr"])
     return {"argv": argv, "started_utc": started, "elapsed_seconds": time.monotonic()-begin,

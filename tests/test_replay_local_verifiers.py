@@ -223,6 +223,37 @@ def test_live_process_group_permission_denial_fails_closed(monkeypatch):
         tool._kill_process_group(LiveChild())
 
 
+def test_live_group_denial_reaps_child_and_closes_pipes(monkeypatch):
+    tool = replay_tool()
+    children = []
+    original_popen = tool.subprocess.Popen
+
+    def tracked_popen(*args, **kwargs):
+        child = original_popen(*args, **kwargs)
+        children.append(child)
+        return child
+
+    def denied(_pid, _signal):
+        raise PermissionError("live process group")
+
+    monkeypatch.setattr(tool.subprocess, "Popen", tracked_popen)
+    monkeypatch.setattr(tool.os, "killpg", denied)
+    try:
+        with pytest.raises(PermissionError, match="live process group"):
+            tool._run([sys.executable, "-c", "import sys,time; "
+                       "sys.stdout.buffer.write(b'x' * 1048577); "
+                       "sys.stdout.flush(); time.sleep(30)"], 5)
+        assert len(children) == 1
+        assert children[0].poll() is not None
+        assert children[0].stdout.closed
+        assert children[0].stderr.closed
+    finally:
+        for child in children:
+            if child.poll() is None:
+                child.kill()
+                child.wait(timeout=5)
+
+
 def test_existing_output_is_never_adopted(owned_output, monkeypatch):
     tool = replay_tool()
     monkeypatch.setattr(tool, "_source", lambda: ("a" * 40, "b" * 40, ["assurance/x/verify.py"]))
