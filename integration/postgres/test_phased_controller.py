@@ -28,6 +28,7 @@ from zero_day.forecast_book import (
     ResolvedOutcome,
     ScoringAuthority,
     SubmissionAuthority,
+    outcome_digest,
 )
 from zero_day.isolated_scout import IsolatedScout
 from zero_day.isolated_synthesis import IsolatedSynthesizer
@@ -1291,6 +1292,120 @@ controller.prepare(request,principals=laboratory_principals(request.mission,now=
         assert prepared.status == "FROZEN"
         packet = controller.complete(completion(api, request, prepared), principals=grants)
         assert len(packet.stage_history) == 7 and packet.outcome is Outcome.HELD
+
+
+def test_sigkill_after_resolution_commit_recovers_without_skipping_stages(pg_config, monkeypatch):
+    api, request, grants, ledger, book, controller, clock, calls, _ = make(
+        pg_config, monkeypatch
+    )
+    ready = controller.prepare(request, principals=grants)
+    assert ready.status == "FROZEN"
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    resolved = completion(api, request, ready)
+    root = Path(__file__).resolve().parents[2]
+    config = {
+        "socket_dir": str(pg_config.socket_dir),
+        "data_dir": str(pg_config.data_dir),
+        "owned_root": str(pg_config.owned_root),
+        "database": pg_config.database,
+        "user": pg_config.user,
+        "port": pg_config.port,
+        "lab_id": pg_config.lab_id,
+    }
+    code = f"""
+import json,sys,time
+from datetime import timedelta
+from pathlib import Path
+sys.path.insert(0,{str(root / "src")!r})
+from zero_day.phased_controller import CompletionRequest,PhasedController
+from zero_day.postgres import PostgresConfig,PostgresLedger
+from zero_day.postgres_forecast_book import PostgresForecastBook
+from zero_day.forecast_book import SubmissionAuthority,ResolutionAuthority,ScoringAuthority
+from zero_day.controller import laboratory_principals
+from zero_day.isolation import SandboxRunner
+data=json.loads(sys.argv[1])
+for key in ('socket_dir','data_dir','owned_root'):data[key]=Path(data[key])
+config=PostgresConfig(**data)
+request=CompletionRequest.model_validate_json(sys.argv[3])
+ledger=PostgresLedger(config,schema=sys.argv[2])
+s,r,c=SubmissionAuthority(),ResolutionAuthority(),ScoringAuthority()
+book=PostgresForecastBook(config,schema=sys.argv[2],submission_authority=s,
+                          resolution_authority=r,scoring_authority=c)
+original=book.resolve
+def pause(*args,**kwargs):
+ result=original(*args,**kwargs)
+ print('RESOLUTION_COMMITTED',flush=True)
+ time.sleep(60)
+ return result
+book.resolve=pause
+clock=lambda:request.preparation.mission.cutoff+timedelta(seconds=2)
+controller=PhasedController(ledger,book,SandboxRunner(),submission_authority=s,
+                            resolution_authority=r,scoring_authority=c,clock=clock)
+grants=laboratory_principals(request.preparation.mission,
+                             now=request.preparation.observations[0].observed_at)
+controller.complete(request,principals=grants)
+"""
+    child = subprocess.Popen(  # noqa: S603 -- fixed child against this owned PostgreSQL session
+        [sys.executable, "-I", "-c", code, json.dumps(config), ledger.schema,
+         resolved.model_dump_json()],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env={"PATH": "/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1"},
+        text=True,
+    )
+    try:
+        assert child.stdout is not None
+        with selectors.DefaultSelector() as selector:
+            selector.register(child.stdout, selectors.EVENT_READ)
+            assert selector.select(timeout=10), "owned child never committed resolution"
+        assert child.stdout.readline().strip() == "RESOLUTION_COMMITTED"
+        os.kill(child.pid, signal.SIGKILL)
+        assert child.wait(timeout=5) == -signal.SIGKILL
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.wait(timeout=5)
+        if child.stdout:
+            child.stdout.close()
+        if child.stderr:
+            child.stderr.close()
+
+    tenant, identity = request.mission.tenant_id, request.mission.mission_id
+    assert tuple(event.stage for event in ledger.history(tenant, identity)) == (
+        Stage.STARTED, Stage.SCOUTED, Stage.SYNTHESIZED
+    )
+    stored = book.score(tenant, identity, authority=controller.scoring)
+    assert stored.forecast_sha256 == ready.forecast_sha256
+    assert stored.outcomes_sha256 == outcome_digest(resolved.outcomes)
+
+    # A new controller and book must resume the exact stored resolution; the
+    # previous child and its in-memory state are gone.
+    submission, resolution, scoring = (
+        SubmissionAuthority(), ResolutionAuthority(), ScoringAuthority()
+    )
+    fresh_ledger = PostgresLedger(pg_config, schema=ledger.schema)
+    fresh_book = PostgresForecastBook(
+        pg_config, schema=ledger.schema, submission_authority=submission,
+        resolution_authority=resolution, scoring_authority=scoring,
+    )
+    fresh = api.PhasedController(
+        fresh_ledger, fresh_book, SandboxRunner(),
+        submission_authority=submission, resolution_authority=resolution,
+        scoring_authority=scoring, clock=lambda: clock[0],
+    )
+    changed_data = resolved.outcomes.model_dump()
+    changed_data["outcomes"][0]["outcome"] = 0
+    changed = api.CompletionRequest(
+        preparation=request, outcomes=OutcomeBundle.model_validate(changed_data)
+    )
+    with pytest.raises((ForecastBookDenied, api.PhaseDenied)):
+        fresh.complete(changed, principals=grants)
+    packet = fresh.complete(resolved, principals=grants)
+    assert packet.outcome is Outcome.HELD and packet.certification == "HELD"
+    assert len(packet.stage_history) == 7 and len(calls) == 1
+    assert fresh.complete(resolved, principals=grants) == packet
+    with pytest.raises((ForecastBookDenied, api.PhaseDenied)):
+        fresh.complete(changed, principals=grants)
 
 
 def test_book_absence_has_a_distinct_error(pg_config):
