@@ -1,0 +1,65 @@
+"""Rehearse one pinned prior-release PostgreSQL schema upgrade in owned labs."""
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+from types import ModuleType
+
+from zero_day.postgres import PostgresConfig
+
+ROOT = Path(__file__).resolve().parents[2]
+OLD_TABLES = frozenset(
+    {
+        "_genesis_owner", "missions", "events", "pending", "evidence_journal",
+        "evidence_heads", "forecast_books", "source_admissions_v1",
+        "domain_admissions_v2", "mission_grants", "jobs",
+    }
+)
+
+
+def _module(name: str, path: Path) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _tables(config: PostgresConfig, schema: str) -> frozenset[str]:
+    with config.connect() as db:
+        rows = db.execute(
+            "SELECT table_name FROM information_schema.tables "
+            "WHERE table_schema=%s AND table_type='BASE TABLE'",
+            (schema,),
+        ).fetchall()
+    return frozenset(row[0] for row in rows)
+
+
+def test_historical_additive_upgrade_preserves_row_and_matches_fresh_catalog() -> None:
+    lab = _module("historical_upgrade_pg_lab", ROOT / "tools/postgres_lab.py")
+    lineage = _module("historical_upgrade_lineage", ROOT / "tools/postgres_schema_lineage.py")
+    upgrade = _module("historical_upgrade_runner", ROOT / "tools/postgres_upgrade_lab.py")
+    pg_bin = lab.validate_server_binaries(ROOT / "artifacts/postgres-lab/install/bin")
+    with lab.owned_postgres_session(
+        pg_bin, artifact_root=ROOT / "artifacts/postgres-historical-upgrade"
+    ) as session:
+        config = session.config
+        retained = upgrade.install_historical_schema(
+            config, artifact_root=ROOT / "artifacts/postgres-historical-upgrade"
+        )
+        assert _tables(config, lineage.SCHEMA) == OLD_TABLES
+        lineage.install_current_lab_schema(config)
+        lineage.install_current_lab_schema(config)
+        assert _tables(config, lineage.SCHEMA) == lineage.EXPECTED_TABLES
+        assert upgrade.mission_row(config) == retained
+        upgraded = lineage.catalog(config)
+        upgraded_digest = lineage.fingerprint(upgraded)
+
+    with lab.owned_postgres_session(
+        pg_bin, artifact_root=ROOT / "artifacts/postgres-historical-fresh"
+    ) as session:
+        lineage.install_current_lab_schema(session.config)
+        fresh = lineage.catalog(session.config)
+        assert lineage.fingerprint(fresh) == upgraded_digest
+        assert fresh == upgraded

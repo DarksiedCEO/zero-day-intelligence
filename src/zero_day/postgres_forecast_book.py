@@ -167,8 +167,9 @@ class PostgresForecastBook:
         if row is None:
             raise ForecastBookDenied("unexpected forecast relation")
         linked = db.execute(
-            "SELECT to_regclass(%s)::oid,to_regclass(%s)::oid",
+            "SELECT to_regclass(%s)::oid,to_regclass(%s)::oid,to_regclass(%s)::oid",
             (
+                self.schema + ".source_admissions_v1",
                 self.schema + ".domain_admissions_v2",
                 self.schema + ".advertising_admissions_v1",
             ),
@@ -180,7 +181,7 @@ class PostgresForecastBook:
                       c.contype,c.confrelid=%s,c.convalidated,
                       c.condeferrable,c.condeferred
                FROM pg_trigger t LEFT JOIN pg_constraint c ON c.oid=t.tgconstraint
-               WHERE t.tgrelid=%s LIMIT 5""",
+               WHERE t.tgrelid=%s LIMIT 7""",
             (row[0], row[0]),
         ).fetchall()
         expected = {

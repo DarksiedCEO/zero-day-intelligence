@@ -28,6 +28,9 @@ def _run(config: PostgresConfig) -> None:
     original = lineage.catalog(config)
     digest = lineage.fingerprint(original)
     assert digest == EXPECTED_SHA256, f"v1 catalog changed: {digest}"
+    # Reopening the complete schema must accept all legitimate admission FKs.
+    lineage.install_current_lab_schema(config)
+    assert lineage.fingerprint(lineage.catalog(config)) == digest
 
     # Current initializers validate their own tables. This extra owned-cluster
     # control proves the aggregate manifest catches an otherwise unrelated DDL
