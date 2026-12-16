@@ -1008,14 +1008,57 @@ MUTATIONS += (
 )
 
 
+MUTATIONS += (
+    Mutation(
+        "phase-isolated-scout-dispatch-bypassed",
+        "phased_controller.py",
+        "            selected = IsolatedScout(self.sandbox).select(\n"
+        "                request.mission,\n"
+        "                request.observations,\n"
+        "                dispatch=(grants[Capability.OBSERVE], clock.now),\n"
+        "                expected_worker_sha256=scout_sha256,\n"
+        "            )\n",
+        "            selected = request.observations\n",
+        "../integration/postgres/test_phased_controller.py::"
+        "test_phased_scout_uses_bound_isolated_metadata_adapter",
+    ),
+    Mutation(
+        "phase-scout-worker-change-before-stage-ignored",
+        "phased_controller.py",
+        "        if worker_current != scout_sha256:\n"
+        "            raise _ScoutPreflightRejected\n",
+        "        if False:\n"
+        "            raise _ScoutPreflightRejected\n",
+        "../integration/postgres/test_phased_controller.py::"
+        "test_changed_scout_worker_after_dispatch_never_commits_stage",
+    ),
+)
+
+
 _CURRENT_SOURCE_ANCHORS = {
     "forecast-trigger-check-omitted":
         "if len(triggers) != len(expected) or set(triggers) != expected:",
 }
 
+_CURRENT_SOURCE_REPLACEMENTS = {
+    "phase-post-scout-cutoff-ignored": (
+        "        if now >= request.mission.cutoff:\n"
+        "            return False\n"
+        "        try:\n"
+        "            worker_current = scout_worker_sha256()\n",
+        "        if False:\n"
+        "            return False\n"
+        "        try:\n"
+        "            worker_current = scout_worker_sha256()\n",
+    ),
+}
+
 
 def current_mutation(mutation: Mutation) -> Mutation:
     """Rebase an applied anchor while retaining the calibrated catalog bytes."""
+    replacement = _CURRENT_SOURCE_REPLACEMENTS.get(mutation.name)
+    if replacement is not None:
+        return replace(mutation, old=replacement[0], new=replacement[1])
     anchor = _CURRENT_SOURCE_ANCHORS.get(mutation.name)
     return replace(mutation, old=anchor) if anchor is not None else mutation
 

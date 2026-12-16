@@ -22,12 +22,14 @@ from zero_day.controller import laboratory_principals
 from zero_day.forecast_book import (
     CaseProbability,
     ForecastBookDenied,
+    ForecastBookMissing,
     OutcomeBundle,
     ResolutionAuthority,
     ResolvedOutcome,
     ScoringAuthority,
     SubmissionAuthority,
 )
+from zero_day.isolated_scout import IsolatedScout
 from zero_day.isolated_synthesis import IsolatedSynthesizer
 from zero_day.isolation import SandboxRunner
 from zero_day.ledger import Event, LedgerConflict, MissionBusy, Stage, _digest, canonical
@@ -397,7 +399,7 @@ def test_scout_budget_admits_before_pure_computation(pg_config, monkeypatch):
         update={"mission": request.mission.model_copy(update={"max_steps": 1})}
     )
     grants = laboratory_principals(request.mission, now=clock[0])
-    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("unbudgeted scout"))
+    monkeypatch.setattr(IsolatedScout, "select", lambda *a, **k: pytest.fail("unbudgeted scout"))
     ready = controller.prepare(request, principals=grants)
     assert ready.status == "FAILED" and ready.reason == "budget_exhausted"
     assert ready.stage_history == ("STARTED",) and not calls
@@ -533,7 +535,9 @@ def test_future_observations_reject_before_any_new_work(pg_config, monkeypatch):
             )
         }
     )
-    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("future observations scouted"))
+    monkeypatch.setattr(
+        IsolatedScout, "select", lambda *a, **k: pytest.fail("future observations scouted")
+    )
     monkeypatch.setattr(
         IsolatedSynthesizer,
         "synthesize",
@@ -549,7 +553,9 @@ def test_future_observations_reject_before_any_new_work(pg_config, monkeypatch):
 def test_prepare_and_complete_replays_never_run_scout(pg_config, monkeypatch):
     api, request, grants, _, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
     prepared = controller.prepare(request, principals=grants)
-    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("saved Scout stage reran"))
+    monkeypatch.setattr(
+        IsolatedScout, "select", lambda *a, **k: pytest.fail("saved Scout stage reran")
+    )
     assert controller.prepare(request, principals=grants) == prepared
     clock[0] = request.mission.cutoff + timedelta(seconds=2)
     resolved = completion(api, request, prepared)
@@ -570,7 +576,7 @@ def test_empty_late_prepare_has_no_stages_or_scout(pg_config, monkeypatch, steps
     )
     clock[0] = request.mission.cutoff + timedelta(seconds=2)
     grants = laboratory_principals(request.mission, now=clock[0])
-    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("late initial Scout"))
+    monkeypatch.setattr(IsolatedScout, "select", lambda *a, **k: pytest.fail("late initial Scout"))
     prepared = controller.prepare(request, principals=grants)
     assert prepared.status == "HELD" and prepared.reason == "freeze_deadline_missed"
     assert prepared.stage_history == () and not calls
@@ -595,7 +601,9 @@ def test_late_partial_prefix_never_runs_new_preparation_work(pg_config, monkeypa
     before = ledger.history(request.mission.tenant_id, request.mission.mission_id)
     assert before[-1].stage == prefix and not calls
     clock[0] = request.mission.cutoff + timedelta(seconds=2)
-    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("late partial prefix scouted"))
+    monkeypatch.setattr(
+        IsolatedScout, "select", lambda *a, **k: pytest.fail("late partial prefix scouted")
+    )
     monkeypatch.setattr(
         IsolatedSynthesizer,
         "synthesize",
@@ -647,7 +655,7 @@ def test_cutoff_crossing_during_start_commit_does_not_run_scout(pg_config, monke
         return result
 
     monkeypatch.setattr(ledger, "append", advance)
-    monkeypatch.setattr(api, "scout", lambda *a, **k: pytest.fail("post-cutoff Scout"))
+    monkeypatch.setattr(IsolatedScout, "select", lambda *a, **k: pytest.fail("post-cutoff Scout"))
     monkeypatch.setattr(
         IsolatedSynthesizer, "synthesize", lambda *a, **k: pytest.fail("post-cutoff synthesis")
     )
@@ -658,20 +666,188 @@ def test_cutoff_crossing_during_start_commit_does_not_run_scout(pg_config, monke
 
 def test_cutoff_crossing_during_scout_does_not_commit_scouted(pg_config, monkeypatch):
     api, request, grants, _, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
-    original_scout = api.scout
+    original_scout = IsolatedScout.select
 
     def advance(*args, **kwargs):
         selected = original_scout(*args, **kwargs)
         clock[0] = request.mission.cutoff + timedelta(seconds=2)
         return selected
 
-    monkeypatch.setattr(api, "scout", advance)
+    monkeypatch.setattr(IsolatedScout, "select", advance)
     monkeypatch.setattr(
         IsolatedSynthesizer, "synthesize", lambda *a, **k: pytest.fail("post-cutoff synthesis")
     )
     prepared = controller.prepare(request, principals=grants)
     assert prepared.status == "HELD" and prepared.reason == "freeze_deadline_missed"
     assert prepared.stage_history == ("STARTED", "FAILED") and not calls
+
+
+def test_exact_cutoff_after_isolated_scout_does_not_stage_scouted(pg_config, monkeypatch):
+    _, request, grants, _, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    original = IsolatedScout.select
+
+    def reach_cutoff(*args, **kwargs):
+        selected = original(*args, **kwargs)
+        clock[0] = request.mission.cutoff
+        return selected
+
+    monkeypatch.setattr(IsolatedScout, "select", reach_cutoff)
+    monkeypatch.setattr(
+        IsolatedSynthesizer, "synthesize", lambda *a, **k: pytest.fail("at-cutoff synthesis")
+    )
+    prepared = controller.prepare(request, principals=grants)
+    assert prepared.status == "HELD" and prepared.reason == "freeze_deadline_missed"
+    assert prepared.stage_history == ("STARTED", "FAILED") and not calls
+
+
+@pytest.mark.parametrize(
+    "failure,reason,status",
+    [
+        ("unavailable", "sandbox_unavailable", "HELD"),
+        ("startup", "startup_proof_failed", "HELD"),
+        ("output", "execution_rejected", "FAILED"),
+        ("io", "execution_rejected", "FAILED"),
+        ("preflight", "scout_preflight_denied", "FAILED"),
+    ],
+)
+def test_isolated_scout_failure_is_terminal_without_stage_or_pending_execution(
+    pg_config, monkeypatch, failure, reason, status
+):
+    api, request, grants, ledger, book, controller, _, calls, submission = make(
+        pg_config, monkeypatch
+    )
+    from zero_day.isolated_scout import ScoutStartupProofFailed
+    from zero_day.isolation import SandboxUnavailable
+    from zero_day.specialist_qualification import SpecialistPreflightDenied
+
+    error = {
+        "unavailable": SandboxUnavailable,
+        "startup": ScoutStartupProofFailed,
+        "output": ValueError,
+        "io": OSError,
+        "preflight": SpecialistPreflightDenied,
+    }[failure]
+    dispatched = []
+
+    def rejected(*args, **kwargs):
+        dispatched.append(1)
+        raise error("deliberate isolated Scout failure")
+
+    monkeypatch.setattr(IsolatedScout, "select", rejected)
+    first = controller.prepare(request, principals=grants)
+    assert first.status == status and first.reason == reason
+    assert first.stage_history == ("STARTED", "FAILED")
+    assert controller.prepare(request, principals=grants) == first
+    assert dispatched == [1] and not calls
+    assert not ledger.has_pending(request.mission.tenant_id, request.mission.mission_id)
+    with pytest.raises(ForecastBookMissing):
+        book.frozen(request.mission.tenant_id, request.mission.mission_id, authority=submission)
+
+
+def test_phased_scout_uses_bound_isolated_metadata_adapter(pg_config, monkeypatch):
+    api, request, grants, _, _, controller, _, calls, _ = make(pg_config, monkeypatch)
+    from zero_day.isolated_scout import scout_worker_sha256
+
+    original = IsolatedScout.select
+    observed = []
+
+    def inspect(service, mission, observations, *, dispatch, expected_worker_sha256):
+        assert expected_worker_sha256 == scout_worker_sha256()
+        assert dispatch[0] == grants[Capability.OBSERVE]
+        selected = original(
+            service,
+            mission,
+            observations,
+            dispatch=dispatch,
+            expected_worker_sha256=expected_worker_sha256,
+        )
+        wire = json.loads(service.last_input)
+        assert set(wire) == {"action", "cutoff", "observations"}
+        assert all(set(item) == {"observation_id", "source_sha256", "observed_at"}
+                   for item in wire["observations"])
+        observed.append(tuple(item.observation_id for item in selected))
+        return selected
+
+    monkeypatch.setattr(IsolatedScout, "select", inspect)
+    prepared = controller.prepare(request, principals=grants)
+    assert prepared.status == "FROZEN" and len(calls) == 1
+    assert observed == [tuple(item.observation_id for item in request.observations)]
+
+
+def test_changed_scout_worker_after_dispatch_never_commits_stage(pg_config, monkeypatch):
+    api, request, grants, ledger, _, controller, _, calls, _ = make(pg_config, monkeypatch)
+    original_digest = api.scout_worker_sha256
+    original_select = IsolatedScout.select
+    changed = [False]
+
+    def digest():
+        return "0" * 64 if changed[0] else original_digest()
+
+    def change_after_select(*args, **kwargs):
+        selected = original_select(*args, **kwargs)
+        changed[0] = True
+        return selected
+
+    monkeypatch.setattr(api, "scout_worker_sha256", digest)
+    monkeypatch.setattr(IsolatedScout, "select", change_after_select)
+    prepared = controller.prepare(request, principals=grants)
+    assert prepared.status == "FAILED" and prepared.reason == "scout_preflight_denied"
+    assert prepared.stage_history == ("STARTED", "FAILED") and not calls
+    assert not ledger.has_pending(request.mission.tenant_id, request.mission.mission_id)
+    changed[0] = False
+    assert controller.prepare(request, principals=grants) == prepared
+
+
+def test_scout_worker_digest_read_failure_is_terminal(pg_config, monkeypatch):
+    api, request, grants, ledger, _, controller, _, calls, _ = make(pg_config, monkeypatch)
+    original_digest = api.scout_worker_sha256
+    reads = [0]
+
+    def missing_worker():
+        reads[0] += 1
+        if reads[0] > 1:
+            raise OSError("worker source unavailable after dispatch")
+        return original_digest()
+
+    monkeypatch.setattr(api, "scout_worker_sha256", missing_worker)
+    prepared = controller.prepare(request, principals=grants)
+    assert prepared.status == "FAILED" and prepared.reason == "scout_preflight_denied"
+    assert prepared.stage_history == ("STARTED", "FAILED") and not calls
+    assert not ledger.has_pending(request.mission.tenant_id, request.mission.mission_id)
+
+
+def test_scout_grant_expiry_after_dispatch_is_terminal(pg_config, monkeypatch):
+    _, request, grants, ledger, _, controller, clock, calls, _ = make(pg_config, monkeypatch)
+    original = IsolatedScout.select
+
+    def expire_after_select(*args, **kwargs):
+        selected = original(*args, **kwargs)
+        clock[0] = request.mission.cutoff + timedelta(minutes=6)
+        return selected
+
+    monkeypatch.setattr(IsolatedScout, "select", expire_after_select)
+    prepared = controller.prepare(request, principals=grants)
+    assert prepared.status == "FAILED" and prepared.reason == "scout_authority_denied"
+    assert prepared.stage_history == ("STARTED", "FAILED") and not calls
+    assert not ledger.has_pending(request.mission.tenant_id, request.mission.mission_id)
+
+
+def test_changed_scout_worker_digest_denies_preparation_and_completion_replay(
+    pg_config, monkeypatch
+):
+    api, request, grants, ledger, _, controller, clock, _, _ = make(pg_config, monkeypatch)
+    original_definition = api.preparation_digest(request)
+    prepared = controller.prepare(request, principals=grants)
+    assert prepared.status == "FROZEN"
+    original_history = ledger.history(request.mission.tenant_id, request.mission.mission_id)
+    monkeypatch.setattr(api, "scout_worker_sha256", lambda: "0" * 64)
+    assert api.preparation_digest(request) != original_definition
+    with pytest.raises(LedgerConflict):
+        controller.prepare(request, principals=grants)
+    clock[0] = request.mission.cutoff + timedelta(seconds=2)
+    with pytest.raises(LedgerConflict):
+        controller.complete(completion(api, request, prepared), principals=grants)
+    assert ledger.history(request.mission.tenant_id, request.mission.mission_id) == original_history
 
 
 def test_restored_book_cannot_commit_outcomes_that_conflict_with_saved_experiment(
@@ -781,7 +957,8 @@ def test_phased_synthesis_preflight_denies_before_worker_launch(pg_config, monke
     original_run = controller.sandbox.run
 
     def deny_worker(command, *args, **kwargs):
-        if any(str(part).endswith("worker.py") for part in command):
+        if (any(str(part).endswith("worker.py") for part in command)
+                and not any("genesis-scout-" in str(part) for part in command)):
             pytest.fail("unqualified phased worker launched")
         return original_run(command, *args, **kwargs)
 
@@ -815,7 +992,8 @@ def test_phased_synthesis_rechecks_cutoff_after_registry_before_launch(pg_config
     original_run = controller.sandbox.run
 
     def deny_worker(command, *args, **kwargs):
-        if any(str(part).endswith("worker.py") for part in command):
+        if (any(str(part).endswith("worker.py") for part in command)
+                and not any("genesis-scout-" in str(part) for part in command)):
             pytest.fail("post-cutoff phased worker launched")
         return original_run(command, *args, **kwargs)
 

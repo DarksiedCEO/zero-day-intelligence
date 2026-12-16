@@ -31,20 +31,34 @@ from zero_day.forecast_book import (
     forecast_digest,
     outcome_digest,
 )
+from zero_day.isolated_scout import IsolatedScout, ScoutStartupProofFailed, scout_worker_sha256
 from zero_day.isolated_synthesis import IsolatedSynthesizer, StartupProofFailed
 from zero_day.isolation import SandboxRunner, SandboxUnavailable, SandboxViolation
 from zero_day.ledger import BudgetExhausted, Event, Stage, canonical
 from zero_day.policy import Capability, PolicyDenied, Principal, authorize
 from zero_day.postgres import PostgresLedger
 from zero_day.postgres_forecast_book import PostgresForecastBook
-from zero_day.primitives import CandidateResult, adversary, arbitrate, scout
+from zero_day.primitives import CandidateResult, adversary, arbitrate
 from zero_day.registry import registry_digest
+from zero_day.specialist_qualification import SpecialistPreflightDenied
 
 MAX_PREPARATION_BYTES = 4 * 1024 * 1024
 
 
 class PhaseDenied(ValueError):
     """A phased request or stored application payload is invalid."""
+
+
+class _ScoutPreflightRejected(Exception):
+    """The current isolated Scout worker cannot satisfy its bound contract."""
+
+
+class _ScoutExecutionRejected(Exception):
+    """The isolated Scout returned an invalid or incomplete result."""
+
+
+class _ScoutAuthorityRejected(Exception):
+    """Scout authority or source availability changed after STARTED."""
 
 
 def _actual(value: object, *, depth: int = 0, remaining: list[int] | None = None) -> object:
@@ -160,18 +174,24 @@ def _runtime() -> str:
     return f"CPython-{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
 
 
-def preparation_digest(request: PreparationRequest) -> str:
-    """Bind all label-free preparation inputs and actual laboratory implementation."""
+def _preparation_digest(request: PreparationRequest, scout_sha256: str) -> str:
+    """Bind one captured Scout worker identity to preparation and replay."""
     value = _preparation(request)
     content = {
-        "profile": "zero-day-phased-public-synthetic-v2",
+        "profile": "zero-day-phased-public-synthetic-v2-isolated-scout",
         "runtime_id": _runtime(),
         "code_sha256": code_digest(),
         "primitive_registry_sha256": registry_digest(),
+        "scout_worker_sha256": scout_sha256,
         "persistence_backend": "postgresql-laboratory",
         "preparation": value.model_dump(mode="json"),
     }
     return hashlib.sha256(canonical(content).encode()).hexdigest()
+
+
+def preparation_digest(request: PreparationRequest) -> str:
+    """Bind label-free inputs and the current isolated Scout worker."""
+    return _preparation_digest(request, scout_worker_sha256())
 
 
 def _utc(value: datetime) -> datetime:
@@ -416,7 +436,7 @@ class PhasedController:
     @staticmethod
     def _start_payload(definition: str) -> dict[str, object]:
         return {
-            "profile": "zero-day-phased-public-synthetic-v2",
+            "profile": "zero-day-phased-public-synthetic-v2-isolated-scout",
             "definition_sha256": definition,
             "adapter_id": "deterministic-local-v1",
         }
@@ -446,6 +466,7 @@ class PhasedController:
         self,
         request: PreparationRequest,
         definition: str,
+        scout_sha256: str,
         grants: Mapping[Capability, Principal],
         clock: _PhaseClock,
     ) -> bool:
@@ -460,17 +481,42 @@ class PhasedController:
         self.ledger.ensure_capacity(
             request.mission.tenant_id, request.mission.mission_id, "scouted"
         )
-        now = self._authorize(grants, request, Capability.OBSERVE, clock)
-        self._available(request, now)
-        if now > request.mission.cutoff:
+        try:
+            now = self._authorize(grants, request, Capability.OBSERVE, clock)
+            self._available(request, now)
+        except (PolicyDenied, PhaseDenied):
+            raise _ScoutAuthorityRejected from None
+        if now >= request.mission.cutoff:
             return False
-        selected = scout(request.observations, request.mission)
-        if len(selected) != len(request.observations):
-            raise PhaseDenied("Scout result does not cover the declared observation sample")
-        now = self._authorize(grants, request, Capability.OBSERVE, clock)
-        self._available(request, now)
-        if now > request.mission.cutoff:
+        try:
+            selected = IsolatedScout(self.sandbox).select(
+                request.mission,
+                request.observations,
+                dispatch=(grants[Capability.OBSERVE], clock.now),
+                expected_worker_sha256=scout_sha256,
+            )
+        except SpecialistPreflightDenied:
+            raise _ScoutPreflightRejected from None
+        except PolicyDenied:
+            self._failure(request, "dispatch_authority_denied", Outcome.FAILED)
+            raise
+        except (ValueError, TypeError, OSError):
+            raise _ScoutExecutionRejected from None
+        if selected != request.observations:
+            raise _ScoutExecutionRejected
+        try:
+            now = self._authorize(grants, request, Capability.OBSERVE, clock)
+            self._available(request, now)
+        except (PolicyDenied, PhaseDenied):
+            raise _ScoutAuthorityRejected from None
+        if now >= request.mission.cutoff:
             return False
+        try:
+            worker_current = scout_worker_sha256()
+        except OSError:
+            raise _ScoutPreflightRejected from None
+        if worker_current != scout_sha256:
+            raise _ScoutPreflightRejected
         self._stage(
             request,
             Stage.SCOUTED,
@@ -605,7 +651,8 @@ class PhasedController:
         for capability in (Capability.OBSERVE, Capability.SYNTHESIZE, Capability.EXPERIMENT):
             self._authorize(grants, request, capability, clock)
         self._available(request, clock.now())
-        definition = preparation_digest(request)
+        scout_sha256 = scout_worker_sha256()
+        definition = _preparation_digest(request, scout_sha256)
         tenant, identity = request.mission.tenant_id, request.mission.mission_id
         with self.ledger.exclusive(tenant, identity):
             self._register(request, definition)
@@ -628,7 +675,7 @@ class PhasedController:
                     request, definition, "HELD", "freeze_deadline_missed"
                 )
             try:
-                if not self._prepare_prefix(request, definition, grants, clock):
+                if not self._prepare_prefix(request, definition, scout_sha256, grants, clock):
                     self._failure(request, "freeze_deadline_missed", Outcome.HELD)
                     return self._preparation_receipt(
                         request, definition, "HELD", "freeze_deadline_missed"
@@ -697,7 +744,7 @@ class PhasedController:
                 return self._preparation_receipt(
                     request, definition, "FROZEN", "immutable_forecast_available", digest
                 )
-            except StartupProofFailed:
+            except (ScoutStartupProofFailed, StartupProofFailed):
                 self._failure(request, "startup_proof_failed", Outcome.HELD)
                 return self._preparation_receipt(
                     request, definition, "HELD", "startup_proof_failed"
@@ -709,6 +756,21 @@ class PhasedController:
                 self._failure(request, "execution_rejected", Outcome.FAILED)
                 return self._preparation_receipt(
                     request, definition, "FAILED", "execution_rejected"
+                )
+            except _ScoutPreflightRejected:
+                self._failure(request, "scout_preflight_denied", Outcome.FAILED)
+                return self._preparation_receipt(
+                    request, definition, "FAILED", "scout_preflight_denied"
+                )
+            except _ScoutExecutionRejected:
+                self._failure(request, "execution_rejected", Outcome.FAILED)
+                return self._preparation_receipt(
+                    request, definition, "FAILED", "execution_rejected"
+                )
+            except _ScoutAuthorityRejected:
+                self._failure(request, "scout_authority_denied", Outcome.FAILED)
+                return self._preparation_receipt(
+                    request, definition, "FAILED", "scout_authority_denied"
                 )
             except BudgetExhausted:
                 return self._preparation_receipt(request, definition, "FAILED", "budget_exhausted")
