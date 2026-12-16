@@ -71,6 +71,75 @@ def _database_args(config: PostgresConfig) -> tuple[str, ...]:
     )
 
 
+def _restore_archive(
+    pg_bin: Path, target: PostgresConfig, archive: Path
+) -> subprocess.CompletedProcess[str]:
+    """Keep the transaction policy identical for positive and failure controls."""
+    return _archive_command(
+        pg_bin / "pg_restore",
+        *_database_args(target),
+        "--no-owner",
+        "--no-acl",
+        "--exit-on-error",
+        "--single-transaction",
+        str(archive),
+    )
+
+
+def _assert_failed_restore_is_atomic(
+    pg_bin: Path, source: PostgresConfig, owned_root: Path, scratch: Path
+) -> None:
+    """A later table collision must not leave an earlier restored table behind."""
+    schema = "genesis_" + uuid4().hex
+    with source.connect() as db:
+        db.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+        for name in ("a", "b"):
+            db.execute(
+                sql.SQL("CREATE TABLE {}.{} (id integer PRIMARY KEY)").format(
+                    sql.Identifier(schema), sql.Identifier(name)
+                )
+            )
+            db.execute(
+                sql.SQL("INSERT INTO {}.{} VALUES (1)").format(
+                    sql.Identifier(schema), sql.Identifier(name)
+                )
+            )
+    archive = scratch / "atomic-probe.dump"
+    dumped = _archive_command(
+        pg_bin / "pg_dump",
+        *_database_args(source),
+        "--format=custom",
+        "--no-owner",
+        "--no-acl",
+        "--table",
+        f"{schema}.a",
+        "--table",
+        f"{schema}.b",
+        "--file",
+        str(archive),
+    )
+    assert dumped.returncode == 0, dumped.stderr[:400]
+    with _lab_module().owned_postgres_session(pg_bin, artifact_root=owned_root) as session:
+        target = session.config
+        with target.connect() as db:
+            db.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+            db.execute(
+                sql.SQL("CREATE TABLE {}.b (id integer PRIMARY KEY)").format(
+                    sql.Identifier(schema)
+                )
+            )
+            db.execute(sql.SQL("INSERT INTO {}.b VALUES (99)").format(sql.Identifier(schema)))
+        rejected = _restore_archive(pg_bin, target, archive)
+        assert rejected.returncode != 0, "duplicate table must reject restore"
+        with target.connect() as db:
+            first = db.execute("SELECT to_regclass(%s)", (f"{schema}.a",)).fetchone()
+            assert first == (None,), "failed restore left an earlier table"
+            rows = db.execute(
+                sql.SQL("SELECT id FROM {}.b").format(sql.Identifier(schema))
+            ).fetchall()
+            assert rows == [(99,)], "failed restore changed preexisting data"
+
+
 def _schema_rows(config: PostgresConfig, schema: str) -> dict[str, tuple[str, ...]]:
     with config.connect() as db:
         names = [
@@ -214,6 +283,7 @@ def _rehearse(pg_config: PostgresConfig) -> None:
         corrupt.write_bytes(archive.read_bytes()[:8])
         rejected = _archive_command(pg_bin / "pg_restore", "--list", str(corrupt))
         assert rejected.returncode != 0
+        _assert_failed_restore_is_atomic(pg_bin, pg_config, owned_root, Path(scratch))
 
         with _lab_module().owned_postgres_session(
             pg_bin, artifact_root=owned_root
@@ -223,15 +293,7 @@ def _rehearse(pg_config: PostgresConfig) -> None:
             assert target.database != pg_config.database
             assert target.data_dir != pg_config.data_dir
             assert _schema_rows(target, schema) == {}
-            restored = _archive_command(
-                pg_bin / "pg_restore",
-                *_database_args(target),
-                "--no-owner",
-                "--no-acl",
-                "--exit-on-error",
-                "--single-transaction",
-                str(archive),
-            )
+            restored = _restore_archive(pg_bin, target, archive)
             assert restored.returncode == 0, restored.stderr[:400]
             after = _schema_rows(target, schema)
             assert after == before and _row_digests(after) == before_hashes
