@@ -56,7 +56,7 @@ _SPECS = (
     _Spec(
         "Adversary",
         "counterevidence-adversary",
-        "Identify counterevidence and experiment limits.",
+        "Flag score limitations and absent independent counterevidence.",
         "Sequence[CandidateResult] + synthetic: bool",
         "ChallengeResult",
         Capability.CHALLENGE,

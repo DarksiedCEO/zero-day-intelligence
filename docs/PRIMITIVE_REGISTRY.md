@@ -11,7 +11,7 @@ primary implementation artifact.
 | Scout | Select bounded provenance-tagged observations | OBSERVE | `primitives.py` |
 | Synthesizer | Generate competing falsifiable hypotheses | SYNTHESIZE | `cognitive_worker.py` |
 | Experimenter | Measure candidate losses against a frozen baseline | EXPERIMENT | `evaluation.py` |
-| Adversary | Identify counterevidence and experiment limits | CHALLENGE | `challenge_worker.py` |
+| Adversary | Flag score limitations and absent independent counterevidence | CHALLENGE | `challenge_worker.py` |
 | Arbiter | Assign a policy-controlled laboratory disposition | ARBITRATE | `primitives.py` |
 
 Definitions reject extra fields, altered task ownership, incompatible
@@ -38,6 +38,10 @@ phased preparation digest. Prefixes recorded under an earlier digest require
 an explicit replay migration; the controller must not silently reinterpret
 them as the new definition. The trusted controller retains outcome scoring
 and final Arbiter disposition.
+
+This local Adversary sees aggregate score summaries only. It cannot inspect
+source documents or establish factual counterevidence; that remains an unmet
+capability of the broader mission.
 
 Public synthetic tests establish specific builder-side behavior only. These
 definitions claim neither specialist competence nor calibration, independent
