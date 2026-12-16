@@ -1563,3 +1563,16 @@ preceding startup in the existing packet shape. A focused Scout-then-
 Synthesizer negative control checks both calls execute, only synthesis is
 recorded, and Scout exceptions propagate. This repair does not add a runtime
 trace or qualification for Scout or the other primitives.
+
+## D140 — Interpret only exact historical registry definitions in source audits
+
+The source packet auditor initially rejected a completed packet at the
+source-identity stage because it recognized only the original five-role
+registry blob. The registry later changed twice: the Adversary artifact became
+the isolated challenge worker, then its task description was narrowed. The
+auditor now maps each of those three exact Git-verified registry blob hashes
+to its own fixed definition tuple and reconstructs the digest using artifact
+hashes from the same pinned tree. An unknown registry hash or missing artifact
+still fails closed. The current two-cycle synthetic packet and one retained
+older packet both passed the offline consistency audit. This checks unsigned
+packet structure and source binding, not independent execution or certification.

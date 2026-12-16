@@ -34,6 +34,42 @@ LATER_COMMIT = "253f3bf0dd6c821fe235f261e841aa12bdeb7fc4"
 LATER_TREE = "b968a174d50ee0e840b8fd74e30d94ebb0a36f4b"
 
 
+@pytest.mark.parametrize(
+    ("commit", "expected_digest"),
+    [
+        (
+            "9976a6a06fc63e7fe264993562dccca8953fe06c",
+            "3554e256c7502d857ac2d295e441fb254b15b0a9ea30343c9a822b80ab92dd82",
+        ),
+        (
+            "e1166156b15480dd066fbb0eaefebf536931a2ae",
+            "ceae502b1a056813c712cc7527358ca80fcda263de6529e1bd8544a68c627200",
+        ),
+        (
+            "16be86ee1dd2f58bd6ab950a08d2e5efe85c9cbc",
+            "bd33ee85f39b48bade24cf618ffb13bb125595e85a5d33dd79ff0b64e77884f4",
+        ),
+    ],
+)
+def test_registry_digest_uses_exact_git_pinned_definition(commit, expected_digest):
+    git = auditor.GitReader(ROOT)
+    paths = git.git("ls-tree", "-r", "--name-only", commit, "--", "src/zero_day").decode()
+    runtime = {
+        path.removeprefix("src/zero_day/"): auditor.digest(git.blob(commit, path))
+        for path in paths.splitlines()
+        if path.endswith(".py")
+    }
+    assert auditor.pinned_registry_digest(runtime) == expected_digest
+    runtime["registry.py"] = "0" * 64
+    with pytest.raises(auditor.base.AuditError):
+        auditor.pinned_registry_digest(runtime)
+    if "challenge_worker.py" in runtime:
+        runtime["registry.py"] = auditor.ISOLATED_ADVERSARY_REGISTRY_SHA256
+        runtime.pop("challenge_worker.py")
+        with pytest.raises(auditor.base.AuditError):
+            auditor.pinned_registry_digest(runtime)
+
+
 def queued_fixture():
     record = json.loads((GOLD / "cycles.jsonl").read_bytes().splitlines()[0])
     preparation = SourcePreparationRequest.model_validate_json(canonical(record["preparation"]))

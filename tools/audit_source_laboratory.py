@@ -69,12 +69,18 @@ from zero_day.source_import import parse_source  # noqa: E402
 MAX_LINE = 1024 * 1024
 SPAWN_PROOF_COMMIT = "66313943e1b2317411dfab98cf6440ebfdc13916"
 UNIX_PROOF_COMMIT = "900b18f8275a0143f53a89cbed88ed4404a68004"
-# This exact registry definition is present at the historical producer pins.
-# Its field values are fixed below; the artifact hashes come from each pin's
-# Git blobs. A changed registry definition requires explicit auditor support,
-# rather than silently interpreting old evidence with the installed version.
-SUPPORTED_REGISTRY_SHA256 = "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb"
-REGISTRY_SPECS = (
+# These exact registry definitions are present at known producer pins. Their
+# field values are fixed below; artifact hashes come from each pin's Git blobs.
+# Unknown definitions require explicit auditor support rather than silently
+# interpreting old evidence with the installed version.
+LEGACY_REGISTRY_SHA256 = "64f62049f49d138465ec50e898858c22cf26c2585fc0ca1340f6e490239312bb"
+ISOLATED_ADVERSARY_V1_REGISTRY_SHA256 = (
+    "e0c120b2645313e1f5029c50f305eff6d38e6117e34e04544f4cdce8e87e5547"
+)
+ISOLATED_ADVERSARY_REGISTRY_SHA256 = (
+    "c4f17f839ca7295e1ded750ebcc2e945eacdcd56e31cf434b9181e8143fe7e9b"
+)
+LEGACY_REGISTRY_SPECS = (
     (
         "Scout",
         "observation-scout",
@@ -121,6 +127,37 @@ REGISTRY_SPECS = (
         "primitives.py",
     ),
 )
+ISOLATED_ADVERSARY_V1_REGISTRY_SPECS = (
+    *LEGACY_REGISTRY_SPECS[:3],
+    (
+        "Adversary",
+        "counterevidence-adversary",
+        "Identify counterevidence and experiment limits.",
+        "Sequence[CandidateResult] + synthetic: bool",
+        "ChallengeResult",
+        "CHALLENGE",
+        "challenge_worker.py",
+    ),
+    LEGACY_REGISTRY_SPECS[4],
+)
+ISOLATED_ADVERSARY_REGISTRY_SPECS = (
+    *ISOLATED_ADVERSARY_V1_REGISTRY_SPECS[:3],
+    (
+        "Adversary",
+        "counterevidence-adversary",
+        "Flag score limitations and absent independent counterevidence.",
+        "Sequence[CandidateResult] + synthetic: bool",
+        "ChallengeResult",
+        "CHALLENGE",
+        "challenge_worker.py",
+    ),
+    ISOLATED_ADVERSARY_V1_REGISTRY_SPECS[4],
+)
+SUPPORTED_REGISTRIES = {
+    LEGACY_REGISTRY_SHA256: LEGACY_REGISTRY_SPECS,
+    ISOLATED_ADVERSARY_V1_REGISTRY_SHA256: ISOLATED_ADVERSARY_V1_REGISTRY_SPECS,
+    ISOLATED_ADVERSARY_REGISTRY_SHA256: ISOLATED_ADVERSARY_REGISTRY_SPECS,
+}
 
 
 class Failure(TypedDict):
@@ -270,9 +307,14 @@ class GitReader(base.Reader):
 
 def pinned_registry_digest(runtime: dict[str, str]) -> str:
     """Reconstruct the supported registry from Git-verified producer blobs."""
-    require(runtime.get("registry.py") == SUPPORTED_REGISTRY_SHA256)
+    registry_hash = runtime.get("registry.py")
+    if registry_hash is None:
+        raise base.AuditError("inconsistent laboratory evidence")
+    specs = SUPPORTED_REGISTRIES.get(registry_hash)
+    if specs is None:
+        raise base.AuditError("inconsistent laboratory evidence")
     definitions = []
-    for name, role, task, input_contract, output_contract, capability, artifact in REGISTRY_SPECS:
+    for name, role, task, input_contract, output_contract, capability, artifact in specs:
         require(artifact in runtime)
         definitions.append(
             {
