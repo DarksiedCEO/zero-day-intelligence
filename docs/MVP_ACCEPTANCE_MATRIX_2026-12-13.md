@@ -9,7 +9,20 @@ were caught. The separate phased-controller and contract suites passed 106
 tests on each interpreter. Ruff and mypy passed. See [the exact evidence index](../assurance/phased-isolated-scout-da9b63b/README.md).
 No row grants production authority.
 
-At later commit `e1166156b15480dd066fbb0eaefebf536931a2ae`, the phased
+At the pushed source checkpoint `1eb432e6fe84dfb875df19f94fefdde08ad64b0a`
+(tree `b6605f91f69eabbee077e5b803fa4074fa9202ac`), full local unit suites
+passed 1,982/1,982 and owned PostgreSQL suites passed 732/732 on each of
+Python 3.12 and 3.14. Ruff, mypy and 76/76 builder planted-defect mutations
+passed. The source laboratory completed two cycles with 48 resolved public
+synthetic cases and its packet auditor returned `CONSISTENT`. These are local
+builder results. At that same source revision, the hosted PostgreSQL job
+passed six selected tests, while the core hosted job was canceled before any
+steps after failing to acquire a macOS ARM runner on both the initial attempt
+and one targeted rerun. A later workflow-only runner change requires fresh
+hosted execution; it does not retroactively establish a pass at this source
+revision.
+
+At earlier commit `e1166156b15480dd066fbb0eaefebf536931a2ae`, the phased
 Adversary gained a bounded isolated worker. The [source-bound local record](../assurance/phased-isolated-adversary-e116615/README.md)
 shows 1,951 full unit tests and 77 phased PostgreSQL tests passing on each of
 Python 3.12 and 3.14. The later `c9d22f2` revision passed the hosted
@@ -48,12 +61,15 @@ data, supply-chain and test-integrity holds.
 | Proposed 26 MVP specialist definitions | Fifteen templates are data-only; five primitive runtime roles are deterministic. A [five-role preflight](SPECIALIST_QUALIFICATION.md) validates singular tasks, definition digests and local scope. Data-only [Synthesizer and Scout draft bindings](SPECIALIST_GENOMES.md) check registered singular tasks, schemas, current worker wire fields and sandbox invocation values. `SourceController` and the phased PostgreSQL controller exercise bounded isolated Scout metadata paths; both also use isolated Synthesizer paths with fresh authority and worker binding. Both PostgreSQL completion paths and the legacy controller send reduced Adversary score summaries through an isolated worker and validate its response before the challenge stage. A [source dispatch inventory](PRIMITIVE_DISPATCH_INVENTORY.md) records declared controller paths for all five primitives. | **Partly implemented, held.** These local checks are tested; no 26-role activation, individual qualification or independent reviewer proof exists. The source inventory does not prove runtime dispatch. Do not create roles to satisfy a count. |
 | Licensed real domain data and live provider | No authorized licensed dataset, provider credentials or spending authority is in this local evidence. | **Held.** Prove source rights, timestamp custody, frozen predictions and named real baselines before a skill claim. |
 | Independent assurance and certification | AEGIS v4 local preflight found 91 self-tests with one platform skip and 66/68 original mutations caught. A [source-bound static grant inventory](AEGIS_REVIEWER_DISPATCH_GATE.md) found 22 pinned roles, 12 Red Team, all 22 declaring Bash and Read; installed hook presence was observed. Reviewer isolation, dispatch, holdouts and distinct signer remain unverified. | **Held / NOT_CERTIFIED.** Independent AEGIS Crew and Red Team reproduction, protected evaluation and a separate verdict authority are required. |
-| Hosted CI and release | [Run 49895524943](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/49895524943) at `f7fade3` completed both separate macOS jobs: core JUnit 1,978 tests, zero failures/errors/skips, 76/76 general mutants caught; PostgreSQL JUnit four selected restore/schema/upgrade tests, zero failures/errors/skips, with pinned build manifest. The earlier `b6b9efd` run passed core but canceled PostgreSQL while queued; the separate-runner workflow later completed at both `3963d90` and `f7fade3`. | **Builder hosted workflow passed at `f7fade3`; release held.** The selected PostgreSQL CI cases do not prove versioned production migrations. Independent certification remains held. No merge or deployment is authorized. |
+| Hosted CI and release | [Run 49895524943](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/49895524943) at `f7fade3` completed both separate macOS jobs: core JUnit 1,978 tests, zero failures/errors/skips, 76/76 general mutants caught; PostgreSQL JUnit four selected restore/schema/upgrade tests, zero failures/errors/skips, with pinned build manifest. At `1eb432e`, [run 49908376971](https://github.com/DarksiedCEO/zero-day-intelligence/actions/runs/49908376971) passed six selected PostgreSQL tests, but the core job was canceled before executing any steps on both attempts because no macOS ARM runner was acquired. | **Builder hosted workflow passed at older `f7fade3`; current-source core CI held.** The selected PostgreSQL CI cases do not prove versioned production migrations. Independent certification remains held. No merge or deployment is authorized. |
 
-Measured by these nine stated requirements: five have builder
-demonstrations (including hosted CI), two are partly implemented and two remain unmet. This is a
-count of evidence states, not a percentage of engineering effort or a
-certification score.
+Measured by these nine stated requirements across retained revisions: five
+have builder demonstrations (including hosted CI at `f7fade3`), two are partly
+implemented and two remain unmet. At the current source checkpoint
+`1eb432e`, the stricter current-revision count is **four builder demonstrated,
+three partial and two unmet** because full hosted CI has not passed at that
+revision. These are counts of evidence states, not a percentage of
+engineering effort or a certification score.
 
 The sports admission gate reports a lost commit acknowledgment as uncertain
 and requires exact historical reconciliation. The advertising gate likewise
