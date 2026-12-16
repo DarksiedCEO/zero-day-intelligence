@@ -27,3 +27,25 @@ counterevidence remains an open mission capability. These three advisory
 roles do not constitute the full Crew or Red Team. No deterministic AEGIS
 verdict was produced. The earlier [Crew advisory](AEGIS_CREW_ADVISORY_2026-12-16.md)
 records other bounded roles and the missing reporter prerequisites.
+
+## Corrected task and test review at `c9d22f2`
+
+A narrow source recheck at commit
+`c9d22f22bdf2b4e31f2c2dd16018fc57b59f3afb` confirmed the registry and
+documentation now describe score limitations and absent independent
+counterevidence. The corrected source finding did not become a full source
+gate pass.
+
+An AEGIS test-verification reviewer compared base `9a9d995` with `c9d22f2`:
+21/21 scoped head unit tests twice, 1/1 packaging test twice, six changed
+PostgreSQL cases twice, and two targeted code-only mutants killed. Its
+test-integrity tool exited 4 because protected test and build surfaces
+changed and require named human approval. The reviewer saw no weakened
+assertion in the 286 changed lines. Its gate remains `INSUFFICIENT_EVIDENCE`;
+the full hosted suite is separately indexed in the
+[CI record](../assurance/hosted-ci-c9d22f2/README.md).
+
+The 44 small evidence files for the source recheck and test review are in
+`../engineering-evidence/aegis-adversary-c9d22f2.tar.gz`, SHA-256
+`8fd8e994a1b6af415066c6744009aa62e3d80795ddc34a2d6944ea7151ca66cf`.
+The archive is a local integrity reference, without independent custody.
