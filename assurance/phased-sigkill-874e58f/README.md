@@ -26,6 +26,11 @@ temporary session. Ruff and `git diff --check` exited 0 before commit.
 An advisory AEGIS reliability finder attempted the focused test from a clean
 detached clone but stopped during fixture setup because the clone lacked the
 verified PostgreSQL binary manifest. It ran **zero test bodies** and recorded
-`INSUFFICIENT_EVIDENCE`. The builder's four passing runs must not be presented
-as independent reproduction. A portable, independently sourced PostgreSQL
-test environment remains an assurance dependency.
+`INSUFFICIENT_EVIDENCE`. A later advisory rerun at `ca77d73` used a
+builder-supplied offline PostgreSQL 18.7 archive (SHA-256
+`727d75f0fbbd413d9f9a5b8ae67c5bb364d015eb548715e3d6fa0e665da1efbc`),
+validated its digest and internal manifest, and passed the focused test twice
+in a detached subject clone with fresh owned sessions. The reviewer recorded
+2 executed, 2 passed, 0 failed/errors/skips and retained the gate as
+`INSUFFICIENT_EVIDENCE`. Independent binary provenance and signer custody
+remain open.

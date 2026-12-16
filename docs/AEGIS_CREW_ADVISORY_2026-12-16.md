@@ -16,8 +16,8 @@ rechecks used `032560ec7ddd8ac3f905c381f8956d9d0c1f3dca` (tree
 used a disposable detached subject clone. Canonical AEGIS was not modified.
 
 The compact local evidence archive is
-`../engineering-evidence/aegis-advisory-20261216.tar.gz` (258 files,
-SHA-256 `377d5293e8273fd9ca126a34da28c0c848bf0937513e5999f252f00a2cd94813`).
+`../engineering-evidence/aegis-advisory-20261216.tar.gz` (318 files,
+SHA-256 `241abd9802ab82f8320f21a807b973a2b8e33bc6329f384dfb557c57a6c2f9a6`).
 It is outside Git; the archive hash and this summary do not authenticate an
 independent reviewer or signer.
 
@@ -47,6 +47,12 @@ SQLite duplicate append and replay, and synthetic instruction text. These
 results do not establish absence of defects elsewhere. The local AEGIS test
 integrity tool requested named human approval of changed test surfaces; no
 such approval is claimed.
+
+At `ca77d73`, a focused AEGIS reliability reviewer reran the new
+post-resolution SIGKILL case twice in detached subject source. Both owned
+PostgreSQL runs passed. The PostgreSQL binary archive and interpreter were
+builder supplied, so the review remains advisory and does not establish
+independent binary custody or signer authority.
 
 The [MVP matrix](MVP_ACCEPTANCE_MATRIX_2026-12-13.md) remains four locally
 demonstrated, two partial and three unmet requirements. Licensed real data,
