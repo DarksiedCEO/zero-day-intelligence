@@ -176,8 +176,8 @@ jobs:
       - run: uv sync --frozen --no-editable
       - name: Build pinned PostgreSQL 18.7 for an owned lab
         run: uv run --frozen --no-editable python tools/bootstrap_postgres_ci.py
-      - name: Rehearse owned archive restore and exact replay
-        run: uv run --frozen --no-editable pytest -q integration/postgres/test_owned_backup_restore.py --junitxml=artifacts/restore-tests.xml
+      - name: Rehearse owned archive restore and schema drift detection
+        run: uv run --frozen --no-editable pytest -q integration/postgres/test_owned_backup_restore.py integration/postgres/test_schema_lineage.py --junitxml=artifacts/restore-tests.xml
       - name: Retain restore evidence, including failures
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import importlib.util
+import json
 import os
 import subprocess
 import tempfile
@@ -11,6 +13,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
 
+import pytest
 from psycopg import sql
 
 from zero_day.contracts import Mission, Observation, Outcome
@@ -42,6 +45,14 @@ def _lab_module():
 
 def _archive_command(binary: Path, *args: str) -> subprocess.CompletedProcess[str]:
     assert binary.is_file() and not binary.is_symlink()
+    if binary.name in {"pg_dump", "pg_restore"}:
+        manifest = json.loads((binary.parent.parent.parent / "manifest.json").read_text())
+        expected = manifest["binaries_sha256"][binary.name]
+        if not isinstance(expected, str) or len(expected) != 64:
+            raise ValueError("archive tool digest missing")
+        actual = hashlib.sha256(binary.read_bytes()).hexdigest()
+        if not hmac.compare_digest(actual, expected):
+            raise ValueError("archive tool digest mismatch")
     return subprocess.run(  # noqa: S603 -- fixed installed local PostgreSQL binary, no shell
         [str(binary), *args],
         env={
@@ -351,3 +362,19 @@ def test_owned_dump_restore_replays_public_synthetic_mission() -> None:
         pg_bin, artifact_root=root / "artifacts/postgres-restore-source"
     ) as source:
         _rehearse(source.config)
+
+
+def test_archive_tool_digest_guard_rejects_tamper() -> None:
+    root = Path(__file__).resolve().parents[2]
+    artifact_root = root / "artifacts/postgres-restore"
+    artifact_root.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="digest-control-", dir=artifact_root) as scratch:
+        lab = Path(scratch)
+        binary = lab / "install/bin/pg_dump"
+        binary.parent.mkdir(parents=True)
+        binary.write_bytes(b"tampered")
+        (lab / "manifest.json").write_text(
+            json.dumps({"binaries_sha256": {"pg_dump": "a" * 64}})
+        )
+        with pytest.raises(ValueError, match="archive tool digest mismatch"):
+            _archive_command(binary, "--version")

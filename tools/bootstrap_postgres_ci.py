@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import platform
 import subprocess
 import tarfile
 import urllib.request
@@ -22,7 +23,7 @@ URL = f"https://ftp.postgresql.org/pub/source/v{VERSION}/{ARCHIVE_NAME}"
 SHA256 = "441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd"
 MAX_DOWNLOAD = 30 * 1024 * 1024
 MAX_EXPANDED = 500 * 1024 * 1024
-BINARIES = ("postgres", "initdb", "pg_ctl", "psql")
+BINARIES = ("postgres", "initdb", "pg_ctl", "psql", "pg_dump", "pg_restore")
 
 
 def digest(path: Path) -> str:
@@ -151,6 +152,15 @@ def build(archive: Path) -> Path:
                 timeout=1200,
             )
     binaries = {name: digest(prefix / "bin" / name) for name in BINARIES}
+    toolchain = {}
+    for name, command in {
+        "clang": ["/usr/bin/clang", "--version"],
+        "make": ["/usr/bin/make", "--version"],
+        "xcrun_default_sdk": ["/usr/bin/xcrun", "--sdk", "macosx", "--show-sdk-version"],
+    }.items():
+        toolchain[name] = subprocess.run(  # noqa: S603 - fixed local tool paths
+            command, env=env, check=True, capture_output=True, text=True, timeout=30
+        ).stdout.splitlines()[0]
     manifest = {
         "version": VERSION,
         "source_url": URL,
@@ -160,6 +170,8 @@ def build(archive: Path) -> Path:
         "binaries_sha256": binaries,
         "commands": commands,
         "environment": env,
+        "platform": platform.platform(),
+        "toolchain": toolchain,
         "production_certified": False,
         "status": "built",
     }
