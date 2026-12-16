@@ -32,9 +32,14 @@ this fresh-install baseline. At `95997a7`, a separate
 loads pinned commit `2118714db631a3a8ebf912f8d45dc6600b44502f` (tree
 `16d7257c208739516c8baaad1a1cb591d88bad49`) in a separate interpreter,
 retains one mission row in its 11-table schema, then runs current constructors
-to add the twelfth table. It reopens the complete schema and compares the
-resulting catalog with a fresh current installation. The bounded test passed
-on local Python 3.12 and 3.14. A companion regression found and repaired a
+to add the twelfth table. The later retention extension seeds one row each in
+`missions`, `events`, `pending`, and `jobs` using the pinned old runtime. It
+compares canonical full-row content digests and exact row counts before and
+after two current initializer passes. The test reopens the complete schema
+and compares its catalog with a fresh current installation. The bounded test
+passed on local Python 3.12 and 3.14. This is representative retention for
+one pinned history, not a versioned migration system or a rollback test. A
+companion regression found and repaired a
 forecast-book trigger inventory that had omitted the source admission FK
 triggers on complete-schema reopen.
 

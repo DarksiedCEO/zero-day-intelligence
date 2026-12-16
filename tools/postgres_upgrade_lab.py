@@ -6,6 +6,7 @@ Only the already-owned PostgreSQL lab database is passed across that boundary.
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import subprocess
@@ -27,6 +28,13 @@ TENANT = "upgrade_tenant"
 MISSION = "upgrade_mission"
 DEFINITION = "a" * 64
 MAX_ARCHIVE_BYTES = 20 * 1024 * 1024
+RETAINED_ROWS = {"missions": 1, "events": 1, "pending": 1, "jobs": 1}
+ROW_KEYS = {
+    "missions": ("tenant", "mission"),
+    "events": ("tenant", "mission", "seq"),
+    "pending": ("tenant", "mission"),
+    "jobs": ("tenant", "mission", "job_id"),
+}
 
 HISTORICAL_BOOTSTRAP = r"""
 import json
@@ -41,6 +49,7 @@ from zero_day.durable_source_gate import DurableSourceGate
 from zero_day.evidence import EvidenceAuthority
 from zero_day.forecast_book import ResolutionAuthority, ScoringAuthority, SubmissionAuthority
 from zero_day.job_queue import JobQueue
+from zero_day.ledger import Stage
 from zero_day.postgres_domain_admission import (
     AdmissionWriteAuthority, PostgresDomainAdmissionLedger,
 )
@@ -81,6 +90,13 @@ PostgresMissionGrantLedger(
 )
 JobQueue(config, schema=schema)
 ledger.register('upgrade_tenant', 'upgrade_mission', 'a' * 64, max_steps=7)
+ledger.append('upgrade_tenant', 'upgrade_mission', 'upgrade_start', Stage.STARTED,
+              {'purpose': 'historical-retention-rehearsal'})
+ledger.reserve_execution('upgrade_tenant', 'upgrade_mission', 'upgrade_scout', Stage.SCOUTED)
+JobQueue(config, schema=schema).enqueue(
+    'upgrade_tenant', 'upgrade_mission', 'upgrade_job',
+    {'purpose': 'historical-retention-rehearsal'}, max_attempts=2,
+)
 print(json.dumps({'historical_module': str(Path(old_postgres.__file__).resolve())}))
 """
 
@@ -156,6 +172,29 @@ def mission_row(config: PostgresConfig) -> tuple[Any, ...]:
     return tuple(rows[0])
 
 
+def historical_row_digests(config: PostgresConfig) -> dict[str, tuple[int, str]]:
+    """Hash complete row contents for four exact old-table identities.
+
+    This measures data retention in the owned lab; it does not implement or
+    establish a versioned migration path for other release histories.
+    """
+    result: dict[str, tuple[int, str]] = {}
+    with config.connect() as db:
+        for table, keys in ROW_KEYS.items():
+            rows = db.execute(
+                sql.SQL("SELECT to_jsonb(t)::text FROM {} AS t ORDER BY {}").format(
+                    sql.Identifier(SCHEMA, table),
+                    sql.SQL(",").join(sql.Identifier(key) for key in keys),
+                )
+            ).fetchall()
+            if len(rows) != RETAINED_ROWS[table]:
+                raise RuntimeError(f"historical {table} row count changed")
+            content = [json.loads(row[0]) for row in rows]
+            encoded = json.dumps(content, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+            result[table] = (len(rows), hashlib.sha256(encoded.encode()).hexdigest())
+    return result
+
+
 def install_historical_schema(config: PostgresConfig, *, artifact_root: Path) -> tuple[Any, ...]:
     """Install pinned old code in a separate process against one owned lab."""
     if not artifact_root.resolve().is_relative_to((ROOT / "artifacts").resolve()):
@@ -189,6 +228,7 @@ def install_historical_schema(config: PostgresConfig, *, artifact_root: Path) ->
         if not Path(response["historical_module"]).resolve().is_relative_to(old_src.resolve()):
             raise RuntimeError("historical runtime resolved outside pinned export")
     row = mission_row(config)
-    if row[:4] != (TENANT, MISSION, DEFINITION, 7) or row[4] != 0:
+    if row[:4] != (TENANT, MISSION, DEFINITION, 7) or row[4] != 1:
         raise RuntimeError("historical mission row changed")
+    historical_row_digests(config)
     return row

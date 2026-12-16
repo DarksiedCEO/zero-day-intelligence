@@ -1515,3 +1515,22 @@ tests. A second checkout does not restore toolchain or machine isolation.
 The workaround was reversed before push. The hosted PostgreSQL gap remains
 open until the separate clean job produces evidence; local PostgreSQL tests
 are reported at their own exact source revision.
+
+Hosted run `49895524943` at `f7fade3` subsequently completed both separate
+jobs successfully. The core artifact reports 1,978 tests with no
+failures/errors/skips and 76/76 planted mutations caught. The PostgreSQL
+artifact reports four selected tests with no failures/errors/skips and retains
+the pinned 18.7 source and six binary hashes. This closes the current hosted
+builder CI gap at that revision; it does not close production migration or
+independent assurance gates.
+
+## D137 — Expand the pinned upgrade rehearsal's retained data
+
+The first historical PostgreSQL rehearsal checked one `missions` row only.
+The pinned old runtime now writes one `missions`, `events`, `pending`, and
+`jobs` row, including the old foreign-key relationships. The owned test
+checks exact counts and canonical full-row content SHA-256 digests before
+and after two current initializer passes, then still compares upgraded and
+fresh catalog fingerprints. Focused owned tests passed on Python 3.12 and
+3.14. This is one representative old revision and four tables; a versioned
+production migration system, wider data retention and rollback remain open.

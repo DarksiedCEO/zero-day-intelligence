@@ -36,7 +36,7 @@ def _tables(config: PostgresConfig, schema: str) -> frozenset[str]:
     return frozenset(row[0] for row in rows)
 
 
-def test_historical_additive_upgrade_preserves_row_and_matches_fresh_catalog() -> None:
+def test_historical_additive_upgrade_preserves_seeded_rows_and_matches_fresh_catalog() -> None:
     lab = _module("historical_upgrade_pg_lab", ROOT / "tools/postgres_lab.py")
     lineage = _module("historical_upgrade_lineage", ROOT / "tools/postgres_schema_lineage.py")
     upgrade = _module("historical_upgrade_runner", ROOT / "tools/postgres_upgrade_lab.py")
@@ -49,10 +49,13 @@ def test_historical_additive_upgrade_preserves_row_and_matches_fresh_catalog() -
             config, artifact_root=ROOT / "artifacts/postgres-historical-upgrade"
         )
         assert _tables(config, lineage.SCHEMA) == OLD_TABLES
+        before = upgrade.historical_row_digests(config)
+        assert set(before) == {"missions", "events", "pending", "jobs"}
         lineage.install_current_lab_schema(config)
         lineage.install_current_lab_schema(config)
         assert _tables(config, lineage.SCHEMA) == lineage.EXPECTED_TABLES
         assert upgrade.mission_row(config) == retained
+        assert upgrade.historical_row_digests(config) == before
         upgraded = lineage.catalog(config)
         upgraded_digest = lineage.fingerprint(upgraded)
 
