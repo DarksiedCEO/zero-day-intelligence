@@ -1385,3 +1385,34 @@ changes the second receipt's database and recomputes its digest. The same
 review found malformed internal identity arguments could raise raw `TypeError`
 before I/O; both sidecar entry points now deny these with `DemoDenied`, and a
 test proves they do not open a database connection.
+
+## D126 — Give the owned restore test an explicit hosted job
+
+The default hosted pytest command collects only `tests/`; the new
+`integration/postgres/` restore test was therefore absent from its passing
+denominator. A separate macOS job builds PostgreSQL 18.7 from a fixed official
+source SHA-256, checks archive members before extraction, hashes the installed
+server and restore utilities, and names the integration files explicitly.
+The main laboratory timeout was raised from 15 to 30 minutes after a run
+ended at its former limit without test logs. A successful restore job is
+builder evidence for that exact commit, not a full workflow pass or release
+authority.
+
+## D127 — Record a laboratory schema baseline before migrations
+
+The current runtime initializes 12 PostgreSQL tables across eight modules.
+A version-1 laboratory fingerprint captures their catalog and detects a
+deliberate column change. This gives schema drift a failing check while the
+versioned migration lineage is designed. It does not perform an upgrade or
+prove fresh-versus-upgraded convergence; production migration readiness
+remains held.
+
+## D128 — Keep Crew advisory findings below certification authority
+
+The bounded data, supply-chain and test-verification roles used detached
+clones and exact subject SHAs. Their clean clones lacked independently
+controlled PostgreSQL binaries or a complete test environment, and their
+roles were uncalibrated. Their static findings can drive fixes, including
+the missing archive-utility hash check, but cannot certify this builder's
+implementation. The pinned AEGIS repository and independent signer remain
+outside this worktree's authority.
