@@ -403,6 +403,17 @@ def execute_child(
                         os.killpg(child.pid, sig)
                     except ProcessLookupError:
                         pass
+                    except PermissionError:
+                        # A hosted runner may deny signalling a process group
+                        # after the direct child has exited while a descendant
+                        # still owns its output pipe. Keep the timeout failure,
+                        # record the denied cleanup, and try the owned child.
+                        record.setdefault("shutdown_signal_denials", []).append(int(sig))
+                        if child.poll() is None:
+                            try:
+                                child.send_signal(sig)
+                            except (ProcessLookupError, PermissionError):
+                                record.setdefault("shutdown_child_denials", []).append(int(sig))
                     try:
                         child.wait(timeout=grace)
                     except subprocess.TimeoutExpired:

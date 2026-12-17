@@ -277,6 +277,46 @@ def test_child_deadline_fault_reaps_owned_process(tmp_path, monkeypatch):
     assert result["returncode"] == -2 and events[0][1] == 123456
 
 
+def test_process_group_signal_denial_stays_failed_and_reaps_direct_child(tmp_path, monkeypatch):
+    t = load()
+
+    class Child:
+        pid = 123458
+        rc = None
+
+        def __init__(self):
+            self.stdout, self.stderr = closed_writer_streams()
+
+        def poll(self):
+            return self.rc
+
+        def send_signal(self, sig):
+            self.rc = -int(sig)
+
+        def wait(self, timeout):
+            return self.rc
+
+    def denied_signal(*args):
+        raise PermissionError("process group signal denied")
+
+    monkeypatch.setattr(t.subprocess, "Popen", lambda *a, **k: Child())
+    monkeypatch.setattr(t.os, "killpg", denied_signal)
+    checks = [0]
+
+    def clock(*a):
+        checks[0] += 1
+        if checks[0] > 1:
+            raise t.SoakFailure("deadline exceeded")
+
+    monkeypatch.setattr(t, "check_deadline", clock)
+    result = t.execute_child(["fixed"], {}, tmp_path, 10, None)
+    assert result["timed_out"] and result["child_reaped"]
+    assert result["shutdown_signal_denials"] == [
+        int(t.signal.SIGINT), int(t.signal.SIGTERM), int(t.signal.SIGKILL)
+    ]
+    assert "wait_error" in result
+
+
 def test_actual_launch_exception_recorded(tmp_path, monkeypatch):
     t = load()
 
