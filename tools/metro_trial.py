@@ -6,10 +6,40 @@ import argparse
 import hashlib
 import json
 import os
+import stat
 from datetime import UTC, datetime
 from pathlib import Path
 
-from zero_day.metro_trial import MetroTrial, freeze_metro_trial, resolve_metro_trial
+from zero_day.metro_trial import MAX_FEED_BYTES, MetroTrial, freeze_metro_trial, resolve_metro_trial
+
+MAX_TRIAL_BYTES = 100_000
+
+
+def _read_bounded(path: Path, limit: int) -> bytes:
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        before = os.fstat(descriptor)
+        if not stat.S_ISREG(before.st_mode) or before.st_size > limit:
+            raise ValueError("bounded regular input file required")
+        with os.fdopen(os.dup(descriptor), "rb", buffering=0) as stream:
+            raw = stream.read(limit + 1)
+        after = os.fstat(descriptor)
+        if (len(raw) != before.st_size or len(raw) > limit
+                or (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
+                != (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)):
+            raise ValueError("input changed during bounded read")
+        return raw
+    finally:
+        os.close(descriptor)
+
+
+def _unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate trial key")
+        result[key] = value
+    return result
 
 
 def _write_new(path: Path, value: dict[str, object]) -> None:
@@ -32,7 +62,7 @@ def main() -> None:
     parser.add_argument("output", type=Path, help="new output file; never overwritten")
     parser.add_argument("--trial", type=Path, help="previous frozen trial, required for resolve")
     args = parser.parse_args()
-    raw = args.snapshot.read_bytes()
+    raw = _read_bounded(args.snapshot, MAX_FEED_BYTES)
     now = datetime.now(UTC)
     if args.phase == "freeze":
         if args.trial is not None:
@@ -45,15 +75,14 @@ def main() -> None:
     else:
         if args.trial is None:
             parser.error("--trial is required for resolve")
-        body = json.loads(args.trial.read_text())
+        trial_bytes = _read_bounded(args.trial, MAX_TRIAL_BYTES)
+        body = json.loads(trial_bytes.decode("utf-8"), object_pairs_hook=_unique)
         if type(body) is not dict or body.get("phase") != "FROZEN":
             raise ValueError("exact frozen trial file required")
         trial = MetroTrial.model_validate(body["trial"])
         outcomes, score = resolve_metro_trial(trial, raw, now=now)
         value = {
-            "phase": "RESOLVED", "trial_sha256": hashlib.sha256(
-                args.trial.read_bytes()
-            ).hexdigest(),
+            "phase": "RESOLVED", "trial_sha256": hashlib.sha256(trial_bytes).hexdigest(),
             "outcome_source_sha256": hashlib.sha256(raw).hexdigest(),
             "outcomes": outcomes.model_dump(mode="json"),
             "score": score.model_dump(mode="json"),

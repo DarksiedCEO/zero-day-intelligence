@@ -1,6 +1,8 @@
 """Prospective station snapshot contracts fail closed at both phases."""
 
+import importlib.util
 import json
+import sys
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -64,3 +66,23 @@ def test_resolution_refuses_missing_or_stale_station():
         resolve_metro_trial(frozen, snapshot(later, stations=31), now=later)
     with pytest.raises(MetroTrialDenied):
         resolve_metro_trial(frozen, snapshot(NOW), now=later)
+
+
+def test_runner_reads_one_bounded_regular_trial_file(tmp_path):
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "tools/metro_trial.py"
+    spec = importlib.util.spec_from_file_location("metro_trial_tool_test", path)
+    assert spec is not None and spec.loader is not None
+    tool = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = tool
+    spec.loader.exec_module(tool)
+    trial = tmp_path / "trial.json"
+    trial.write_bytes(b"exact trial bytes")
+    assert tool._read_bounded(trial, 100) == b"exact trial bytes"
+    with pytest.raises(ValueError):
+        tool._read_bounded(trial, 4)
+    link = tmp_path / "link.json"
+    link.symlink_to(trial)
+    with pytest.raises(OSError):
+        tool._read_bounded(link, 100)
