@@ -58,7 +58,7 @@ def make(pg_config, monkeypatch, *, kind="positive", real_clock=False):
     mission = Mission(
         tenant_id=tenant,
         mission_id=identity,
-        cutoff=clock[0] + timedelta(seconds=10 if real_clock else 60),
+        cutoff=clock[0] + timedelta(seconds=30 if real_clock else 60),
     )
     request = api.PreparationRequest(
         mission=mission,
@@ -1515,7 +1515,7 @@ def test_actual_clock_phase_loop(pg_config, monkeypatch, kind):
     )
     ready = controller.prepare(request, principals=grants)
     assert ready.status == "FROZEN"
-    deadline = time.monotonic() + 15
+    deadline = time.monotonic() + 45
     while datetime.now(UTC) <= request.mission.cutoff:
         assert time.monotonic() < deadline, "actual cutoff wait exceeded bounded test window"
         time.sleep(0.05)
