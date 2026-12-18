@@ -1,5 +1,6 @@
 """Pinned real-data evaluation and fail-closed source validation."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -20,6 +21,25 @@ def test_public_snapshot_scores_training_only_baselines():
     assert result["global_baseline"]["log_loss"] == pytest.approx(0.693497, abs=1e-6)
     assert result["weekday_hour_baseline"]["brier"] == pytest.approx(0.100169, abs=1e-6)
     assert result["weekday_hour_baseline"]["log_loss"] == pytest.approx(0.331010, abs=1e-6)
+    replay = result["discovery_replay"]
+    assert replay["stage_history"] == ["SCOUTED", "SYNTHESIZED", "EXPERIMENTED",
+                                       "CHALLENGED", "ARBITRATED"]
+    assert replay["forecast_frozen_before_outcomes"] is False
+    assert replay["observation_count"] == 24
+    assert replay["hypothesis_count"] == len(replay["results"]) == 3
+    assert replay["disposition"] == "NO_DISCOVERY"
+    assert all(item["summary"]["count"] == 4358 for item in replay["results"])
+    assert all(item["summary"]["brier_improvement"] < 0 for item in replay["results"])
+
+
+def test_replay_packet_is_deterministic_and_held():
+    raw = ARCHIVE.read_bytes()
+    first = run_retrospective(raw)
+    assert first == run_retrospective(raw)
+    assert first["certification"] == "HELD"
+    assert first["discovery_replay"]["execution"] == "BUILDER_SIDE_RETROSPECTIVE_REPLAY"
+    packet = ARCHIVE.parents[2] / "evidence/bike/retrospective-replay.json"
+    assert json.loads(packet.read_text()) == first
 
 
 @pytest.mark.parametrize("bad", [b"", b"not a zip", bytearray(b"not bytes")])

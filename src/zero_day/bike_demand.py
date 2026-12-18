@@ -13,7 +13,11 @@ import math
 import statistics
 import zipfile
 from collections import defaultdict
-from datetime import date
+from datetime import UTC, date, datetime
+
+from zero_day.contracts import Mission, Observation
+from zero_day.evaluation import EvaluationSummary
+from zero_day.primitives import CandidateResult, adversary, arbitrate, scout, synthesize
 
 ARCHIVE_SHA256 = "b70182d0d0508e9abbb79306ce5c0cec34869000f8220175ac83d11dbe845401"
 HOUR_SHA256 = "e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f"
@@ -102,6 +106,43 @@ def run_retrospective(archive_bytes: bytes) -> dict[str, object]:
         calendar_pairs = [((buckets[(row["weekday"], row["hr"])][0] + 1) /
                            (buckets[(row["weekday"], row["hr"])][1] + 2), label(row))
                           for row in validation]
+        # Historical replay only. These observations are logical training
+        # summaries, not a claim that this process ran or froze a forecast in
+        # 2012. The archive already exposes every validation outcome.
+        mission = Mission(
+            mission_id="bike-demand-retrospective", tenant_id="public-laboratory",
+            cutoff=datetime(2012, 1, 1, tzinfo=UTC),
+        )
+        observations = tuple(Observation(
+            observation_id=f"hour-{hour:02d}", source_sha256=HOUR_SHA256,
+            observed_at=datetime(2012, 1, 1, tzinfo=UTC),
+            statement=(f"2011 training-only positive rate for hour {hour:02d}; "
+                       "retrospective summary."),
+            value=(sum(label(row) for row in train if int(row["hr"]) == hour) + 1) /
+                  (sum(int(row["hr"]) == hour for row in train) + 2),
+            baseline_probability=global_rate,
+        ) for hour in range(24))
+        selected = scout(observations, mission)
+        hypotheses = synthesize(selected, mission)
+        baseline_score = _score(calendar_pairs)
+        results = tuple(
+            CandidateResult(
+                hypothesis_id=hypothesis.hypothesis_id,
+                summary=EvaluationSummary(
+                    count=len(validation),
+                    brier=(candidate_score := _score(
+                        [(hypothesis.probability, label(row)) for row in validation]
+                    ))["brier"],
+                    baseline_brier=baseline_score["brier"],
+                    log_loss=candidate_score["log_loss"],
+                    baseline_log_loss=baseline_score["log_loss"],
+                    brier_improvement=baseline_score["brier"] - candidate_score["brier"],
+                ),
+            )
+            for hypothesis in hypotheses
+        )
+        challenges = adversary(results, synthetic=False)
+        disposition = arbitrate(results, challenges)
         return {
             "source": "UCI Bike Sharing Dataset, DOI 10.24432/C5W894, CC BY 4.0",
             "archive_sha256": ARCHIVE_SHA256,
@@ -113,6 +154,21 @@ def run_retrospective(archive_bytes: bytes) -> dict[str, object]:
             "training_only_threshold": int(threshold),
             "global_baseline": _score(global_pairs),
             "weekday_hour_baseline": _score(calendar_pairs),
+            "discovery_replay": {
+                "stage_history": ["SCOUTED", "SYNTHESIZED", "EXPERIMENTED",
+                                  "CHALLENGED", "ARBITRATED"],
+                "execution": "BUILDER_SIDE_RETROSPECTIVE_REPLAY",
+                "forecast_frozen_before_outcomes": False,
+                "observation_time_basis": "LOGICAL_TRAINING_SPLIT_NOT_COLLECTION_ATTESTATION",
+                "observation_count": len(selected),
+                "hypothesis_count": len(hypotheses),
+                "results": [item.model_dump(mode="json") for item in results],
+                "concerns": list(challenges.concerns) + [
+                    "All validation outcomes were public before this replay; no hidden holdout."
+                ],
+                "disposition": disposition.outcome.value,
+                "reason": disposition.reason,
+            },
             "certification": "HELD",
         }
     except BikeDemandDenied:

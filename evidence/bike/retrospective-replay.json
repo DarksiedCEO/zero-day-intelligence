@@ -1,0 +1,75 @@
+{
+  "archive_sha256": "b70182d0d0508e9abbb79306ce5c0cec34869000f8220175ac83d11dbe845401",
+  "certification": "HELD",
+  "discovery_replay": {
+    "concerns": [
+      "No independent replication or novelty/superiority evidence is available.",
+      "At least one candidate ties or loses to the named baseline.",
+      "All validation outcomes were public before this replay; no hidden holdout."
+    ],
+    "disposition": "NO_DISCOVERY",
+    "execution": "BUILDER_SIDE_RETROSPECTIVE_REPLAY",
+    "forecast_frozen_before_outcomes": false,
+    "hypothesis_count": 3,
+    "observation_count": 24,
+    "observation_time_basis": "LOGICAL_TRAINING_SPLIT_NOT_COLLECTION_ATTESTATION",
+    "reason": "No candidate improves on the named baseline.",
+    "results": [
+      {
+        "hypothesis_id": "h-1",
+        "summary": {
+          "baseline_brier": 0.10016887579732986,
+          "baseline_log_loss": 0.3310103791505313,
+          "brier": 0.25123810900143007,
+          "brier_improvement": -0.1510692332041002,
+          "count": 4358,
+          "log_loss": 0.6956234893325917
+        }
+      },
+      {
+        "hypothesis_id": "h-2",
+        "summary": {
+          "baseline_brier": 0.10016887579732986,
+          "baseline_log_loss": 0.3310103791505313,
+          "brier": 0.24881627512186466,
+          "brier_improvement": -0.1486473993245348,
+          "count": 4358,
+          "log_loss": 0.6907796459495831
+        }
+      },
+      {
+        "hypothesis_id": "h-3",
+        "summary": {
+          "baseline_brier": 0.10016887579732986,
+          "baseline_log_loss": 0.3310103791505313,
+          "brier": 0.25017512363513067,
+          "brier_improvement": -0.1500062478378008,
+          "count": 4358,
+          "log_loss": 0.6934974280945144
+        }
+      }
+    ],
+    "stage_history": [
+      "SCOUTED",
+      "SYNTHESIZED",
+      "EXPERIMENTED",
+      "CHALLENGED",
+      "ARBITRATED"
+    ]
+  },
+  "global_baseline": {
+    "brier": 0.25017512363513067,
+    "log_loss": 0.6934974280945144
+  },
+  "hour_sha256": "e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f",
+  "mode": "RETROSPECTIVE_PUBLIC_DATA_LAB",
+  "source": "UCI Bike Sharing Dataset, DOI 10.24432/C5W894, CC BY 4.0",
+  "train_rows": 8645,
+  "training_only_threshold": 109,
+  "unscored_public_holdout_rows": 4376,
+  "validation_rows": 4358,
+  "weekday_hour_baseline": {
+    "brier": 0.10016887579732986,
+    "log_loss": 0.3310103791505313
+  }
+}
