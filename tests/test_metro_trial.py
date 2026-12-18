@@ -6,6 +6,7 @@ import sys
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from pydantic import ValidationError
 
 from zero_day.metro_trial import MetroTrialDenied, freeze_metro_trial, resolve_metro_trial
 
@@ -66,6 +67,29 @@ def test_resolution_refuses_missing_or_stale_station():
         resolve_metro_trial(frozen, snapshot(later, stations=31), now=later)
     with pytest.raises(MetroTrialDenied):
         resolve_metro_trial(frozen, snapshot(NOW), now=later)
+
+
+def test_trial_rejects_empty_candidate_list_with_validation_error():
+    frozen = freeze_metro_trial(snapshot(NOW), now=NOW)
+    body = frozen.model_dump(mode="json")
+    body["forecast"]["candidates"] = []
+    with pytest.raises(ValidationError, match="Tuple should have at least 1 item"):
+        type(frozen).model_validate_json(json.dumps(body))
+
+
+@pytest.mark.parametrize("field", ["target_after", "cutoff", "source_last_updated"])
+def test_saved_trial_rejects_changed_time_boundaries(field):
+    frozen = freeze_metro_trial(snapshot(NOW), now=NOW)
+    body = frozen.model_dump(mode="json")
+    shifted = (NOW + timedelta(minutes=10)).isoformat()
+    if field == "cutoff":
+        body["forecast"]["cutoff"] = shifted
+    elif field == "source_last_updated":
+        body[field] = (NOW - timedelta(minutes=10)).isoformat()
+    else:
+        body[field] = shifted
+    with pytest.raises(ValidationError, match="prospective trial and frozen forecast differ"):
+        type(frozen).model_validate_json(json.dumps(body))
 
 
 def test_runner_reads_one_bounded_regular_trial_file(tmp_path):

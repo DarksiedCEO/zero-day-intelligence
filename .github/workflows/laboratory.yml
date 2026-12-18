@@ -26,6 +26,11 @@ jobs:
           enable-cache: false
       - run: uv python install 3.12.14
       - run: uv sync --frozen --no-editable
+      - name: Resolve macOS SDK once for compiled guard tests
+        run: |
+          sdk=$(/usr/bin/xcrun --sdk macosx --show-sdk-path)
+          test -f "$sdk/usr/include/sys/shm.h"
+          printf 'GENESIS_TEST_SDK=%s\n' "$sdk" >> "$GITHUB_ENV"
       - run: uv run --frozen --no-editable ruff check src tests tools integration
       - run: uv run --frozen --no-editable mypy
       - run: uv run --frozen --no-editable python assurance/source-loop-df77a8e/verify.py

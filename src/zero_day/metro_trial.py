@@ -62,12 +62,16 @@ class MetroTrial(StrictModel):
             self.forecast.dataset_sha256 != self.source_sha256
             or self.forecast.baseline_name != "availability-persistence-v1"
             or len(self.forecast.baseline) > MAX_STATIONS
-            or self.forecast.candidates[0].candidate_id != "bounded-alternative-v1"
             or len(self.forecast.candidates) != 1
+            or self.forecast.candidates[0].candidate_id != "bounded-alternative-v1"
+            or instant_microseconds(self.forecast.cutoff)
+            != instant_microseconds(self.forecast.forecast_at + timedelta(minutes=5))
+            or instant_microseconds(self.target_after)
+            != instant_microseconds(self.forecast.forecast_at + HORIZON)
+            or instant_microseconds(self.source_last_updated)
+            < instant_microseconds(self.forecast.forecast_at - MAX_FEED_AGE)
             or instant_microseconds(self.source_last_updated)
             > instant_microseconds(self.forecast.forecast_at)
-            or instant_microseconds(self.target_after)
-            <= instant_microseconds(self.forecast.cutoff)
         ):
             raise ValueError("prospective trial and frozen forecast differ")
         return self
