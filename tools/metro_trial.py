@@ -42,6 +42,15 @@ def _unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
     return result
 
 
+def _decode_trial(raw: bytes) -> MetroTrial:
+    body = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique)
+    if type(body) is not dict or body.get("phase") != "FROZEN":
+        raise ValueError("exact frozen trial file required")
+    # Strict Pydantic models require JSON mode to restore serialized dates
+    # and tuples. The duplicate-key check above applies to every nested key.
+    return MetroTrial.model_validate_json(json.dumps(body["trial"], allow_nan=False))
+
+
 def _write_new(path: Path, value: dict[str, object]) -> None:
     raw = (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
     descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
@@ -76,10 +85,7 @@ def main() -> None:
         if args.trial is None:
             parser.error("--trial is required for resolve")
         trial_bytes = _read_bounded(args.trial, MAX_TRIAL_BYTES)
-        body = json.loads(trial_bytes.decode("utf-8"), object_pairs_hook=_unique)
-        if type(body) is not dict or body.get("phase") != "FROZEN":
-            raise ValueError("exact frozen trial file required")
-        trial = MetroTrial.model_validate(body["trial"])
+        trial = _decode_trial(trial_bytes)
         outcomes, score = resolve_metro_trial(trial, raw, now=now)
         value = {
             "phase": "RESOLVED", "trial_sha256": hashlib.sha256(trial_bytes).hexdigest(),

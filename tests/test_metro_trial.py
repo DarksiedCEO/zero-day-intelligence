@@ -86,3 +86,9 @@ def test_runner_reads_one_bounded_regular_trial_file(tmp_path):
     link.symlink_to(trial)
     with pytest.raises(OSError):
         tool._read_bounded(link, 100)
+    frozen = freeze_metro_trial(snapshot(NOW), now=NOW)
+    serialized = json.dumps({"phase": "FROZEN", "trial": frozen.model_dump(mode="json")})
+    assert tool._decode_trial(serialized.encode()) == frozen
+    with pytest.raises(ValueError, match="duplicate trial key"):
+        tool._decode_trial(serialized.replace('"phase": "FROZEN",',
+                                              '"phase": "FROZEN", "phase": "FROZEN",').encode())
